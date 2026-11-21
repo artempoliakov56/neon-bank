@@ -1,6 +1,6 @@
 # 002 — Brand colour roles and default themes
 
-**Date:** 2026-11-22 · **Status:** accepted (owner)
+**Date:** 2026-11-22 · **Status:** colour roles (points 1–3) **replaced by [004](004-colour-roles-from-the-mockups.md)** the same day, after a closer look at the mockups' design system; default themes (point 4) stand.
 
 ## Question
 

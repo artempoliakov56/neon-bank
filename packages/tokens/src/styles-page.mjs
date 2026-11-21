@@ -25,7 +25,7 @@ body { font: 400 14px/20px var(--nb-font-sans); font-variant-numeric: tabular-nu
 header.top { display: grid; gap: 12px; }
 .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .brand b { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: 0.18em; }
-.brand b i { font-style: normal; color: var(--nb-color-action-strong); }
+.brand b i { font-style: normal; color: var(--nb-color-brand-strong); }
 .lede { max-width: 70ch; color: var(--nb-color-text-secondary); font-size: 16px; line-height: 24px; }
 .summary { display: flex; gap: 8px; flex-wrap: wrap; }
 h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0; text-wrap: balance; }
@@ -57,13 +57,13 @@ code, .mono { font-family: var(--nb-font-mono); font-size: 12px; line-height: 16
 .btn { height: var(--nb-button-height); padding: 0 var(--nb-button-padding-x); border-radius: var(--nb-button-radius);
   font: 500 14px/20px var(--nb-font-sans); border: 1px solid transparent; display: inline-flex; align-items: center; gap: 8px; cursor: default; }
 .btn-primary { background-color: var(--nb-button-primary-bg); color: var(--nb-button-primary-fg); }
-.btn-secondary { background-color: transparent; border-color: var(--nb-button-secondary-border); color: var(--nb-button-secondary-fg); }
+.btn-secondary { background-color: var(--nb-button-secondary-bg); border-color: var(--nb-button-secondary-border); color: var(--nb-button-secondary-fg); }
 .btn-destructive { background-color: var(--nb-button-destructive-bg); color: var(--nb-button-destructive-fg); }
 .btn-disabled { background-color: var(--nb-button-disabled-bg); color: var(--nb-button-disabled-fg); }
 .btn-primary.hover, .btn-destructive.hover { background-image: linear-gradient(var(--nb-color-state-fill-hover), var(--nb-color-state-fill-hover)); }
 .btn-primary.pressed, .btn-destructive.pressed { background-image: linear-gradient(var(--nb-color-state-fill-pressed), var(--nb-color-state-fill-pressed)); }
-.btn-secondary.hover { background-color: var(--nb-color-state-hover); }
-.btn-secondary.pressed { background-color: var(--nb-color-state-pressed); }
+.btn-secondary.hover { background-image: linear-gradient(var(--nb-color-state-hover), var(--nb-color-state-hover)); }
+.btn-secondary.pressed { background-color: var(--nb-button-secondary-bg-pressed); border-color: var(--nb-button-secondary-bg-pressed); color: var(--nb-button-secondary-fg-pressed); }
 .focus { outline: var(--nb-focus-width) solid var(--nb-focus-ring); outline-offset: var(--nb-focus-offset); }
 .cell { display: grid; gap: 6px; justify-items: start; }
 .cell span { font-size: 12px; line-height: 16px; color: var(--nb-color-text-secondary); }
@@ -71,10 +71,17 @@ code, .mono { font-family: var(--nb-font-mono); font-size: 12px; line-height: 16
 .field-wrap { display: grid; gap: 4px; min-width: 0; }
 .field { height: var(--nb-field-height); padding: 0 var(--nb-field-padding-x); border-radius: var(--nb-field-radius);
   border: 1px solid var(--nb-field-border); background: var(--nb-field-bg); color: var(--nb-field-fg);
-  font: 400 var(--nb-field-text)/1 var(--nb-font-sans); display: flex; align-items: center; min-width: 0; }
+  font: 400 var(--nb-field-text)/1 var(--nb-font-sans); display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.field .ico { color: var(--nb-field-icon); font-size: 14px; }
+.field .caret { width: 1.5px; height: 1.2em; background: var(--nb-field-caret); display: inline-block; }
 .field.empty { color: var(--nb-field-placeholder); }
-.field.focused { border-color: var(--nb-field-border-focus); box-shadow: inset 0 0 0 1px var(--nb-field-border-focus); }
+.field.focused { border-color: var(--nb-field-border-focus); }
+.field.valid { border-color: var(--nb-field-border-valid); }
 .field.invalid { border-color: var(--nb-field-border-error); }
+.done { width: 20px; height: 20px; border-radius: var(--nb-radius-full); display: inline-grid; place-items: center;
+  background: var(--nb-step-done); color: var(--nb-step-done-mark); font-size: 12px; font-weight: 700; }
+.progress { height: 4px; border-radius: var(--nb-radius-full); background: var(--nb-color-surface-skeleton); width: 160px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 64%; background: var(--nb-step-done); }
 .field.off { background: var(--nb-color-action-disabled); color: var(--nb-color-text-disabled); border-color: transparent; }
 .hint { font-size: 12px; line-height: 16px; color: var(--nb-color-text-secondary); }
 .hint.err { color: var(--nb-color-error-text); }
@@ -86,7 +93,7 @@ code, .mono { font-family: var(--nb-font-mono); font-size: 12px; line-height: 16
 .list div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; }
 .list .hov { background: var(--nb-color-state-hover); }
 .list .sel { background: var(--nb-color-action-selected); }
-.link { color: var(--nb-color-action-strong); text-decoration: underline; text-underline-offset: 3px; }
+.link { color: var(--nb-link-fg); text-decoration: underline; text-underline-offset: 3px; }
 .check { width: 20px; height: 20px; border-radius: var(--nb-radius-sm); display: inline-grid; place-items: center;
   background: var(--nb-checkbox-checked); color: var(--nb-checkbox-mark); font-size: 13px; font-weight: 700; }
 .box { width: 20px; height: 20px; border-radius: var(--nb-radius-sm); border: 1.5px solid var(--nb-color-border-input); display: inline-block; }
@@ -158,28 +165,32 @@ function themePanel(theme, contrast) {
       <div class="cell"><button class="btn btn-primary focus" type="button">Verify Identity</button><span>focus</span></div>
     </div>
     <div class="row">
-      <div class="cell"><button class="btn btn-secondary" type="button">Do It Later</button><span>secondary</span></div>
-      <div class="cell"><button class="btn btn-secondary hover" type="button">Do It Later</button><span>hover</span></div>
+      <div class="cell"><button class="btn btn-secondary" type="button">Already Have an Account</button><span>secondary</span></div>
+      <div class="cell"><button class="btn btn-secondary hover" type="button">Already Have an Account</button><span>hover</span></div>
+      <div class="cell"><button class="btn btn-secondary pressed" type="button">Already Have an Account</button><span>pressed</span></div>
+    </div>
+    <div class="row">
       <div class="cell"><button class="btn btn-destructive" type="button">Reject Application</button><span>destructive</span></div>
       <div class="cell"><button class="btn btn-disabled" type="button" disabled>Continue</button><span>disabled</span></div>
     </div>
   </div>
 
-  <div class="stack"><h4>Fields</h4>
+  <div class="stack"><h4>Fields · default, active, valid, error, disabled</h4>
     <div class="fields">
-      <div class="field-wrap"><div class="field empty">Last name</div><span class="hint">As on your ID</span></div>
-      <div class="field-wrap"><div class="field">Poliakova-Hernández</div><span class="hint">Filled</span></div>
-      <div class="field-wrap"><div class="field focused">ES91 2100 0418 4502</div><span class="hint">Focused</span></div>
-      <div class="field-wrap"><div class="field invalid">ES91 2100</div><span class="hint err">Enter all 24 characters of the IBAN</span></div>
+      <div class="field-wrap"><div class="field empty"><span class="ico">✉</span>Enter your email</div><span class="hint">Default</span></div>
+      <div class="field-wrap"><div class="field focused"><span class="ico">✉</span><span class="caret"></span></div><span class="hint">Active</span></div>
+      <div class="field-wrap"><div class="field valid"><span class="ico">✉</span>lucia@example.com</div><span class="hint">Valid</span></div>
+      <div class="field-wrap"><div class="field invalid"><span class="ico">✉</span>lucia@</div><span class="hint err">Enter an email like name@example.com</span></div>
       <div class="field-wrap"><div class="field off">Spain</div><span class="hint">Disabled: taken from your ID</span></div>
     </div>
+    <div class="row"><span class="done">✓</span><span class="muted">8 characters minimum</span><span class="progress"><i></i></span></div>
   </div>
 
   <div class="stack"><h4>Selection, links, status</h4>
     <div class="list">
       <div><span>KYC-20318 · Lucía Fernández</span><span class="muted">In review</span></div>
       <div class="hov"><span>KYC-20319 · Oleksandr Bondarenko-Kravchuk</span><span class="muted">hover</span></div>
-      <div class="sel"><span>KYC-20320 · Amara Okafor</span><span style="color:${v('action.strong')}">selected</span></div>
+      <div class="sel"><span>KYC-20320 · Amara Okafor</span><span class="muted">selected</span></div>
     </div>
     <div class="row">
       <span class="check">✓</span><span class="box"></span>
@@ -268,7 +279,7 @@ ${PAGE_CSS.replace('DARK_DECLS', darkDecls)}
   </header>
 
   <section class="block" id="themes"><h2>The system in use</h2>
-    <p class="note">Lime is the action colour; lavender is information and decoration and is never clickable on its own. Hover and pressed are washes laid over the fill. Names in the samples are invented.</p>
+    <p class="note">From the NEON BANK design system in Figma: lavender is the action, white marks the active field and keyboard focus (near-black in light), lime means done and carries the brand (icons, caret, links, progress), red is an error. The dark theme follows the mockups; the light theme is derived. Hover exists for the back-office only. Names in the samples are invented.</p>
     <div class="pair">${THEMES.map((t) => themePanel(t, contrast[t])).join('')}</div>
   </section>
 

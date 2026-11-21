@@ -1,18 +1,23 @@
 /*
  * Palette: primitives → semantic roles for the light and dark themes, and the rules every pair must pass.
  *
- * Decision 002: lime is the action colour, lavender is information and decoration, status colours are separate from
- * both. The client app opens dark, the back-office light; both themes exist everywhere.
+ * Decision 004 (from the owner's NEON BANK design system in Figma; replaces 002's colour roles):
+ *   lavender  — the action colour: primary buttons, checked controls, selected items;
+ *   lime      — the brand accent and «done / valid»: field icons, caret, links, progress, step marks, a valid field;
+ *   white     — focus (an active field, keyboard focus); near-black in the light theme;
+ *   grey      — default; red — error; blue — information; green — success status; mint — decoration.
+ * The client app opens dark, the back-office light; both themes exist everywhere. The dark theme follows the mockups
+ * value for value; the light theme is derived (the mockups have none).
  *
  * Tiers (docs/architecture.md, section 3):
- *   primitives — ramps by hue (`lime.200`), never used by components directly;
+ *   primitives — ramps by hue (`lime.100`), never used by components directly;
  *   roles      — what a colour is for (`action.primary`, `text.secondary`), one value per theme;
  *   components — read roles (component.mjs).
  *
  * Every pair the interface draws is listed in PAIRS with its minimum; fills that must be told apart are in DISTINCT.
  * The build fails on any miss. A new role comes with its rows here, in the same change.
  */
-import { oklch, over, contrast } from './lib/color.mjs';
+import { oklch, over, contrast, deltaE } from './lib/color.mjs';
 
 /* ---------- Primitives ---------- */
 
@@ -20,30 +25,34 @@ import { oklch, over, contrast } from './lib/color.mjs';
 const RAMP_L = { 50: 0.975, 100: 0.945, 200: 0.9, 300: 0.85, 400: 0.78, 500: 0.7, 600: 0.61, 700: 0.52, 800: 0.43, 900: 0.34, 950: 0.27 };
 
 // Chroma peaks at `lPeak` and falls off towards white and black; sRGB clamps what remains out of gamut.
-function ramp(hue, cPeak, lPeak) {
+// `exact` pins steps to the mockups' values (`{ 100: '#F2FF53' }` as OKLCH), so the brand colours are not approximations.
+function ramp(hue, cPeak, lPeak, exact = {}) {
   return Object.fromEntries(
     Object.entries(RAMP_L).map(([step, l]) => {
+      if (exact[step]) return [step, exact[step]];
       const k = Math.max(0.2, 1 - ((l - lPeak) / 0.6) ** 2);
       return [step, oklch(l, +(cPeak * k).toFixed(4), hue)];
     }),
   );
 }
 
-// Neutrals: a hair of the brand hue (119), so greys sit with the lime instead of looking blue or brown.
+// Neutrals: pure grey, as in the mockups (#FFFFFF, #CCCCCC, #4D4D4D, #262626, #111111 are steps 0, 300, 700, 875, 950).
 const NEUTRAL_L = {
-  0: 1, 25: 0.985, 50: 0.97, 75: 0.955, 100: 0.935, 200: 0.9, 300: 0.82, 400: 0.76, 450: 0.71, 500: 0.68, 550: 0.62,
-  600: 0.56, 650: 0.51, 700: 0.45, 750: 0.4, 800: 0.36, 850: 0.31, 875: 0.28, 900: 0.25, 925: 0.215, 950: 0.185, 975: 0.16,
+  0: 1, 25: 0.985, 50: 0.97, 75: 0.955, 100: 0.935, 200: 0.9, 300: 0.845, 400: 0.76, 450: 0.71, 500: 0.68, 550: 0.62,
+  600: 0.56, 650: 0.53, 700: 0.42, 750: 0.38, 800: 0.33, 850: 0.29, 875: 0.269, 900: 0.235, 925: 0.21, 950: 0.178, 975: 0.155,
 };
-const neutral = Object.fromEntries(Object.entries(NEUTRAL_L).map(([s, l]) => [s, oklch(l, s === '0' ? 0 : 0.003, 119)]));
+const neutral = Object.fromEntries(Object.entries(NEUTRAL_L).map(([s, l]) => [s, oklch(l, 0, 0)]));
 
 export const PRIMITIVES = {
   neutral,
-  lime: ramp(119, 0.21, 0.93), // brand: lime.100 ≈ #E4FF4D of the logo
-  'lime-soft': ramp(119, 0.07, 0.9), // low-chroma lime for large fills (selected rows), where the neon would shout
-  lavender: ramp(291, 0.12, 0.8),
-  green: ramp(150, 0.17, 0.72),
+  lime: ramp(114, 0.2, 0.95, { 100: oklch(0.961, 0.187, 113.6) }), // lime.100 = #F2FF53
+  lavender: ramp(288, 0.075, 0.85, { 200: oklch(0.883, 0.06, 288.2) }), // lavender.200 = #D6D3FF
+  dusk: { 800: oklch(0.332, 0.014, 285.6) }, // #35353D: the disabled button of the mockups
+  blue: ramp(255, 0.16, 0.6, { 700: oklch(0.516, 0.163, 254.7) }), // blue.700 ≈ #0A66C2
+  green: ramp(153, 0.17, 0.72, { 500: oklch(0.679, 0.173, 152.8) }), // green.500 = #0DB561
+  mint: ramp(156, 0.12, 0.9),
   amber: ramp(75, 0.17, 0.82),
-  red: ramp(25, 0.21, 0.62),
+  red: ramp(30, 0.2, 0.6),
   alpha: {
     'black-4': oklch(0, 0, 0, 0.04),
     'black-8': oklch(0, 0, 0, 0.08),
@@ -60,36 +69,48 @@ export const PRIMITIVES = {
 
 export const ROLES = [
   // Surfaces: page → panel → card → block inside a card. A child never has its parent's fill.
-  ['surface.page', 'neutral.25', 'neutral.950', 'Page, level 0'],
+  ['surface.page', 'neutral.25', 'neutral.950', 'Page, level 0 (dark: #111111)'],
   ['surface.panel', 'neutral.75', 'neutral.925', 'Panel or side area, level 1'],
   ['surface.card', 'neutral.0', 'neutral.900', 'Card, level 2'],
-  ['surface.inset', 'neutral.50', 'neutral.875', 'Block inside a card, level 3'],
+  ['surface.inset', 'neutral.50', 'neutral.850', 'Block inside a card, level 3'],
   ['surface.popover', 'neutral.0', 'neutral.850', 'Menus, dialogs, sheets; in dark one step above the card'],
-  ['surface.field', 'neutral.0', 'neutral.850', 'Input fill, the same on every layer'],
+  ['surface.field', 'neutral.0', 'neutral.875', 'Input fill, the same on every layer (dark: #262626)'],
   ['surface.skeleton', 'neutral.100', 'neutral.800', 'Loading placeholder'],
   ['surface.overlay', 'alpha.black-48', 'alpha.black-64', 'Dims the page under a dialog or sheet'],
 
-  // Borders
+  // Borders. In dark a field has no visible edge, as in the mockups: its fill carries it.
   ['border.subtle', 'neutral.100', 'neutral.850', 'Dividers and card hairlines; decorative, not checked'],
-  ['border.input', 'neutral.550', 'neutral.550', 'Field and secondary-button edge (3:1)'],
+  ['border.input', 'neutral.550', 'neutral.875', 'Field edge at rest (light 3:1; dark the same as the fill)'],
 
   // Text ramp: primary → secondary → placeholder → disabled, each step visible.
-  ['text.primary', 'neutral.950', 'neutral.50', 'Values, titles, body'],
-  ['text.secondary', 'neutral.700', 'neutral.300', 'Labels, hints, secondary text'],
+  ['text.primary', 'neutral.950', 'neutral.0', 'Values, titles, body'],
+  ['text.secondary', 'neutral.700', 'neutral.300', 'Labels, hints, secondary text (dark: #CCCCCC)'],
   ['text.placeholder', 'neutral.600', 'neutral.500', 'Placeholder in an empty field'],
   ['text.disabled', 'neutral.450', 'neutral.650', 'Disabled controls (WCAG-exempt, kept visible)'],
 
-  // Action (lime)
-  ['action.primary', 'lime.200', 'lime.200', 'Primary button fill, checked control, progress'],
-  ['action.on-primary', 'neutral.975', 'neutral.975', 'Text and icons on a lime fill'],
-  ['action.strong', 'lime.800', 'lime.200', 'Lime as a line or text: links, active field border, step check marks'],
-  ['action.selected', 'lime-soft.200', 'lime.950', 'Selected item background'],
-  ['action.disabled', 'neutral.75', 'neutral.850', 'Disabled button or control fill'],
+  // Action (lavender)
+  ['action.primary', 'lavender.200', 'lavender.200', 'Primary button fill, checked control (#D6D3FF)'],
+  ['action.on-primary', 'neutral.950', 'neutral.950', 'Text and icons on the lavender fill'],
+  ['action.selected', 'lavender.100', 'lavender.950', 'Selected item background'],
+  ['action.disabled', 'neutral.75', 'dusk.800', 'Disabled button fill (dark: #35353D)'],
+  ['action.secondary', 'neutral.0', 'neutral.875', 'Secondary button fill (dark: like a field, no edge)'],
+  ['action.secondary-border', 'neutral.550', 'neutral.875', 'Secondary button edge (light 3:1; dark the same as the fill)'],
+  ['action.inverse', 'neutral.950', 'neutral.0', 'Pressed secondary button: the inverse fill (dark: white)'],
+  ['action.on-inverse', 'neutral.0', 'neutral.950', 'Text on the inverse fill'],
 
-  // Keyboard focus: its own role, the strongest line on the page. Olive read as a grey border in light (2026-11-22).
-  ['focus.ring', 'neutral.975', 'lime.200', 'Keyboard focus ring: near-black in light, lime in dark'],
+  // Brand accent and «done» (lime)
+  ['brand.fill', 'lime.100', 'lime.100', 'Lime as a fill: progress, a done step, the success check (#F2FF53)'],
+  ['brand.on-fill', 'neutral.950', 'neutral.950', 'Ink on the lime fill'],
+  ['brand.strong', 'lime.800', 'lime.100', 'Lime as a line or text: links, field icons, caret, a valid field edge'],
 
-  // States: washes laid over whatever fill is there.
+  // A field whose value is accepted. Dark: lime, as in the mockups. Light: green, because a lime dark enough for 3:1
+  // on white turns olive and reads like the near-black focus edge (owner review, 2026-11-22).
+  ['valid.edge', 'green.700', 'lime.100', 'Edge of a field whose value is accepted'],
+
+  // Focus: white in dark (an active field, keyboard focus), near-black in light.
+  ['focus.ring', 'neutral.950', 'neutral.0', 'Active field edge and keyboard focus ring'],
+
+  // States: washes laid over whatever fill is there. (The mockups have no hover; the back-office needs it.)
   ['state.hover', 'alpha.black-4', 'alpha.white-6', 'Hover over a neutral surface'],
   ['state.pressed', 'alpha.black-8', 'alpha.white-10', 'Pressed over a neutral surface'],
   ['state.fill-hover', 'alpha.black-12', 'alpha.black-12', 'Hover over a coloured fill (buttons)'],
@@ -97,29 +118,29 @@ export const ROLES = [
 
   // Destructive
   ['destructive.fill', 'red.700', 'red.400', 'Destructive button fill'],
-  ['destructive.on-fill', 'neutral.0', 'neutral.975', 'Text on the destructive fill'],
+  ['destructive.on-fill', 'neutral.0', 'neutral.950', 'Text on the destructive fill'],
 
-  // Information and decoration (lavender): never an action.
-  ['info.text', 'lavender.700', 'lavender.300', 'Info text and icons'],
-  ['info.fill', 'lavender.100', 'lavender.900', 'Info badge and alert fill'],
-  ['info.on-fill', 'lavender.800', 'lavender.200', 'Text on the info fill'],
-  ['decor.fill', 'lavender.200', 'lavender.800', 'Chips, tags, illustration blocks'],
-  ['decor.on-fill', 'lavender.900', 'lavender.50', 'Text on the decor fill'],
+  // Information (blue) and decoration (mint): never an action.
+  ['info.text', 'blue.700', 'blue.300', 'Info text and icons (#0A66C2 in light)'],
+  ['info.fill', 'blue.100', 'blue.900', 'Info badge and alert fill'],
+  ['info.on-fill', 'blue.800', 'blue.200', 'Text on the info fill'],
+  ['decor.fill', 'mint.200', 'mint.900', 'Chips, tags, icon tiles'],
+  ['decor.on-fill', 'mint.900', 'mint.100', 'Text on the decor fill'],
 
   // Status
-  ['success.text', 'green.700', 'green.300', 'Success text and icons'],
+  ['success.text', 'green.700', 'green.300', 'Success status text and icons'],
   ['success.fill', 'green.100', 'green.900', 'Success badge and alert fill'],
   ['success.on-fill', 'green.800', 'green.200', 'Text on the success fill'],
   ['warning.text', 'amber.700', 'amber.300', 'Warning text and icons'],
   ['warning.fill', 'amber.100', 'amber.900', 'Warning badge and alert fill'],
   ['warning.on-fill', 'amber.800', 'amber.200', 'Text on the warning fill'],
-  ['error.text', 'red.700', 'red.300', 'Error text, invalid field border'],
+  ['error.text', 'red.700', 'red.400', 'Error text, invalid field edge'],
   ['error.fill', 'red.100', 'red.900', 'Error badge and alert fill'],
   ['error.on-fill', 'red.800', 'red.200', 'Text on the error fill'],
 
   // Money: credited and debited amounts. Same values as success / error text, separate names.
   ['money.positive', 'green.700', 'green.300', 'Credited amount'],
-  ['money.negative', 'red.700', 'red.300', 'Debited amount'],
+  ['money.negative', 'red.700', 'red.400', 'Debited amount'],
 ];
 
 /* ---------- Shadows (per theme; dark relies on hairlines, shadows do not read on dark) ---------- */
@@ -142,7 +163,7 @@ export const THEMES = ['light', 'dark'];
 // Looked up live (not indexed once), so the self-test can break a role on purpose and see the checks fail.
 const roleOf = (key) => ROLES.find(([role]) => role === key);
 
-/** A primitive by its path (`lime.200`). */
+/** A primitive by its path (`lime.100`). */
 export function primitive(path) {
   const [group, step] = path.split('.');
   const value = PRIMITIVES[group]?.[step];
@@ -162,31 +183,37 @@ export function resolve(theme, key) {
 /* ---------- Rules ---------- */
 
 const SURF = ['surface.page', 'surface.panel', 'surface.card', 'surface.inset', 'surface.popover'];
-const on = (fg, min, what, grounds = SURF) => grounds.map((g) => [fg, g, min, `${what} on ${g.split('.')[1]}`]);
+const on = (fg, min, what, grounds = SURF, themes) => grounds.map((g) => [fg, g, min, `${what} on ${g.split('.')[1]}`, themes]);
 const STATUS = ['info', 'success', 'warning', 'error'];
 
 // [foreground, ground, minimum, what, themes?]
 export const PAIRS = [
-  ...on('text.primary', 4.5, 'text', [...SURF, 'surface.field', 'action.selected', 'state.hover@surface.card', 'state.pressed@surface.card', 'state.hover@surface.popover']),
+  ...on('text.primary', 4.5, 'text', [...SURF, 'surface.field', 'action.selected', 'action.secondary', 'state.hover@surface.card', 'state.pressed@surface.card', 'state.hover@surface.popover']),
   ...on('text.secondary', 4.5, 'secondary text', [...SURF, 'surface.field', 'action.selected', 'state.hover@surface.card', 'state.hover@surface.popover']),
   ['text.placeholder', 'surface.field', 4.5, 'placeholder in a field'],
   ...on('text.disabled', 2.2, 'disabled text (exempt from WCAG, kept visible)', [...SURF, 'surface.field', 'action.disabled']),
   ['text.secondary', 'text.disabled', 1.6, 'disabled must not read as secondary text'],
 
-  ...on('action.strong', 4.5, 'link / lime text', [...SURF, 'surface.field', 'action.selected']),
-  ...on('focus.ring', 4.5, 'focus ring (aimed above the 3:1 minimum: it must be obvious)', [...SURF, 'surface.field', 'action.selected']),
-  ...on('border.input', 3, 'field and secondary-button edge', [...SURF, 'surface.field']),
+  ...on('brand.strong', 4.5, 'link / lime text', [...SURF, 'surface.field', 'action.selected']),
+  ...on('valid.edge', 3, 'valid field edge', ['surface.field', 'surface.page', 'surface.card']),
+  ...on('focus.ring', 4.5, 'focus ring and active field edge', [...SURF, 'surface.field', 'action.selected']),
+  ...on('border.input', 3, 'field edge at rest', [...SURF, 'surface.field'], ['light']),
+  ...on('action.secondary-border', 3, 'secondary button edge', SURF, ['light']),
+  ...on('error.text', 3, 'invalid field edge', ['surface.field', 'surface.page', 'surface.card']),
 
   ['action.on-primary', 'action.primary', 4.5, 'primary button'],
   ['action.on-primary', 'state.fill-hover@action.primary', 4.5, 'primary button, hover'],
   ['action.on-primary', 'state.fill-pressed@action.primary', 4.5, 'primary button, pressed'],
+  ['text.primary', 'state.hover@action.secondary', 4.5, 'secondary button, hover'],
+  ['action.on-inverse', 'action.inverse', 4.5, 'secondary button, pressed (inverse)'],
+  ['brand.on-fill', 'brand.fill', 4.5, 'ink on lime (success check, done step)'],
   ['destructive.on-fill', 'destructive.fill', 4.5, 'destructive button'],
   ['destructive.on-fill', 'state.fill-hover@destructive.fill', 4.5, 'destructive button, hover'],
   ['destructive.on-fill', 'state.fill-pressed@destructive.fill', 4.5, 'destructive button, pressed'],
   ...on('destructive.fill', 3, 'destructive button edge', ['surface.card', 'surface.popover']),
 
   ...STATUS.flatMap((s) => [
-    ...on(`${s}.text`, 4.5, `${s} text`, ['surface.page', 'surface.panel', 'surface.card', 'surface.inset', 'surface.popover']),
+    ...on(`${s}.text`, 4.5, `${s} text`, SURF),
     [`${s}.on-fill`, `${s}.fill`, 4.5, `${s} badge`],
   ]),
   ['decor.on-fill', 'decor.fill', 4.5, 'chip / tag'],
@@ -194,13 +221,18 @@ export const PAIRS = [
   ...on('money.negative', 4.5, 'debited amount', ['surface.card', 'surface.inset', 'surface.panel']),
 ];
 
-// [a, b, what, themes?] — must differ by ≥ 1.06:1 (a heuristic floor: two fills that look the same are one fill).
+// [a, b, what, themes?, min?] — must differ by ≥ 1.06:1 by default (two fills that look the same are one fill);
+// `{ deltaE: n }` compares perceived colour instead of luminance.
 export const DISTINCT = [
   ['surface.panel', 'surface.page', 'panel vs page'],
   ['surface.card', 'surface.panel', 'card vs panel'],
   ['surface.inset', 'surface.card', 'inset vs card'],
   ['surface.popover', 'surface.card', 'pop-up vs card', ['dark']], // light: white on white, the shadow carries it
-  ['surface.field', 'surface.card', 'field vs card', ['dark']], // light: white field, its 3:1 border carries it
+  // In dark a field and a secondary button have no edge (the mockups): their fill must stand out by itself.
+  ['surface.field', 'surface.page', 'field vs page (no edge in dark)', ['dark'], 1.2],
+  ['surface.field', 'surface.panel', 'field vs panel (no edge in dark)', ['dark'], 1.15],
+  ['surface.field', 'surface.card', 'field vs card (no edge in dark)', ['dark'], 1.08],
+  ['action.secondary', 'surface.page', 'secondary button vs page (no edge in dark)', ['dark'], 1.2],
   ['surface.skeleton', 'surface.card', 'skeleton vs card'],
   ['surface.skeleton', 'surface.inset', 'skeleton vs inset'],
   ['state.hover@surface.card', 'surface.card', 'hover vs card'],
@@ -209,14 +241,23 @@ export const DISTINCT = [
   ['state.fill-hover@action.primary', 'action.primary', 'primary hover vs default'],
   ['state.fill-pressed@action.primary', 'state.fill-hover@action.primary', 'primary pressed vs hover'],
   ['state.fill-hover@destructive.fill', 'destructive.fill', 'destructive hover vs default'],
+  ['action.inverse', 'action.secondary', 'pressed secondary vs default'],
+  // The four field edges must be told apart at a glance: rest, active, valid, error.
+  // Lime and white weigh the same, so these compare colour (ΔE2000 ≥ 20: clearly different at a glance), not luminance.
+  ['valid.edge', 'focus.ring', 'valid edge vs active edge', undefined, { deltaE: 20 }],
+  ['valid.edge', 'border.input', 'valid edge vs resting edge', ['light'], { deltaE: 20 }],
+  ['error.text', 'focus.ring', 'error edge vs active edge', undefined, { deltaE: 20 }],
+  ['error.text', 'valid.edge', 'error edge vs valid edge', undefined, { deltaE: 20 }],
   ['action.selected', 'surface.card', 'selected item vs card'],
   ['action.selected', 'state.hover@surface.card', 'selected vs hovered item'],
   ['action.disabled', 'surface.card', 'disabled fill vs card'],
+  ['action.disabled', 'action.primary', 'disabled vs enabled primary button'],
   ['surface.overlay@surface.card', 'surface.card', 'dimmed page vs page'],
   ['surface.popover', 'surface.overlay@surface.page', 'dialog vs dimmed page'],
-  ...['info', 'success', 'warning', 'error'].map((s) => [`${s}.fill`, 'surface.card', `${s} fill vs card`]),
+  ...STATUS.map((s) => [`${s}.fill`, 'surface.card', `${s} fill vs card`]),
   ['decor.fill', 'surface.card', 'decor fill vs card'],
   ['action.primary', 'surface.card', 'primary fill vs card'],
+  ['brand.fill', 'surface.card', 'lime fill vs card'],
 ];
 
 // The text ramp must run in order: contrast is symmetric and would not notice two steps swapped.
@@ -232,12 +273,15 @@ export function checkPalette(checks) {
       results[theme].push({ kind: 'pair', what, fg, bg, min, ratio, ok });
       checks.expect(`contrast · ${theme}`, what, ok, `${ratio.toFixed(2)} (min ${min})`);
     }
-    for (const [a, b, what, only] of DISTINCT) {
+    for (const [a, b, what, only, min = 1.06] of DISTINCT) {
       if (only && !only.includes(theme)) continue;
-      const ratio = contrast(resolve(theme, a), resolve(theme, b));
-      const ok = ratio >= 1.06;
-      results[theme].push({ kind: 'distinct', what, fg: a, bg: b, min: 1.06, ratio, ok });
-      checks.expect(`distinct · ${theme}`, what, ok, `${ratio.toFixed(3)} (min 1.06)`);
+      const byColour = typeof min === 'object';
+      const value = byColour ? deltaE(resolve(theme, a), resolve(theme, b)) : contrast(resolve(theme, a), resolve(theme, b));
+      const floor = byColour ? min.deltaE : min;
+      const ok = value >= floor;
+      const label = byColour ? `ΔE ${floor}` : floor;
+      results[theme].push({ kind: 'distinct', what, fg: a, bg: b, min: label, ratio: value, ok });
+      checks.expect(`distinct · ${theme}`, what, ok, `${value.toFixed(byColour ? 1 : 3)} (min ${label})`);
     }
     const page = resolve(theme, 'surface.page');
     const steps = RAMP.map((r) => contrast(resolve(theme, r), page));

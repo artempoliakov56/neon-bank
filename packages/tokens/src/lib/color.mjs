@@ -5,7 +5,12 @@
  * lowering chroma only, so lightness and hue stay as authored. Contrast is WCAG 2 (the ratio browsers and audits use).
  * The maths comes from culori; this file only fixes how we use it.
  */
-import { clampChroma, converter, formatHex, wcagContrast } from 'culori';
+import { clampChroma, converter, differenceCiede2000, formatHex, wcagContrast } from 'culori';
+
+const ciede2000 = differenceCiede2000();
+
+/** Perceived colour difference (CIEDE2000): sees hue, which a contrast ratio does not (lime vs white ≈ same luminance). */
+export const deltaE = (a, b) => ciede2000(inGamut({ ...a, alpha: 1 }), inGamut({ ...b, alpha: 1 }));
 
 const toRgb = converter('rgb');
 
