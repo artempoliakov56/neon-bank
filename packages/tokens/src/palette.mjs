@@ -5,7 +5,7 @@
  *   lavender  — the action colour: primary buttons, checked controls, selected items;
  *   lime      — the brand accent and «done / valid»: field icons, caret, links, progress, step marks, a valid field;
  *   white     — focus (an active field, keyboard focus); near-black in the light theme;
- *   grey      — default; red — error; blue — information; green — success status; mint — decoration.
+ *   grey      — default and tags; red — error; blue — information; green — success status.
  * The client app opens dark, the back-office light; both themes exist everywhere. The dark theme follows the mockups
  * value for value; the light theme is derived (the mockups have none).
  *
@@ -50,7 +50,6 @@ export const PRIMITIVES = {
   dusk: { 800: oklch(0.332, 0.014, 285.6) }, // #35353D: the disabled button of the mockups
   blue: ramp(255, 0.16, 0.6, { 700: oklch(0.516, 0.163, 254.7) }), // blue.700 ≈ #0A66C2
   green: ramp(153, 0.17, 0.72, { 500: oklch(0.679, 0.173, 152.8) }), // green.500 = #0DB561
-  mint: ramp(156, 0.12, 0.9),
   amber: ramp(75, 0.17, 0.82),
   red: ramp(30, 0.2, 0.6),
   alpha: {
@@ -120,12 +119,12 @@ export const ROLES = [
   ['destructive.fill', 'red.700', 'red.400', 'Destructive button fill'],
   ['destructive.on-fill', 'neutral.0', 'neutral.950', 'Text on the destructive fill'],
 
-  // Information (blue) and decoration (mint): never an action.
+  // Information (blue). Tags are neutral: a second green next to the success status would only blur it (owner, 2026-11-22).
   ['info.text', 'blue.700', 'blue.300', 'Info text and icons (#0A66C2 in light)'],
   ['info.fill', 'blue.100', 'blue.900', 'Info badge and alert fill'],
   ['info.on-fill', 'blue.800', 'blue.200', 'Text on the info fill'],
-  ['decor.fill', 'mint.200', 'mint.900', 'Chips, tags, icon tiles'],
-  ['decor.on-fill', 'mint.900', 'mint.100', 'Text on the decor fill'],
+  ['tag.fill', 'neutral.100', 'neutral.850', 'Tags and chips: neutral, they carry no meaning by colour'],
+  ['tag.on-fill', 'neutral.950', 'neutral.0', 'Text on a tag'],
 
   // Status
   ['success.text', 'green.700', 'green.300', 'Success status text and icons'],
@@ -216,7 +215,7 @@ export const PAIRS = [
     ...on(`${s}.text`, 4.5, `${s} text`, SURF),
     [`${s}.on-fill`, `${s}.fill`, 4.5, `${s} badge`],
   ]),
-  ['decor.on-fill', 'decor.fill', 4.5, 'chip / tag'],
+  ['tag.on-fill', 'tag.fill', 4.5, 'tag / chip'],
   ...on('money.positive', 4.5, 'credited amount', ['surface.card', 'surface.inset', 'surface.panel']),
   ...on('money.negative', 4.5, 'debited amount', ['surface.card', 'surface.inset', 'surface.panel']),
 ];
@@ -255,7 +254,7 @@ export const DISTINCT = [
   ['surface.overlay@surface.card', 'surface.card', 'dimmed page vs page'],
   ['surface.popover', 'surface.overlay@surface.page', 'dialog vs dimmed page'],
   ...STATUS.map((s) => [`${s}.fill`, 'surface.card', `${s} fill vs card`]),
-  ['decor.fill', 'surface.card', 'decor fill vs card'],
+  ['tag.fill', 'surface.card', 'tag vs card'],
   ['action.primary', 'surface.card', 'primary fill vs card'],
   ['brand.fill', 'surface.card', 'lime fill vs card'],
 ];

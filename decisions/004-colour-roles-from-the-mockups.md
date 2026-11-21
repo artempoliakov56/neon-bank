@@ -15,16 +15,17 @@ Decision 002 made lime the action colour. The owner pointed at the design-system
 
 ## Decision
 
-1. **Follow the mockups** (owner, 2026-11-22). Lavender is the action, white is the active field and keyboard focus, lime is «done» and the brand accent, red is error, blue (#0A66C2) is information, green (#0DB561) is the success status, mint is decoration.
+1. **Follow the mockups** (owner, 2026-11-22). Lavender is the action, white is the active field and keyboard focus, lime is «done» and the brand accent, red is error, blue (#0A66C2) is information, green (#0DB561) is the success status, tags are neutral grey. (A mint decoration colour was dropped the same day: next to the success green it read as the same colour with another meaning.)
 2. **The dark theme matches the mockups value for value:** the brand colours are pinned as exact primitives (`lime.100` = #F2FF53, `lavender.200` = #D6D3FF, `dusk.800` = #35353D, `green.500` = #0DB561, `blue.700` ≈ #0A66C2) and the neutrals are pure grey on the mockups' steps.
 3. **In dark, fields and secondary buttons have no edge at rest,** as in the mockups. Their fill must stand apart from the ground by itself (≥ 1.2:1 on the page, ≥ 1.08:1 on a card), and the active, valid and error states always add an edge.
 4. **The light theme is derived** (the mockups have none): focus near-black; lime as text or line darkens to olive for 4.5:1; a valid field edge is **green**, because an olive edge read like the near-black focus edge; fields and secondary buttons keep a 3:1 edge on white.
 5. **Field edges are compared by colour, not luminance.** Lime and white weigh the same, so «valid vs active», «error vs active», «error vs valid» and, in light, «valid vs rest» must differ by ΔE2000 ≥ 20.
 6. **Hover is added for the back-office only** (a wash over the fill); the client app works on touch and has none, as in the mockups.
+7. **Why a calm action colour and a loud accent** (owner's intent, for the case study): the primary button is the largest coloured area on a screen, often full width. In neon lime at that size it glares and tires the eye; lavender is light and low in chroma, so it still stands out on #111111 by lightness (≈ 12:1 against the page) without shouting. Lime stays small (icons, caret, a valid edge, a check), where its saturation draws the eye to exactly the thing that changed. The rule: saturation is spent where the area is small.
 
 ## Mine
 
-The light theme as a whole; green for a valid edge in light; mint for decoration; blue for information (the mockups list it under «additional» without a use); the ΔE2000 rule and its threshold; hover for the back-office.
+The light theme as a whole; green for a valid edge in light; neutral tags; blue for information (the mockups list it under «additional» without a use); the ΔE2000 rule and its threshold; hover for the back-office.
 
 ## Not taken and why
 

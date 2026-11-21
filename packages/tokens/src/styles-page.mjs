@@ -196,7 +196,7 @@ function themePanel(theme, contrast) {
       <span class="check">✓</span><span class="box"></span>
       <a class="link" href="#tokens">Privacy Policy</a>
       ${['info', 'success', 'warning', 'error'].map(badge).join('')}
-      <span class="badge" style="background:${v('decor.fill')};color:${v('decor.on-fill')}">Tag</span>
+      <span class="badge" style="background:${v('tag.fill')};color:${v('tag.on-fill')}">Tag</span>
     </div>
     <div class="row mono"><span style="color:${v('money.positive')}">+€1,250.00</span><span style="color:${v('money.negative')}">−€86.40</span></div>
   </div>
@@ -273,8 +273,8 @@ ${PAGE_CSS.replace('DARK_DECLS', darkDecls)}
     <p class="lede">Every colour, size and type style the client app and the back-office use, in both themes, generated from the value scripts in <code>packages/tokens</code>. Components here read the same CSS variables the products read.</p>
     <div class="summary">
       <span class="badge" style="background:${v(checks.failed.length ? 'error.fill' : 'success.fill')};color:${v(checks.failed.length ? 'error.on-fill' : 'success.on-fill')}">${passed} of ${checks.rows.length} checks pass</span>
-      <span class="badge" style="background:${v('decor.fill')};color:${v('decor.on-fill')}">${ROLES.length} roles × ${THEMES.length} themes</span>
-      <span class="badge" style="background:${v('decor.fill')};color:${v('decor.on-fill')}">3 densities</span>
+      <span class="badge" style="background:${v('tag.fill')};color:${v('tag.on-fill')}">${ROLES.length} roles × ${THEMES.length} themes</span>
+      <span class="badge" style="background:${v('tag.fill')};color:${v('tag.on-fill')}">3 densities</span>
     </div>
   </header>
 
