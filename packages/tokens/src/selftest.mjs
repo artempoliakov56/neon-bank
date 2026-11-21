@@ -8,6 +8,7 @@ import { createChecks } from './lib/checks.mjs';
 import { ROLES, checkPalette } from './palette.mjs';
 import { DENSITY, checkShape } from './shape.mjs';
 import { STEPS, checkType } from './type.mjs';
+import { checkCss } from './css-check.mjs';
 
 const cases = [
   ['secondary text too light in light theme', () => swap(ROLES, 'text.secondary', 1, 'neutral.400'), checkPalette, 'contrast · light'],
@@ -15,7 +16,16 @@ const cases = [
   ['card the same fill as the panel', () => swap(ROLES, 'surface.card', 1, 'neutral.75'), checkPalette, 'distinct · light'],
   ['density s copied from m', () => swap(DENSITY, 'control-h', 2, 40), checkShape, 'shape'],
   ['text size below 12 px', () => swap(STEPS, 'xs', 1, 11), checkType, 'type'],
+  // The bug of 2026-11-22: a component token declared once on :root, reading a theme variable.
+  ['component token declared on :root only', () => () => {}, (c) => checkCss(BROKEN_CSS, c), 'css'],
+  // The bug of the same day: a component token named like the shape token it reads.
+  ['a variable that reads itself', () => () => {}, (c) => checkCss(':root { --nb-field-px: var(--nb-field-px); }', c), 'css'],
 ];
+
+const BROKEN_CSS = `
+:root, [data-theme="light"] { --nb-color-text-primary: black; }
+[data-theme="dark"] { --nb-color-text-primary: white; }
+:root { --nb-button-fg: var(--nb-color-text-primary); }`;
 
 // Replace one cell of a row (found by its first cell) and return the undo.
 function swap(rows, key, index, value) {

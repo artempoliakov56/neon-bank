@@ -21,7 +21,7 @@ export const COMPONENT_COLOR = [
   ['field.placeholder', 'text.placeholder', 'Field placeholder'],
   ['checkbox.checked', 'action.primary', 'Checked box fill'],
   ['checkbox.mark', 'action.on-primary', 'Check mark on the fill'],
-  ['focus.ring', 'action.strong', 'Keyboard focus ring'],
+  ['focus.ring', 'focus.ring', 'Keyboard focus ring'],
   ['step.done', 'action.strong', 'Completed step mark'],
   ['badge.info.bg', 'info.fill', 'Info badge fill'],
   ['badge.info.fg', 'info.on-fill', 'Info badge text'],
@@ -35,10 +35,10 @@ export const COMPONENT_COLOR = [
 
 export const COMPONENT_SHAPE = [
   ['button.height', 'control-h', 'Button height'],
-  ['button.px', 'control-px', 'Button side padding'],
+  ['button.padding-x', 'control-px', 'Button side padding'],
   ['button.radius', 'radius-full', 'Button radius: the brand pill'],
   ['field.height', 'control-h', 'Field height'],
-  ['field.px', 'field-px', 'Field side padding'],
+  ['field.padding-x', 'field-px', 'Field side padding'],
   ['field.radius', 'radius-control', 'Field radius'],
   ['card.padding', 'block-p', 'Card padding'],
   ['card.radius', 'radius-block', 'Card radius'],

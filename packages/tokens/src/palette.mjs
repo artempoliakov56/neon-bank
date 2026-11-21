@@ -82,9 +82,12 @@ export const ROLES = [
   // Action (lime)
   ['action.primary', 'lime.200', 'lime.200', 'Primary button fill, checked control, progress'],
   ['action.on-primary', 'neutral.975', 'neutral.975', 'Text and icons on a lime fill'],
-  ['action.strong', 'lime.800', 'lime.200', 'Lime as a line or text: links, focus ring, active field border, step check marks'],
+  ['action.strong', 'lime.800', 'lime.200', 'Lime as a line or text: links, active field border, step check marks'],
   ['action.selected', 'lime-soft.200', 'lime.950', 'Selected item background'],
   ['action.disabled', 'neutral.75', 'neutral.850', 'Disabled button or control fill'],
+
+  // Keyboard focus: its own role, the strongest line on the page. Olive read as a grey border in light (2026-11-22).
+  ['focus.ring', 'neutral.975', 'lime.200', 'Keyboard focus ring: near-black in light, lime in dark'],
 
   // States: washes laid over whatever fill is there.
   ['state.hover', 'alpha.black-4', 'alpha.white-6', 'Hover over a neutral surface'],
@@ -171,7 +174,7 @@ export const PAIRS = [
   ['text.secondary', 'text.disabled', 1.6, 'disabled must not read as secondary text'],
 
   ...on('action.strong', 4.5, 'link / lime text', [...SURF, 'surface.field', 'action.selected']),
-  ...on('action.strong', 3, 'focus ring', ['surface.page', 'surface.card', 'surface.popover']),
+  ...on('focus.ring', 4.5, 'focus ring (aimed above the 3:1 minimum: it must be obvious)', [...SURF, 'surface.field', 'action.selected']),
   ...on('border.input', 3, 'field and secondary-button edge', [...SURF, 'surface.field']),
 
   ['action.on-primary', 'action.primary', 4.5, 'primary button'],

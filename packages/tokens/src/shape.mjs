@@ -39,6 +39,9 @@ export const SPACE = [0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80];
 // Icon sizes (Lucide)
 export const ICON = [12, 16, 20, 24];
 
+// Keyboard focus: a 3 px ring 2 px off the control, so it reads on any fill and never merges with a border.
+export const FOCUS = { width: 3, offset: 2 };
+
 const row = (k) => DENSITY.find(([t]) => t === k);
 const at = (k, d) => row(k)[2 + DENSITIES.indexOf(d)];
 
@@ -60,6 +63,7 @@ export function checkShape(checks) {
   SPACE.forEach((v, i) => checks.expect(g, `space ${v} whole step of 4, in order`, v % 4 === 0 && (i === 0 || v > SPACE[i - 1]), `${v}`));
   RADIUS.forEach(([k, v]) => checks.expect(g, `radius-${k} on the 4 px grid`, v % 4 === 0 || v === 9999, `${v}`));
   ICON.forEach((v) => checks.expect(g, `icon ${v} on the 4 px grid`, v % 4 === 0, `${v}`));
+  checks.expect(g, 'focus ring ≥ 2 px thick with a gap (WCAG 2.4.13 focus appearance)', FOCUS.width >= 2 && FOCUS.offset >= 1, `${FOCUS.width} px, offset ${FOCUS.offset} px`);
 }
 
 export const densityValue = at;
