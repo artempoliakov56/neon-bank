@@ -46,7 +46,7 @@ const neutral = Object.fromEntries(Object.entries(NEUTRAL_L).map(([s, l]) => [s,
 export const PRIMITIVES = {
   neutral,
   lime: ramp(114, 0.2, 0.95, { 100: oklch(0.961, 0.187, 113.6) }), // lime.100 = #F2FF53
-  lavender: ramp(288, 0.075, 0.85, { 200: oklch(0.883, 0.06, 288.2) }), // lavender.200 = #D6D3FF
+  lavender: ramp(288, 0.11, 0.8, { 200: oklch(0.883, 0.06, 288.2) }), // lavender.200 = #D6D3FF; the other steps a touch richer
   dusk: { 800: oklch(0.332, 0.014, 285.6) }, // #35353D: the disabled button of the mockups
   blue: ramp(255, 0.16, 0.6, { 700: oklch(0.516, 0.163, 254.7) }), // blue.700 ≈ #0A66C2
   green: ramp(153, 0.17, 0.72, { 500: oklch(0.679, 0.173, 152.8) }), // green.500 = #0DB561
@@ -88,12 +88,12 @@ export const ROLES = [
   ['text.disabled', 'neutral.450', 'neutral.650', 'Disabled controls (WCAG-exempt, kept visible)'],
 
   // Action (lavender)
-  ['action.primary', 'lavender.200', 'lavender.200', 'Primary button fill, checked control (#D6D3FF)'],
+  ['action.primary', 'lavender.400', 'lavender.200', 'Primary button fill, checked control (dark: #D6D3FF; light: a richer step, the pale one faded on white)'],
   ['action.on-primary', 'neutral.950', 'neutral.950', 'Text and icons on the lavender fill'],
   ['action.selected', 'lavender.100', 'lavender.950', 'Selected item background'],
   ['action.disabled', 'neutral.75', 'dusk.800', 'Disabled button fill (dark: #35353D)'],
-  ['action.secondary', 'neutral.0', 'neutral.875', 'Secondary button fill (dark: like a field, no edge)'],
-  ['action.secondary-border', 'neutral.550', 'neutral.875', 'Secondary button edge (light 3:1; dark the same as the fill)'],
+  ['action.secondary', 'neutral.0', 'neutral.875', 'Secondary button fill (dark: like a field)'],
+  ['action.secondary-border', 'neutral.550', 'neutral.0', 'Secondary button edge (dark: white, so the button does not sink into the page)'],
   ['action.inverse', 'neutral.950', 'neutral.0', 'Pressed secondary button: the inverse fill (dark: white)'],
   ['action.on-inverse', 'neutral.0', 'neutral.950', 'Text on the inverse fill'],
 
@@ -197,7 +197,7 @@ export const PAIRS = [
   ...on('valid.edge', 3, 'valid field edge', ['surface.field', 'surface.page', 'surface.card']),
   ...on('focus.ring', 4.5, 'focus ring and active field edge', [...SURF, 'surface.field', 'action.selected']),
   ...on('border.input', 3, 'field edge at rest', [...SURF, 'surface.field'], ['light']),
-  ...on('action.secondary-border', 3, 'secondary button edge', SURF, ['light']),
+  ...on('action.secondary-border', 3, 'secondary button edge', SURF),
   ...on('error.text', 3, 'invalid field edge', ['surface.field', 'surface.page', 'surface.card']),
 
   ['action.on-primary', 'action.primary', 4.5, 'primary button'],
@@ -227,11 +227,10 @@ export const DISTINCT = [
   ['surface.card', 'surface.panel', 'card vs panel'],
   ['surface.inset', 'surface.card', 'inset vs card'],
   ['surface.popover', 'surface.card', 'pop-up vs card', ['dark']], // light: white on white, the shadow carries it
-  // In dark a field and a secondary button have no edge (the mockups): their fill must stand out by itself.
+  // In dark a field has no edge at rest (the mockups): its fill must stand out by itself.
   ['surface.field', 'surface.page', 'field vs page (no edge in dark)', ['dark'], 1.2],
   ['surface.field', 'surface.panel', 'field vs panel (no edge in dark)', ['dark'], 1.15],
   ['surface.field', 'surface.card', 'field vs card (no edge in dark)', ['dark'], 1.08],
-  ['action.secondary', 'surface.page', 'secondary button vs page (no edge in dark)', ['dark'], 1.2],
   ['surface.skeleton', 'surface.card', 'skeleton vs card'],
   ['surface.skeleton', 'surface.inset', 'skeleton vs inset'],
   ['state.hover@surface.card', 'surface.card', 'hover vs card'],
@@ -255,7 +254,7 @@ export const DISTINCT = [
   ['surface.popover', 'surface.overlay@surface.page', 'dialog vs dimmed page'],
   ...STATUS.map((s) => [`${s}.fill`, 'surface.card', `${s} fill vs card`]),
   ['tag.fill', 'surface.card', 'tag vs card'],
-  ['action.primary', 'surface.card', 'primary fill vs card'],
+  ['action.primary', 'surface.card', 'primary fill vs card', undefined, 1.6], // the largest coloured area must not fade into the page
   ['brand.fill', 'surface.card', 'lime fill vs card'],
 ];
 
