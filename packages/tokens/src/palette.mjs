@@ -77,9 +77,9 @@ export const ROLES = [
   ['surface.skeleton', 'neutral.100', 'neutral.800', 'Loading placeholder'],
   ['surface.overlay', 'alpha.black-48', 'alpha.black-64', 'Dims the page under a dialog or sheet'],
 
-  // Borders. In dark a field has no visible edge, as in the mockups: its fill carries it.
+  // Borders. In dark a field at rest has a quiet 1 px edge, #4D4D4D, as in the mockups (owner, 2026-11-22).
   ['border.subtle', 'neutral.100', 'neutral.850', 'Dividers and card hairlines; decorative, not checked'],
-  ['border.input', 'neutral.550', 'neutral.875', 'Field edge at rest (light 3:1; dark the same as the fill)'],
+  ['border.input', 'neutral.550', 'neutral.700', 'Field edge at rest (light 3:1; dark #4D4D4D, quiet by design)'],
   ['border.control', 'neutral.550', 'neutral.600', 'Edge of an unchecked checkbox, radio or switch (3:1 in both themes)'],
 
   // Text ramp: primary → secondary → placeholder → disabled, each step visible.
@@ -229,7 +229,7 @@ export const DISTINCT = [
   ['surface.card', 'surface.panel', 'card vs panel'],
   ['surface.inset', 'surface.card', 'inset vs card'],
   ['surface.popover', 'surface.card', 'pop-up vs card', ['dark']], // light: white on white, the shadow carries it
-  // In dark a field has no edge at rest (the mockups): its fill must stand out by itself.
+  // In dark the resting edge is quiet (#4D4D4D, about 1.7:1): the fill must still stand out by itself.
   ['surface.field', 'surface.page', 'field vs page (no edge in dark)', ['dark'], 1.2],
   ['surface.field', 'surface.panel', 'field vs panel (no edge in dark)', ['dark'], 1.15],
   ['surface.field', 'surface.card', 'field vs card (no edge in dark)', ['dark'], 1.08],

@@ -1,8 +1,13 @@
 /*
  * Input — shadcn/ui (Base UI Input) restyled with @neon/tokens.
  * Our changes to the library file:
- *   - a box around the input (data-slot="input") carries the edge, so a leading icon sits inside the field;
- *     edge by state (rest → valid → active → error) lives in index.css, where the order of the rules is the meaning;
+ *   - a box around the input (data-slot="input") carries the edge, so a leading icon and the clear button sit inside
+ *     the field; edge by state (rest → valid → active → error) lives in index.css, where the order of the rules is
+ *     the meaning;
+ *   - two ways to name a field, as in the mockups (screens 2.10.1–2.10.3, 1.3.3): with a leading `icon` the field
+ *     shows only its placeholder; without one, `label` floats — it sits where the placeholder would be while the
+ *     field is empty and idle, and moves up as a small caption once the field is active or has a value;
+ *   - `onClear` shows a clear button while the field is active and has a value;
  *   - sizes from the density; 16 px text in the touch density (iOS zooms into smaller inputs) — decision 003;
  *   - `valid`: the value is accepted (lime edge in dark, green in light) — decision 004; error is `aria-invalid`;
  *   - lime icon and caret, as in the mockups; disabled is one grey, never opacity.
@@ -10,21 +15,31 @@
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
+import { XIcon } from "lucide-react"
 
 type InputProps = React.ComponentProps<"input"> & {
-  /** Leading icon (Lucide), drawn in the brand accent. */
+  /** Leading icon (Lucide), drawn in the brand accent. A field with an icon names itself by its placeholder. */
   icon?: React.ReactNode
+  /** Floating label, for a field without an icon. Replaces the placeholder. */
+  label?: string
   /** The value is accepted. Ignored while the field shows an error. */
   valid?: boolean
+  /** Shows a clear button while the field is active and has a value. */
+  onClear?: () => void
 }
 
-function Input({ className, type, icon, valid, ...props }: InputProps) {
+function Input({ className, type, icon, label, valid, onClear, placeholder, id, ...props }: InputProps) {
+  const generatedId = React.useId()
+  const inputId = id ?? generatedId
+  const floating = Boolean(label) && !icon
+
   return (
     <div
       data-slot="input"
       data-valid={valid || undefined}
+      data-float={floating || undefined}
       className={cn(
-        "flex h-(--nb-field-height) w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x)",
+        "relative flex h-(--nb-field-height) w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x)",
         "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) bg-(--nb-field-bg) transition-colors",
         className
       )}
@@ -35,7 +50,10 @@ function Input({ className, type, icon, valid, ...props }: InputProps) {
         </span>
       )}
       <InputPrimitive
+        id={inputId}
         type={type}
+        // A floating field keeps an empty placeholder: `:placeholder-shown` tells CSS the field is empty.
+        placeholder={floating ? " " : placeholder}
         className={cn(
           "h-full w-full min-w-0 bg-transparent outline-none",
           "text-(length:--nb-field-text) text-(color:--nb-field-fg) caret-(--nb-field-caret)",
@@ -45,6 +63,27 @@ function Input({ className, type, icon, valid, ...props }: InputProps) {
         )}
         {...props}
       />
+      {floating && (
+        <label data-slot="input-label" htmlFor={inputId}>
+          {label}
+        </label>
+      )}
+      {onClear && (
+        <button
+          type="button"
+          data-slot="input-clear"
+          aria-label="Clear"
+          tabIndex={-1}
+          // Keep focus in the field: the button only appears while the field is active.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={onClear}
+          // No display class here: index.css shows it only while the field is active and has a value
+          // (a `flex` utility would win over that rule, utilities come after components).
+          className="size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:wash-hover [&_svg]:size-4"
+        >
+          <XIcon />
+        </button>
+      )}
     </div>
   )
 }

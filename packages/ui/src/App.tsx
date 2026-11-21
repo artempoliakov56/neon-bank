@@ -37,6 +37,29 @@ function EmailField({ id }: { id: string }) {
   )
 }
 
+// Personal information, as on screens 2.10.1–2.10.3: floating labels, a hint under an optional field, an error.
+function NameFields({ p }: { p: string }) {
+  const [first, setFirst] = useState("")
+  const [middle, setMiddle] = useState("")
+  const [last, setLast] = useState("111")
+  const lastWrong = /[^\p{L}\s'-]/u.test(last)
+  return (
+    <>
+      <Field>
+        <Input id={`${p}-first`} label="Name" autoComplete="given-name" value={first} onChange={(e) => setFirst(e.target.value)} onClear={() => setFirst("")} />
+      </Field>
+      <Field>
+        <Input id={`${p}-middle`} label="Middle name" value={middle} onChange={(e) => setMiddle(e.target.value)} onClear={() => setMiddle("")} />
+        <FieldDescription>Required if applicable</FieldDescription>
+      </Field>
+      <Field data-invalid={lastWrong || undefined}>
+        <Input id={`${p}-last`} label="Last name" autoComplete="family-name" value={last} aria-invalid={lastWrong || undefined} valid={!lastWrong && last !== ""} onChange={(e) => setLast(e.target.value)} onClear={() => setLast("")} />
+        {lastWrong && <FieldError>Use letters only, as on your ID</FieldError>}
+      </Field>
+    </>
+  )
+}
+
 function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m" | "l" }) {
   const [agreed, setAgreed] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -59,6 +82,7 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
       </div>
 
       <FieldGroup>
+        {density !== "s" && <NameFields p={p} />}
         <EmailField id={`${p}-email`} />
         <Field>
           <FieldLabel htmlFor={`${p}-pass`}>Password</FieldLabel>
