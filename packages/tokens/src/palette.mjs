@@ -80,6 +80,7 @@ export const ROLES = [
   // Borders. In dark a field has no visible edge, as in the mockups: its fill carries it.
   ['border.subtle', 'neutral.100', 'neutral.850', 'Dividers and card hairlines; decorative, not checked'],
   ['border.input', 'neutral.550', 'neutral.875', 'Field edge at rest (light 3:1; dark the same as the fill)'],
+  ['border.control', 'neutral.550', 'neutral.600', 'Edge of an unchecked checkbox, radio or switch (3:1 in both themes)'],
 
   // Text ramp: primary → secondary → placeholder → disabled, each step visible.
   ['text.primary', 'neutral.950', 'neutral.0', 'Values, titles, body'],
@@ -197,6 +198,7 @@ export const PAIRS = [
   ...on('valid.edge', 3, 'valid field edge', ['surface.field', 'surface.page', 'surface.card']),
   ...on('focus.ring', 4.5, 'focus ring and active field edge', [...SURF, 'surface.field', 'action.selected']),
   ...on('border.input', 3, 'field edge at rest', [...SURF, 'surface.field'], ['light']),
+  ...on('border.control', 3, 'checkbox / radio edge', [...SURF, 'surface.field']),
   ...on('action.secondary-border', 3, 'secondary button edge', SURF),
   ...on('error.text', 3, 'invalid field edge', ['surface.field', 'surface.page', 'surface.card']),
 

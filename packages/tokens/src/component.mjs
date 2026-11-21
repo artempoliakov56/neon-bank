@@ -25,6 +25,7 @@ export const COMPONENT_COLOR = [
   ['field.placeholder', 'text.placeholder', 'Field placeholder'],
   ['field.icon', 'brand.strong', 'Leading icon in a field (lime)'],
   ['field.caret', 'brand.strong', 'Text caret (lime)'],
+  ['checkbox.border', 'border.control', 'Unchecked box edge'],
   ['checkbox.checked', 'action.primary', 'Checked box fill'],
   ['checkbox.mark', 'action.on-primary', 'Check mark on the fill'],
   ['focus.ring', 'focus.ring', 'Keyboard focus ring'],

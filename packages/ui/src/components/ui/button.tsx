@@ -1,0 +1,89 @@
+/*
+ * Button — shadcn/ui (base-nova, Base UI) restyled with @neon/tokens component tokens.
+ * Our changes to the library file:
+ *   - variants: primary (lavender), secondary (edge; pressed turns into the inverse fill, as in the mockups),
+ *     destructive, ghost, link — decision 004;
+ *   - size from the block's density (`data-density`), not fixed heights — decision 003, point 6; the pill radius and
+ *     the 2 px edge come from tokens;
+ *   - hover and pressed are washes; disabled is one grey fill, never opacity; focus uses the shared ring;
+ *   - `loading`: disabled while a request runs, spinner as the last child, label unchanged (docs/rules.md, section 6).
+ */
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
+import { LoaderCircleIcon } from "lucide-react"
+
+const buttonVariants = cva(
+  [
+    "group/button inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap select-none",
+    "rounded-(--nb-button-radius) border-(length:--nb-button-border-width) border-transparent bg-clip-padding",
+    "text-sm font-medium outline-none transition-[background-color,border-color,color]",
+    "focus-visible:focus-ring",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    // Disabled: one grey, no opacity, no wash.
+    "disabled:pointer-events-none disabled:border-transparent disabled:bg-(--nb-button-disabled-bg) disabled:bg-none disabled:text-(color:--nb-button-disabled-fg)",
+  ],
+  {
+    variants: {
+      variant: {
+        primary:
+          "bg-(--nb-button-primary-bg) text-(color:--nb-button-primary-fg) hover:wash-fill-hover active:wash-fill-pressed",
+        secondary: [
+          "border-(color:--nb-button-secondary-border) bg-(--nb-button-secondary-bg) text-(color:--nb-button-secondary-fg) hover:wash-hover",
+          "active:border-(color:--nb-button-secondary-bg-pressed) active:bg-(--nb-button-secondary-bg-pressed) active:bg-none active:text-(color:--nb-button-secondary-fg-pressed)",
+        ],
+        destructive:
+          "bg-(--nb-button-destructive-bg) text-(color:--nb-button-destructive-fg) hover:wash-fill-hover active:wash-fill-pressed",
+        ghost: "bg-transparent text-fg-primary hover:wash-hover active:wash-pressed",
+        link: "h-auto! bg-transparent px-0! text-(color:--nb-link-fg) underline underline-offset-4 hover:no-underline",
+      },
+      size: {
+        default: "h-(--nb-button-height) px-(--nb-button-padding-x)",
+        icon: "size-(--nb-button-height) px-0",
+      },
+      block: {
+        true: "w-full",
+        false: "",
+      },
+    },
+    defaultVariants: {
+      variant: "primary",
+      size: "default",
+      block: false,
+    },
+  }
+)
+
+type ButtonProps = ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    /** A request is running: the button is disabled and shows a spinner after its label. */
+    loading?: boolean
+  }
+
+function Button({
+  className,
+  variant,
+  size,
+  block,
+  loading = false,
+  disabled,
+  children,
+  ...props
+}: ButtonProps) {
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      data-variant={variant ?? "primary"}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={cn(buttonVariants({ variant, size, block }), className)}
+      {...props}
+    >
+      {children}
+      {loading && <LoaderCircleIcon aria-hidden className="animate-spin" />}
+    </ButtonPrimitive>
+  )
+}
+
+export { Button, buttonVariants }
+export type { ButtonProps }

@@ -1,0 +1,80 @@
+/*
+ * @neon/ui styles. Tailwind v4 sees only the NEON BANK tokens: theme.css removes Tailwind's default palette, radii,
+ * shadows and text sizes (decision 003), so a component can only be styled with roles and component tokens.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css"; /* data-open / data-checked / … variants used by the Base UI components */
+@import "@fontsource-variable/inter";
+@import "@neon/tokens/tokens.css";
+@import "@neon/tokens/theme.css";
+
+/* Dark is a data-theme attribute (or the .dark class) on any ancestor, not only on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+/* Hover and pressed are washes laid over whatever fill is there (decision 003, point 4). */
+@utility wash-hover {
+  background-image: linear-gradient(var(--nb-color-state-hover), var(--nb-color-state-hover));
+}
+@utility wash-pressed {
+  background-image: linear-gradient(var(--nb-color-state-pressed), var(--nb-color-state-pressed));
+}
+@utility wash-fill-hover {
+  background-image: linear-gradient(var(--nb-color-state-fill-hover), var(--nb-color-state-fill-hover));
+}
+@utility wash-fill-pressed {
+  background-image: linear-gradient(var(--nb-color-state-fill-pressed), var(--nb-color-state-fill-pressed));
+}
+
+/* Keyboard focus: one ring for every control (decision 003, point 11). */
+@utility focus-ring {
+  outline: var(--nb-focus-width) solid var(--nb-focus-ring);
+  outline-offset: var(--nb-focus-offset);
+}
+
+@layer components {
+  /*
+   * Field edge by state, in the order the mockups give them precedence (decision 004): rest → valid → active → error.
+   * Kept here and not in utilities, because the order of the rules is the meaning: an active field shows white even
+   * when its value is valid, and an error wins over everything.
+   */
+  [data-slot="input"] {
+    border-color: var(--nb-field-border);
+  }
+  [data-slot="input"][data-valid] {
+    border-color: var(--nb-field-border-valid);
+  }
+  [data-slot="input"]:focus-within {
+    border-color: var(--nb-field-border-focus);
+  }
+  [data-slot="input"]:has([aria-invalid="true"]) {
+    border-color: var(--nb-field-border-error);
+  }
+  [data-slot="input"]:has(input:disabled) {
+    border-color: transparent;
+    background-color: var(--nb-button-disabled-bg);
+    color: var(--nb-button-disabled-fg);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--nb-color-border-subtle);
+  }
+  html {
+    font-family: var(--nb-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  body {
+    background-color: var(--nb-color-surface-page);
+    color: var(--nb-color-text-primary);
+  }
+  /*
+   * An element that switches the theme sets its own text colour: `color` set on body is inherited as the finished
+   * light value, not as the variable (2026-11-22: headings vanished in dark panels).
+   */
+  [data-theme],
+  .dark {
+    color: var(--nb-color-text-primary);
+  }
+}
