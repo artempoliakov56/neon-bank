@@ -52,8 +52,8 @@ Each value script writes its tokens and **exits with an error on the first broke
 
 **Shape (`shape.mjs`)**
 - Every size and radius on the 4 px grid; spacing steps whole and in order.
-- Density modes S and M (`data-density` on a block): **S strictly smaller than M** in every size (`<`, not `≤`, so a copied value fails).
-- Control height ≥ 24 px (WCAG 2.5.8 target size); for the mobile client app the touch target is 44 px.
+- Density modes S, M and L (`data-density` on a block): **S < M < L strictly** in every size (`<`, not `≤`, so a copied value fails).
+- Control height ≥ 24 px in S (WCAG 2.5.8 target size) and ≥ 44 px in L (touch target); field text 16 px in L (iOS zooms into smaller inputs).
 - A control radius is not a pill (≤ ⅓ of its height); a card is always rounder than the controls inside it; the gap between cards is never smaller than the padding inside them.
 
 **Type (`type.mjs`)**

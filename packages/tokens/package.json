@@ -1,0 +1,19 @@
+{
+  "name": "@neon/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NEON BANK design tokens: value scripts with built-in checks, generated DTCG JSON and CSS.",
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./theme.css": "./dist/theme.css",
+    "./json/*": "./dist/json/*"
+  },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "check": "node src/build.mjs && node src/selftest.mjs"
+  },
+  "dependencies": {
+    "culori": "^4.0.2"
+  }
+}

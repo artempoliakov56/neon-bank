@@ -17,7 +17,9 @@ Rules for whoever builds this project. The part about building screens becomes t
 - Colours in **OKLCH**. Two themes (dark is the brand default, light second), same role names in both.
 - **Values are generated.** The token sources are edited by hand; the CSS they produce is never edited. A wrong value is fixed in the source.
 - **Every new text × background pair or new fill goes into the contrast checks in the same change.** A failing check is never relaxed silently: fix the value, or record in a decision why the pair was removed.
-- Roles, not shades: pick the role that says what the thing is (`text.muted`, `surface.card`), and both themes follow.
+- Roles, not shades: pick the role that says what the thing is (`text.secondary`, `surface.card`), and both themes follow.
+- **In Tailwind only roles exist.** The default palette, radii, shadows and text sizes are removed. Utilities: `text.*` → `fg-*`, `border.*` → `line-*`, other roles as named (`text-fg-secondary`, `border-line-input`, `bg-surface-card`, `bg-action-primary`).
+- **Hover and pressed are washes** laid over whatever fill is there (`state.hover`, `state.fill-hover`), not new colours per component.
 
 ## 3. Components
 
@@ -56,7 +58,7 @@ The build fails on the first broken rule. A rule we only describe in words is fo
 - **States are switches, not copies.** A prototype screen has a State switch (Loading · Empty · Error · Typical) and a Data switch (Typical · Edge) instead of duplicated frames.
 - **Data is synthetic and pushes the edges:** very long names, empty fields shown as «—», large amounts (`1,234,567.89`), many rows. Never real e-mails, phones, card numbers or ID numbers; a masked card shows invented digits (`•••• 4821`).
 - **Responsive:** checked at 1440 · 768 · 375 (back-office) and 375 · 430 (client app), both themes. No horizontal page scroll at any width.
-- **Density is set by the block, not the screen.** Default M; a dense block (filter bar, table toolbar, a narrow side panel full of fields, controls inside table rows) switches itself to S with `data-density="s"`. Never mix sizes inside one block: a field and the button beside it share the size. A large single action is a large button, not a third density.
+- **Density is set by the block, not the screen.** Three densities, each designed whole ([decision 003](../decisions/003-tokens.md)): **M** is the back-office default; a dense block (filter bar, table toolbar, a narrow side panel full of fields, controls inside table rows) switches itself to **S** with `data-density="s"`; the client app is **L** (touch). Never mix sizes inside one block: a field and the button beside it share the size.
 - **Variants before the screen:** for anything disputable, 2–3 variants side by side with the same states (normal · problem · in progress · phone). The chosen one becomes the screen; the rest go to an archive page.
 - **Reading a live page for reference:** take labels, field names and value types only, from a whitelist of elements; values never reach the notes (numbers → `0`, text → `x`).
 - **English only** in the interface. **Title Case** for titles, tabs, buttons and menu items («Verify Identity»); **sentence case** for labels, hints and messages («Date of birth»). Type the case in the text itself, no CSS transforms.
