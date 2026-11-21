@@ -55,7 +55,7 @@ code, .mono { font-family: var(--nb-font-mono); font-size: 12px; line-height: 16
 
 /* Components read the component tokens only */
 .btn { height: var(--nb-button-height); padding: 0 var(--nb-button-padding-x); border-radius: var(--nb-button-radius);
-  font: 500 14px/20px var(--nb-font-sans); border: 1px solid transparent; display: inline-flex; align-items: center; gap: 8px; cursor: default; }
+  font: 500 14px/20px var(--nb-font-sans); border: var(--nb-button-border-width) solid transparent; display: inline-flex; align-items: center; gap: 8px; cursor: default; }
 .btn-primary { background-color: var(--nb-button-primary-bg); color: var(--nb-button-primary-fg); }
 .btn-secondary { background-color: var(--nb-button-secondary-bg); border-color: var(--nb-button-secondary-border); color: var(--nb-button-secondary-fg); }
 .btn-destructive { background-color: var(--nb-button-destructive-bg); color: var(--nb-button-destructive-fg); }
@@ -70,7 +70,7 @@ code, .mono { font-family: var(--nb-font-mono); font-size: 12px; line-height: 16
 
 .field-wrap { display: grid; gap: 4px; min-width: 0; }
 .field { height: var(--nb-field-height); padding: 0 var(--nb-field-padding-x); border-radius: var(--nb-field-radius);
-  border: 1px solid var(--nb-field-border); background: var(--nb-field-bg); color: var(--nb-field-fg);
+  border: var(--nb-field-border-width) solid var(--nb-field-border); background: var(--nb-field-bg); color: var(--nb-field-fg);
   font: 400 var(--nb-field-text)/1 var(--nb-font-sans); display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; }
 .field .ico { color: var(--nb-field-icon); font-size: 14px; }
 .field .caret { width: 1.5px; height: 1.2em; background: var(--nb-field-caret); display: inline-block; }

@@ -45,6 +45,8 @@ export const COMPONENT_SHAPE = [
   ['button.height', 'control-h', 'Button height'],
   ['button.padding-x', 'control-px', 'Button side padding'],
   ['button.radius', 'radius-full', 'Button radius: the brand pill'],
+  ['button.border-width', 'border-button', 'Button edge width'],
+  ['field.border-width', 'border-field', 'Field edge width'],
   ['field.height', 'control-h', 'Field height'],
   ['field.padding-x', 'field-px', 'Field side padding'],
   ['field.radius', 'radius-control', 'Field radius'],
