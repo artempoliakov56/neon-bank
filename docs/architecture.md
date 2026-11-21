@@ -1,0 +1,112 @@
+# NEON BANK: architecture and mechanisms
+
+How the project is built and what keeps it consistent. Rules live in [rules.md](rules.md); this file is the machinery behind them. Decisions behind the choices: [decisions/](../decisions/).
+
+---
+
+## 1. One source for every thing
+
+Everything is edited in one place and generated everywhere else. Generated files are never edited by hand: a wrong value is fixed in its source.
+
+| What | Source (edited by hand) | Generated from it |
+|---|---|---|
+| Values: colour, shape, type | `packages/tokens/src/*.mjs` (palette, shape, type) | DTCG `tokens.json`, CSS variables for both themes, Tailwind theme, the Styles page, the contrast report |
+| Components | `packages/ui/src/ui` (library, our edits commented) and `packages/ui/src/kit` (ours) | the package, Storybook |
+| Screens | `apps/client`, `apps/backoffice` | the live apps, the demo, screenshots |
+| Rules for people building screens | `packages/ui/README.md` | Storybook «Overview» page |
+| Decisions | `decisions/NNN-*.md` | — |
+
+## 2. Repository layout
+
+```
+neon-bank/
+├─ packages/
+│  ├─ tokens/        value scripts → tokens.json (DTCG) + CSS; checks inside
+│  └─ ui/            shadcn/ui on Base UI + our components; Storybook stories
+├─ apps/
+│  ├─ client/        KYC mobile web app (in a phone frame on desktop)
+│  ├─ backoffice/    operator console: queue, application card, decisions, audit log
+│  └─ demo/          both apps side by side, one shared state
+├─ tools/
+│  ├─ audit/         lint for raw values, grid, type scale, raw tags
+│  ├─ check/         headless browser: scenarios, screenshots, axe
+│  └─ kb/            knowledge-base health and link checks
+└─ decisions/        decision records
+```
+
+pnpm workspaces + Turborepo, Vite, React, TypeScript, Tailwind v4. Deployed on Vercel: `apps/demo` as the main link, Storybook and the contrast report as separate pages.
+
+## 3. Value scripts with built-in checks
+
+Each value script writes its tokens and **exits with an error on the first broken rule**. A rule only described in words is forgotten; a rule the script checks stays.
+
+**Colour (`palette.mjs`)**
+- Colours defined in OKLCH; hover and pressed states derived by moving lightness only, same hue and chroma.
+- **Pairs are data:** `[foreground, ground, minimum, what]`. A helper expands one line to every surface a colour can sit on (`on('text.muted', 4.5, 'secondary text', SURFACES)`), so a colour is checked on each layer, not only the one it was designed on.
+- **Translucent roles are checked laid over each surface** (`hover@card`, nested `hover@pressed@card`): the overlay is composited first, then measured.
+- Minimums: text 4.5:1; borders, focus rings, icons, the off switch 3:1; disabled controls 2.2:1 (WCAG exempts them, but they must stay visible) and ≥ 1.6:1 apart from secondary text, so «off» never reads as one more label.
+- **Fills that must be told apart** (page vs card, card vs block inside it, hover vs default, pressed vs hover, skeleton vs card) need ≥ 1.06:1.
+- **The text ramp runs in order** (value → secondary → placeholder → disabled, each ≥ 1.4:1 apart). Contrast is symmetric and would not notice two steps swapped, so order is checked separately.
+- Every role has a value in both themes, or the script fails.
+- Output: tokens, a contrast table (`ok` / `FAIL`, ratio, what) and a Styles page with the palette and its checks.
+
+**Shape (`shape.mjs`)**
+- Every size and radius on the 4 px grid; spacing steps whole and in order.
+- Density modes S and M (`data-density` on a block): **S strictly smaller than M** in every size (`<`, not `≤`, so a copied value fails).
+- Control height ≥ 24 px (WCAG 2.5.8 target size); for the mobile client app the touch target is 44 px.
+- A control radius is not a pill (≤ ⅓ of its height); a card is always rounder than the controls inside it; the gap between cards is never smaller than the padding inside them.
+
+**Type (`type.mjs`)**
+- Nothing below 12 px; line heights on the 4 px grid and not smaller than the size; sizes in order; every text role points to an existing step.
+
+## 4. Code checks (`tools/audit`)
+
+Run in the build and in CI. Each fails with file and line.
+
+- colour literals, px radii, raw shadows in components and screens;
+- `opacity-*` other than 0 and 100;
+- text sizes outside the scale; gap / padding / margin off the grid;
+- raw `<button>`, `<input>`, `<select>`, `<table>` where the kit has a component;
+- CSS reading a variable no token defines;
+- TypeScript errors in `src`, stories and apps.
+
+Not caught: a look-alike component made of `div`s, text case, layout quality. That is the self-review.
+
+## 5. Prototype states without copies
+
+- **Screens are folders:** markup, a list of scenarios, and a model (plain logic: what the screen shows for a given state).
+- **Global switches only, the same on every screen**, their number does not grow with screens:
+  - **page** — Default · Loading · Error · No access (what happened on opening);
+  - **response** — Success · Error · No response (how the server answers the next action);
+  - **data** — Typical · Edge.
+  A switch that changes nothing visible is not added.
+- The flow inside a screen is clicked, as in the product.
+- **Each scenario declares what must be on screen** (`expect`). The check opens every scenario in a headless browser, verifies the `expect`, runs axe and saves a screenshot of each to look through before publishing.
+- Iteration loop: build → screenshot of the frame you changed. The full scenario run (minutes) only before a release, so it does not slow every change.
+
+## 6. Storybook
+
+- One card per component; rows are exported stories in order.
+- **Every interactive component has an «Interaction» row:** default · hover · focus · disabled · error (buttons also pressed · loading), each in density M and S.
+- **Hover and focus shown without a mouse:** a `PseudoState` wrapper copies the page's `:hover` / `:focus-visible` / `:active` rules into twins that match under `[data-pseudo=…]`, the way Storybook's pseudo-states addon does. The component's own CSS is shown, nothing is faked. Only for cards, never in screens.
+- Dialogs open from their own button, not `defaultOpen`: an open overlay would dim the Interaction row.
+- A state cell must actually differ from Default: check by eye.
+
+## 7. Decision records
+
+**Decision record template:** date · status · question / context · what was studied · decision · **what is mine** (invented, not from a source) · **not taken and why** · cost · open.
+
+**Design-a-screen skill:** sources looked at with eyes (screenshots, not just text) → a table «from the brief / from the mockup / mine» → the user's 3–5 questions in the order they ask them (= the order of blocks on the page; a block that answers none is extra) → data inventory with edge values → 2–3 variants with the same states side by side → the chosen one becomes the screen → the eight-question self-review.
+
+## 8. CI (GitHub Actions)
+
+On every push: install → value scripts (tokens + contrast) → audit → types → build → Storybook build → scenarios + axe + screenshots → deploy preview. Badges in the README: build, contrast, accessibility. The contrast report and screenshots are published as artifacts of the run.
+
+## 9. Definition of done for a screen
+
+A screen is done when:
+- it is in the demo and clickable through its flow;
+- every scenario (page · response · data) opens and its `expect` passes;
+- it is built only from kit components;
+- it passes the eight-question self-review;
+- the build, audit, axe and contrast checks are green.
