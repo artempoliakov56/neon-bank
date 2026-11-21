@@ -8,7 +8,7 @@
  *     shows only its placeholder; without one, `label` floats — it sits where the placeholder would be while the
  *     field is empty and idle, and moves up as a small caption once the field is active or has a value;
  *   - `onClear` shows a clear button while the field is active and has a value;
- *   - sizes from the density; 16 px text in the touch density (iOS zooms into smaller inputs) — decision 003;
+ *   - sizes from the density; fields are taller than buttons in M and L (field-h, decision 006); 16 px text in the touch density (iOS zooms into smaller inputs) — decision 003;
  *   - `valid`: the value is accepted (lime edge in dark, green in light) — decision 004; error is `aria-invalid`;
  *   - lime icon and caret, as in the mockups; disabled is one grey, never opacity.
  */

@@ -11,7 +11,10 @@
 
 // [token, what it is for, s, m, l] in px
 export const DENSITY = [
-  ['control-h', 'Height of fields, selects and buttons', 32, 40, 48],
+  ['control-h', 'Height of buttons, and of fields that sit in one row with a button', 32, 40, 48],
+  // Taller than control-h in M and L: a floating label and the value need two lines inside (decision 006, chosen
+  // after comparing 48 and 56 on screens 2.10.x). In S fields take their label outside, so they match buttons.
+  ['field-h', 'Height of fields and selects', 32, 48, 56],
   ['control-px', 'Side padding of a text button', 12, 16, 24],
   ['field-px', 'Side padding inside a field', 8, 12, 16],
   ['block-p', 'Padding of a card or block, the same on every side', 12, 16, 20],
@@ -42,6 +45,10 @@ export const ICON = [12, 16, 20, 24];
 // Edge widths. Buttons carry a 2 px edge: at 1 px the outline of a pill read as too thin (owner, 2026-11-22).
 export const BORDER = { field: 1, button: 2 };
 
+// Floating label inside a field (densities M and L): a 12/16 caption above the value, the value in a 20 px line box,
+// a fixed gap between them; what is left of the field height is split evenly above and below.
+export const FIELD_FLOAT = { label: 16, gap: 4, value: 20 };
+
 // Keyboard focus: a 3 px ring 2 px off the control, so it reads on any fill and never merges with a border.
 export const FOCUS = { width: 3, offset: 2 };
 
@@ -63,6 +70,12 @@ export function checkShape(checks) {
     checks.expect(g, `section-gap ${d} ≥ block-p (the gap between cards is not smaller than the padding inside)`, at('section-gap', d) >= at('block-p', d), `${at('section-gap', d)} ≥ ${at('block-p', d)}`);
     checks.expect(g, `stack-gap ${d} < section-gap (inside a group closer than to the neighbour)`, at('stack-gap', d) < at('section-gap', d), `${at('stack-gap', d)} < ${at('section-gap', d)}`);
   }
+  // Floating label: what is left above and below, counted from the outer edge of the field (edge included).
+  const floatEdge = (d) => (at('field-h', d) - 2 * BORDER.field - FIELD_FLOAT.label - FIELD_FLOAT.gap - FIELD_FLOAT.value) / 2 + BORDER.field;
+  checks.expect(g, 'floating label: label-to-value gap ≥ 4 px', FIELD_FLOAT.gap >= 4, `${FIELD_FLOAT.gap}`);
+  checks.expect(g, 'floating label L: ≥ 8 px above the label and below the value', floatEdge('l') >= 8, `${floatEdge('l')}`);
+  checks.expect(g, 'floating label M: ≥ 4 px above the label and below the value', floatEdge('m') >= 4, `${floatEdge('m')}`);
+  for (const d of DENSITIES) checks.expect(g, `field-h ${d} ≥ control-h (a field is never lower than a button)`, at('field-h', d) >= at('control-h', d), `${at('field-h', d)} ≥ ${at('control-h', d)}`);
   SPACE.forEach((v, i) => checks.expect(g, `space ${v} whole step of 4, in order`, v % 4 === 0 && (i === 0 || v > SPACE[i - 1]), `${v}`));
   RADIUS.forEach(([k, v]) => checks.expect(g, `radius-${k} on the 4 px grid`, v % 4 === 0 || v === 9999, `${v}`));
   ICON.forEach((v) => checks.expect(g, `icon ${v} on the 4 px grid`, v % 4 === 0, `${v}`));

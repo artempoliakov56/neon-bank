@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { createChecks } from './lib/checks.mjs';
 import { css, hex, inGamut } from './lib/color.mjs';
 import { PRIMITIVES, ROLES, SHADOWS, THEMES, checkPalette, primitive } from './palette.mjs';
-import { DENSITY, DENSITIES, DENSITY_USE, RADIUS, SPACE, ICON, FOCUS, BORDER, checkShape } from './shape.mjs';
+import { DENSITY, DENSITIES, DENSITY_USE, RADIUS, SPACE, ICON, FOCUS, BORDER, FIELD_FLOAT, checkShape } from './shape.mjs';
 import { FONT, STEPS, WEIGHTS, ROLES as TYPE_ROLES, FIELD_TEXT, checkType } from './type.mjs';
 import { COMPONENT_COLOR, COMPONENT_SHAPE } from './component.mjs';
 import { renderStylesPage } from './styles-page.mjs';
@@ -154,6 +154,9 @@ for (const d of DENSITIES) {
 block(':root', [
   ...RADIUS.map(([k, v]) => `--nb-radius-${k}: ${v}px;`),
   ...Object.entries(BORDER).map(([k, v]) => `--nb-border-${k}: ${v}px;`),
+  `--nb-field-float-label: ${FIELD_FLOAT.label}px;`,
+  `--nb-field-float-gap: ${FIELD_FLOAT.gap}px;`,
+  `--nb-field-float-value: ${FIELD_FLOAT.value}px;`,
   `--nb-focus-width: ${FOCUS.width}px;`,
   `--nb-focus-offset: ${FOCUS.offset}px;`,
   `--nb-font-sans: ${FONT.sans};`,

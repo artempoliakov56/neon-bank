@@ -60,8 +60,16 @@
    * Floating label (screens 2.10.1–2.10.3 of the mockups): idle and empty, the label sits where the placeholder
    * would be; active or filled, it moves up as a 12/16 caption and the value sits under it. Raised by
    * :focus-within or a non-empty input (`:not(:placeholder-shown)`, the input keeps a " " placeholder).
-   * Needs a field at least 40 px high (densities M and L); a dense block (S) labels its fields outside.
+   * Raised geometry from tokens (shape.mjs, FIELD_FLOAT): label line, gap, value line; what is left of the field
+   * height is split evenly above and below (L 56: 8 · 16 · 4 · 20 · 8 from the outer edge). Densities M and L only;
+   * a dense block (S) labels its fields outside.
    */
+  [data-float] {
+    --nb-field-float-pad: calc(
+      (var(--nb-field-height) - 2 * var(--nb-field-border-width) - var(--nb-field-float-label) - var(--nb-field-float-gap) -
+          var(--nb-field-float-value)) / 2
+    );
+  }
   [data-slot="input-label"] {
     position: absolute;
     inset-inline: var(--nb-field-padding-x);
@@ -78,15 +86,17 @@
   }
   [data-float]:focus-within [data-slot="input-label"],
   [data-float]:has(input:not(:placeholder-shown)) [data-slot="input-label"] {
-    top: calc((var(--nb-field-height) - 36px) / 2);
+    top: var(--nb-field-float-pad);
     transform: none;
     color: var(--nb-color-text-secondary);
     font-size: 12px;
-    line-height: 16px;
+    line-height: var(--nb-field-float-label);
   }
   [data-float]:focus-within input,
   [data-float]:has(input:not(:placeholder-shown)) input {
-    padding-top: 16px;
+    padding-top: calc(var(--nb-field-float-pad) + var(--nb-field-float-label) + var(--nb-field-float-gap));
+    padding-bottom: var(--nb-field-float-pad);
+    line-height: var(--nb-field-float-value);
   }
   [data-float]:has(input:disabled) [data-slot="input-label"] {
     color: var(--nb-color-text-disabled);

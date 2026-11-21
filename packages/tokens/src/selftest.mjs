@@ -6,7 +6,7 @@
  */
 import { createChecks } from './lib/checks.mjs';
 import { ROLES, checkPalette } from './palette.mjs';
-import { DENSITY, checkShape } from './shape.mjs';
+import { DENSITY, FIELD_FLOAT, checkShape } from './shape.mjs';
 import { STEPS, checkType } from './type.mjs';
 import { checkCss } from './css-check.mjs';
 
@@ -15,6 +15,9 @@ const cases = [
   ['placeholder as light as disabled in dark theme', () => swap(ROLES, 'text.placeholder', 2, 'neutral.650'), checkPalette, 'order · dark'],
   ['card the same fill as the panel', () => swap(ROLES, 'surface.card', 1, 'neutral.75'), checkPalette, 'distinct · light'],
   ['density s copied from m', () => swap(DENSITY, 'control-h', 2, 40), checkShape, 'shape'],
+  // The complaint of 2026-11-22: label and value too tight in a 48 px field.
+  ['touch field too low for a floating label', () => swap(DENSITY, 'field-h', 4, 48), checkShape, 'shape'],
+  ['label glued to the value', () => { FIELD_FLOAT.gap = 2; return () => (FIELD_FLOAT.gap = 4); }, checkShape, 'shape'],
   ['text size below 12 px', () => swap(STEPS, 'xs', 1, 11), checkType, 'type'],
   // The bug of 2026-11-22: a component token declared once on :root, reading a theme variable.
   ['component token declared on :root only', () => () => {}, (c) => checkCss(BROKEN_CSS, c), 'css'],
