@@ -12,7 +12,6 @@ import { countryName, docTitle, formatDay, FUNDS, openRequest, optionLabel, PART
 import { Badge } from "@neon/ui/components/badge"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { ComparisonList, type Comparison } from "@neon/ui/components/comparison-list"
-import { DetailList } from "@neon/ui/components/detail-list"
 import { Thumbnail } from "@neon/ui/components/thumbnail"
 import { addressRows, personalRows, receivedAt } from "../checks.ts"
 import { DocumentPhoto, FacePair, ProofPhoto } from "../evidence.tsx"
@@ -109,34 +108,31 @@ export function AllDocuments() {
         <DocumentPhoto application={a} side={side} />
       </Picture>
     )),
-    <>
-      <ComparisonList
-        collapseSame
-        sources={["", ""]}
-        items={[plain("Document", `${docTitle(a.document.type)}, ${countryName(a.document.country)}`), plain("Number", a.document.number), plain("Expires", formatDay(a.document.expires))]}
-      />
-      <ComparisonList collapseSame sources={["Typed", "Document"]} items={personalRows(a)} />
-      <DetailList
-        className="grid grid-cols-2 gap-x-4 gap-y-1 wrap-anywhere"
-        items={[
-          ["Residence", countryName(a.background.residence)],
-          ["Citizenship", countryName(a.background.citizenship)],
-          ["Tax residence", countryName(a.background.taxCountry)],
-          ["Tax ID", a.background.taxId],
-          ["Source of funds", optionLabel(FUNDS, a.background.funds)],
-          ["Politically exposed", a.background.pep ? "Yes" : "No"],
-        ]}
-      />
-    </>
+    // One list, so every row has the same label column and a line under it (the owner: three lists were crooked).
+    <ComparisonList
+      collapseSame
+      sources={["Typed", "Document"]}
+      items={[
+        plain("Document", `${docTitle(a.document.type)}, ${countryName(a.document.country)}`),
+        plain("Number", a.document.number),
+        plain("Expires", formatDay(a.document.expires)),
+        ...personalRows(a),
+        plain("Residence", countryName(a.background.residence)),
+        plain("Citizenship", countryName(a.background.citizenship)),
+        plain("Tax residence", countryName(a.background.taxCountry)),
+        plain("Tax ID", a.background.taxId),
+        plain("Source of funds", optionLabel(FUNDS, a.background.funds)),
+        plain("Politically exposed", a.background.pep ? "Yes" : "No"),
+      ]}
+    />
   )
   const face = card(
     "face",
     <FacePair application={a} row />,
-    <DetailList
-      items={[
-        ["Consent to biometric processing", formatMoment(a.face.consentAt)],
-        ["Face check done", formatMoment(a.face.checkedAt)],
-      ]}
+    <ComparisonList
+      collapseSame
+      sources={["", ""]}
+      items={[plain("Consent to biometric processing", formatMoment(a.face.consentAt)), plain("Face check done", formatMoment(a.face.checkedAt))]}
     />
   )
   const address = card(

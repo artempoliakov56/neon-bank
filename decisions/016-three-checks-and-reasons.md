@@ -67,6 +67,7 @@ Again on the same day for two columns and the decision of four rows:
 
 - **D:** 1716 of 1718 checks: the 11 examples at 1920, 1680, 1440, 1280, 768 and 375; the place of every card, field and button before and after each state (choose, confirm, change, reject, a reason, a long comment) at four widths; every outcome; keyboard. That check failed 54 times on a layout broken on purpose. The 2 failures were a threshold of the three-card layout (every document on the first screen from 1280): in two columns the bill of cases 8 and 9 is below the first screen at 1280; the threshold is 1440 now.
 - **Looked at by eye:** contact sheets of all 11 cases at six widths.
+- **After the owner: one list a card.** Personal Information had three lists with their own label columns, and its answers had no lines: one list now, every row on one label column with a line. 1707 of 1707 checks, sheets of all 11 cases looked at.
 - **On the first screen:** every Confirm at 1680 and 1920; at 1440 in 9 of 11 cases; at 1280 the last one is 65 to 263 px below.
 - **The other layouts:** 1683 + 298 + 60 checks. **The client:** 290 behaviour checks, 297 screenshots identical to the build of `515630a`.
 - One run of the A–C check ended with exit code 127 and no output, as one client run did earlier; the repeat passed. The cause was not found.
