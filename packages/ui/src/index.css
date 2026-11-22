@@ -102,6 +102,26 @@
     color: var(--nb-color-text-disabled);
   }
 
+  /* Select trigger: the same edges as a field, in the same order (rest → valid → active or open → error). */
+  [data-slot="select-trigger"] {
+    border-color: var(--nb-field-border);
+  }
+  [data-slot="select-trigger"][data-valid] {
+    border-color: var(--nb-field-border-valid);
+  }
+  [data-slot="select-trigger"]:focus-visible,
+  [data-slot="select-trigger"][data-popup-open] {
+    border-color: var(--nb-field-border-focus);
+  }
+  [data-slot="select-trigger"][aria-invalid="true"] {
+    border-color: var(--nb-field-border-error);
+  }
+  [data-slot="select-trigger"][data-disabled] {
+    border-color: transparent;
+    background-color: var(--nb-button-disabled-bg);
+    color: var(--nb-button-disabled-fg);
+  }
+
   /* Code cells: the same edges as a field, in the same order (rest → filled → active → error). */
   [data-slot="code-cell"] {
     border-color: var(--nb-field-border);
@@ -140,9 +160,12 @@
   * {
     border-color: var(--nb-color-border-subtle);
   }
+  /*
+   * Digits of one width only where numbers line up (code cells, timers, amounts, tables: the `tabular-nums` class).
+   * Set on the whole page, Inter's tabular figures also widen the hyphen («6 - digit», «utility - bill»; decision 008).
+   */
   html {
     font-family: var(--nb-font-sans);
-    font-variant-numeric: tabular-nums;
   }
   body {
     background-color: var(--nb-color-surface-page);

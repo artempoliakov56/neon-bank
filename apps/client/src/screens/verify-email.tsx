@@ -53,7 +53,7 @@ export function VerifyEmail({ email, onBack, onVerified }: { email: string; onBa
       actions={
         <>
           {left > 0 ? (
-            <p className="text-center text-base font-semibold text-fg-secondary">Resend code in 0:{String(left).padStart(2, "0")}</p>
+            <p className="text-center text-base font-semibold text-fg-secondary tabular-nums">Resend code in 0:{String(left).padStart(2, "0")}</p>
           ) : (
             <Button variant="link" className="self-center no-underline" onClick={() => { setLeft(RESEND_AFTER); setAttempts(ATTEMPTS); setCode(""); setError("") }}>
               Resend Code

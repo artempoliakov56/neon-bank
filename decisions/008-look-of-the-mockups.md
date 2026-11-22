@@ -16,6 +16,7 @@ The client screens follow the mockups as measured, not as remembered. The mockup
    - screen title: regular 24/36, not semibold 24/32 (`heading` role; the `2xl` step now has a 36 px line, still on the 4 px grid);
    - buttons: semibold, 16/24 in the touch density (`--nb-button-text`, new `button` role), 14 in S and M;
    - hints and errors under a field: 14/20 semibold in L, as the mockups' helper text; 12/16 regular in S and M (`--nb-hint-*`);
+   - tabular figures only where numbers line up (code cells, timers, amounts, tables), not on the whole page: Inter's tabular figures widen the hyphen («6 - digit»);
    - placeholders in `text.secondary` (#CCCCCC in dark): a field with an icon names itself by its placeholder, so it reads as a label.
 4. **Shape:**
    - field radius in L is 8, as the mockups' fields and code cells (it was 12); the shape check now lets `radius-control` keep M's value in L (s ≤ m ≤ l, s < l) and still forbids it to shrink;

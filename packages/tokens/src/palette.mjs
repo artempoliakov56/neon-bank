@@ -106,6 +106,7 @@ export const ROLES = [
   // takes the olive step of brand.strong with a white mark.
   ['control.checked', 'lime.800', 'lime.100', 'Checked checkbox or radio fill (dark: lime, as in the mockups)'],
   ['control.on-checked', 'neutral.0', 'neutral.950', 'Mark on a checked checkbox or radio'],
+  ['control.thumb', 'neutral.0', 'neutral.0', 'Thumb of a switch: white in both themes, as in the mockups'],
 
   // A field whose value is accepted. Dark: lime, as in the mockups. Light: green, because a lime dark enough for 3:1
   // on white turns olive and reads like the near-black focus edge (owner review, 2026-11-22).
@@ -214,6 +215,7 @@ export const PAIRS = [
   ['brand.on-fill', 'brand.fill', 4.5, 'ink on lime (success check, done step)'],
   ['control.on-checked', 'control.checked', 4.5, 'mark on a checked checkbox'],
   ...on('control.checked', 3, 'checked checkbox fill', [...SURF, 'surface.field']),
+  ['control.thumb', 'border.control', 2, 'switch thumb on the off track'],
   ['destructive.on-fill', 'destructive.fill', 4.5, 'destructive button'],
   ['destructive.on-fill', 'state.fill-hover@destructive.fill', 4.5, 'destructive button, hover'],
   ['destructive.on-fill', 'state.fill-pressed@destructive.fill', 4.5, 'destructive button, pressed'],
@@ -251,6 +253,8 @@ export const DISTINCT = [
   // The four field edges must be told apart at a glance: rest, active, valid, error.
   // Lime and white weigh the same, so these compare colour (ΔE2000 ≥ 20: clearly different at a glance), not luminance.
   ['valid.edge', 'focus.ring', 'valid edge vs active edge', undefined, { deltaE: 20 }],
+  // White thumb on the lime track (the mockups' toggle): equal in luminance, told apart by hue — and by position.
+  ['control.thumb', 'control.checked', 'switch thumb vs lime track', ['dark'], { deltaE: 20 }],
   ['valid.edge', 'border.input', 'valid edge vs resting edge', ['light'], { deltaE: 20 }],
   ['error.text', 'focus.ring', 'error edge vs active edge', undefined, { deltaE: 20 }],
   ['error.text', 'valid.edge', 'error edge vs valid edge', undefined, { deltaE: 20 }],

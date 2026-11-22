@@ -3,14 +3,24 @@
  * A working bench until Storybook arrives (stage 3). Names and data are synthetic.
  */
 import { useState } from "react"
-import { KeyRoundIcon, MailIcon, SearchIcon } from "lucide-react"
+import { SearchIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
+import { ChoiceCard, ChoiceGroup } from "@/components/ui/choice"
+import { Dialog } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { FileInput } from "@/components/ui/file-input"
+import { IdCardIcon, KeyIcon, MailIcon, PersonIcon } from "@/components/ui/icons"
 import { Input } from "@/components/ui/input"
+import { Progress } from "@/components/ui/progress"
+import { Select } from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
+import { TaskCard } from "@/components/ui/task-card"
+
+const COUNTRIES = ["Estonia", "Portugal", "Spain", "Ukraine"].map((c) => ({ value: c, label: c }))
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 
@@ -62,6 +72,12 @@ function NameFields({ p }: { p: string }) {
 
 function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m" | "l" }) {
   const [agreed, setAgreed] = useState(false)
+  const [country, setCountry] = useState<string | null>(null)
+  const [doc, setDoc] = useState("id-card")
+  const [camera, setCamera] = useState(true)
+  const [file, setFile] = useState<File | null>(null)
+  const [fileError, setFileError] = useState("")
+  const [dialog, setDialog] = useState(false)
   const [loading, setLoading] = useState(false)
   const p = `${theme}-${density}`
   return (
@@ -86,7 +102,8 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
         <EmailField id={`${p}-email`} />
         <Field>
           <FieldLabel htmlFor={`${p}-pass`}>Password</FieldLabel>
-          <Input id={`${p}-pass`} type="password" icon={<KeyRoundIcon />} placeholder="Create password" />
+          <Input id={`${p}-pass`} type="password" icon={<KeyIcon />} placeholder="Create password" />
+          <Progress value={66} aria-label="Password strength" />
         </Field>
         <Field data-disabled="true">
           <FieldLabel htmlFor={`${p}-country`}>Country of residence</FieldLabel>
@@ -97,7 +114,36 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
           <Checkbox id={`${p}-terms`} checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} />
           <FieldLabel htmlFor={`${p}-terms`}>I agree to the Terms of Use and have read the Privacy Policy</FieldLabel>
         </Field>
+        <Field>
+          <Select id={`${p}-select`} label="Country of residence" items={COUNTRIES} value={country} valid={Boolean(country)} onValueChange={setCountry} />
+        </Field>
+        <Field data-invalid={Boolean(fileError) || undefined}>
+          <FileInput id={`${p}-file`} label="Proof of address" file={file} accept=".pdf,.jpg,.png" maxMb={10} invalid={Boolean(fileError)} onError={setFileError} onFileChange={(f) => { setFileError(""); setFile(f) }} />
+          {fileError ? <FieldError>{fileError}</FieldError> : <FieldDescription>PDF, JPG or PNG, up to 10 MB</FieldDescription>}
+        </Field>
+        <Field orientation="horizontal">
+          <Switch id={`${p}-camera`} checked={camera} onCheckedChange={setCamera} />
+          <FieldLabel htmlFor={`${p}-camera`}>Camera</FieldLabel>
+        </Field>
       </FieldGroup>
+
+      <ChoiceGroup aria-label="Document type" value={doc} onValueChange={(v) => setDoc(v as string)}>
+        <ChoiceCard value="passport" title="Passport" description="The page with your photo" />
+        <ChoiceCard value="id-card" icon={<IdCardIcon />} title="National ID Card" description="Front and back" />
+      </ChoiceGroup>
+
+      <TaskCard icon={<PersonIcon />} title="Personal Information" description="Name, date of birth, tax residence" done action={<Button block variant="secondary">Edit</Button>} />
+
+      <div>
+        <Button variant="secondary" onClick={() => setDialog(true)}>Open Dialog</Button>
+        <Dialog
+          open={dialog}
+          onOpenChange={setDialog}
+          title="How to Allow the Camera"
+          description="Open the settings, allow the camera for this app, then come back."
+          actions={<><Button variant="secondary" onClick={() => setDialog(false)}>Cancel</Button><Button onClick={() => setDialog(false)}>I Allowed It</Button></>}
+        />
+      </div>
 
       <div className="flex flex-wrap gap-2">
         <Badge variant="info">In review</Badge>

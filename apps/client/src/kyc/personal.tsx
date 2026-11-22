@@ -1,0 +1,177 @@
+/*
+ * Personal information (mockups 2.10.1–2.10.4) and Background Information (2.11.1), decision 009.
+ * From the mockups: name, middle name «if applicable», last name, gender and date of birth; country of residence,
+ * country of the passport, «politically exposed person»; fields with floating labels, errors under them, «Next» and
+ * «Done» at the bottom.
+ * Mine (UX audit): the fields come filled in from the document, to check rather than type; the date of birth is
+ * typed (DD/MM/YYYY) and must make you 18 or older; tax residence and tax ID, and where your money comes from (AML
+ * questions the mockups lack); the PEP question says what it means; «information is true» moves to the summary.
+ */
+import { useState } from "react"
+import { Button } from "@neon/ui/components/button"
+import { Checkbox } from "@neon/ui/components/checkbox"
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@neon/ui/components/field"
+import { Input } from "@neon/ui/components/input"
+import { Select } from "@neon/ui/components/select"
+import { COUNTRY_ITEMS, FUNDS, GENDERS } from "@/kyc/data"
+import { ageOn, formatDateTyping, isLatinName, parseDate, type Background, type Personal } from "@/kyc/state"
+import { Screen } from "@/screen"
+
+function nameError(v: string, required: boolean) {
+  if (v.trim() === "") return required ? "Enter it as on your document" : ""
+  return isLatinName(v) ? "" : "Use Latin letters, as on your document"
+}
+
+function dateError(v: string) {
+  if (v === "") return "Enter your date of birth"
+  const d = parseDate(v)
+  if (!d) return "Enter a date like 14/03/1994"
+  if (d > new Date()) return "This date is in the future"
+  if (ageOn(d) < 18) return "You must be 18 or older to open an account"
+  return ""
+}
+
+export function PersonalInfo({ initial, fromDocument, onBack, onNext }: {
+  initial: Personal
+  fromDocument: boolean
+  onBack: () => void
+  onNext: (p: Personal) => void
+}) {
+  const [p, setP] = useState(initial)
+  const [shown, setShown] = useState<Record<string, boolean>>({})
+  const set = (k: keyof Personal, v: string) => setP({ ...p, [k]: v })
+  const show = (k: string) => setShown({ ...shown, [k]: true })
+
+  const errors = {
+    firstName: nameError(p.firstName, true),
+    middleName: nameError(p.middleName, false),
+    lastName: nameError(p.lastName, true),
+    gender: p.gender ? "" : "Choose one",
+    dateOfBirth: dateError(p.dateOfBirth),
+  }
+  const ok = Object.values(errors).every((e) => e === "")
+  const err = (k: keyof typeof errors) => (shown[k] ? errors[k] : "")
+
+  const name = (k: "firstName" | "middleName" | "lastName", label: string, hint?: string) => (
+    <Field data-invalid={Boolean(err(k)) || undefined}>
+      <Input
+        id={k}
+        label={label}
+        autoComplete={k === "firstName" ? "given-name" : k === "lastName" ? "family-name" : "additional-name"}
+        value={p[k]}
+        valid={p[k] !== "" && !errors[k]}
+        aria-invalid={Boolean(err(k)) || undefined}
+        aria-describedby={`${k}-hint`}
+        onChange={(e) => set(k, e.target.value)}
+        onBlur={() => show(k)}
+        onClear={() => set(k, "")}
+      />
+      {err(k) ? <FieldError id={`${k}-hint`}>{err(k)}</FieldError> : hint && <FieldDescription id={`${k}-hint`}>{hint}</FieldDescription>}
+    </Field>
+  )
+
+  return (
+    <Screen
+      onBack={onBack}
+      title="Personal Information"
+      lede={fromDocument ? "We filled this in from your document. Check it and correct anything that is wrong." : "Enter your details as on your document."}
+      actions={<Button block onClick={() => (ok ? onNext(p) : setShown({ firstName: true, middleName: true, lastName: true, gender: true, dateOfBirth: true }))}>Next</Button>}
+    >
+      <FieldGroup>
+        {name("firstName", "First name")}
+        {name("middleName", "Middle name", "Only if it is on your document")}
+        {name("lastName", "Last name")}
+        <Field data-invalid={Boolean(err("gender")) || undefined}>
+          <Select id="gender" label="Gender" items={GENDERS} value={p.gender} valid={Boolean(p.gender)} invalid={Boolean(err("gender"))} onValueChange={(v) => setP({ ...p, gender: v })} />
+          {err("gender") && <FieldError>{err("gender")}</FieldError>}
+        </Field>
+        <Field data-invalid={Boolean(err("dateOfBirth")) || undefined}>
+          <Input
+            id="dateOfBirth"
+            label="Date of birth (DD/MM/YYYY)"
+            inputMode="numeric"
+            autoComplete="bday"
+            value={p.dateOfBirth}
+            valid={p.dateOfBirth !== "" && !errors.dateOfBirth}
+            aria-invalid={Boolean(err("dateOfBirth")) || undefined}
+            onChange={(e) => set("dateOfBirth", formatDateTyping(e.target.value))}
+            onBlur={() => show("dateOfBirth")}
+            onClear={() => set("dateOfBirth", "")}
+          />
+          {err("dateOfBirth") && <FieldError>{err("dateOfBirth")}</FieldError>}
+        </Field>
+      </FieldGroup>
+    </Screen>
+  )
+}
+
+export function BackgroundInfo({ initial, onBack, onDone }: { initial: Background; onBack: () => void; onDone: (b: Background) => void }) {
+  const [b, setB] = useState(initial)
+  const [tried, setTried] = useState(false)
+  const taxIdOk = /^[A-Za-z0-9 -]{4,20}$/.test(b.taxId.trim())
+  const missing = {
+    residence: !b.residence,
+    citizenship: !b.citizenship,
+    taxCountry: !b.taxCountry,
+    taxId: !taxIdOk,
+    funds: !b.funds,
+  }
+  const ok = !Object.values(missing).some(Boolean)
+  const bad = (k: keyof typeof missing) => tried && missing[k]
+
+  const select = (k: "residence" | "citizenship" | "taxCountry" | "funds", label: string, items = COUNTRY_ITEMS, hint?: string) => (
+    <Field data-invalid={bad(k) || undefined}>
+      <Select
+        id={k}
+        label={label}
+        items={items}
+        value={b[k]}
+        valid={Boolean(b[k])}
+        invalid={bad(k)}
+        aria-describedby={hint ? `${k}-hint` : undefined}
+        onValueChange={(v) => setB({ ...b, [k]: v, ...(k === "residence" && !b.taxCountry ? { taxCountry: v } : {}) })}
+      />
+      {bad(k) ? <FieldError>Choose one</FieldError> : hint && <FieldDescription id={`${k}-hint`}>{hint}</FieldDescription>}
+    </Field>
+  )
+
+  return (
+    <Screen
+      onBack={onBack}
+      title="Background Information"
+      lede="The law asks banks to know where their clients live, pay tax, and where their money comes from."
+      actions={<Button block onClick={() => (ok ? onDone(b) : setTried(true))}>Done</Button>}
+    >
+      <FieldGroup>
+        {select("residence", "Country of residence")}
+        {select("citizenship", "Citizenship")}
+        {select("taxCountry", "Country of tax residence")}
+        <Field data-invalid={bad("taxId") || undefined}>
+          <Input
+            id="taxId"
+            label="Tax ID (TIN)"
+            value={b.taxId}
+            valid={taxIdOk}
+            aria-invalid={bad("taxId") || undefined}
+            aria-describedby="taxId-hint"
+            onChange={(e) => setB({ ...b, taxId: e.target.value })}
+            onClear={() => setB({ ...b, taxId: "" })}
+          />
+          {bad("taxId") ? (
+            <FieldError id="taxId-hint">Enter your tax number: 4 to 20 letters and digits</FieldError>
+          ) : (
+            <FieldDescription id="taxId-hint">Your taxpayer number in that country</FieldDescription>
+          )}
+        </Field>
+        {select("funds", "Main source of funds", FUNDS)}
+        <Field orientation="horizontal">
+          <Checkbox id="pep" checked={b.pep} onCheckedChange={(v) => setB({ ...b, pep: Boolean(v) })} />
+          <div className="flex flex-col gap-1">
+            <FieldLabel htmlFor="pep" className="font-normal">I am a politically exposed person</FieldLabel>
+            <FieldDescription>A senior public official, or their family member or close associate</FieldDescription>
+          </div>
+        </Field>
+      </FieldGroup>
+    </Screen>
+  )
+}

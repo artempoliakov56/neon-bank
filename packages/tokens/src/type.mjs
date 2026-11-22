@@ -2,7 +2,8 @@
  * Type: one short scale, named roles, weights.
  *
  * Inter Variable throughout (to confirm against the mockups, decision 002 «Open»). Nothing below 12 px. Line heights
- * on the 4 px grid. Digits of one width (tabular-nums) are set on the page, so amounts and IDs line up.
+ * on the 4 px grid. Digits of one width (tabular-nums) where numbers line up: code cells, timers, amounts, tables (not on
+ * the whole page: Inter's tabular figures widen the hyphen, decision 008).
  * In the touch density field text is 16 px: iOS zooms into any input set smaller.
  */
 
