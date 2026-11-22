@@ -20,7 +20,7 @@ export function Welcome({ onStart, onLogIn }: { onStart: () => void; onLogIn: ()
     >
       <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-20 text-center">
         <p className="text-xl font-semibold text-fg-secondary">Welcome to</p>
-        <h1>
+        <h1 tabIndex={-1} className="outline-none">
           <img src={wordmark} alt="NEON BANK" className="h-28 w-61.75" />
         </h1>
         <p className="text-sm font-semibold text-fg-secondary">Secure digital banking in your hands</p>

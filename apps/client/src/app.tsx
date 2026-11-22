@@ -34,12 +34,15 @@ export function App() {
   const [run, setRun] = useState(0)
   const [kyc, setKyc] = useState<Kyc | null>(null)
   const [start, setStart] = useState<KycStart | undefined>()
+  // Back from verification leads to where it was entered from: «Account created», or Home for a client who logged in.
+  const [loggedIn, setLoggedIn] = useState(false)
 
   /** Prototype «Jump to»: open a part of the flow with the earlier parts filled in (synthetic data). */
   function jump(to: "welcome" | KycStart) {
     setKyc(to === "personal-hub" ? DONE_IDENTITY : to === "summary" ? DONE_ALL : null)
     setStart(to === "welcome" ? undefined : to)
     setStep(to === "welcome" ? { at: "welcome" } : { at: "kyc" })
+    setLoggedIn(false)
     setRun(run + 1)
   }
 
@@ -48,13 +51,13 @@ export function App() {
       <div className="flex min-h-dvh flex-col items-center sm:gap-(--nb-section-gap) sm:bg-surface-panel sm:p-(--nb-block-p)">
         <main
           key={run}
-          className="relative isolate flex min-h-dvh w-full flex-col overflow-hidden bg-surface-page sm:h-211 sm:min-h-0 sm:w-97.5 sm:rounded-(--nb-radius-block) sm:shadow-card"
+          className="group/app relative isolate flex min-h-dvh w-full flex-col overflow-hidden bg-surface-page has-[[data-camera]]:bg-surface-panel sm:h-211 sm:min-h-0 sm:w-97.5 sm:rounded-(--nb-radius-block) sm:shadow-card"
         >
-          <img src={backgroundLines} alt="" aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 h-211 w-97.5 max-w-none" />
+          <img src={backgroundLines} alt="" aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 h-211 w-97.5 max-w-none group-has-[[data-camera]]/app:hidden" />
           <img src={statusBar} alt="" aria-hidden className="hidden h-11 w-full shrink-0 sm:block" />
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-[env(safe-area-inset-top)] [scrollbar-width:none]">
             {step.at === "welcome" && <Welcome onStart={() => setStep({ at: "create" })} onLogIn={() => setStep({ at: "login" })} />}
-            {step.at === "login" && <LogIn onBack={() => setStep({ at: "welcome" })} onLoggedIn={() => setStep({ at: "kyc" })} />}
+            {step.at === "login" && <LogIn onBack={() => setStep({ at: "welcome" })} onLoggedIn={() => { setLoggedIn(true); setStep({ at: "kyc" }) }} />}
             {step.at === "create" && (
               <CreateAccount onBack={() => setStep({ at: "welcome" })} onCreated={(email) => setStep({ at: "verify", email })} />
             )}
@@ -66,14 +69,18 @@ export function App() {
               <KycFlow
                 initial={kyc}
                 start={start}
-                onExit={() => setStep({ at: "created" })}
+                onExit={(k) => {
+                  setKyc(k)
+                  setStart(undefined)
+                  setStep(loggedIn ? { at: "home", name: k.personal?.firstName ?? "", status: "not-started" } : { at: "created" })
+                }}
                 onLater={(k) => { setKyc(k); setStart(undefined); setStep({ at: "home", name: k.personal?.firstName ?? "", status: "not-started" }) }}
                 onHome={(k) => setStep({ at: "home", name: k.personal?.firstName ?? "", status: "in-review" })}
               />
             )}
             {step.at === "home" && <Home name={step.name} status={step.status} onContinue={() => setStep({ at: "kyc" })} />}
           </div>
-          <div aria-hidden className="hidden h-8.5 shrink-0 items-center justify-center sm:flex">
+          <div aria-hidden className="hidden h-8.5 shrink-0 items-center justify-center bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:flex">
             <span className="h-1.25 w-33.5 rounded-full bg-fg-primary" />
           </div>
         </main>

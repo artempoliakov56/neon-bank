@@ -7,15 +7,16 @@
  * «Forgot password?» says it is not part of this prototype instead of doing nothing.
  */
 import { useState } from "react"
-import { ScanFaceIcon } from "lucide-react"
 import { Button } from "@neon/ui/components/button"
 import { Field, FieldDescription, FieldError, FieldGroup } from "@neon/ui/components/field"
 import { Input } from "@neon/ui/components/input"
-import { KeyIcon, MailIcon } from "@neon/ui/components/icons"
+import { FaceIdIcon, KeyIcon, MailIcon } from "@neon/ui/components/icons"
 import { NO_CONNECTION, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
+
+const WRONG_PAIR = "Wrong email or password"
 
 export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: () => void }) {
   const respond = useRespond()
@@ -25,6 +26,9 @@ export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: 
   const [error, setError] = useState("")
   const [forgot, setForgot] = useState(false)
 
+  // Only a wrong pair makes the fields red: a failed Face ID or no connection says nothing about what was typed.
+  const wrongPair = error === WRONG_PAIR
+
   async function logIn(how: "password" | "face") {
     setBusy(how)
     setError("")
@@ -32,7 +36,7 @@ export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: 
     setBusy("")
     if (answer === "success") return onLoggedIn()
     if (answer === "no-response") return setError(NO_CONNECTION)
-    setError(how === "face" ? "Face ID did not recognise you. Log in with your password" : "Wrong email or password")
+    setError(how === "face" ? "Face ID did not recognise you. Log in with your password" : WRONG_PAIR)
   }
 
   return (
@@ -47,14 +51,14 @@ export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: 
             Log In
           </Button>
           <Button block variant="secondary" disabled={busy !== ""} loading={busy === "face"} onClick={() => logIn("face")}>
-            <ScanFaceIcon aria-hidden className="size-6" />
+            <FaceIdIcon className="size-7" />
             Face ID
           </Button>
         </>
       }
     >
       <FieldGroup>
-        <Field data-invalid={Boolean(error) || undefined}>
+        <Field data-invalid={wrongPair || undefined}>
           <Input
             id="login-email"
             type="email"
@@ -63,12 +67,12 @@ export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: 
             aria-label="Email"
             autoComplete="username"
             value={email}
-            aria-invalid={(Boolean(error) && error !== NO_CONNECTION) || undefined}
+            aria-invalid={wrongPair || undefined}
             onChange={(e) => { setEmail(e.target.value); setError("") }}
             onClear={() => setEmail("")}
           />
         </Field>
-        <Field data-invalid={Boolean(error) || undefined}>
+        <Field data-invalid={wrongPair || undefined}>
           <Input
             id="login-password"
             type="password"
@@ -77,7 +81,7 @@ export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: 
             aria-label="Password"
             autoComplete="current-password"
             value={password}
-            aria-invalid={(Boolean(error) && error !== NO_CONNECTION) || undefined}
+            aria-invalid={wrongPair || undefined}
             onChange={(e) => { setPassword(e.target.value); setError("") }}
           />
           {error && <FieldError>{error}</FieldError>}

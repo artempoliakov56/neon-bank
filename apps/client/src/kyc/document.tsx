@@ -16,13 +16,14 @@ import { Button } from "@neon/ui/components/button"
 import { ChoiceCard, ChoiceGroup } from "@neon/ui/components/choice"
 import { Dialog } from "@neon/ui/components/dialog"
 import { FieldDescription, FieldError } from "@neon/ui/components/field"
-import { ArrowBackIcon, CheckIcon, CloseIcon } from "@neon/ui/components/icons"
+import { CheckIcon, ChevronDownIcon, CloseIcon } from "@neon/ui/components/icons"
 import { Select } from "@neon/ui/components/select"
 import { Switch } from "@neon/ui/components/switch"
 import { COUNTRY_ITEMS, countryName, docTypesFor, type DocType } from "@/kyc/data"
 import { DocumentDrawing } from "@/kyc/illustrations"
 import { NO_CONNECTION, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
+import { useScreenStart } from "@/screen-start"
 
 export function ChooseDocument({ country, type, onBack, onNext }: {
   country: string | null
@@ -112,13 +113,14 @@ function CameraLayout({ title, onBack, instruction, children, bottom }: {
   children: React.ReactNode
   bottom: React.ReactNode
 }) {
+  const root = useScreenStart<HTMLDivElement>()
   return (
-    <div className="relative flex flex-1 flex-col bg-surface-panel">
+    <div ref={root} data-camera className="relative flex flex-1 flex-col bg-surface-panel">
       <div className="flex h-12.5 shrink-0 items-center gap-2 bg-(--nb-overlay) px-(--nb-page-px)">
         <button type="button" aria-label="Back" onClick={onBack} className="-m-2.5 flex size-11 items-center justify-center rounded-full outline-none focus-visible:focus-ring">
-          <ArrowBackIcon className="size-6" />
+          <ChevronDownIcon className="size-8 rotate-90" />
         </button>
-        <h1 className="flex-1 text-center text-base font-semibold">{title}</h1>
+        <h1 tabIndex={-1} className="flex-1 text-center text-base font-semibold outline-none">{title}</h1>
         <span className="size-6" />
       </div>
       <p className="px-8 py-8 text-center text-sm font-semibold">{instruction}</p>
@@ -159,7 +161,6 @@ export function Scanner({ side, sides, country, onBack, onShot }: {
             onClick={onShot}
             className="flex size-17.5 items-center justify-center rounded-full ring-4 ring-fg-primary outline-none focus-visible:focus-ring disabled:ring-fg-disabled"
           >
-            <span className="size-15 rounded-full bg-fg-primary in-disabled:bg-fg-disabled" />
           </button>
           {sides === 2 && <p className="text-sm text-fg-secondary">Side {side === "front" ? 1 : 2} of 2</p>}
         </>
@@ -189,13 +190,15 @@ export function CheckPhoto({ side, country, onRetake, onUse }: {
   onUse: () => void
 }) {
   const respond = useRespond()
+  // One check per photo: the switch sets the next answer, it must not change a result already on screen.
+  const [check] = useState(() => respond)
   const [state, setState] = useState<"checking" | "ok" | "blurry" | "offline">("checking")
 
   useEffect(() => {
     let live = true
-    respond().then((a) => live && setState(a === "success" ? "ok" : a === "error" ? "blurry" : "offline"))
+    check().then((a) => live && setState(a === "success" ? "ok" : a === "error" ? "blurry" : "offline"))
     return () => { live = false }
-  }, [respond])
+  }, [check])
 
   return (
     <Screen
@@ -216,14 +219,15 @@ export function CheckPhoto({ side, country, onRetake, onUse }: {
       <ul aria-label="Photo checks" className="flex flex-col gap-2">
         {CHECKS.map(([passed, failedText], i) => {
           const failed = state === "blurry" && i === 1
-          const mark = state === "checking" || state === "offline" ? "wait" : failed ? "fail" : "ok"
+          const mark = state === "checking" ? "wait" : state === "offline" ? "none" : failed ? "fail" : "ok"
           return (
             <li key={passed} className="flex items-center gap-2 text-base text-fg-secondary">
               {mark === "ok" && <CheckIcon aria-hidden className="size-4 shrink-0 rounded-full bg-(--nb-step-done) text-(color:--nb-step-done-mark)" />}
               {mark === "fail" && <CloseIcon aria-hidden className="size-4 shrink-0 rounded-full bg-destructive-fill text-destructive-on-fill" />}
               {mark === "wait" && <LoaderCircleIcon aria-hidden className="size-4 shrink-0 animate-spin text-brand-strong" />}
+              {mark === "none" && <span aria-hidden className="size-4 shrink-0 rounded-full ring-1 ring-line-input ring-inset" />}
               <span className={failed ? "text-error-text" : undefined}>{failed ? failedText : passed}</span>
-              <span className="sr-only">{mark === "ok" ? "passed" : mark === "fail" ? "failed" : "checking"}</span>
+              <span className="sr-only">{{ ok: "passed", fail: "failed", wait: "checking", none: "not checked" }[mark]}</span>
             </li>
           )
         })}

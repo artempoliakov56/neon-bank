@@ -30,7 +30,7 @@ function Dialog({ open, onOpenChange, title, description, children, actions, cla
               className
             )}
           >
-            <DialogPrimitive.Title className="text-base font-semibold">{title}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="text-xl font-semibold">{title}</DialogPrimitive.Title>
             {description && <DialogPrimitive.Description className="text-sm text-fg-secondary">{description}</DialogPrimitive.Description>}
             {children}
             {actions && <div className="grid auto-cols-fr grid-flow-col gap-2 pt-2">{actions}</div>}

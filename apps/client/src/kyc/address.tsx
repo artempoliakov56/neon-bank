@@ -14,6 +14,7 @@ import { Select } from "@neon/ui/components/select"
 import { COUNTRY_ITEMS } from "@/kyc/data"
 import { isLatinText, type Address } from "@/kyc/state"
 import { Screen } from "@/screen"
+import { focusFirstError } from "@/screen-start"
 
 type TextKey = "line1" | "line2" | "city" | "region" | "postcode"
 const FIELDS: [TextKey, string, boolean, string][] = [
@@ -43,7 +44,7 @@ export function AddressForm({ initial, onBack, onDone }: { initial: Address; onB
       onBack={onBack}
       title="Current Residence Address"
       lede="Please use only Latin characters, as in your bank documents."
-      actions={<Button block onClick={() => (ok ? onDone(a) : all())}>Done</Button>}
+      actions={<Button block onClick={() => { if (ok) return onDone(a); all(); focusFirstError() }}>Done</Button>}
     >
       <FieldGroup>
         {FIELDS.map(([k, label, , auto]) => {

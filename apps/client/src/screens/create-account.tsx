@@ -109,13 +109,13 @@ export function CreateAccount({ onBack, onCreated }: { onBack: () => void; onCre
           </ul>
         </Field>
 
-        <Field orientation="horizontal">
-          <Checkbox id="terms" checked={terms} onCheckedChange={(v) => setTerms(Boolean(v))} />
-          <FieldLabel htmlFor="terms" className="font-normal">I agree to the Terms of Use and have read the Privacy Policy</FieldLabel>
+        <Field orientation="horizontal" className="items-start">
+          <Checkbox id="terms" className="mt-1" checked={terms} onCheckedChange={(v) => setTerms(Boolean(v))} />
+          <FieldLabel htmlFor="terms" className="text-base font-normal">I agree to the Terms of Use and have read the Privacy Policy</FieldLabel>
         </Field>
-        <Field orientation="horizontal">
-          <Checkbox id="news" checked={news} onCheckedChange={(v) => setNews(Boolean(v))} />
-          <FieldLabel htmlFor="news" className="font-normal">Send me product news and offers (optional)</FieldLabel>
+        <Field orientation="horizontal" className="items-start">
+          <Checkbox id="news" className="mt-1" checked={news} onCheckedChange={(v) => setNews(Boolean(v))} />
+          <FieldLabel htmlFor="news" className="text-base font-normal">Send me product news and offers (optional)</FieldLabel>
         </Field>
         {!terms && isEmail(email) && met === RULES.length && <FieldDescription>Agree to the Terms of Use to continue</FieldDescription>}
       </FieldGroup>

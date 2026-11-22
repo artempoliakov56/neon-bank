@@ -7,6 +7,7 @@
  *     the 2 px edge come from tokens;
  *   - hover and pressed are washes; disabled is one grey fill, never opacity; focus uses the shared ring;
  *   - `loading`: disabled while a request runs, spinner as the last child, label unchanged (docs/rules.md, section 6);
+ *   - the fill runs under the transparent edge (bg-clip-border): clipped to the padding, a 48 px button looked 44;
  *   - text: semibold, 16 px in the touch density (L) and 14 px in S and M (`--nb-button-text`, decision 008).
  */
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
@@ -17,7 +18,7 @@ import { LoaderCircleIcon } from "lucide-react"
 const buttonVariants = cva(
   [
     "group/button inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap select-none",
-    "rounded-(--nb-button-radius) border-(length:--nb-button-border-width) border-transparent bg-clip-padding",
+    "rounded-(--nb-button-radius) border-(length:--nb-button-border-width) border-transparent bg-clip-border bg-origin-border",
     "text-(length:--nb-button-text) leading-(--nb-button-leading) font-semibold outline-none transition-[background-color,border-color,color]",
     "focus-visible:focus-ring",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

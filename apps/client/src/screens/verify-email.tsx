@@ -44,6 +44,15 @@ export function VerifyEmail({ email, onBack, onVerified }: { email: string; onBa
     setError(now > 0 ? `Incorrect code. ${now} ${now === 1 ? "attempt" : "attempts"} left` : "Too many attempts. Request a new code")
   }
 
+  function resend() {
+    setLeft(RESEND_AFTER)
+    setAttempts(ATTEMPTS)
+    setCode("")
+    setError("")
+    // The button gives way to the timer: focus goes to the code, not to <body>.
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('[data-slot="code-cell"]')?.focus())
+  }
+
   const blocked = attempts === 0
   return (
     <Screen
@@ -55,7 +64,7 @@ export function VerifyEmail({ email, onBack, onVerified }: { email: string; onBa
           {left > 0 ? (
             <p className="text-center text-base font-semibold text-fg-secondary tabular-nums">Resend code in 0:{String(left).padStart(2, "0")}</p>
           ) : (
-            <Button variant="link" className="self-center no-underline" onClick={() => { setLeft(RESEND_AFTER); setAttempts(ATTEMPTS); setCode(""); setError("") }}>
+            <Button variant="link" className="self-center no-underline" onClick={resend}>
               Resend Code
             </Button>
           )}

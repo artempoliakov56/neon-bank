@@ -8,10 +8,10 @@ Slice 1 matched the mockups component by component, but the owner, holding the s
 
 ## Decision
 
-The client screens follow the mockups as measured, not as remembered. The mockups were read from the owner's Figma file through the plugin API (layer tree with fonts, sizes, fills; every frame at 1×; the assets as SVG), and a screen is to be checked next to its frame at 390 × 844 before it is shown (done so far for five registration screens; not for Log in).
+The client screens follow the mockups as measured, not as remembered. The mockups were read from the owner's Figma file through the plugin API (layer tree with fonts, sizes, fills; every frame at 1×; the assets as SVG), and a screen is to be checked next to its frame at 390 × 844 before it is shown (done for five registration screens and, later the same day, Log in and verification).
 
 1. **Assets are the mockups' own vectors.** Brand pictures stay SVG files in `apps/client/src/assets`, drawn as images: the wordmark (Inter Bold outlined, the glowing ring for the O, the lime N), the background lines (two strokes at 40 % white behind every screen), the dots of the success screen, the big success check, the status bar of the phone frame. Their colours are part of the picture, not tokens (as decision 007 said of the background).
-2. **Icons are the mockups' own set,** in the kit (`packages/ui/src/components/ui/icons.tsx`): mail, key, eye open and closed, back arrow, close, chevron, plus, check, info, ID card, face scan, person, home. Generated once from the exported SVGs; every colour is `currentColor`, so the place gives the colour. Lucide stays for what the set lacks (spinner, Face ID).
+2. **Icons are the mockups' own set,** in the kit (`packages/ui/src/components/ui/icons.tsx`): mail, key, eye open and closed, back arrow, close, chevron, plus, check, info, ID card, face scan, person, home. Generated once from the exported SVGs; every colour is `currentColor`, so the place gives the colour. Lucide stays for what the set lacks (spinner); Face ID is the mockups' own too.
 3. **Type, from the mockups' text styles:**
    - screen title: regular 24/36, not semibold 24/32 (`heading` role; the `2xl` step now has a 36 px line, still on the 4 px grid);
    - buttons: semibold, 16/24 in the touch density (`--nb-button-text`, new `button` role), 14 in S and M;

@@ -31,7 +31,7 @@ function FileInput({ id, label, file, onFileChange, accept, maxMb, onError, inva
   function pick(f: File | undefined) {
     if (!f) return
     const ext = "." + (f.name.split(".").pop() ?? "").toLowerCase()
-    if (!kinds.includes(ext)) return onError(`Attach a ${kinds.map((k) => k.slice(1).toUpperCase()).join(", ")} file`)
+    if (!kinds.includes(ext)) return onError(`Attach a ${kinds.map((k) => k.slice(1).toUpperCase()).join(", ").replace(/, ([^,]*)$/, " or $1")} file`)
     if (f.size > maxMb * 1024 * 1024) return onError(`The file is larger than ${maxMb} MB`)
     onFileChange(f)
   }

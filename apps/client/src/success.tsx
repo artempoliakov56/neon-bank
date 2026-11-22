@@ -20,7 +20,7 @@ export function SuccessScreen({ title, message, note, children, actions }: {
       <div className="flex flex-col items-center gap-16 text-center">
         <img src={successCheck} alt="" aria-hidden className="size-25" />
         <div className="flex flex-col gap-8 px-6">
-          <h1 className="text-2xl font-normal">{title}</h1>
+          <h1 tabIndex={-1} className="text-2xl font-normal outline-none">{title}</h1>
           <p className="text-base font-semibold">{message}</p>
           {note && <p className="text-sm font-semibold text-fg-secondary">{note}</p>}
         </div>

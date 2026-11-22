@@ -73,7 +73,7 @@ export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBac
       actions={
         <>
           {error && <FieldError>{error}</FieldError>}
-          <Button block disabled={!sure} loading={sending} onClick={submit}>Submit</Button>
+          <Button block disabled={!sure || !kyc.docDone || !kyc.faceDone} loading={sending} onClick={submit}>Submit</Button>
         </>
       }
     >
@@ -114,9 +114,9 @@ export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBac
           ["Proof of address", a.proof?.name ?? ""],
         ]}
       />
-      <Field orientation="horizontal">
-        <Checkbox id="true" checked={sure} onCheckedChange={(v) => setSure(Boolean(v))} />
-        <FieldLabel htmlFor="true" className="font-normal">I confirm that the information I have provided is true and complete</FieldLabel>
+      <Field orientation="horizontal" className="items-start">
+        <Checkbox id="true" className="mt-1" checked={sure} onCheckedChange={(v) => setSure(Boolean(v))} />
+        <FieldLabel htmlFor="true" className="text-base font-normal">I confirm that the information I have provided is true and complete</FieldLabel>
       </Field>
     </Screen>
   )

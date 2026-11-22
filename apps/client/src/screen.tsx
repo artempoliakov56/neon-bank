@@ -8,6 +8,7 @@
  */
 import type { ReactNode } from "react"
 import { ArrowBackIcon } from "@neon/ui/components/icons"
+import { useScreenStart } from "@/screen-start"
 
 export function Screen({ onBack, aside, title, lede, children, actions, className }: {
   onBack?: () => void
@@ -19,8 +20,9 @@ export function Screen({ onBack, aside, title, lede, children, actions, classNam
   actions?: ReactNode
   className?: string
 }) {
+  const root = useScreenStart<HTMLDivElement>()
   return (
-    <div className="relative isolate flex flex-1 flex-col">
+    <div ref={root} className="relative isolate flex flex-1 flex-col">
       <div className="flex h-18 shrink-0 items-center justify-between px-(--nb-page-px)">
         {onBack ? <BackButton onClick={onBack} /> : <span />}
         {aside}
@@ -28,14 +30,14 @@ export function Screen({ onBack, aside, title, lede, children, actions, classNam
       <div className={`flex flex-1 flex-col gap-4 px-(--nb-page-px) pt-8 pb-4 ${className ?? ""}`}>
         {(title || lede) && (
           <header className="flex flex-col gap-4">
-            {title && <h1 className="text-2xl font-normal">{title}</h1>}
+            {title && <h1 tabIndex={-1} className="text-2xl font-normal outline-none">{title}</h1>}
             {lede && <div className="text-base">{lede}</div>}
           </header>
         )}
         {children}
       </div>
       {actions && (
-        <footer className="sticky bottom-0 flex flex-col gap-4 bg-linear-to-b from-transparent to-surface-page px-(--nb-page-px) pt-4 pb-6">
+        <footer className="sticky bottom-0 flex flex-col gap-4 bg-linear-to-b from-transparent to-surface-page to-75% px-(--nb-page-px) pt-4 pb-6">
           {actions}
         </footer>
       )}

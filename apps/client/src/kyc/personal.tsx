@@ -16,6 +16,7 @@ import { Select } from "@neon/ui/components/select"
 import { COUNTRY_ITEMS, FUNDS, GENDERS } from "@/kyc/data"
 import { ageOn, formatDateTyping, isLatinName, parseDate, type Background, type Personal } from "@/kyc/state"
 import { Screen } from "@/screen"
+import { focusFirstError } from "@/screen-start"
 
 function nameError(v: string, required: boolean) {
   if (v.trim() === "") return required ? "Enter it as on your document" : ""
@@ -27,6 +28,7 @@ function dateError(v: string) {
   const d = parseDate(v)
   if (!d) return "Enter a date like 14/03/1994"
   if (d > new Date()) return "This date is in the future"
+  if (ageOn(d) > 120) return "Check the year of birth"
   if (ageOn(d) < 18) return "You must be 18 or older to open an account"
   return ""
 }
@@ -75,7 +77,7 @@ export function PersonalInfo({ initial, fromDocument, onBack, onNext }: {
       onBack={onBack}
       title="Personal Information"
       lede={fromDocument ? "We filled this in from your document. Check it and correct anything that is wrong." : "Enter your details as on your document."}
-      actions={<Button block onClick={() => (ok ? onNext(p) : setShown({ firstName: true, middleName: true, lastName: true, gender: true, dateOfBirth: true }))}>Next</Button>}
+      actions={<Button block onClick={() => { if (ok) return onNext(p); setShown({ firstName: true, middleName: true, lastName: true, gender: true, dateOfBirth: true }); focusFirstError() }}>Next</Button>}
     >
       <FieldGroup>
         {name("firstName", "First name")}
@@ -90,7 +92,8 @@ export function PersonalInfo({ initial, fromDocument, onBack, onNext }: {
             id="dateOfBirth"
             label="Date of birth (DD/MM/YYYY)"
             inputMode="numeric"
-            autoComplete="bday"
+            // Not "bday": browsers fill it as 1994-03-14, which this DD/MM/YYYY mask would turn into 19/94/0314.
+            autoComplete="off"
             value={p.dateOfBirth}
             valid={p.dateOfBirth !== "" && !errors.dateOfBirth}
             aria-invalid={Boolean(err("dateOfBirth")) || undefined}
@@ -140,7 +143,7 @@ export function BackgroundInfo({ initial, onBack, onDone }: { initial: Backgroun
       onBack={onBack}
       title="Background Information"
       lede="The law asks banks to know where their clients live, pay tax, and where their money comes from."
-      actions={<Button block onClick={() => (ok ? onDone(b) : setTried(true))}>Done</Button>}
+      actions={<Button block onClick={() => { if (ok) return onDone(b); setTried(true); focusFirstError() }}>Done</Button>}
     >
       <FieldGroup>
         {select("residence", "Country of residence")}
@@ -164,10 +167,10 @@ export function BackgroundInfo({ initial, onBack, onDone }: { initial: Backgroun
           )}
         </Field>
         {select("funds", "Main source of funds", FUNDS)}
-        <Field orientation="horizontal">
-          <Checkbox id="pep" checked={b.pep} onCheckedChange={(v) => setB({ ...b, pep: Boolean(v) })} />
+        <Field orientation="horizontal" className="items-start">
+          <Checkbox id="pep" className="mt-1" checked={b.pep} onCheckedChange={(v) => setB({ ...b, pep: Boolean(v) })} />
           <div className="flex flex-col gap-1">
-            <FieldLabel htmlFor="pep" className="font-normal">I am a politically exposed person</FieldLabel>
+            <FieldLabel htmlFor="pep" className="text-base font-normal">I am a politically exposed person</FieldLabel>
             <FieldDescription>A senior public official, or their family member or close associate</FieldDescription>
           </div>
         </Field>

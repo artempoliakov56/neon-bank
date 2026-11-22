@@ -39,6 +39,16 @@ Account Created → Verify Your Identity ─┬─ Identity Document: Choose You
 
 **Prototype:** there is no camera and no server. The «Server answers» switch decides every outcome: camera allowed or refused, photo sharp or blurry, face recognised or not, details sent or not, and No response everywhere. A «Jump to» row (Welcome · Verification · Personal Data · Summary) opens a part with the earlier parts filled in with the invented Alex Morgan. The scanner reads the same invented person every time.
 
+**Rules found by the check of 2026-11-22:**
+
+- A document being chosen or scanned is a draft. It replaces the scanned one only when its last photo is accepted; Submit also requires a scanned document and a face check.
+- Back from the first verification screen keeps what was given and leads to where verification was entered from (Account created, or Home after Log in).
+- A new screen starts at its top with focus on its title; a failed Next or Done focuses the first error.
+- The switch sets the next answer: it never changes a result already on screen.
+- Date of birth has no `bday` autofill: browsers give 1994-03-14 and the DD/MM/YYYY mask would garble it.
+
+**Different from the mockups on purpose:** Next and Done stay enabled and show what is missing (to confirm with the owner); drawn document and face instead of photos; no illustration of iOS settings in the camera dialog.
+
 ## Not taken and why
 
 - **A real camera (getUserMedia):** permission prompts in a portfolio demo, and real faces and documents on screen; the drawn specimen shows the flow without either.

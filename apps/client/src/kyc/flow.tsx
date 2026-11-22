@@ -6,6 +6,8 @@
  *   → Documents Received → Personal Data (hub) → Personal Information → Background Information; Residence Address
  *   → Check Your Details → In Review.
  * Edits from «Check Your Details» come back to it. The steps are a typed state, as in app.tsx (decision 007).
+ * A document being chosen or scanned is a draft: it replaces the scanned one only when its last photo is accepted,
+ * so going back never leaves a document in the details that was not scanned.
  */
 import { useState } from "react"
 import { Button } from "@neon/ui/components/button"
@@ -43,8 +45,8 @@ export function KycFlow({ initial, start, onExit, onLater, onHome }: {
   start?: KycStart
   /** What was given before «Later», to carry on from. */
   initial: Kyc | null
-  /** Back from the first screen. */
-  onExit: () => void
+  /** Back from the first screen: what was given is kept. */
+  onExit: (kyc: Kyc) => void
   /** «Later»: the account stays limited. */
   onLater: (kyc: Kyc) => void
   /** After sending, to the home screen. */
@@ -52,11 +54,14 @@ export function KycFlow({ initial, start, onExit, onLater, onHome }: {
 }) {
   const [kyc, setKyc] = useState<Kyc>(initial ?? EMPTY_KYC)
   const [step, setStep] = useState<Step>({ at: start ?? (initial?.docDone && initial.faceDone ? "personal-hub" : "hub") })
-  const [camera, setCamera] = useState(Boolean(initial?.docDone))
+  // Consent is asked after camera access, so either of these means access was given.
+  const [camera, setCamera] = useState(Boolean(initial?.docDone || initial?.faceConsent))
+  const [draft, setDraft] = useState<Pick<Kyc, "docCountry" | "docType"> | null>(null)
+  const doc = draft ?? kyc
   const [fromSummary, setFromSummary] = useState(start === "summary")
   const update = (patch: Partial<Kyc>) => setKyc((k) => ({ ...k, ...patch }))
   const go = (s: Step) => setStep(s)
-  const sides = DOC_TYPES.find((d) => d.value === kyc.docType)?.sides ?? 1
+  const sides = DOC_TYPES.find((d) => d.value === doc.docType)?.sides ?? 1
   const afterEdit = (s: Step) => go(fromSummary ? { at: "summary" } : s)
 
   switch (step.at) {
@@ -64,7 +69,7 @@ export function KycFlow({ initial, start, onExit, onLater, onHome }: {
       return (
         <IdentityHub
           kyc={kyc}
-          onBack={onExit}
+          onBack={() => onExit(kyc)}
           onLater={() => onLater(kyc)}
           onDocument={() => go({ at: "choose" })}
           onFace={() => go(camera ? { at: "face-consent" } : { at: "camera", then: "face" })}
@@ -74,11 +79,11 @@ export function KycFlow({ initial, start, onExit, onLater, onHome }: {
     case "choose":
       return (
         <ChooseDocument
-          country={kyc.docCountry}
-          type={kyc.docType}
-          onBack={() => go(fromSummary ? { at: "summary" } : { at: "hub" })}
+          country={doc.docCountry}
+          type={doc.docType}
+          onBack={() => { setDraft(null); go(fromSummary ? { at: "summary" } : { at: "hub" }) }}
           onNext={(docCountry, docType) => {
-            update({ docCountry, docType, docDone: false })
+            setDraft({ docCountry, docType })
             go(camera ? { at: "scan", side: "front" } : { at: "camera", then: "document" })
           }}
         />
@@ -96,7 +101,7 @@ export function KycFlow({ initial, start, onExit, onLater, onHome }: {
           key={step.side}
           side={step.side}
           sides={sides}
-          country={kyc.docCountry ?? ""}
+          country={doc.docCountry ?? ""}
           onBack={() => go(step.side === "back" ? { at: "check", side: "front" } : { at: "choose" })}
           onShot={() => go({ at: "check", side: step.side })}
         />
@@ -106,11 +111,12 @@ export function KycFlow({ initial, start, onExit, onLater, onHome }: {
         <CheckPhoto
           key={step.side}
           side={step.side}
-          country={kyc.docCountry ?? ""}
+          country={doc.docCountry ?? ""}
           onRetake={() => go({ at: "scan", side: step.side })}
           onUse={() => {
             if (step.side === "front" && sides === 2) return go({ at: "scan", side: "back" })
-            update({ docDone: true })
+            update({ ...draft, docDone: true })
+            setDraft(null)
             afterEdit({ at: "hub" })
           }}
         />
