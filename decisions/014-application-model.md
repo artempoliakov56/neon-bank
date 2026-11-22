@@ -1,6 +1,6 @@
 # 014 — The application: one model, created by the client's Submit
 
-**Date:** 2026-11-22 · **Status:** slice 1 of [013](013-back-office-plan.md) built; waits for the owner's look
+**Date:** 2026-11-22 · **Status:** slice 1 of [013](013-back-office-plan.md) built; point 4 amended by [016](016-three-checks-and-reasons.md), the proof's content added by [015](015-application-screen-layouts.md)
 
 ## Question
 

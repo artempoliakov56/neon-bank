@@ -4,7 +4,13 @@
  */
 import { countryName, formatDay, GENDERS, optionLabel, type Address, type Application, type Block, type Day, type Moment, type Personal } from "@neon/case"
 
-export type Finding = { block: Block; level: "problem" | "attention"; text: string }
+export type Finding = {
+  block: Block
+  level: "problem" | "attention"
+  text: string
+  /** The comparison already says it in a row marked «Differs». */
+  row?: true
+}
 export type Row = { label: string; value: string; reference: string; differs: boolean }
 
 const DAY_MS = 24 * 60 * 60_000
@@ -63,7 +69,7 @@ export function findings(application: Application, now: Moment): Finding[] {
   const { document, face, background, address } = application
   const today = asOf(application, now).slice(0, 10)
   const found: Finding[] = []
-  const problem = (block: Block, text: string) => found.push({ block, level: "problem", text })
+  const problem = (block: Block, text: string, row?: true) => found.push({ block, level: "problem", text, row })
   const attention = (block: Block, text: string) => found.push({ block, level: "attention", text })
 
   for (const { side, image } of document.photos) {
@@ -77,11 +83,11 @@ export function findings(application: Application, now: Moment): Finding[] {
   if (face.image === "specimen-other-person") problem("face", "The face differs from the document's photo")
 
   for (const { label, differs } of personalRows(application)) {
-    if (differs) problem("personal", `${label} differs from the document`)
+    if (differs) problem("personal", `${label} differs from the document`, true)
   }
 
   for (const { label, differs } of addressRows(address)) {
-    if (differs) problem("address", `${label} differs from the proof`)
+    if (differs) problem("address", `${label} differs from the proof`, true)
   }
   const { holder, issued } = address.proof.read
   if (!same(holder, fullName(document.read))) problem("address", "The proof names another person")

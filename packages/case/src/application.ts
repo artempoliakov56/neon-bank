@@ -4,7 +4,7 @@
  */
 import type { Day, Moment } from "./dates.ts"
 import type { CountryCode, DocType, Funds, Gender, Side } from "./reference.ts"
-import type { RejectReason, RequestReason } from "./transitions.ts"
+import type { RejectPreset, RequestPreset } from "./reasons.ts"
 
 export type Status = "in-review" | "need-info" | "verified" | "rejected"
 
@@ -73,14 +73,17 @@ export type Blocks = {
 export type Block = keyof Blocks
 export const BLOCKS: Block[] = ["document", "face", "personal", "background", "address"]
 
-/** `client` is picked from a list and is what the client reads; `internal` is never shown to the client. */
-export type Reason<Code extends string> = { client: Code; internal: string }
+/**
+ * A preset is always picked; what the client reads follows from it (reasons.ts). The note is internal, never shown
+ * to the client; it is required where the preset is «Other».
+ */
+export type Reason<Code extends string> = { preset: Code; note: string }
 
 export type HistoryEntry =
   | { type: "sent"; at: Moment }
   | { type: "verify"; at: Moment }
-  | { type: "request-info"; at: Moment; blocks: Block[]; reason: Reason<RequestReason> }
-  | { type: "reject"; at: Moment; reason: Reason<RejectReason> }
+  | { type: "request-info"; at: Moment; blocks: Block[]; reasons: Reason<RequestPreset>[] }
+  | { type: "reject"; at: Moment; reason: Reason<RejectPreset> }
   | { type: "resend"; at: Moment; blocks: Block[] }
 
 export type Submission = Blocks & {

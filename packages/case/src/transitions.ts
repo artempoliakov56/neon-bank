@@ -1,33 +1,17 @@
 /*
  * What may happen to an application (decision 013, points 2–4):
  *   In review → Verified · Need more info · Rejected;  Need more info → In review, when the client sends again.
- * A pure function: the time comes from the caller, the application passed in is never changed.
+ * A pure function: the time comes from the caller, the application passed in is never changed. A request and a
+ * rejection always carry a preset; which blocks are asked for follows from the presets (decision 016).
  */
-import { BLOCKS, type Application, type Block, type Blocks, type HistoryEntry, type Reason, type Status } from "./application.ts"
+import { BLOCKS, type Application, type Blocks, type HistoryEntry, type Reason, type Status } from "./application.ts"
 import type { Moment } from "./dates.ts"
-import type { Option } from "./reference.ts"
-
-export type RequestReason = "document-unreadable" | "document-expired" | "face-unclear" | "details-differ" | "proof-not-accepted" | "more-needed"
-export type RejectReason = "not-verified" | "cannot-open"
-
-/** What the client reads. Draft wording until slice 3; a suspicion is never worded here. */
-export const REQUEST_REASONS: Option<RequestReason>[] = [
-  { value: "document-unreadable", label: "We could not read your document." },
-  { value: "document-expired", label: "Your document has expired." },
-  { value: "face-unclear", label: "We could not see your face clearly." },
-  { value: "details-differ", label: "Some details differ from your documents." },
-  { value: "proof-not-accepted", label: "We could not accept your proof of address." },
-  { value: "more-needed", label: "We need a little more information." },
-]
-export const REJECT_REASONS: Option<RejectReason>[] = [
-  { value: "not-verified", label: "We could not verify your identity." },
-  { value: "cannot-open", label: "We cannot open an account for you." },
-]
+import { rejectPreset, requestedBlocks, requestPreset, type RejectPreset, type RequestPreset } from "./reasons.ts"
 
 export type Action =
   | { type: "verify"; at: Moment }
-  | { type: "request-info"; at: Moment; blocks: Block[]; reason: Reason<RequestReason> }
-  | { type: "reject"; at: Moment; reason: Reason<RejectReason> }
+  | { type: "request-info"; at: Moment; reasons: Reason<RequestPreset>[] }
+  | { type: "reject"; at: Moment; reason: Reason<RejectPreset> }
   | { type: "resend"; at: Moment; changes: Partial<Blocks> }
 
 /** The only list of allowed moves: status → action → the status it leads to. */
@@ -48,9 +32,9 @@ export function openRequest(application: Application) {
 
 const refuse = (error: string): TransitionResult => ({ ok: false, error })
 
-function reasonProblem(list: Option[], reason: Reason<string>) {
-  if (!list.some((r) => r.value === reason.client)) return "The client's reason is not in the list"
-  if (reason.internal.trim() === "") return "The internal note is empty"
+function reasonProblem(preset: { needsNote?: true } | undefined, note: string) {
+  if (!preset) return "The reason is not one of the presets"
+  if (preset.needsNote && note.trim() === "") return "«Other» needs an internal note"
   return ""
 }
 
@@ -67,15 +51,16 @@ export function transition(application: Application, action: Action): Transition
     case "verify":
       return moved({ type: action.type, at: action.at })
     case "reject": {
-      const problem = reasonProblem(REJECT_REASONS, action.reason)
-      return problem ? refuse(problem) : moved({ type: action.type, at: action.at, reason: action.reason })
+      if (!rejectPreset(action.reason.preset)) return refuse("The reason is not one of the presets")
+      return moved({ type: action.type, at: action.at, reason: action.reason })
     }
     case "request-info": {
-      const { blocks, reason, at } = action
-      if (blocks.length === 0) return refuse("A request names at least one block")
-      if (blocks.some((b, i) => !BLOCKS.includes(b) || blocks.indexOf(b) !== i)) return refuse("A block is unknown or named twice")
-      const problem = reasonProblem(REQUEST_REASONS, reason)
-      return problem ? refuse(problem) : moved({ type: action.type, at, blocks: [...blocks], reason })
+      const { reasons, at } = action
+      const codes = reasons.map((r) => r.preset)
+      if (codes.length === 0) return refuse("A request gives at least one reason")
+      if (new Set(codes).size !== codes.length) return refuse("A reason is given twice")
+      const problem = reasons.map((r) => reasonProblem(requestPreset(r.preset), r.note)).find(Boolean)
+      return problem ? refuse(problem) : moved({ type: action.type, at, blocks: requestedBlocks(codes, BLOCKS), reasons: [...reasons] })
     }
     case "resend": {
       const asked = openRequest(application)?.blocks

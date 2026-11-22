@@ -80,7 +80,7 @@ The build fails on the first broken rule. A rule we only describe in words is fo
 **Actions**
 - One primary button per block. Disabled until the form is complete and valid.
 - While a request runs, the button is disabled with a spinner as its last child; its label does not change. The result comes as a toast.
-- **Confirm only what cannot be undone or touches many records.** Title: a question with a verb and its object («Reject this application?»). Text: what exactly happens. Buttons: the verb and Cancel. Never «Are you sure?», never «OK».
+- **Confirm only what cannot be undone or touches many records.** Title: a question with a verb and its object («Reject this application?»). Text: what exactly happens. Buttons: the verb and Cancel. Never «Are you sure?», never «OK». A decision made in place (a choice, then its own Confirm that says what happens) needs no dialog ([016](../decisions/016-three-checks-and-reasons.md)).
 
 **Notifications**
 - Success and info toasts leave after 5 s; **error and warning toasts stay until closed** — the reason has to be read.

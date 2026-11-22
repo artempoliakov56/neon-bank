@@ -3,7 +3,7 @@
  * the history. The layouts differ only in where these stand, so the comparison is about the layout.
  */
 import { createContext, useContext, useState, type ReactNode } from "react"
-import { countryName, docTitle, formatDay, FUNDS, openRequest, optionLabel, REJECT_REASONS, REQUEST_REASONS, type Application, type Block, type HistoryEntry, type Moment } from "@neon/case"
+import { clientReads, countryName, docTitle, formatDay, FUNDS, openRequest, optionLabel, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
@@ -15,11 +15,19 @@ import { StatusMark } from "@neon/ui/components/status-mark"
 import { addressRows, findings, personalRows, receivedAt, waitingSince, type Finding } from "./checks.ts"
 import { BLOCK_TITLE, duration, formatBytes, formatMoment, REVIEW, STATUS, verdict } from "./view.ts"
 
-type Case = { application: Application; now: Moment; found: Finding[] }
+type Case = { application: Application; now: Moment; found: Finding[]; decide: (action: Action) => void }
 const CaseContext = createContext<Case | null>(null)
 
-export function CaseProvider({ application, now, children }: { application: Application; now: Moment; children: ReactNode }) {
-  return <CaseContext value={{ application, now, found: findings(application, now) }}>{children}</CaseContext>
+/** One case in memory: a decision goes through the model's `transition` and nowhere else. */
+export function CaseProvider({ application: initial, now, children }: { application: Application; now: Moment; children: ReactNode }) {
+  const [application, setApplication] = useState(initial)
+  function decide(action: Action) {
+    const result = transition(application, action)
+    // The screen offers only what is allowed: a refusal here is a fault of the screen.
+    if (!result.ok) throw new Error(result.error)
+    setApplication(result.application)
+  }
+  return <CaseContext value={{ application, now, found: findings(application, now), decide }}>{children}</CaseContext>
 }
 
 export function useCase() {
@@ -28,8 +36,16 @@ export function useCase() {
   return value
 }
 
-const clientReads = (entry: HistoryEntry) =>
-  entry.type === "request-info" ? optionLabel(REQUEST_REASONS, entry.reason.client) : entry.type === "reject" ? optionLabel(REJECT_REASONS, entry.reason.client) : ""
+/** A request or a rejection in words: why, what the client reads, what stays inside. */
+function reasonRows(entry: HistoryEntry): [label: string, value: string][] {
+  if (entry.type !== "request-info" && entry.type !== "reject") return []
+  const rejected = entry.type === "reject"
+  const why = rejected ? optionLabel(REJECT_PRESETS, entry.reason.preset) : entry.reasons.map((r) => optionLabel(REQUEST_PRESETS, r.preset)).join("; ")
+  const texts = rejected ? clientReads({ reject: entry.reason.preset }) : clientReads({ request: entry.reasons.map((r) => r.preset) })
+  const notes = (rejected ? [entry.reason] : entry.reasons).map((r) => r.note.trim()).filter(Boolean).join(" ")
+  const rows: [string, string][] = [["Reason", why], ["The client reads", texts.join(" ")]]
+  return notes ? [...rows, ["Internal note", notes]] : rows
+}
 const blockList = (blocks: Block[]) => blocks.map((b) => BLOCK_TITLE[b]).join(", ")
 
 export function CaseHeader() {
@@ -63,7 +79,7 @@ export function CaseHeader() {
 }
 
 /** Said at the top when the case is not simply waiting for the operator. */
-export function CaseNotice() {
+export function CaseNotice({ wide }: { wide?: boolean }) {
   const { application: a } = useCase()
   const request = openRequest(a)
   const last = a.history.at(-1)!
@@ -71,13 +87,13 @@ export function CaseNotice() {
   let rows: Detail[]
   if (request?.type === "request-info") {
     title = "Waiting for the Client"
-    rows = [["Asked to send again", blockList(request.blocks)], ["The client reads", clientReads(request)], ["Internal note", request.reason.internal]]
+    rows = [["Asked to send again", blockList(request.blocks)], ...reasonRows(request)]
   } else if (last.type === "resend") {
     title = "The Client Sent Again"
     rows = [["Sent again", blockList(last.blocks)], ["Received", formatMoment(last.at)]]
   } else if (last.type === "reject") {
     title = "Rejected"
-    rows = [["The client reads", clientReads(last)], ["Internal note", last.reason.internal]]
+    rows = reasonRows(last)
   } else return null
   return (
     <Card as="section" variant="outlined" aria-label={title}>
@@ -86,7 +102,7 @@ export function CaseNotice() {
         <CardTitle as="h2">{title}</CardTitle>
       </CardContent>
       <CardContent>
-        <DetailList items={rows} className="wrap-anywhere" />
+        <DetailList items={rows} className={wide ? "grid gap-x-4 gap-y-2 wrap-anywhere sm:grid-cols-2 xl:grid-cols-4" : "wrap-anywhere"} />
       </CardContent>
     </Card>
   )
@@ -126,6 +142,10 @@ export function BlockVerdict({ block }: { block: Block }) {
 export function Findings({ block }: { block?: Block }) {
   const { found } = useCase()
   const list = REVIEW.flatMap((r) => found.filter((f) => f.block === r.block && (!block || block === r.block)))
+  return <FindingList list={list} named={!block} />
+}
+
+export function FindingList({ list, named }: { list: Finding[]; named?: boolean }) {
   if (list.length === 0) {
     return (
       <p className="flex items-center gap-2 text-sm text-fg-secondary">
@@ -141,7 +161,7 @@ export function Findings({ block }: { block?: Block }) {
           {level === "problem" ? <StatusMark status="failed" className="mt-0.5" /> : <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-text" />}
           <span className="min-w-0 wrap-anywhere">
             <span className="sr-only">{level === "problem" ? "Problem: " : "To look into: "}</span>
-            {!block && <span className="font-semibold">{BLOCK_TITLE[of]}: </span>}
+            {named && <span className="font-semibold">{BLOCK_TITLE[of]}: </span>}
             {text}
           </span>
         </li>
@@ -251,8 +271,11 @@ export function History() {
             <span className="font-semibold">{EVENT[entry.type]}</span>
             <span className="text-xs text-fg-secondary tabular-nums">{formatMoment(entry.at)}</span>
             {"blocks" in entry && <span className="text-fg-secondary">{blockList(entry.blocks)}</span>}
-            {"reason" in entry && <span className="text-fg-secondary">The client reads: {clientReads(entry)}</span>}
-            {"reason" in entry && <span className="text-fg-secondary">Internal: {entry.reason.internal}</span>}
+            {reasonRows(entry).map(([label, value]) => (
+              <span key={label} className="text-fg-secondary">
+                {label}: {value}
+              </span>
+            ))}
           </li>
         ))}
       </ol>

@@ -8,8 +8,9 @@ import { isDeepStrictEqual as same } from "node:util"
 import { BLOCKS, type Application, type Block, type Blocks, type Status } from "./application.ts"
 import { dayFromTyped, formatDay } from "./dates.ts"
 import { EXAMPLES, EXAMPLES_NOW } from "./examples.ts"
+import { clientReads, PARTS, REJECT_PRESETS, REJECT_TEXTS, REQUEST_PRESETS, REQUEST_TEXTS, type RequestPreset } from "./reasons.ts"
 import { codeFrom, COUNTRIES, docTypesFor, sideCount } from "./reference.ts"
-import { openRequest, REJECT_REASONS, REQUEST_REASONS, transition, TRANSITIONS, type Action } from "./transitions.ts"
+import { openRequest, transition, TRANSITIONS, type Action } from "./transitions.ts"
 
 // Written out again on purpose, not read from TRANSITIONS: this is decision 013, point 2.
 const ALLOWED = [
@@ -27,7 +28,8 @@ const byId = (id: string) => {
 }
 const fresh = byId("NB-00000001")
 const asked = byId("NB-00000008")
-const reason = { client: "more-needed", internal: "Test" } as const
+const ONLY: Record<Block, RequestPreset> = { document: "document-not-valid", face: "face-unclear", personal: "details-differ", background: "answers-unclear", address: "proof-not-valid" }
+const ask = (...blocks: Block[]) => blocks.map((b) => ({ preset: ONLY[b], note: "" }))
 const changed: Blocks = {
   document: { ...fresh.document, number: "SP-NEW" },
   face: { ...fresh.face, checkedAt: AT },
@@ -39,8 +41,8 @@ const pick = (blocks: Block[]): Partial<Blocks> => Object.fromEntries(blocks.map
 
 const ACTIONS: Action[] = [
   { type: "verify", at: AT },
-  { type: "request-info", at: AT, blocks: ["document"], reason },
-  { type: "reject", at: AT, reason: { client: "not-verified", internal: "Test" } },
+  { type: "request-info", at: AT, reasons: ask("document") },
+  { type: "reject", at: AT, reason: { preset: "forged", note: "" } },
   { type: "resend", at: AT, changes: pick(["face", "address"]) },
 ]
 
@@ -64,15 +66,42 @@ function checkRules(move: typeof transition) {
     }
   }
 
-  const request = { type: "request-info", at: AT, blocks: ["document"], reason }
-  refused("a request without blocks", fresh, { ...request, blocks: [] })
-  refused("a block named twice", fresh, { ...request, blocks: ["face", "face"] })
-  refused("a block that does not exist", fresh, { ...request, blocks: ["email"] })
-  refused("a request with a reason outside the list", fresh, { ...request, reason: { client: "fraud", internal: "Test" } })
-  refused("a request with a reason of rejection", fresh, { ...request, reason: { client: "not-verified", internal: "Test" } })
-  refused("a request without the internal note", fresh, { ...request, reason: { ...reason, internal: "  " } })
-  refused("a rejection with a reason of a request", fresh, { type: "reject", at: AT, reason })
-  refused("a rejection without the internal note", fresh, { type: "reject", at: AT, reason: { client: "not-verified", internal: "" } })
+  const request = (...reasons: { preset: string; note: string }[]) => ({ type: "request-info", at: AT, reasons })
+  const reject = (preset: string, note = "") => ({ type: "reject", at: AT, reason: { preset, note } })
+  refused("a request without a reason", fresh, request())
+  refused("a reason given twice", fresh, request({ preset: "proof-not-valid", note: "" }, { preset: "proof-not-valid", note: "" }))
+  refused("a request with a reason outside the list", fresh, request({ preset: "fraud", note: "Test" }))
+  refused("a request with a reason of rejection", fresh, request({ preset: "forged", note: "Test" }))
+  refused("a second reason outside the list", fresh, request({ preset: "proof-not-valid", note: "" }, { preset: "fraud", note: "" }))
+  refused("a rejection without a reason", fresh, reject("", "A note is not a reason"))
+  refused("a rejection with a reason of a request", fresh, reject("proof-not-valid", "Test"))
+  for (const p of REJECT_PRESETS) {
+    const bare = move(fresh, reject(p.value, "  ") as Action)
+    expect(`reject «${p.value}»: needs no note`, bare.ok)
+    expect(`reject «${p.value}»: with a note`, move(fresh, reject(p.value, "Test") as Action).ok)
+    expect(`reject «${p.value}»: the client reads one text`, clientReads({ reject: p.value }).length === 1)
+    if (p.sensitive) expect(`reject «${p.value}»: a neutral text`, p.client === "not-verified" || p.client === "cannot-open")
+  }
+  for (const p of REQUEST_PRESETS) {
+    const bare = move(fresh, request({ preset: p.value, note: "" }) as Action)
+    expect(`ask «${p.value}»: ${p.needsNote ? "needs a note" : "needs no note"}`, bare.ok === !p.needsNote)
+    const noted = move(fresh, request({ preset: p.value, note: "Test" }) as Action)
+    expect(`ask «${p.value}»: exactly its blocks`, noted.ok && same(openRequest(noted.application)?.blocks, p.blocks))
+    expect(`ask «${p.value}»: inside its part`, p.blocks.length > 0 && p.blocks.every((b) => PARTS.find((x) => x.value === p.part)?.blocks.includes(b)))
+    expect(`ask «${p.value}»: the client reads one text`, clientReads({ request: [p.value] }).length === 1)
+  }
+  const two = move(fresh, request({ preset: "address-differs", note: "" }, { preset: "details-differ", note: "" }, { preset: "proof-not-valid", note: "" }) as Action)
+  expect("several reasons: their blocks, each once", two.ok && same(openRequest(two.application)?.blocks, ["personal", "address"]))
+  expect("several reasons: each text once", clientReads({ request: ["details-differ", "address-differs", "proof-not-valid"] }).length === 2)
+  expect("the three parts hold each block once", same(PARTS.flatMap((p) => p.blocks).sort(), [...BLOCKS].sort()))
+  for (const part of PARTS) expect(`${part.value}: «Other» is last`, REQUEST_PRESETS.filter((p) => p.part === part.value).at(-1)?.needsNote === true)
+  for (const part of PARTS) {
+    const list = [...REQUEST_PRESETS.filter((p) => p.part === part.value), ...REJECT_PRESETS.filter((p) => p.parts.includes(part.value))]
+    expect(`${part.value}: one «Other»`, list.filter((p) => p.label.startsWith("Other")).length === 1)
+    expect(`${part.value}: at most 7 reasons`, list.length <= 7)
+  }
+  for (const part of PARTS) expect(`${part.value}: can end in rejection`, REJECT_PRESETS.some((p) => p.parts.includes(part.value)))
+  for (const p of REJECT_PRESETS) expect(`reject «${p.value}»: belongs to a part`, p.parts.length > 0)
   refused("sent again with a block missing", asked, { type: "resend", at: AT, changes: pick(["face"]) })
   refused("sent again with a block nobody asked for", asked, { type: "resend", at: AT, changes: pick(["face", "address", "personal"]) })
   refused("sent again with another block instead", asked, { type: "resend", at: AT, changes: pick(["face", "personal"]) })
@@ -81,7 +110,7 @@ function checkRules(move: typeof transition) {
 
   for (const block of BLOCKS) {
     const before = structuredClone(fresh)
-    const toClient = move(fresh, { type: "request-info", at: AT, blocks: [block], reason })
+    const toClient = move(fresh, { type: "request-info", at: AT, reasons: ask(block) })
     expect(`${block}: the original is untouched`, same(fresh, before))
     if (!toClient.ok) {
       expect(`${block}: can be asked for`, false)
@@ -99,11 +128,11 @@ function checkRules(move: typeof transition) {
     expect(`${block}: history is appended to`, same(app.history.map((e) => e.type), ["sent", "request-info", "resend"]))
     expect(`${block}: who and when stay`, app.id === fresh.id && app.email === fresh.email && app.sentAt === fresh.sentAt)
     const second = BLOCKS.find((b) => b !== block)!
-    const again = move(app, { type: "request-info", at: AT, blocks: [second], reason })
+    const again = move(app, { type: "request-info", at: AT, reasons: ask(second) })
     expect(`${block}: a second request replaces the first`, again.ok && same(openRequest(again.application)?.blocks, [second]))
   }
 
-  for (const { label } of [...REQUEST_REASONS, ...REJECT_REASONS]) {
+  for (const { label } of [...REQUEST_TEXTS, ...REJECT_TEXTS]) {
     expect(`no suspicion in «${label}»`, !/fraud|launder|suspic|sanction|impersonat|criminal|politic/i.test(label))
   }
   return { failed, count }
@@ -164,7 +193,11 @@ const BROKEN: [string, () => () => void, string][] = [
   ["an application waiting for the client can be verified", () => swap(TRANSITIONS["need-info"], "verify", "verified"), "need-info × verify"],
   ["sending again verifies by itself", () => swap(TRANSITIONS["need-info"], "resend", "verified"), "need-info × resend"],
   ["verify is lost", () => swap(TRANSITIONS["in-review"], "verify", undefined), "in-review × verify"],
-  ["a suspicion worded to the client", () => swap(REJECT_REASONS[0]!, "label", "Suspected fraud."), "no suspicion in «Suspected fraud.»"],
+  ["a suspicion worded to the client", () => swap(REJECT_TEXTS[0]!, "label", "Suspected fraud."), "no suspicion in «Suspected fraud.»"],
+  ["a sensitive reason given away", () => swap(REJECT_PRESETS.find((p) => p.value === "risk")!, "client", "under-age"), "reject «risk»: a neutral text"],
+  ["«Other» without a note", () => swap(REQUEST_PRESETS.find((p) => p.value === "face-other")!, "needsNote", undefined), "face: «Other» is last"],
+  ["a preset asks for another part's block", () => swap(REQUEST_PRESETS.find((p) => p.value === "proof-not-valid")!, "blocks", ["document"]), "ask «proof-not-valid»: inside its part"],
+  ["a second «Other» in a list", () => swap(REJECT_PRESETS.find((p) => p.value === "forged")!, "label", "Other"), "address: one «Other»"],
 ]
 
 const results = [checkRules(transition), checkExamples(EXAMPLES)]
@@ -182,7 +215,7 @@ for (const [what, breakIt, failure] of BROKEN) {
   undo()
   report(what, found.includes(failure))
 }
-report("blocks and reasons not checked", checkRules(unguarded).failed.includes("a request without blocks"))
+report("reasons not checked", checkRules(unguarded).failed.includes("a request without a reason"))
 report("two examples with one id", checkExamples([...EXAMPLES, fresh]).failed.includes("ids are unique"))
 
 const total = results.reduce((sum, r) => sum + r.count, 0)

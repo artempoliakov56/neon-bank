@@ -3,9 +3,10 @@
  *
  *   node src/application/selftest.ts   (part of `pnpm check`)
  */
-import type { Application } from "@neon/case"
+import { transition, type Application, type Part } from "@neon/case"
 import { EXAMPLES, EXAMPLES_NOW } from "@neon/case/examples"
 import { findings } from "./checks.ts"
+import { canConfirm, EMPTY_ANSWER, emptyAnswers, outcome, reasonsFor, type Answer, type Answers } from "./review.ts"
 
 const NOW = EXAMPLES_NOW
 const byId = (n: number) => EXAMPLES[n - 1]!
@@ -56,4 +57,71 @@ for (const [what, application, expected] of CASES) {
   }
 }
 console.log(`screen checks: ${CASES.length - failed} of ${CASES.length} cases say exactly what they should`)
-process.exitCode = failed ? 1 : 0
+
+/* ---------- the three checks add up (decision 016) ---------- */
+
+const answer = (choice: Answer["choice"], reason: string | null = null, note = "", confirmed = true): Answer => ({ choice, reason, note, confirmed })
+const OK = answer("approve")
+const all = (change: Partial<Answers> = {}): Answers => ({ face: OK, personal: OK, address: OK, ...change })
+const result = (answers: Answers, part: Part) => {
+  const action = outcome(answers, part, NOW)
+  if (!action) return "open"
+  const moved = transition(clean, action)
+  return moved.ok ? moved.application.status : "refused"
+}
+
+// [what, the answers, the part being confirmed, what it leads to]
+const SUMS: [string, Answers, Part, string][] = [
+  ["three approved", all({ address: { ...OK, confirmed: false } }), "address", "verified"],
+  ["the last one may be any part", all({ face: { ...OK, confirmed: false } }), "face", "verified"],
+  ["two confirmed, one not", all({ face: { ...OK, confirmed: false }, address: { ...OK, confirmed: false } }), "address", "open"],
+  ["a choice without Confirm does not count", all({ personal: answer("approve", null, "", false) }), "address", "open"],
+  ["only the first", { ...emptyAnswers(), face: OK }, "face", "open"],
+  ["one to send again, confirmed last", all({ address: answer("reject", "proof-not-valid", "", false) }), "address", "need-info"],
+  ["one to send again, confirmed earlier", all({ face: answer("reject", "face-unclear"), address: { ...OK, confirmed: false } }), "address", "need-info"],
+  ["one to send again, others open", { ...emptyAnswers(), face: answer("reject", "face-unclear", "", false) }, "face", "open"],
+  ["a final reason closes at once", { ...emptyAnswers(), face: answer("reject", "another-person", "", false) }, "face", "rejected"],
+  ["a reason left behind by a change to Approve", all({ face: answer("approve", "another-person", "", false) }), "face", "verified"],
+  ["«Other» without a note", all({ face: answer("reject", "face-other", " ", false) }), "face", "open"],
+  ["«Other» with a note", all({ face: answer("reject", "face-other", "Seen before", false) }), "face", "need-info"],
+  ["reject without a reason", all({ face: answer("reject", null, "", false) }), "face", "open"],
+]
+let wrong = 0
+for (const [what, answers, part, expected] of SUMS) {
+  const got = result(answers, part)
+  if (got !== expected) {
+    wrong++
+    console.log(`FAIL    ${what}: ${got}, not ${expected}`)
+  }
+}
+const CONFIRMS: [string, Part, Answer, boolean][] = [
+  ["nothing chosen", "face", EMPTY_ANSWER, false],
+  ["Approve alone", "face", answer("approve"), true],
+  ["Reject alone", "face", answer("reject"), false],
+  ["Reject and a reason", "face", answer("reject", "face-unclear"), true],
+  ["another part's reason", "face", answer("reject", "proof-not-valid"), false],
+  ["a final reason of another part", "address", answer("reject", "another-person"), false],
+  ["«Other» needs words", "personal", answer("reject", "personal-other"), false],
+  ["«Other» with words", "personal", answer("reject", "personal-other", "Two people on the photo"), true],
+]
+for (const [what, part, given, expected] of CONFIRMS) {
+  if (canConfirm(part, given) !== expected) {
+    wrong++
+    console.log(`FAIL    Confirm: ${what}`)
+  }
+}
+let reasonsListed = 0
+for (const part of ["face", "personal", "address"] as const) {
+  for (const { value, group } of reasonsFor(part)) {
+    reasonsListed++
+    const answers = all({ [part]: answer("reject", value, "Test", false) })
+    const expected = group === "Closes the application" ? "rejected" : "need-info"
+    if (result(answers, part) !== expected) {
+      wrong++
+      console.log(`FAIL    reason ${value}: not ${expected}`)
+    }
+  }
+}
+const sums = SUMS.length + CONFIRMS.length + reasonsListed
+console.log(`three checks: ${sums - wrong} of ${sums} add up as they should`)
+process.exitCode = failed || wrong ? 1 : 0

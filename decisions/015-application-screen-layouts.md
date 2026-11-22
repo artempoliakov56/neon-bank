@@ -1,6 +1,6 @@
 # 015 — The application screen: layouts to choose from
 
-**Date:** 2026-11-22 · **Status:** slice 2 of [013](013-back-office-plan.md): the layouts are built, the owner chooses
+**Date:** 2026-11-22 · **Status:** slice 2 of [013](013-back-office-plan.md): the layouts are built; D is being shaped with the owner ([016](016-three-checks-and-reasons.md))
 
 ## Question
 

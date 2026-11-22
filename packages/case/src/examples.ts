@@ -156,7 +156,7 @@ const waitingForClient = after(
     country: "DE", type: "id-card", number: "SP-ID-000008",
     street: "8 Musterweg", city: "Berlin", postcode: "00008", billIssued: "2026-07-30",
   }),
-  { type: "request-info", at: ago(DAY), blocks: ["face", "address"], reason: { client: "more-needed", internal: "Face in shadow; the bill is older than 3 months." } }
+  { type: "request-info", at: ago(DAY), reasons: [{ preset: "face-unclear", note: "Face in shadow." }, { preset: "proof-not-valid", note: "" }] }
 )
 
 /** Asked, sent again, waiting for the second look. */
@@ -167,7 +167,7 @@ const resent = after(
     country: "ES", type: "passport", number: "SP-PP-000009",
     street: "9 Calle Ejemplo", city: "Valencia", postcode: "00009",
   }),
-  { type: "request-info", at: ago(20 * HOUR), blocks: ["face"], reason: { client: "face-unclear", internal: "Sunglasses on in every frame." } },
+  { type: "request-info", at: ago(20 * HOUR), reasons: [{ preset: "face-unclear", note: "Sunglasses on in every frame." }] },
   { type: "resend", at: ago(15), changes: { face: { consentAt: ago(30 * HOUR + 6), checkedAt: ago(16), image: "specimen" } } }
 )
 
@@ -190,7 +190,7 @@ const rejected = after(
     country: "IT", type: "driving-licence", number: "SP-DL-000011",
     street: "11 Via Esempio", city: "Turin", postcode: "00011",
   }, (b) => ({ face: { ...b.face, image: "specimen-other-person" } })),
-  { type: "reject", at: ago(8 * DAY), reason: { client: "not-verified", internal: "The face is not the document's portrait: possible impersonation." } }
+  { type: "reject", at: ago(8 * DAY), reason: { preset: "another-person", note: "The face is not the document's portrait: possible impersonation." } }
 )
 
 export const EXAMPLES: Application[] = [typical, differs, longest, exposed, expired, shortest, namesake, waitingForClient, resent, verified, rejected]

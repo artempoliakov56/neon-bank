@@ -8,15 +8,17 @@
  *   - `inRow`: in one row with a button it has the button's height and shows the value alone (decision 006);
  *   - the list is a popover under the field, rows as tall as a button (48 in L), the chosen row marked with a lime
  *     check; it never covers the field (`alignItemWithTrigger={false}`) and keeps the theme and density of the
- *     block it was opened from.
+ *     block it was opened from;
+ *   - items with a `group` are listed under its name, e.g. reasons to send again and reasons that close a case;
+ *     what follows them without a group («Other») is set apart by a line (decision 016).
  */
-import { useRef, useState } from "react"
+import { Fragment, useRef, useState } from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { surroundingsOf, type Surroundings } from "../../lib/surroundings"
 import { CheckIcon, ChevronDownIcon } from "./icons"
 
-type SelectItem = { value: string; label: string }
+type SelectItem = { value: string; label: string; group?: string }
 
 type SelectProps = {
   id?: string
@@ -33,6 +35,17 @@ type SelectProps = {
   disabled?: boolean
   className?: string
   "aria-describedby"?: string
+}
+
+/** Neighbours with the same group together; without groups, one run of rows. */
+function inGroups(items: SelectItem[]) {
+  const runs: { group?: string; rows: SelectItem[] }[] = []
+  for (const item of items) {
+    const last = runs.at(-1)
+    if (last && last.group === item.group) last.rows.push(item)
+    else runs.push({ group: item.group, rows: [item] })
+  }
+  return runs
 }
 
 function Select({ id, label, items, value, onValueChange, inRow, valid, invalid, disabled, className, ...aria }: SelectProps) {
@@ -95,7 +108,8 @@ function Select({ id, label, items, value, onValueChange, inRow, valid, invalid,
             )}
           >
             <SelectPrimitive.List>
-              {items.map((item) => (
+              {inGroups(items).map(({ group, rows }, run) => {
+                const list = rows.map((item) => (
                 <SelectPrimitive.Item
                   key={item.value}
                   value={item.value}
@@ -106,7 +120,22 @@ function Select({ id, label, items, value, onValueChange, inRow, valid, invalid,
                     <CheckIcon className="size-6" />
                   </SelectPrimitive.ItemIndicator>
                 </SelectPrimitive.Item>
-              ))}
+                ))
+                return group ? (
+                  <SelectPrimitive.Group key={group} className="border-line-subtle not-first:border-t">
+                    <SelectPrimitive.GroupLabel className="px-(--nb-field-padding-x) pt-2 pb-1 text-xs font-semibold text-fg-secondary">
+                      {group}
+                    </SelectPrimitive.GroupLabel>
+                    {list}
+                  </SelectPrimitive.Group>
+                ) : run > 0 ? (
+                  <SelectPrimitive.Group key={rows[0]?.value} className="border-t border-line-subtle">
+                    {list}
+                  </SelectPrimitive.Group>
+                ) : (
+                  <Fragment key={rows[0]?.value}>{list}</Fragment>
+                )
+              })}
             </SelectPrimitive.List>
           </SelectPrimitive.Popup>
         </SelectPrimitive.Positioner>
