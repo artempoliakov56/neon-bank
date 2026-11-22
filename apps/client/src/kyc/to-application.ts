@@ -2,7 +2,7 @@
  * What the client sends (decision 014): the forms' text turns into the codes, ISO days and plain data of @neon/case,
  * here and nowhere else. A missing part throws: an incomplete application must never look like a sent one.
  */
-import { codeFrom, COUNTRIES, createApplication, dayFromTyped, FUNDS, GENDERS, readSpecimenProof, type Application } from "@neon/case"
+import { codeFrom, COUNTRIES, createApplication, dayFromTyped, faceFrames, FUNDS, GENDERS, readSpecimenProof, type Application } from "@neon/case"
 import type { Kyc } from "@/kyc/state"
 
 // Not randomUUID: it is missing over plain http, where the app is tried on a phone in the local network.
@@ -20,7 +20,8 @@ export function toApplication(kyc: Kyc, email: string, confirmedAt: string): App
       email,
       confirmedAt,
       document,
-      face: { consentAt: faceConsentAt, checkedAt: faceCheckedAt, image: "specimen" },
+      // The face check asks for the four moves; the prototype keeps a frame of each (decision 016).
+      face: { consentAt: faceConsentAt, checkedAt: faceCheckedAt, image: "specimen", frames: faceFrames("specimen") },
       personal: {
         firstName: p.firstName.trim(),
         middleName: p.middleName.trim(),

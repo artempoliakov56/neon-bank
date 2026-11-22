@@ -6,7 +6,7 @@
 import { createApplication, type Address, type AddressLines, type Application, type Background, type Blocks, type Personal } from "./application.ts"
 import type { Moment } from "./dates.ts"
 import type { CountryCode, DocType } from "./reference.ts"
-import { SPECIMEN, scanSpecimen, specimenPhotos } from "./specimen.ts"
+import { faceFrames, SPECIMEN, scanSpecimen, specimenPhotos } from "./specimen.ts"
 import { transition, type Action } from "./transitions.ts"
 
 export const EXAMPLES_NOW: Moment = "2026-11-22T12:00:00.000Z"
@@ -49,7 +49,7 @@ function sent(p: {
 }, change: (blocks: Blocks) => Partial<Blocks> = () => ({})) {
   const blocks: Blocks = {
     document: { country: p.country, type: p.type, number: p.number, expires: p.expires ?? "2032-05-31", read: p.person, photos: specimenPhotos(p.type) },
-    face: { consentAt: ago(p.minutesAgo + 6), checkedAt: ago(p.minutesAgo + 5), image: "specimen" },
+    face: { consentAt: ago(p.minutesAgo + 6), checkedAt: ago(p.minutesAgo + 5), image: "specimen", frames: faceFrames("specimen") },
     personal: p.person,
     background: { residence: p.country, citizenship: p.country, taxCountry: p.country, taxId: "TX 0000 1234", funds: "salary", pep: false, ...p.background },
     address: proved(
@@ -69,7 +69,7 @@ const typical = createApplication(
     email: SPECIMEN.email,
     confirmedAt: ago(9),
     document: scanSpecimen(SPECIMEN.document.country, SPECIMEN.document.type),
-    face: { consentAt: ago(14), checkedAt: ago(13), image: "specimen" },
+    face: { consentAt: ago(14), checkedAt: ago(13), image: "specimen", frames: faceFrames("specimen") },
     personal: SPECIMEN.personal,
     background: SPECIMEN.background,
     address: SPECIMEN.address,
@@ -168,7 +168,7 @@ const resent = after(
     street: "9 Calle Ejemplo", city: "Valencia", postcode: "00009",
   }),
   { type: "request-info", at: ago(20 * HOUR), reasons: [{ preset: "face-unclear", note: "Sunglasses on in every frame." }] },
-  { type: "resend", at: ago(15), changes: { face: { consentAt: ago(30 * HOUR + 6), checkedAt: ago(16), image: "specimen" } } }
+  { type: "resend", at: ago(15), changes: { face: { consentAt: ago(30 * HOUR + 6), checkedAt: ago(16), image: "specimen", frames: faceFrames("specimen") } } }
 )
 
 const verified = after(
@@ -189,7 +189,7 @@ const rejected = after(
     person: { firstName: "Robin", middleName: "", lastName: "Fiction", gender: "unspecified", dateOfBirth: "1992-10-10" },
     country: "IT", type: "driving-licence", number: "SP-DL-000011",
     street: "11 Via Esempio", city: "Turin", postcode: "00011",
-  }, (b) => ({ face: { ...b.face, image: "specimen-other-person" } })),
+  }, (b) => ({ face: { ...b.face, image: "specimen-other-person", frames: faceFrames("specimen-other-person") } })),
   { type: "reject", at: ago(8 * DAY), reason: { preset: "another-person", note: "The face is not the document's portrait: possible impersonation." } }
 )
 

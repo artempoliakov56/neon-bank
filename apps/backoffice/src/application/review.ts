@@ -1,7 +1,8 @@
 /*
  * What the three checks add up to (decision 016), as plain logic: the status is never set by hand, it follows.
- *   a final reason in any part → Rejected, at once; all three confirmed → Verified, or Need more info with exactly
- *   the reasons given; otherwise the case stays open.
+ *   Confirm marks a part. The third approval verifies by itself. A request or a rejection is sent by its own button
+ *   (the owner, 2026-11-23): a rejection as soon as a final reason is confirmed, the other parts still open to
+ *   check; a request once all three are confirmed, so the client is asked once.
  */
 import { clientReads, PARTS, REJECT_PRESETS, REQUEST_PRESETS, type Action, type Moment, type Part, type PartComment } from "@neon/case"
 
@@ -40,26 +41,42 @@ export function canConfirm(part: Part, answer: Answer) {
   return !needsNote(answer) || answer.note.trim() !== ""
 }
 
-/** What confirming this part will do to the application, or null: it stays open. */
-export function outcome(answers: Answers, confirming: Part, at: Moment): Action | null {
-  const own = answers[confirming]
-  if (!canConfirm(confirming, own)) return null
-  const comments: PartComment[] = PARTS.flatMap(({ value }) => {
+/** The comments of approved parts, which go with any decision. */
+function comments(answers: Answers): PartComment[] {
+  return PARTS.flatMap(({ value }) => {
     const { choice, note, confirmed } = answers[value]
-    const counts = choice === "approve" && (confirmed || value === confirming) && note.trim() !== ""
-    return counts ? [{ part: value, text: note.trim() }] : []
+    return choice === "approve" && confirmed && note.trim() !== "" ? [{ part: value, text: note.trim() }] : []
   })
-  if (own.choice === "reject") {
-    const closes = final(own.reason)
-    if (closes) return { type: "reject", at, reason: { preset: closes.value, note: own.note.trim() }, comments }
+}
+
+const withConfirmed = (answers: Answers, part: Part): Answers => ({ ...answers, [part]: { ...answers[part], confirmed: true } })
+
+/** What confirming this part does by itself: only the third approval does anything, it verifies. */
+export function confirmOutcome(answers: Answers, confirming: Part, at: Moment): Action | null {
+  if (!canConfirm(confirming, answers[confirming])) return null
+  const next = withConfirmed(answers, confirming)
+  const allApproved = PARTS.every((p) => next[p.value].confirmed && next[p.value].choice === "approve")
+  return allApproved ? { type: "verify", at, comments: comments(next) } : null
+}
+
+/** What the button in the bar sends, as the confirmed answers stand, or null: nothing to send yet. */
+export function sendable(answers: Answers, at: Moment): Extract<Action, { type: "request-info" | "reject" }> | null {
+  const confirmed = PARTS.map((p) => answers[p.value]).filter((answer) => answer.confirmed && answer.choice === "reject")
+  for (const answer of confirmed) {
+    const closes = final(answer.reason)
+    if (closes) return { type: "reject", at, reason: { preset: closes.value, note: answer.note.trim() }, comments: comments(answers) }
   }
-  if (PARTS.some((p) => p.value !== confirming && !answers[p.value].confirmed)) return null
-  const reasons = PARTS.flatMap((p) => {
-    const answer = answers[p.value]
-    const asked = answer.choice === "reject" ? fixable(answer.reason) : undefined
+  if (PARTS.some((p) => !answers[p.value].confirmed)) return null
+  const reasons = confirmed.flatMap((answer) => {
+    const asked = fixable(answer.reason)
     return asked ? [{ preset: asked.value, note: answer.note.trim() }] : []
   })
-  return reasons.length > 0 ? { type: "request-info", at, reasons, comments } : { type: "verify", at, comments }
+  return reasons.length > 0 ? { type: "request-info", at, reasons, comments: comments(answers) } : null
+}
+
+/** The parts a request names, for the button's label. */
+export function requestedParts(answers: Answers) {
+  return PARTS.filter((p) => answers[p.value].confirmed && answers[p.value].choice === "reject" && fixable(answers[p.value].reason))
 }
 
 /** What the client would read as the answers stand, confirmed or not yet: for the bar at the bottom. */

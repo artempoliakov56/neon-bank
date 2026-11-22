@@ -2,7 +2,7 @@
  * The invented Alex Morgan, born 14/03/1994: what the client's «scanner» reads, what «Fill This Screen» types and
  * the first example application. No real person (rules: never real data).
  */
-import type { Address, AddressLines, Background, IdentityDocument, Personal, ProofReading } from "./application.ts"
+import { FACE_MOVES, type Address, type AddressLines, type Background, type Face, type FaceImage, type IdentityDocument, type Personal, type ProofReading } from "./application.ts"
 import type { Moment } from "./dates.ts"
 import { sideCount, type CountryCode, type DocType, type Side } from "./reference.ts"
 
@@ -43,6 +43,9 @@ export const SPECIMEN = {
 const SIDES: Side[] = ["front", "back"]
 export const specimenPhotos = (type: DocType): IdentityDocument["photos"] =>
   SIDES.slice(0, sideCount(type)).map((side) => ({ side, image: "specimen" }))
+
+/** One frame of each move, all of the same face. */
+export const faceFrames = (image: FaceImage): Face["frames"] => FACE_MOVES.map((move) => ({ move, image }))
 
 /** A scan of the specimen as the document that was chosen: always the same invented person. */
 export function scanSpecimen(country: CountryCode, type: DocType): IdentityDocument {

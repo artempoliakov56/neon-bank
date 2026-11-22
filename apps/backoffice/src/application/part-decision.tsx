@@ -3,8 +3,8 @@
  * changes height or place in any state: Approve / Reject, the reason, the comment, the button.
  *   - the reason is enabled only with Reject and required then (a dependent field is disabled, not hidden: rules, 6);
  *   - the comment is always there, internal, required only for «Other»;
- *   - Confirm turns into Change in the same place. The last Confirm says what it will do.
- * What the client will read is of any length, so it stands in the bar at the bottom, not here.
+ *   - Confirm marks the part and turns into Change in the same place; the third approval says it verifies.
+ * Sending a request or a rejection is the bar's button, with what the client will read beside it.
  */
 import type { MouseEvent } from "react"
 import { optionLabel, PARTS, type Part } from "@neon/case"
@@ -14,13 +14,12 @@ import { RadioList } from "@neon/ui/components/radio"
 import { Select } from "@neon/ui/components/select"
 import { StatusMark } from "@neon/ui/components/status-mark"
 import { useCase } from "./parts.tsx"
-import { canConfirm, needsNote, outcome, reasonsFor, type Answer, type Answers } from "./review.ts"
+import { canConfirm, confirmOutcome, needsNote, reasonsFor, type Answer, type Answers } from "./review.ts"
 
 const CHOICES = [
   { value: "approve", label: "Approve" },
   { value: "reject", label: "Reject" },
 ]
-const CONFIRM = { verify: "Confirm and Verify", "request-info": "Confirm and Request Info", reject: "Confirm and Reject", resend: "Confirm" }
 
 export function PartDecision({ part, answers, onChange, onConfirm }: {
   part: Part
@@ -32,7 +31,7 @@ export function PartDecision({ part, answers, onChange, onConfirm }: {
   const answer = answers[part]
   const { choice, confirmed } = answer
   const title = optionLabel(PARTS, part)
-  const action = confirmed ? null : outcome(answers, part, now)
+  const verifies = !confirmed && confirmOutcome(answers, part, now) !== null
   const approved = choice === "approve"
 
   function press(event: MouseEvent) {
@@ -71,7 +70,7 @@ export function PartDecision({ part, answers, onChange, onConfirm }: {
       />
       <Button
         block
-        variant={confirmed ? "secondary" : action?.type === "reject" ? "destructive" : "primary"}
+        variant={confirmed ? "secondary" : "primary"}
         disabled={!confirmed && !canConfirm(part, answer)}
         onClick={press}
       >
@@ -81,8 +80,8 @@ export function PartDecision({ part, answers, onChange, onConfirm }: {
             {approved ? "Approved" : "Rejected"} · Change
             <span className="sr-only"> {title}</span>
           </>
-        ) : action ? (
-          CONFIRM[action.type]
+        ) : verifies ? (
+          "Confirm and Verify"
         ) : (
           "Confirm"
         )}

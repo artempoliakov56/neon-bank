@@ -5,7 +5,7 @@
  *   node src/selftest.ts   (part of `pnpm check`)
  */
 import { isDeepStrictEqual as same } from "node:util"
-import { BLOCKS, type Application, type Block, type Blocks, type Status } from "./application.ts"
+import { BLOCKS, FACE_MOVES, type Application, type Block, type Blocks, type Status } from "./application.ts"
 import { dayFromTyped, formatDay } from "./dates.ts"
 import { EXAMPLES, EXAMPLES_NOW } from "./examples.ts"
 import { clientReads, PARTS, REJECT_PRESETS, REJECT_TEXTS, REQUEST_PRESETS, REQUEST_TEXTS, type RequestPreset } from "./reasons.ts"
@@ -162,6 +162,7 @@ function checkExamples(list: Application[]) {
     const times = [face.consentAt, face.checkedAt, ...a.history.map((e) => e.at)]
     expect(`${a.id}: nothing after «now»`, times.every((t) => t <= AT))
     expect(`${a.id}: consent before the check`, face.consentAt <= face.checkedAt)
+    expect(`${a.id}: a frame of each move, in order`, same(face.frames.map((f) => f.move), FACE_MOVES))
     expect(`${a.id}: confirmed before sending`, a.confirmedAt <= a.sentAt)
     expect(`${a.id}: history in order`, a.history.every((e, i) => i === 0 || a.history[i - 1]!.at <= e.at))
     expect(`${a.id}: plain data`, same(JSON.parse(JSON.stringify(a)), a))

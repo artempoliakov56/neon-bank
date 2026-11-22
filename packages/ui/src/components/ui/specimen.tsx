@@ -34,6 +34,24 @@ function Head({ look, coat }: { look: Look; coat: string }) {
   )
 }
 
+/** A face check's move. The document's own picture has no features, as before: the client draws it (decision 012). */
+type Move = "straight" | "left" | "right" | "smile"
+const MOVE_SHIFT: Record<Move, number> = { straight: 0, left: -12, right: 12, smile: 0 }
+
+/** Eyes, nose and mouth on the head of a 204 × 262 box, turned with the move. */
+function Features({ move }: { move: Move }) {
+  const dx = MOVE_SHIFT[move]
+  const mouth = move === "smile" ? "M86 132q16 14 32 0" : "M91 136q11 5 22 0"
+  return (
+    <g transform={`translate(${dx} 0)`} fill="none" stroke="#3b2a24" strokeWidth="3" strokeLinecap="round">
+      <ellipse cx="86" cy="106" rx="3.5" ry="4.5" fill="#3b2a24" stroke="none" />
+      <ellipse cx="118" cy="106" rx="3.5" ry="4.5" fill="#3b2a24" stroke="none" />
+      <path d={`M102 110q${dx === 0 ? 0 : dx / 3} 8 -3 12`} strokeWidth="2" />
+      <path d={mouth} />
+    </g>
+  )
+}
+
 /** The largest size, up to `size`, at which the text fits the width. Capitals take about 0.7 em. */
 const fit = (text: string, size: number, width: number) => Math.min(size, Math.floor(width / (Math.max(text.length, 1) * 0.7)))
 
@@ -182,13 +200,14 @@ function SpecimenPhoto({ side, data, look, blurred, label, className }: {
   )
 }
 
-/** The frame from the face check: the same head as on the document, another moment and other clothes. */
-function SpecimenFace({ look, label, className }: { look: Look; label: string; className?: string }) {
+/** A frame from the face check: the same head as on the document, another moment and other clothes, a move. */
+function SpecimenFace({ look, label, move = "straight", className }: { look: Look; label: string; move?: Move; className?: string }) {
   return (
     <svg data-slot="specimen" viewBox="0 0 204 262" role="img" aria-label={label} className={cn("block", className)}>
       <rect width="204" height="262" fill="#aab4ad" />
       <g transform="translate(-6 -4) scale(1.06)">
         <Head look={look} coat="#6b5560" />
+        <Features move={move} />
       </g>
       <text x="102" y="250" textAnchor="middle" fontFamily="var(--nb-font-sans)" fontSize="14" fontWeight="600" letterSpacing="3" fill="#ffffff">SPECIMEN</text>
     </svg>
@@ -201,6 +220,7 @@ function SpecimenPortrait({ look, label, className }: { look: Look; label: strin
     <svg data-slot="specimen" viewBox="0 0 204 262" role="img" aria-label={label} className={cn("block", className)}>
       <rect width="204" height="262" fill="#cbd3e6" />
       <Head look={look} coat="#3a4470" />
+      <Features move="straight" />
     </svg>
   )
 }
@@ -230,4 +250,4 @@ function SpecimenBill({ data, label, className }: { data: SpecimenBillData; labe
 }
 
 export { SPECIMEN_CARD, SpecimenBill, SpecimenCard, SpecimenFace, SpecimenPhoto, SpecimenPortrait }
-export type { Look, SpecimenBillData, SpecimenDocument }
+export type { Look, Move, SpecimenBillData, SpecimenDocument }

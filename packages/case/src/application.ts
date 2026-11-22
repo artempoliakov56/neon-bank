@@ -31,7 +31,11 @@ export type IdentityDocument = {
   photos: { side: Side; image: DocumentImage }[]
 }
 
-export type Face = { consentAt: Moment; checkedAt: Moment; image: FaceImage }
+/** The moves of the client's face check, in their order (decision 016: the frames are kept as evidence). */
+export type FaceMove = "straight" | "left" | "right" | "smile"
+export const FACE_MOVES: FaceMove[] = ["straight", "left", "right", "smile"]
+
+export type Face = { consentAt: Moment; checkedAt: Moment; image: FaceImage; frames: { move: FaceMove; image: FaceImage }[] }
 
 export type Background = {
   residence: CountryCode

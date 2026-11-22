@@ -1,29 +1,26 @@
 /*
- * Thumbnail — a small picture that grows in place when pressed and shrinks when pressed again: every piece of
- * evidence stays on the page, nothing covers what it is compared with (decision 015). Ours, on Base UI Button.
- * The picture is the child; the label names it, `aria-expanded` says whether it is large.
+ * Thumbnail — a small picture that opens the Viewer when pressed (decision 016; it used to grow in place, which
+ * moved the card and could not page). Ours, on Base UI Button: one tab stop, the label names the picture.
  */
 import type { ReactNode } from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cn } from "cn"
 
-function Thumbnail({ label, expanded, onExpandedChange, children, className }: {
+function Thumbnail({ label, onOpen, children, className }: {
   label: string
-  expanded: boolean
-  onExpandedChange: (expanded: boolean) => void
+  onOpen: () => void
   children: ReactNode
-  /** The size at rest and large is the screen's: `data-expanded` is set while large. */
+  /** The size is the screen's. */
   className?: string
 }) {
   return (
     <ButtonPrimitive
       data-slot="thumbnail"
-      data-expanded={expanded || undefined}
-      aria-label={label}
-      aria-expanded={expanded}
-      onClick={() => onExpandedChange(!expanded)}
+      aria-label={`Open ${label}`}
+      aria-haspopup="dialog"
+      onClick={onOpen}
       className={cn(
-        "relative block min-w-0 cursor-zoom-in overflow-hidden rounded-(--nb-field-radius) outline-none focus-visible:focus-ring data-expanded:cursor-zoom-out",
+        "relative block min-w-0 cursor-zoom-in overflow-hidden rounded-(--nb-field-radius) outline-none focus-visible:focus-ring",
         // A wash of its own layer: a background would lie under the picture.
         "after:absolute after:inset-0 hover:after:wash-hover active:after:wash-pressed",
         className
