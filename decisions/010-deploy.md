@@ -41,8 +41,5 @@ After that every push to `main` is a production deploy: a push needs the owner's
 ## Not taken and why
 
 - **Root Directory at the repository root:** not the documented way for a monorepo, and the back-office would compete for the same `vercel.json`.
+- **A visible «Concept prototype, not a real bank» note:** proposed for the public link; the owner chose to deploy without it (2026-11-22).
 - **The Vercel CLI:** a global install and a login on this machine; importing from GitHub needs neither.
-
-## Open
-
-- A visible «Concept prototype, not a real bank, do not enter real data» note before the link is public: proposed to the owner, not built.
