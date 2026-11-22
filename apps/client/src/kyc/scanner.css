@@ -177,8 +177,7 @@
 /* Back side: the card turns over on the table while the camera looks for it. */
 .scan-turn-out,
 .scan-turn-in {
-  transform-box: fill-box;
-  transform-origin: center;
+  transform-box: view-box;
 }
 .scan-turn-out {
   transform: scaleX(0);

@@ -19,6 +19,9 @@ export function preloadScene() {
 
 type Card = { side: "front" | "back"; type: DocType | null }
 
+/** The turn is round the middle of the card itself: its own box also holds the glint waiting outside. */
+const AXIS = { transformOrigin: `${CARD.width / 2}px ${CARD.height / 2}px` }
+
 /** The table with the card, in the photo's own 990 × 1872 units. */
 function Table({ side, type, flip }: Card & { flip?: boolean }) {
   return (
@@ -26,11 +29,11 @@ function Table({ side, type, flip }: Card & { flip?: boolean }) {
       <image href={scene} width="990" height="1872" />
       <g transform={`translate(514.25 936.75) rotate(1.99) translate(${-CARD.width / 2} ${-CARD.height / 2})`}>
         {flip && (
-          <g className="scan-turn-out">
+          <g className="scan-turn-out" style={AXIS}>
             <DocumentCard side="front" type={type} />
           </g>
         )}
-        <g className={flip ? "scan-turn-in" : undefined}>
+        <g className={flip ? "scan-turn-in" : undefined} style={flip ? AXIS : undefined}>
           <DocumentCard side={side} type={type} />
         </g>
       </g>

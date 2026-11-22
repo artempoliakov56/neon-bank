@@ -14,7 +14,7 @@ The owner asked for: task cards that work as a whole, like option cards; autofil
 4. **The scanner follows the prototype's own numbers,** read from its interactions: 0.8 s out of the frame; Smart Animate 1.6 s ease-out, photo 693 → 457 wide, frame turns lime; 1.6 s «Analyzing…»; the photo takes itself. The shutter stays for doing it by hand. «Check the Photo» with Retake stays: an automatic shot needs a way back. On the back side the card turns over.
 5. **The photo is the mockup's, the card in it is ours.** The table, cherries and envelope are the photo. The card in the original was a template of a real state's ID: that state's emblem, a fake-template site's watermarks, a real person's name and birth date, an ID number, and a name different from the one the flow then shows. It is painted out of the shipped file and a specimen of no country is drawn in the same place, with Alex Morgan and the chosen document type.
 6. **The face check** takes the prototype's timing too (2.6.2 → 2.6.1); the drawn head turns and smiles with each instruction. Still no photo of a person.
-7. **Motion:** the lines draw themselves, drift and carry a lime pulse; the logo's letters rise, the O lights like a tube and breathes with a spark round it, the last N turns lime; screens arrive in the direction of travel; the success check pops with ripples; marks and errors confirm themselves. Times and curves are tokens (`--nb-motion-*`, `--nb-ease-*`).
+7. **Motion:** the lines draw themselves, drift and carry a lime pulse; the logo's letters rise, the O lights like a tube and breathes, the last N turns lime; screens arrive in the direction of travel; the success check pops with ripples; marks and errors confirm themselves. Times and curves are tokens (`--nb-motion-*`, `--nb-ease-*`).
 8. **Less motion:** `prefers-reduced-motion` and the Motion switch stop all of it; the scanner still works.
 9. **Exceptions to «no values by hand»:** pictures only: `kyc/scanner.css` (the mockup's geometry), `kyc/document-card.tsx` (the colours of a physical card), the keyframes of `motion.css`.
 
@@ -29,6 +29,7 @@ The owner asked for: task cards that work as a whole, like option cards; autofil
 - **The photo as it is:** against «synthetic data only» (rules), see point 5.
 - **Editing the fields on that card:** that would be a forged ID card of a real state.
 - **An animation library:** CSS does all of it.
+- **A spark circling the O:** built first, removed on 2026-11-22: the owner did not like it.
 - **Exit animations:** they delay every step and the flow's state would have to keep two screens.
 
 ## Open
