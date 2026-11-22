@@ -13,7 +13,7 @@
  *   - a password field shows a show/hide button at the end (screens 1.2.x, 1.3.x); `aria-pressed` says its state;
  *   - sizes from the density; fields are taller than buttons in M and L (field-h, decision 006); 16 px text in the touch density (iOS zooms into smaller inputs) — decision 003;
  *   - `valid`: the value is accepted (lime edge in dark, green in light) — decision 004; error is `aria-invalid`;
- *   - lime icon and caret, as in the mockups; disabled is one grey, never opacity;
+ *   - lime icon and caret, as in the mockups; disabled is one grey (the placeholder too, decision 016), never opacity;
  *   - icons are the mockups' own set (./icons, decision 008), 24 px as in the mockups: the leading icon, the eye
  *     (closed while the password is hidden), the clear cross.
  */
@@ -69,7 +69,7 @@ function Input({ className, type, icon, label, inRow, valid, onClear, placeholde
           "h-full w-full min-w-0 bg-transparent outline-none",
           "text-(length:--nb-field-text) text-(color:--nb-field-fg) caret-(--nb-field-caret)",
           "placeholder:text-(color:--nb-field-placeholder)",
-          "disabled:cursor-not-allowed disabled:text-(color:--nb-button-disabled-fg)",
+          "disabled:cursor-not-allowed disabled:text-(color:--nb-button-disabled-fg) disabled:placeholder:text-(color:--nb-button-disabled-fg)",
           "file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-fg-primary"
         )}
         {...props}

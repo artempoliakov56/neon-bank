@@ -1,9 +1,11 @@
 /*
- * Variant D, All Documents, as the owner shaped it (decisions 015, 016): nothing behind a switch or a step, small
- * pictures that grow in place, three checks (Face Match, Personal Information, Proof of Address), each confirmed
- * on its own. The application's status follows from the three.
- * From 768 up the cards share three rows (a subgrid): title, content, decision. So they are one height, the decisions
- * start on one line, and opening a reason in one card does not move the radios of the others.
+ * Variant D, All Documents, as the owner shaped it (decisions 015, 016): nothing behind a switch or a step, three
+ * checks (Personal Information, Face Match, Proof of Address), each confirmed on its own; the application's status
+ * follows from the three.
+ * One document a card: its pictures, then its data with the decision under it in one column. From 768 the pictures
+ * stand at the left of the data; from 1200 the cards stand in two columns, Personal Information beside Face Match
+ * and Proof of Address, which together are about as tall. No card is stretched to another's height (the owner,
+ * 2026-11-22: equal heights left holes); the decision has the same four rows in every state, so nothing moves.
  */
 import { useRef, useState, type ReactNode } from "react"
 import { countryName, docTitle, formatDay, FUNDS, openRequest, optionLabel, PARTS, type Part } from "@neon/case"
@@ -14,12 +16,23 @@ import { DetailList } from "@neon/ui/components/detail-list"
 import { Thumbnail } from "@neon/ui/components/thumbnail"
 import { addressRows, personalRows, receivedAt } from "../checks.ts"
 import { DocumentPhoto, FacePair, ProofPhoto } from "../evidence.tsx"
-import { CaseHeader, CaseNotice, DecisionActions, FindingList, Findings, History, Panel, useCase } from "../parts.tsx"
+import { CaseHeader, CaseNotice, DecisionActions, FindingList, History, Panel, useCase } from "../parts.tsx"
 import { PartDecision } from "../part-decision.tsx"
-import { emptyAnswers, outcome, type Answer, type Answers } from "../review.ts"
-import { verdict } from "../view.ts"
+import { emptyAnswers, outcome, willRead, type Answer, type Answers } from "../review.ts"
+import { formatMoment, verdict } from "../view.ts"
 
-function PartCard({ part, answers, children, decision, className = "" }: { part: Part; answers: Answers; children: ReactNode; decision: ReactNode; className?: string }) {
+/*
+ * The card's areas. One column: title, pictures, data, decision. From 768 the pictures take a fixed column at the
+ * left. A picture pressed large takes the card's whole width, above the data.
+ */
+const CARD = [
+  "grid min-w-0 grid-cols-1 gap-x-5 gap-y-3 px-(--card-spacing) [grid-template-areas:'head'_'media'_'text'_'act']",
+  "md:grid-cols-[14.5rem_minmax(0,1fr)] md:grid-rows-[auto_1fr_auto] md:[grid-template-areas:'head_text'_'media_text'_'media_act']",
+  "xl:grid-cols-[12.5rem_minmax(0,1fr)] min-[87.5rem]:grid-cols-[14.5rem_minmax(0,1fr)]",
+  "has-data-expanded:grid-cols-1! has-data-expanded:grid-rows-none! has-data-expanded:[grid-template-areas:'head'_'media'_'text'_'act']!",
+].join(" ")
+
+function PartCard({ part, answers, media, children, decision }: { part: Part; answers: Answers; media: ReactNode; children: ReactNode; decision: ReactNode }) {
   const { application, found } = useCase()
   const { label, blocks } = PARTS.find((p) => p.value === part)!
   const own = found.filter((f) => blocks.includes(f.block))
@@ -30,22 +43,23 @@ function PartCard({ part, answers, children, decision, className = "" }: { part:
   const result = verdict(own)
   const open = application.status === "in-review"
   return (
-    <Card as="section" aria-label={label} className={`min-w-0 md:grid md:grid-cols-1 md:grid-rows-subgrid ${open ? "md:row-span-3" : "md:row-span-2"} ${className}`}>
-      <CardContent className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+    <Card as="section" aria-label={label} className={CARD}>
+      <CardContent className="flex min-w-0 flex-wrap items-start justify-between gap-2 px-0 [grid-area:head]">
         <CardTitle as="h2">{label}</CardTitle>
         <span className="flex flex-wrap gap-2 empty:hidden">
-          {answer.confirmed && <Badge variant={answer.choice === "approve" ? "success" : "error"}>{answer.choice === "approve" ? "Approved" : "Not approved"}</Badge>}
+          {!open && answer.confirmed && <Badge variant={answer.choice === "approve" ? "success" : "error"}>{answer.choice === "approve" ? "Approved" : "Not approved"}</Badge>}
           {asked && <Badge variant="warning">Asked again</Badge>}
           {again && <Badge variant="info">Sent again</Badge>}
           {own.length > 0 && <Badge variant={result.tone}>{result.label}</Badge>}
         </span>
       </CardContent>
-      <CardContent className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-wrap gap-2 [grid-area:media] md:flex-col md:flex-nowrap">{media}</div>
+      <CardContent className="flex min-w-0 flex-col gap-3 px-0 [grid-area:text]">
         {/* At the top, so it is not approved unseen; a difference is already a row marked «Differs». */}
         {said.length > 0 && <FindingList list={said} />}
         {children}
       </CardContent>
-      {open && <CardContent className="min-w-0">{decision}</CardContent>}
+      {open && <div className="min-w-0 [grid-area:act]">{decision}</div>}
     </Card>
   )
 }
@@ -62,7 +76,7 @@ function Picture({ name, size, children }: { name: string; size: string; childre
 const plain = (label: string, value: string): Comparison => ({ label, value, reference: value, differs: false })
 
 export function AllDocuments() {
-  const { application: a, now, decide } = useCase()
+  const { application: a, now, decide, found } = useCase()
   const [answers, setAnswers] = useState(emptyAnswers)
   const status = useRef<HTMLDivElement>(null)
 
@@ -77,78 +91,108 @@ export function AllDocuments() {
     requestAnimationFrame(() => status.current?.focus())
   }
 
-  const decision = (part: Part) => (
-    <PartDecision part={part} answers={answers} onChange={(patch) => change(part, patch)} onConfirm={() => confirm(part)} />
+  const card = (part: Part, media: ReactNode, data: ReactNode) => (
+    <PartCard
+      part={part}
+      answers={answers}
+      media={media}
+      decision={<PartDecision part={part} answers={answers} onChange={(patch) => change(part, patch)} onConfirm={() => confirm(part)} />}
+    >
+      {data}
+    </PartCard>
   )
+
+  const personal = card(
+    "personal",
+    a.document.photos.map(({ side }) => (
+      <Picture key={side} name={`${side === "front" ? "Front" : "Back"} of the document`} size="w-[calc(50%-var(--spacing))] md:w-full">
+        <DocumentPhoto application={a} side={side} />
+      </Picture>
+    )),
+    <>
+      <ComparisonList
+        collapseSame
+        sources={["", ""]}
+        items={[plain("Document", `${docTitle(a.document.type)}, ${countryName(a.document.country)}`), plain("Number", a.document.number), plain("Expires", formatDay(a.document.expires))]}
+      />
+      <ComparisonList collapseSame sources={["Typed", "Document"]} items={personalRows(a)} />
+      <DetailList
+        className="grid grid-cols-2 gap-x-4 gap-y-1 wrap-anywhere"
+        items={[
+          ["Residence", countryName(a.background.residence)],
+          ["Citizenship", countryName(a.background.citizenship)],
+          ["Tax residence", countryName(a.background.taxCountry)],
+          ["Tax ID", a.background.taxId],
+          ["Source of funds", optionLabel(FUNDS, a.background.funds)],
+          ["Politically exposed", a.background.pep ? "Yes" : "No"],
+        ]}
+      />
+    </>
+  )
+  const face = card(
+    "face",
+    <FacePair application={a} row />,
+    <DetailList
+      items={[
+        ["Consent to biometric processing", formatMoment(a.face.consentAt)],
+        ["Face check done", formatMoment(a.face.checkedAt)],
+      ]}
+    />
+  )
+  const address = card(
+    "address",
+    <Picture name="Proof of address" size="w-44 md:w-full">
+      <ProofPhoto application={a} />
+    </Picture>,
+    <ComparisonList
+      collapseSame
+      sources={["Typed", "Proof"]}
+      items={[...addressRows(a.address), plain("Name on the proof", a.address.proof.read.holder), plain("Issued", formatDay(a.address.proof.read.issued))]}
+    />
+  )
+
   const confirmed = PARTS.filter((p) => answers[p.value].confirmed).length
+  const reads = willRead(answers).join(" ")
+  // Named by the three checks, in their order: one column puts the last of them far down.
+  const ordered = PARTS.flatMap((p) => found.filter((f) => p.blocks.includes(f.block)))
+  const column = "contents xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:gap-(--nb-section-gap)"
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface-page">
       <CaseHeader />
-      <main className="flex flex-1 flex-col gap-(--nb-section-gap) p-(--nb-page-px)">
-        <CaseNotice wide />
-        {/* One column puts the last part far down: the reasons are said first there. Wider, each is in its card. */}
-        <div className="md:hidden">
-          <Panel title="What to Check">
-            <Findings />
-          </Panel>
-        </div>
-        <div data-parts className="grid grid-cols-1 gap-(--nb-section-gap) md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[minmax(0,10fr)_minmax(0,20fr)_minmax(0,13fr)]">
-          <PartCard part="face" answers={answers} decision={decision("face")}>
-            <FacePair application={a} />
-          </PartCard>
-
-          <PartCard part="personal" answers={answers} decision={decision("personal")}>
-            <div className="@container">
-              <div className="grid items-start gap-x-6 gap-y-3 @lg:grid-cols-2">
-                <div className="flex min-w-0 flex-col gap-2">
-                  <div className="flex flex-wrap gap-2">
-                    {a.document.photos.map(({ side }) => (
-                      <Picture key={side} name={`${side === "front" ? "Front" : "Back"} of the document`} size="w-32 max-w-[calc(50%-var(--spacing))]">
-                        <DocumentPhoto application={a} side={side} />
-                      </Picture>
-                    ))}
-                  </div>
-                  <ComparisonList
-                    collapseSame
-                    sources={["", ""]}
-                    items={[plain("Document", `${docTitle(a.document.type)}, ${countryName(a.document.country)}`), plain("Number", a.document.number), plain("Expires", formatDay(a.document.expires))]}
-                  />
-                </div>
-                <ComparisonList collapseSame sources={["Typed", "Document"]} items={personalRows(a)} />
-              </div>
-              <DetailList
-                className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-line-subtle pt-3 wrap-anywhere @md:grid-cols-3"
-                items={[
-                  ["Residence", countryName(a.background.residence)],
-                  ["Citizenship", countryName(a.background.citizenship)],
-                  ["Tax residence", countryName(a.background.taxCountry)],
-                  ["Tax ID", a.background.taxId],
-                  ["Source of funds", optionLabel(FUNDS, a.background.funds)],
-                  ["Politically exposed", a.background.pep ? "Yes" : "No"],
-                ]}
-              />
+      <main className="flex flex-1 p-(--nb-page-px)">
+        <div className="mx-auto flex w-full max-w-400 min-w-0 flex-col gap-(--nb-section-gap)">
+          <CaseNotice wide />
+          <div className="md:hidden">
+            <Panel title="What to Check">
+              <FindingList list={ordered} name={(f) => PARTS.find((p) => p.blocks.includes(f.block))!.label} />
+            </Panel>
+          </div>
+          <div data-parts className="flex flex-col gap-(--nb-section-gap) xl:flex-row xl:items-start">
+            <div className={column}>{personal}</div>
+            <div className={column}>
+              {face}
+              {address}
             </div>
-          </PartCard>
-
-          <PartCard part="address" answers={answers} decision={decision("address")} className="md:col-span-2 xl:col-span-1">
-            <div className="flex">
-              <Picture name="Proof of address" size="w-44">
-                <ProofPhoto application={a} />
-              </Picture>
-            </div>
-            <ComparisonList
-              collapseSame
-              sources={["Typed", "Proof"]}
-              items={[...addressRows(a.address), plain("Name on the proof", a.address.proof.read.holder), plain("Issued", formatDay(a.address.proof.read.issued))]}
-            />
-          </PartCard>
+          </div>
+          <History />
         </div>
-        <History />
       </main>
       <footer aria-label="Decision" data-decision className="sticky bottom-0 z-10 border-t border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
-        <div ref={status} tabIndex={-1} role="status" className="text-sm font-semibold outline-none focus-visible:focus-ring">
-          {a.status === "in-review" ? `${confirmed} of ${PARTS.length} confirmed. The decision follows from the three checks` : <DecisionActions />}
+        <div ref={status} tabIndex={-1} role="status" className="flex min-h-5 flex-wrap gap-x-4 gap-y-1 text-sm outline-none focus-visible:focus-ring">
+          {a.status === "in-review" ? (
+            <>
+              <span className="font-semibold">{confirmed} of {PARTS.length} confirmed</span>
+              {reads ? (
+                <span data-reads className="min-w-0 text-fg-secondary wrap-anywhere">The client will read: {reads}</span>
+              ) : (
+                // On a phone this line is a third of the bar: the cards say it anyway.
+                <span data-reads className="text-fg-secondary max-sm:hidden">The decision follows from the three checks</span>
+              )}
+            </>
+          ) : (
+            <DecisionActions />
+          )}
         </div>
       </footer>
     </div>

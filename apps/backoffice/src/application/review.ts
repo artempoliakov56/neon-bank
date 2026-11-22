@@ -3,7 +3,7 @@
  *   a final reason in any part → Rejected, at once; all three confirmed → Verified, or Need more info with exactly
  *   the reasons given; otherwise the case stays open.
  */
-import { PARTS, REJECT_PRESETS, REQUEST_PRESETS, type Action, type Moment, type Part } from "@neon/case"
+import { clientReads, PARTS, REJECT_PRESETS, REQUEST_PRESETS, type Action, type Moment, type Part, type PartComment } from "@neon/case"
 
 export type Answer = {
   choice: "approve" | "reject" | null
@@ -44,9 +44,14 @@ export function canConfirm(part: Part, answer: Answer) {
 export function outcome(answers: Answers, confirming: Part, at: Moment): Action | null {
   const own = answers[confirming]
   if (!canConfirm(confirming, own)) return null
+  const comments: PartComment[] = PARTS.flatMap(({ value }) => {
+    const { choice, note, confirmed } = answers[value]
+    const counts = choice === "approve" && (confirmed || value === confirming) && note.trim() !== ""
+    return counts ? [{ part: value, text: note.trim() }] : []
+  })
   if (own.choice === "reject") {
     const closes = final(own.reason)
-    if (closes) return { type: "reject", at, reason: { preset: closes.value, note: own.note.trim() } }
+    if (closes) return { type: "reject", at, reason: { preset: closes.value, note: own.note.trim() }, comments }
   }
   if (PARTS.some((p) => p.value !== confirming && !answers[p.value].confirmed)) return null
   const reasons = PARTS.flatMap((p) => {
@@ -54,5 +59,15 @@ export function outcome(answers: Answers, confirming: Part, at: Moment): Action 
     const asked = answer.choice === "reject" ? fixable(answer.reason) : undefined
     return asked ? [{ preset: asked.value, note: answer.note.trim() }] : []
   })
-  return reasons.length > 0 ? { type: "request-info", at, reasons } : { type: "verify", at }
+  return reasons.length > 0 ? { type: "request-info", at, reasons, comments } : { type: "verify", at, comments }
+}
+
+/** What the client would read as the answers stand, confirmed or not yet: for the bar at the bottom. */
+export function willRead(answers: Answers): string[] {
+  const picked = PARTS.map((p) => answers[p.value]).filter((answer) => answer.choice === "reject")
+  for (const { reason } of picked) {
+    const closes = final(reason)
+    if (closes) return clientReads({ reject: closes.value })
+  }
+  return clientReads({ request: picked.flatMap(({ reason }) => fixable(reason)?.value ?? []) })
 }

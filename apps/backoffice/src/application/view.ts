@@ -5,9 +5,9 @@ import type { Finding } from "./checks.ts"
 
 export const BLOCK_TITLE: Record<Block, string> = {
   document: "Identity Document",
-  face: "Face Check",
+  face: "Face Match",
   personal: "Personal Information",
-  address: "Residence Address",
+  address: "Proof of Address",
   background: "Background and Risk",
 }
 

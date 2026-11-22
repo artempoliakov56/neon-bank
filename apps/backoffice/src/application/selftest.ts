@@ -6,7 +6,7 @@
 import { transition, type Application, type Part } from "@neon/case"
 import { EXAMPLES, EXAMPLES_NOW } from "@neon/case/examples"
 import { findings } from "./checks.ts"
-import { canConfirm, EMPTY_ANSWER, emptyAnswers, outcome, reasonsFor, type Answer, type Answers } from "./review.ts"
+import { canConfirm, EMPTY_ANSWER, emptyAnswers, outcome, reasonsFor, willRead, type Answer, type Answers } from "./review.ts"
 
 const NOW = EXAMPLES_NOW
 const byId = (n: number) => EXAMPLES[n - 1]!
@@ -110,6 +110,23 @@ for (const [what, part, given, expected] of CONFIRMS) {
     console.log(`FAIL    Confirm: ${what}`)
   }
 }
+const READS: [string, Answers, number][] = [
+  ["nothing chosen: nothing to read", emptyAnswers(), 0],
+  ["all approved: nothing to read", all(), 0],
+  ["two to send again: both texts", all({ face: answer("reject", "face-unclear", "", false), address: answer("reject", "proof-not-valid") }), 2],
+  ["a final reason: only its text", all({ face: answer("reject", "another-person", "", false), address: answer("reject", "proof-not-valid") }), 1],
+]
+for (const [what, answers, count] of READS) {
+  if (willRead(answers).length !== count) {
+    wrong++
+    console.log(`FAIL    ${what}`)
+  }
+}
+const noted = outcome(all({ personal: answer("approve", null, " Jon is Jonathan "), address: { ...OK, confirmed: false } }), "address", NOW)
+if (noted?.type !== "verify" || noted.comments?.[0]?.text !== "Jon is Jonathan") {
+  wrong++
+  console.log("FAIL    a comment on an approved part is sent with the decision")
+}
 let reasonsListed = 0
 for (const part of ["face", "personal", "address"] as const) {
   for (const { value, group } of reasonsFor(part)) {
@@ -122,6 +139,6 @@ for (const part of ["face", "personal", "address"] as const) {
     }
   }
 }
-const sums = SUMS.length + CONFIRMS.length + reasonsListed
+const sums = SUMS.length + CONFIRMS.length + READS.length + 1 + reasonsListed
 console.log(`three checks: ${sums - wrong} of ${sums} add up as they should`)
 process.exitCode = failed || wrong ? 1 : 0

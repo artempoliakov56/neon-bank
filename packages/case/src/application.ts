@@ -4,7 +4,7 @@
  */
 import type { Day, Moment } from "./dates.ts"
 import type { CountryCode, DocType, Funds, Gender, Side } from "./reference.ts"
-import type { RejectPreset, RequestPreset } from "./reasons.ts"
+import type { Part, RejectPreset, RequestPreset } from "./reasons.ts"
 
 export type Status = "in-review" | "need-info" | "verified" | "rejected"
 
@@ -79,11 +79,14 @@ export const BLOCKS: Block[] = ["document", "face", "personal", "background", "a
  */
 export type Reason<Code extends string> = { preset: Code; note: string }
 
+/** An internal comment on a part that was approved, e.g. why a found difference is no problem. */
+export type PartComment = { part: Part; text: string }
+
 export type HistoryEntry =
   | { type: "sent"; at: Moment }
-  | { type: "verify"; at: Moment }
-  | { type: "request-info"; at: Moment; blocks: Block[]; reasons: Reason<RequestPreset>[] }
-  | { type: "reject"; at: Moment; reason: Reason<RejectPreset> }
+  | { type: "verify"; at: Moment; comments?: PartComment[] }
+  | { type: "request-info"; at: Moment; blocks: Block[]; reasons: Reason<RequestPreset>[]; comments?: PartComment[] }
+  | { type: "reject"; at: Moment; reason: Reason<RejectPreset>; comments?: PartComment[] }
   | { type: "resend"; at: Moment; blocks: Block[] }
 
 export type Submission = Blocks & {

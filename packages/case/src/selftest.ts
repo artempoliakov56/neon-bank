@@ -108,6 +108,13 @@ function checkRules(move: typeof transition) {
   refused("sent again with an empty block", asked, { type: "resend", at: AT, changes: { face: changed.face, address: undefined } })
   refused("sent again with the e-mail changed", asked, { type: "resend", at: AT, changes: { face: changed.face, email: "x@example.com" } })
 
+  const comments = [{ part: "personal", text: "Jon is short for Jonathan" }] as const
+  for (const action of ACTIONS) {
+    if (action.type === "resend") continue
+    const noted = move(fresh, { ...action, comments: [...comments] })
+    expect(`${action.type}: a comment is kept`, noted.ok && same((noted.application.history.at(-1) as { comments?: unknown }).comments, [...comments]))
+  }
+
   for (const block of BLOCKS) {
     const before = structuredClone(fresh)
     const toClient = move(fresh, { type: "request-info", at: AT, reasons: ask(block) })

@@ -3,7 +3,7 @@
  * the history. The layouts differ only in where these stand, so the comparison is about the layout.
  */
 import { createContext, useContext, useState, type ReactNode } from "react"
-import { clientReads, countryName, docTitle, formatDay, FUNDS, openRequest, optionLabel, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment } from "@neon/case"
+import { clientReads, countryName, docTitle, formatDay, FUNDS, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
@@ -145,7 +145,8 @@ export function Findings({ block }: { block?: Block }) {
   return <FindingList list={list} named={!block} />
 }
 
-export function FindingList({ list, named }: { list: Finding[]; named?: boolean }) {
+/** `named` puts the block's title before each reason; `name` another title, such as the check's. */
+export function FindingList({ list, named, name }: { list: Finding[]; named?: boolean; name?: (finding: Finding) => string }) {
   if (list.length === 0) {
     return (
       <p className="flex items-center gap-2 text-sm text-fg-secondary">
@@ -161,7 +162,7 @@ export function FindingList({ list, named }: { list: Finding[]; named?: boolean 
           {level === "problem" ? <StatusMark status="failed" className="mt-0.5" /> : <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-text" />}
           <span className="min-w-0 wrap-anywhere">
             <span className="sr-only">{level === "problem" ? "Problem: " : "To look into: "}</span>
-            {named && <span className="font-semibold">{BLOCK_TITLE[of]}: </span>}
+            {(named || name) && <span className="font-semibold">{name ? name({ block: of, level, text }) : BLOCK_TITLE[of]}: </span>}
             {text}
           </span>
         </li>
@@ -271,6 +272,12 @@ export function History() {
             <span className="font-semibold">{EVENT[entry.type]}</span>
             <span className="text-xs text-fg-secondary tabular-nums">{formatMoment(entry.at)}</span>
             {"blocks" in entry && <span className="text-fg-secondary">{blockList(entry.blocks)}</span>}
+            {"comments" in entry &&
+              entry.comments?.map(({ part, text }) => (
+                <span key={part} className="text-fg-secondary">
+                  {optionLabel(PARTS, part)}, approved with a comment: {text}
+                </span>
+              ))}
             {reasonRows(entry).map(([label, value]) => (
               <span key={label} className="text-fg-secondary">
                 {label}: {value}
