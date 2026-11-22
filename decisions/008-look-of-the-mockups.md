@@ -35,6 +35,7 @@ The client screens follow the mockups as measured, not as remembered. The mockup
 | Titles in sentence case («Password creation») | Title Case, and titles that say what the screen does («Create Your Account») | Text rules (docs/rules.md, section 5); confirmed by the owner, 2026-11-22 |
 | Error red #B61400 | A lighter red | #B61400 is hard to read on #111111; confirmed by the owner, 2026-11-22 |
 | Empty checkbox edge #4D4D4D | `border.control`, 3:1 | WCAG 1.4.11; the owner, 2026-11-22 |
+| Empty ring of an option card (radio) #4D4D4D | `border.control` (`choice.mark-border`): 3.24:1 on the card in dark, 3.64:1 in light | WCAG 1.4.11; the owner, 2026-11-22. Rings that only show a status (task cards, password rules, steps) keep the mockups' quiet edge |
 | Disabled button text #111111 on #35353D | `text.disabled` | The mockups' disabled label is nearly invisible |
 | Privacy Policy and Terms of Use as two footer links | The required consent checkbox | UX audit (decision 007); the pages are not built |
 | Password as wide dots | The browser's own password dots | A drawn mask would break paste and password managers |

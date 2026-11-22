@@ -3,7 +3,7 @@
  * screens 2.1.1 and 2.7.1): a field-filled card with a quiet edge, an optional 40 px icon, a title and a line under it, and a
  * round mark at the top right — an empty ring, or a lime disc with a check once chosen, when the card's edge turns
  * lime too. Base UI RadioGroup and Radio underneath, so arrow keys move the choice and it is announced as a radio.
- * Ours, not a shadcn file.
+ * Ours, not a shadcn file. The empty ring is the control edge (3:1), as the checkbox's (decision 008).
  */
 import type { ReactNode } from "react"
 import { Radio } from "@base-ui/react/radio"
@@ -41,7 +41,7 @@ function ChoiceCard({ value, icon, title, description, disabled, className }: {
         <span className="text-base font-semibold">{title}</span>
         {description && <span className="text-sm text-fg-secondary">{description}</span>}
       </span>
-      <span aria-hidden className="absolute top-4 right-4 flex size-4 items-center justify-center rounded-full ring-1 ring-line-input ring-inset group-data-checked/choice:bg-(--nb-checkbox-checked) group-data-checked/choice:text-(color:--nb-checkbox-mark) group-data-checked/choice:ring-0">
+      <span aria-hidden className="absolute top-4 right-4 flex size-4 items-center justify-center rounded-full ring-1 ring-(--nb-choice-mark-border) ring-inset group-data-checked/choice:bg-(--nb-checkbox-checked) group-data-checked/choice:text-(color:--nb-checkbox-mark) group-data-checked/choice:ring-0">
         <CheckIcon className="hidden size-4 group-data-checked/choice:block" />
       </span>
     </Radio.Root>

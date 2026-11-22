@@ -36,6 +36,7 @@ export const COMPONENT_COLOR = [
   ['switch.track', 'border.control', 'Switch track, off'],
   ['switch.track-on', 'control.checked', 'Switch track, on (lime)'],
   ['switch.thumb', 'control.thumb', 'Switch thumb (white)'],
+  ['choice.mark-border', 'border.control', 'Empty round mark of an option card, a radio (3:1)'],
   ['choice.border-checked', 'control.checked', 'Edge of a chosen option card or a done task card (lime)'],
   ['overlay', 'surface.overlay', 'Dims the page under a dialog'],
   ['popover.bg', 'surface.popover', 'Menus, select lists, dialogs'],
