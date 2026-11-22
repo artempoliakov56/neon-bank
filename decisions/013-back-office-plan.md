@@ -1,6 +1,6 @@
 # 013 — The back-office: what it is and the order of building it
 
-**Date:** 2026-11-22 · **Status:** proposed, waits for the owner's yes; nothing here is built
+**Date:** 2026-11-22 · **Status:** accepted by the owner on 2026-11-22; nothing here is built yet
 
 ## Question
 
