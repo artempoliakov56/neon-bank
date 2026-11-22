@@ -9,7 +9,8 @@ import { useEffect, useState } from "react"
 import { Button } from "@neon/ui/components/button"
 import { CodeInput } from "@neon/ui/components/code-input"
 import { Field, FieldDescription, FieldError } from "@neon/ui/components/field"
-import { NO_CONNECTION, useRespond } from "@/prototype"
+import { TEST_LOGIN } from "@/kyc/data"
+import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
 const RESEND_AFTER = 45
@@ -25,6 +26,12 @@ export function VerifyEmail({ email, onBack, onVerified }: { email: string; onBa
   const [attempts, setAttempts] = useState(ATTEMPTS)
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState("")
+
+  useAutofill(() => {
+    if (attempts === 0) return
+    setCode(TEST_LOGIN.code)
+    setError("")
+  })
 
   useEffect(() => {
     if (left === 0) return

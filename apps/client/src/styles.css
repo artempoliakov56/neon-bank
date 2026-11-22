@@ -3,6 +3,20 @@
  * screens are built from kit components and role utilities only (docs/rules.md, sections 2–3).
  */
 @import "@neon/ui/styles.css";
+@import "./motion.css";
+@import "./kyc/scanner.css";
 
 /* Tailwind does not scan packages linked through node_modules: name the kit's sources so their classes are built. */
 @source "../../../packages/ui/src/components";
+
+/* A full-bleed camera goes under the phone frame's status bar and home indicator, and a real phone's safe area. */
+[data-camera] {
+  --nb-camera-top: env(safe-area-inset-top, 0px);
+  --nb-camera-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (width >= 40rem) {
+  [data-camera] {
+    --nb-camera-top: calc(var(--spacing) * 11);
+    --nb-camera-bottom: calc(var(--spacing) * 8.5);
+  }
+}

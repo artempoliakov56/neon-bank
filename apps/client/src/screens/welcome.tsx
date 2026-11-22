@@ -5,8 +5,8 @@
  * («in your hands»).
  */
 import { Button } from "@neon/ui/components/button"
-import wordmark from "@/assets/wordmark.svg"
 import { Screen } from "@/screen"
+import { Wordmark } from "@/wordmark"
 
 export function Welcome({ onStart, onLogIn }: { onStart: () => void; onLogIn: () => void }) {
   return (
@@ -19,11 +19,11 @@ export function Welcome({ onStart, onLogIn }: { onStart: () => void; onLogIn: ()
       }
     >
       <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-20 text-center">
-        <p className="text-xl font-semibold text-fg-secondary">Welcome to</p>
+        <p className="welcome-fade text-xl font-semibold text-fg-secondary">Welcome to</p>
         <h1 tabIndex={-1} className="outline-none">
-          <img src={wordmark} alt="NEON BANK" className="h-28 w-61.75" />
+          <Wordmark className="h-28 w-61.75" />
         </h1>
-        <p className="text-sm font-semibold text-fg-secondary">Secure digital banking in your hands</p>
+        <p data-late className="welcome-fade text-sm font-semibold text-fg-secondary">Secure digital banking in your hands</p>
       </div>
     </Screen>
   )

@@ -39,7 +39,7 @@ function Dialog({ open, onOpenChange, title, description, children, actions, cla
           <DialogPrimitive.Popup
             data-slot="dialog"
             className={cn(
-              "flex w-full max-w-85 flex-col gap-4 rounded-(--nb-radius-block) bg-(--nb-popover-bg) p-(--nb-block-p) text-center text-fg-primary shadow-popover outline-none",
+              "flex max-h-full w-full max-w-85 flex-col overflow-y-auto gap-4 rounded-(--nb-radius-block) bg-(--nb-popover-bg) p-(--nb-block-p) text-center text-fg-primary shadow-popover outline-none",
               "transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
               className
             )}

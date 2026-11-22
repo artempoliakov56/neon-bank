@@ -15,7 +15,7 @@ import { Field, FieldError, FieldLabel } from "@neon/ui/components/field"
 import { StatusMark } from "@neon/ui/components/status-mark"
 import { READ_FROM_DOCUMENT, countryName, docTitle, FUNDS, GENDERS } from "@/kyc/data"
 import type { Kyc } from "@/kyc/state"
-import { NO_CONNECTION, useRespond } from "@/prototype"
+import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 import { SuccessScreen } from "@/success"
 
@@ -48,6 +48,7 @@ export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBac
   const [sure, setSure] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState("")
+  useAutofill(() => setSure(true))
   const p = kyc.personal!, b = kyc.background!, a = kyc.address!
 
   async function submit() {

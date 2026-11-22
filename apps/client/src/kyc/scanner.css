@@ -1,0 +1,231 @@
+/*
+ * The scanner's scene (kyc/scene.tsx): numbers of the mockup's frames and prototype, in the mockup's own 390 × 844
+ * coordinates. A picture with its motion, so sizes by hand are here and nowhere else (decision 012).
+ */
+.scan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.scan-far {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(8px) brightness(0.36);
+  transform: scale(1.1);
+}
+.scan-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 390px;
+  height: 844px;
+  translate: -50% -50%;
+}
+/* The smallest phones: the whole stage smaller, the frame still between the instruction and the shutter. */
+@media (width < 360px), (width < 40rem) and (height < 620px) {
+  .scan-stage {
+    scale: 0.84;
+  }
+}
+/* The camera out of the frame: dimmed and blurred by 4, as in the mockup. */
+.scan-around,
+.scan-soft {
+  position: absolute;
+  inset: 0;
+}
+/*
+ * Blur is on each photo, in its own pixels, never on a parent of the moving photo: there it was computed again every
+ * frame and focusing ran at 31 fps. Each photo is a layer that only moves; focus is a soft copy fading out.
+ */
+.scan-around .scan-photo {
+  filter: blur(8.7px) brightness(0.46);
+}
+.scan-soft .scan-photo {
+  filter: blur(5px);
+}
+.scan-soft {
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity var(--nb-motion-camera) var(--nb-ease-camera);
+}
+.scan-window {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(308px 24px 310px 24px round 25px);
+}
+.scan-lens {
+  position: absolute;
+  inset: 0;
+}
+.scan[data-phase="searching"] .scan-soft {
+  opacity: 1;
+}
+.scan-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 990px;
+  height: 1872px;
+  max-width: none;
+  overflow: visible;
+  will-change: transform;
+  transform-origin: 0 0;
+  /* End of the prototype's Smart Animate: the photo 457 × 844 at -46, 0. */
+  transform: translate(-45.8px, -7.3px) scale(0.4603);
+  transition: transform var(--nb-motion-camera) var(--nb-ease-camera);
+}
+/* Start: 693 × 1280 at -114, -58. */
+.scan[data-phase="searching"] .scan-photo {
+  transform: translate(-113.7px, -69px) scale(0.698);
+  animation: scan-hand 800ms ease-in-out infinite alternate;
+}
+@keyframes scan-hand {
+  to {
+    transform: translate(-109px, -75px) scale(0.702) rotate(0.35deg);
+  }
+}
+
+.scan-frame {
+  position: absolute;
+  top: 308px;
+  left: 24px;
+  width: 342px;
+  height: 226px;
+  overflow: hidden;
+  border: 4px solid rgb(from var(--nb-color-text-primary) r g b / 0.6);
+  border-radius: 25px;
+  transition: border-color var(--nb-motion-camera) var(--nb-ease-camera), box-shadow var(--nb-motion-camera) var(--nb-ease-camera);
+}
+.scan-frame[data-found] {
+  border-color: var(--nb-step-done);
+}
+.scan[data-phase="analyzing"] .scan-frame,
+.scan[data-phase="captured"] .scan-frame {
+  box-shadow: 0 0 24px rgb(from var(--nb-step-done) r g b / 0.5);
+}
+.scan-beam {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 56px;
+  opacity: 0;
+  background: linear-gradient(transparent, rgb(from var(--nb-step-done) r g b / 0.34));
+  border-bottom: 2px solid var(--nb-step-done);
+}
+.scan[data-phase="analyzing"] .scan-beam {
+  animation: scan-beam 800ms ease-in-out 2 alternate;
+}
+@keyframes scan-beam {
+  from {
+    opacity: 1;
+    transform: translateY(-56px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(218px);
+  }
+}
+
+.scan-status {
+  position: absolute;
+  inset-inline: 0;
+  top: 566px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 20px;
+}
+.scan-status-ring {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--nb-step-done);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: scan-ring 800ms linear infinite;
+}
+.scan[data-phase="captured"] .scan-status-ring {
+  display: none;
+}
+@keyframes scan-ring {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* One flash, when the photo takes itself. */
+.scan-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--nb-color-text-primary);
+}
+.scan[data-phase="captured"] .scan-flash {
+  animation: scan-flash 420ms ease-out;
+}
+@keyframes scan-flash {
+  15% {
+    opacity: 0.8;
+  }
+}
+
+/* Back side: the card turns over on the table while the camera looks for it. */
+.scan-turn-out,
+.scan-turn-in {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.scan-turn-out {
+  transform: scaleX(0);
+  animation: scan-turn-out 380ms ease-in 100ms backwards;
+}
+.scan-turn-in {
+  animation: scan-turn-in 420ms ease-out 480ms backwards;
+}
+@keyframes scan-turn-out {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0) skewY(-6deg);
+  }
+}
+@keyframes scan-turn-in {
+  from {
+    transform: scaleX(0) skewY(6deg);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* A glint over the hologram and the plastic once the card is in focus. */
+.scan [data-glint] {
+  transform: translateX(-40px);
+}
+.scan[data-phase="analyzing"] [data-glint] {
+  animation: scan-glint 1300ms ease-in-out 100ms;
+}
+@keyframes scan-glint {
+  to {
+    transform: translateX(1160px);
+  }
+}
+
+.scan-shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 743 / 491;
+  border-radius: var(--nb-radius-block);
+}
+.scan-shot [data-glint] {
+  display: none;
+}
+.scan-shot[data-blurred] {
+  filter: blur(2.5px);
+}

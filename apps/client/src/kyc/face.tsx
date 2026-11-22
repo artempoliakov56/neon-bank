@@ -15,7 +15,7 @@ import { FaceScanIcon } from "@neon/ui/components/icons"
 import { Spinner } from "@neon/ui/components/spinner"
 import { CameraScreen } from "@/camera-screen"
 import { FaceDrawing } from "@/kyc/illustrations"
-import { NO_CONNECTION, useRespond } from "@/prototype"
+import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
 const POINTS: [string, string][] = [
@@ -26,6 +26,7 @@ const POINTS: [string, string][] = [
 
 export function FaceConsent({ agreed, onBack, onStart }: { agreed: boolean; onBack: () => void; onStart: () => void }) {
   const [ok, setOk] = useState(agreed)
+  useAutofill(() => setOk(true))
   return (
     <Screen
       onBack={onBack}
@@ -51,17 +52,26 @@ export function FaceConsent({ agreed, onBack, onStart }: { agreed: boolean; onBa
 
 const MOVES = ["Look straight at the camera", "Turn your head to the left", "Turn your head to the right", "Smile"]
 
+const MOVE_KEYS = ["straight", "left", "right", "smile"]
+
 export function FaceCheck({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
   const respond = useRespond()
   const [move, setMove] = useState(0)
-  const [state, setState] = useState<"moves" | "analyzing" | "failed" | "offline">("moves")
+  const [state, setState] = useState<"out" | "centring" | "moves" | "analyzing" | "failed" | "offline">("out")
   const done = useRef(onDone)
   useEffect(() => { done.current = onDone }, [onDone])
+
+  // The prototype's 2.6.2 → 2.6.1: out of the oval for 0.8 s, then 1.6 s into it.
+  useEffect(() => {
+    if (state !== "out" && state !== "centring") return
+    const t = setTimeout(() => setState(state === "out" ? "centring" : "moves"), state === "out" ? 800 : 1600)
+    return () => clearTimeout(t)
+  }, [state])
 
   // One instruction after another, then the check.
   useEffect(() => {
     if (state !== "moves") return
-    const t = setTimeout(() => (move < MOVES.length - 1 ? setMove(move + 1) : setState("analyzing")), 1300)
+    const t = setTimeout(() => (move < MOVES.length - 1 ? setMove(move + 1) : setState("analyzing")), 1100)
     return () => clearTimeout(t)
   }, [move, state])
 
@@ -76,9 +86,9 @@ export function FaceCheck({ onBack, onDone }: { onBack: () => void; onDone: () =
     return () => { live = false }
   }, [state, respond])
 
-  const retry = () => { setMove(0); setState("moves") }
+  const retry = () => { setMove(0); setState("out") }
   const text =
-    state === "failed" ? "Face not recognised" : state === "offline" ? "No connection" : state === "analyzing" ? "Checking…" : MOVES[move]
+    state === "failed" ? "Face not recognised" : state === "offline" ? "No connection" : state === "analyzing" ? "Checking…" : state === "out" || state === "centring" ? "Centre your face" : MOVES[move]
 
   return (
     <CameraScreen
@@ -88,8 +98,10 @@ export function FaceCheck({ onBack, onDone }: { onBack: () => void; onDone: () =
       instruction="Place your face inside the frame and follow the instructions below"
       footer={(state === "failed" || state === "offline") && <Button block onClick={retry}><FaceScanIcon aria-hidden className="size-6" />Try Again</Button>}
     >
-      <CameraFrame shape="face" found={state === "moves" || state === "analyzing"}>
-        <FaceDrawing className="h-73 w-56" />
+      <CameraFrame shape="face" found={state === "centring" || state === "moves" || state === "analyzing"}>
+        <div className="face-seek" data-out={state === "out" || state === "failed" || undefined} data-move={state === "moves" ? MOVE_KEYS[move] : undefined}>
+          <FaceDrawing className="h-73 w-56" />
+        </div>
       </CameraFrame>
       <div role="status" className="flex flex-col items-center gap-2 text-center">
         <p className="text-xl font-semibold">{text}</p>

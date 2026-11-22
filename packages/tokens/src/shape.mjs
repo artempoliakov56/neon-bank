@@ -47,6 +47,10 @@ export const RADIUS = [
   ['full', 9999, 'Buttons, chips, avatars, switches: the brand pill'],
 ];
 
+// Motion (decision 012): times in ms and curves. `camera` is the mockups' prototype: Smart Animate, 1.6 s, ease out.
+export const MOTION = { fast: 160, base: 320, slow: 640, camera: 1600 };
+export const EASE = { out: 'cubic-bezier(0.22, 1, 0.36, 1)', spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)', camera: 'cubic-bezier(0, 0, 0.58, 1)' };
+
 // Spacing steps (Tailwind's 4 px step: gap-N = N × 4). Whole steps only.
 export const SPACE = [0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80];
 

@@ -9,7 +9,7 @@
 import type { ReactNode } from "react"
 import { ArrowBackIcon } from "@neon/ui/components/icons"
 import { RoundButton } from "@neon/ui/components/round-button"
-import { useScreenStart } from "@/screen-start"
+import { markBack, useEnterDirection, useScreenStart } from "@/screen-start"
 
 export function Screen({ onBack, aside, title, lede, children, actions, className }: {
   onBack?: () => void
@@ -22,11 +22,12 @@ export function Screen({ onBack, aside, title, lede, children, actions, classNam
   className?: string
 }) {
   const root = useScreenStart<HTMLDivElement>()
+  const enter = useEnterDirection()
   return (
-    <div ref={root} className="relative isolate flex flex-1 flex-col">
+    <div ref={root} data-enter={enter} className="relative isolate flex flex-1 flex-col">
       <div className="flex h-18 shrink-0 items-center justify-between px-(--nb-page-px)">
         {onBack ? (
-          <RoundButton label="Back" onClick={onBack}>
+          <RoundButton label="Back" onClick={() => { markBack(); onBack() }}>
             <ArrowBackIcon />
           </RoundButton>
         ) : (
@@ -34,7 +35,7 @@ export function Screen({ onBack, aside, title, lede, children, actions, classNam
         )}
         {aside}
       </div>
-      <div className={`flex flex-1 flex-col gap-4 px-(--nb-page-px) pt-8 pb-4 ${className ?? ""}`}>
+      <div data-content className={`flex flex-1 flex-col gap-4 px-(--nb-page-px) pt-8 pb-4 ${className ?? ""}`}>
         {(title || lede) && (
           <header className="flex flex-col gap-4">
             {title && <h1 tabIndex={-1} className="text-2xl font-normal outline-none">{title}</h1>}

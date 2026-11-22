@@ -57,6 +57,9 @@ export const FUNDS: SelectItem[] = [
   { value: "other", label: "Other" },
 ]
 
+/** What «Fill This Screen» types: synthetic, and valid for every rule of the forms. */
+export const TEST_LOGIN = { email: "alex.morgan@example.com", password: "Neon-bank7!", code: "123456" }
+
 /** What the «scanner» reads from the document (prototype: always the same invented person). */
 export const READ_FROM_DOCUMENT = {
   firstName: "Alex",

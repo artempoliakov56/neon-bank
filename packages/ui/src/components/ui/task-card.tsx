@@ -3,7 +3,8 @@
  * screens (2.1.1, 2.7.1, 2.9.1, 2.14.1): a field-filled card with a quiet edge, a 40 px icon, a title and a line under
  * it, a round mark at the top right, and the card's action at the bottom. Done: the edge and the mark turn lime and
  * the action becomes secondary («Retake», «Edit»). Ours, not a shadcn file. Not a button itself: the action inside
- * is, so the card reads as a group with a status.
+ * is, so the card reads as a group with a status; its hit area is stretched over the whole card (index.css), so a
+ * click anywhere on the card works, like on an option card, with one tab stop (decision 012).
  */
 import type { ReactNode } from "react"
 import { cn } from "cn"
@@ -24,7 +25,8 @@ function TaskCard({ icon, title, description, done, action, className }: {
       data-done={done || undefined}
       aria-label={`${title}${done ? ", done" : ""}`}
       className={cn(
-        "flex flex-col gap-(--nb-option-p) p-(--nb-option-p)",
+        "relative flex cursor-pointer flex-col gap-(--nb-option-p) p-(--nb-option-p) transition-colors",
+        "hover:wash-hover has-[[data-slot=button]:active]:wash-pressed",
         "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) border-(color:--nb-field-border) bg-(--nb-field-bg)",
         "data-done:border-(color:--nb-choice-border-checked)",
         className

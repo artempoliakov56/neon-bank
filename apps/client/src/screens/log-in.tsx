@@ -11,7 +11,8 @@ import { Button } from "@neon/ui/components/button"
 import { Field, FieldDescription, FieldError, FieldGroup } from "@neon/ui/components/field"
 import { Input } from "@neon/ui/components/input"
 import { FaceIdIcon, KeyIcon, MailIcon } from "@neon/ui/components/icons"
-import { NO_CONNECTION, useRespond } from "@/prototype"
+import { TEST_LOGIN } from "@/kyc/data"
+import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
@@ -25,6 +26,12 @@ export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: 
   const [busy, setBusy] = useState<"" | "password" | "face">("")
   const [error, setError] = useState("")
   const [forgot, setForgot] = useState(false)
+
+  useAutofill(() => {
+    setEmail(TEST_LOGIN.email)
+    setPassword(TEST_LOGIN.password)
+    setError("")
+  })
 
   // Only a wrong pair makes the fields red: a failed Face ID or no connection says nothing about what was typed.
   const wrongPair = error === WRONG_PAIR

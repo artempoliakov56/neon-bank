@@ -174,6 +174,34 @@
     translate: calc(var(--nb-switch-w) - var(--nb-switch-knob) - 4px);
   }
 
+  /* A task card's button covers the whole card: one control, one tab stop (decision 012). */
+  [data-slot="task-card"] [data-slot="button"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--nb-field-radius); /* the card's, not the button's pill: the pill left the corners dead */
+    cursor: pointer;
+  }
+
+  /* Small confirmations: a mark pops, an error slides in. */
+  svg[data-slot="status-mark"],
+  [data-slot="choice-card"][data-checked] svg[data-slot="icon"]:last-child,
+  [data-slot="checkbox-indicator"] {
+    animation: nb-pop var(--nb-motion-base) var(--nb-ease-spring);
+  }
+  [data-slot="field-error"] {
+    animation: nb-slide var(--nb-motion-base) var(--nb-ease-out);
+  }
+  [data-slot="code-cell"][data-filled] {
+    animation: nb-bump var(--nb-motion-fast) var(--nb-ease-out);
+  }
+
+  /* A full-bleed camera leaves room for what the app draws over it (a status bar, a home indicator). */
+  [data-camera] {
+    --nb-camera-top: 0px;
+    --nb-camera-bottom: 0px;
+  }
+
   /* The clear button shows while the field is active and has a value. */
   [data-slot="input-clear"] {
     display: none;
@@ -211,5 +239,27 @@
   [data-theme],
   .dark {
     color: var(--nb-color-text-primary);
+  }
+}
+
+@keyframes nb-pop {
+  from {
+    scale: 0.3;
+  }
+}
+@keyframes nb-slide {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+@keyframes nb-bump {
+  50% {
+    scale: 1.07;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot] {
+    animation-duration: 1ms !important;
   }
 }

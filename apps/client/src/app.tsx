@@ -4,15 +4,15 @@
  * status bar and the home indicator are drawn only there (a real phone has its own), with the prototype switches
  * under the frame. The thin background lines of the mockups lie behind every screen (decision 008).
  */
-import { useState } from "react"
-import { Button } from "@neon/ui/components/button"
-import backgroundLines from "@/assets/background-lines.svg"
+import { useCallback, useEffect, useState } from "react"
 import statusBar from "@/assets/status-bar.svg"
+import { BackgroundLines } from "@/background-lines"
 import { DONE_ALL, DONE_IDENTITY } from "@/kyc/fixtures"
 import { KycFlow, type KycStart } from "@/kyc/flow"
 import type { Kyc } from "@/kyc/state"
 import { Home } from "@/kyc/summary"
-import { RESPONSES, ResponseContext, type Response } from "@/prototype"
+import { AutofillContext, ResponseContext, type Response } from "@/prototype"
+import { PrototypePanel } from "@/prototype-panel"
 import { AccountCreated } from "@/screens/account-created"
 import { CreateAccount } from "@/screens/create-account"
 import { LogIn } from "@/screens/log-in"
@@ -37,6 +37,24 @@ export function App() {
   // Back from verification leads to where it was entered from: «Account created», or Home for a client who logged in.
   const [loggedIn, setLoggedIn] = useState(false)
 
+  const [motion, setMotion] = useState(true)
+  const [auto, setAuto] = useState(false)
+  const [fill, setFill] = useState<(() => void) | null>(null)
+  const register = useCallback((fn: () => void) => {
+    setFill(() => fn)
+    return () => setFill((now) => (now === fn ? null : now))
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.motion = motion ? "on" : "off"
+  }, [motion])
+  // Auto-fill waits for the screen to arrive, so it is seen filling.
+  useEffect(() => {
+    if (!auto || !fill) return
+    const t = setTimeout(fill, 450)
+    return () => clearTimeout(t)
+  }, [auto, fill])
+
   /** Prototype «Jump to»: open a part of the flow with the earlier parts filled in (synthetic data). */
   function jump(to: "welcome" | KycStart) {
     setKyc(to === "personal-hub" ? DONE_IDENTITY : to === "summary" ? DONE_ALL : null)
@@ -48,13 +66,14 @@ export function App() {
 
   return (
     <ResponseContext.Provider value={response}>
+      <AutofillContext.Provider value={register}>
       <div className="flex min-h-dvh flex-col items-center sm:gap-(--nb-section-gap) sm:bg-surface-panel sm:p-(--nb-block-p)">
         <main
           key={run}
           className="group/app relative isolate flex min-h-dvh w-full flex-col overflow-hidden bg-surface-page has-[[data-camera]]:bg-surface-panel sm:h-211 sm:min-h-0 sm:w-97.5 sm:rounded-(--nb-radius-block) sm:shadow-card"
         >
-          <img src={backgroundLines} alt="" aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 h-211 w-97.5 max-w-none group-has-[[data-camera]]/app:hidden" />
-          <img src={statusBar} alt="" aria-hidden className="hidden h-11 w-full shrink-0 sm:block" />
+          <BackgroundLines />
+          <img src={statusBar} alt="" aria-hidden className="pointer-events-none relative z-10 hidden h-11 w-full shrink-0 sm:block" />
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-[env(safe-area-inset-top)] [scrollbar-width:none]">
             {step.at === "welcome" && <Welcome onStart={() => setStep({ at: "create" })} onLogIn={() => setStep({ at: "login" })} />}
             {step.at === "login" && <LogIn onBack={() => setStep({ at: "welcome" })} onLoggedIn={() => { setLoggedIn(true); setStep({ at: "kyc" }) }} />}
@@ -80,27 +99,23 @@ export function App() {
             )}
             {step.at === "home" && <Home name={step.name} status={step.status} onContinue={() => setStep({ at: "kyc" })} />}
           </div>
-          <div aria-hidden className="hidden h-8.5 shrink-0 items-center justify-center bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:flex">
+          <div aria-hidden className="pointer-events-none relative z-10 hidden h-8.5 shrink-0 items-center justify-center bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:flex">
             <span className="h-1.25 w-33.5 rounded-full bg-fg-primary" />
           </div>
         </main>
 
-        <aside aria-label="Prototype" data-density="m" className="hidden flex-wrap items-center justify-center gap-2 sm:flex">
-          <span className="text-sm text-fg-secondary">Server answers</span>
-          {RESPONSES.map(([r, label]) => (
-            <Button key={r} variant={r === response ? "primary" : "secondary"} aria-pressed={r === response} onClick={() => setResponse(r)}>
-              {label}
-            </Button>
-          ))}
-        </aside>
-        <aside aria-label="Jump to" data-density="m" className="hidden flex-wrap items-center justify-center gap-2 sm:flex">
-          <span className="text-sm text-fg-secondary">Jump to</span>
-          <Button variant="ghost" onClick={() => jump("welcome")}>Welcome</Button>
-          <Button variant="ghost" onClick={() => jump("hub")}>Verification</Button>
-          <Button variant="ghost" onClick={() => jump("personal-hub")}>Personal Data</Button>
-          <Button variant="ghost" onClick={() => jump("summary")}>Summary</Button>
-        </aside>
+        <PrototypePanel
+          fill={fill}
+          auto={auto}
+          onAuto={setAuto}
+          motion={motion}
+          onMotion={setMotion}
+          response={response}
+          onResponse={setResponse}
+          onJump={jump}
+        />
       </div>
+      </AutofillContext.Provider>
     </ResponseContext.Provider>
   )
 }

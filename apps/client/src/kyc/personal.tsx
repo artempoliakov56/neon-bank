@@ -14,7 +14,9 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@ne
 import { Input } from "@neon/ui/components/input"
 import { Select } from "@neon/ui/components/select"
 import { COUNTRY_ITEMS, FUNDS, GENDERS } from "@/kyc/data"
+import { DONE_ALL } from "@/kyc/fixtures"
 import { ageOn, formatDateTyping, isLatinName, parseDate, type Background, type Personal } from "@/kyc/state"
+import { useAutofill } from "@/prototype"
 import { Screen } from "@/screen"
 import { focusFirstError } from "@/screen-start"
 
@@ -41,6 +43,7 @@ export function PersonalInfo({ initial, fromDocument, onBack, onNext }: {
 }) {
   const [p, setP] = useState(initial)
   const [shown, setShown] = useState<Record<string, boolean>>({})
+  useAutofill(() => { setP(DONE_ALL.personal!); setShown({}) })
   const set = (k: keyof Personal, v: string) => setP({ ...p, [k]: v })
   const show = (k: string) => setShown({ ...shown, [k]: true })
 
@@ -111,6 +114,7 @@ export function PersonalInfo({ initial, fromDocument, onBack, onNext }: {
 export function BackgroundInfo({ initial, onBack, onDone }: { initial: Background; onBack: () => void; onDone: (b: Background) => void }) {
   const [b, setB] = useState(initial)
   const [tried, setTried] = useState(false)
+  useAutofill(() => { setB(DONE_ALL.background!); setTried(false) })
   const taxIdOk = /^[A-Za-z0-9 -]{4,20}$/.test(b.taxId.trim())
   const missing = {
     residence: !b.residence,

@@ -15,7 +15,8 @@ import { KeyIcon, MailIcon } from "@neon/ui/components/icons"
 import { Input } from "@neon/ui/components/input"
 import { Progress } from "@neon/ui/components/progress"
 import { StatusMark } from "@neon/ui/components/status-mark"
-import { NO_CONNECTION, useRespond } from "@/prototype"
+import { TEST_LOGIN } from "@/kyc/data"
+import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
@@ -34,6 +35,13 @@ export function CreateAccount({ onBack, onCreated }: { onBack: () => void; onCre
   const [news, setNews] = useState(false)
   const [sending, setSending] = useState(false)
   const [serverError, setServerError] = useState("")
+
+  useAutofill(() => {
+    setEmail(TEST_LOGIN.email)
+    setPassword(TEST_LOGIN.password)
+    setTerms(true)
+    setServerError("")
+  })
 
   const emailWrong = emailTouched && email !== "" && !isEmail(email)
   const met = RULES.filter(([, ok]) => ok(password)).length

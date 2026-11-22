@@ -101,7 +101,7 @@ export function KycFlow({ initial, start, onExit, onLater, onHome }: {
           key={step.side}
           side={step.side}
           sides={sides}
-          country={doc.docCountry ?? ""}
+          type={doc.docType}
           onBack={() => go(step.side === "back" ? { at: "check", side: "front" } : { at: "choose" })}
           onShot={() => go({ at: "check", side: step.side })}
         />
@@ -111,7 +111,7 @@ export function KycFlow({ initial, start, onExit, onLater, onHome }: {
         <CheckPhoto
           key={step.side}
           side={step.side}
-          country={doc.docCountry ?? ""}
+          type={doc.docType}
           onRetake={() => go({ at: "scan", side: step.side })}
           onUse={() => {
             if (step.side === "front" && sides === 2) return go({ at: "scan", side: "back" })

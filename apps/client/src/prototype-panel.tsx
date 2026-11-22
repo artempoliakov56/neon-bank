@@ -1,0 +1,85 @@
+/*
+ * The prototype's controls (not the product): fill this screen with synthetic data, fill every screen by itself, the
+ * server's answer, motion, and «Jump to». Under the phone frame on a wide screen; on a narrow one behind a
+ * «Prototype» button, which also names the server's answer when it is not Success: hidden but in force, «No response»
+ * read as a broken app (the owner, 2026-11-22).
+ */
+import { useId, useState } from "react"
+import { Button } from "@neon/ui/components/button"
+import { Dialog } from "@neon/ui/components/dialog"
+import { Switch } from "@neon/ui/components/switch"
+import type { KycStart } from "@/kyc/flow"
+import { RESPONSES, type Response } from "@/prototype"
+
+const JUMPS: ["welcome" | KycStart, string][] = [
+  ["welcome", "Welcome"],
+  ["hub", "Verification"],
+  ["personal-hub", "Personal Data"],
+  ["summary", "Summary"],
+]
+
+type PanelProps = {
+  fill: (() => void) | null
+  auto: boolean
+  onAuto: (on: boolean) => void
+  motion: boolean
+  onMotion: (on: boolean) => void
+  response: Response
+  onResponse: (r: Response) => void
+  onJump: (to: "welcome" | KycStart) => void
+}
+
+function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onDone }: PanelProps & { onDone?: () => void }) {
+  const id = useId()
+  const row = "flex flex-wrap items-center justify-center gap-2"
+  return (
+    <>
+      <div className={row}>
+        <Button disabled={!fill} onClick={() => { fill?.(); onDone?.() }}>Fill This Screen</Button>
+        <span id={`${id}-auto`} className="text-sm text-fg-secondary">Auto-fill</span>
+        <Switch aria-labelledby={`${id}-auto`} checked={auto} onCheckedChange={onAuto} />
+        <span id={`${id}-motion`} className="text-sm text-fg-secondary">Motion</span>
+        <Switch aria-labelledby={`${id}-motion`} checked={motion} onCheckedChange={onMotion} />
+      </div>
+      <div className={row}>
+        <span className="text-sm text-fg-secondary">Server answers</span>
+        {RESPONSES.map(([r, label]) => (
+          <Button key={r} variant={r === response ? "primary" : "secondary"} aria-pressed={r === response} onClick={() => onResponse(r)}>
+            {label}
+          </Button>
+        ))}
+      </div>
+      <div className={row}>
+        <span className="text-sm text-fg-secondary">Jump to</span>
+        {JUMPS.map(([to, label]) => (
+          <Button key={to} variant="ghost" onClick={() => { onJump(to); onDone?.() }}>{label}</Button>
+        ))}
+      </div>
+    </>
+  )
+}
+
+export function PrototypePanel(props: PanelProps) {
+  const [open, setOpen] = useState(false)
+  const answer = RESPONSES.find(([r]) => r === props.response)?.[1]
+  return (
+    <>
+      <aside aria-label="Prototype" data-density="m" className="hidden flex-col gap-2 sm:flex">
+        <Controls {...props} />
+      </aside>
+      {/* Not over the camera, whose title sits there: the answer is chosen before the shot anyway. */}
+      <div
+        data-density="m"
+        className="fixed top-[max(env(safe-area-inset-top),0.75rem)] left-1/2 z-40 -translate-x-1/2 in-[:root:has([data-camera])]:hidden sm:hidden"
+      >
+        <Button variant="secondary" onClick={() => setOpen(true)}>
+          {props.response === "success" ? "Prototype" : `Prototype: ${answer}`}
+        </Button>
+        <Dialog open={open} onOpenChange={setOpen} title="Prototype" description="Test controls, not part of the product.">
+          <Controls {...props} onDone={() => setOpen(false)} />
+          <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
+        </Dialog>
+      </div>
+    </>
+  )
+}

@@ -12,7 +12,9 @@ import { FileInput } from "@neon/ui/components/file-input"
 import { Input } from "@neon/ui/components/input"
 import { Select } from "@neon/ui/components/select"
 import { COUNTRY_ITEMS } from "@/kyc/data"
+import { DONE_ALL } from "@/kyc/fixtures"
 import { isLatinText, type Address } from "@/kyc/state"
+import { useAutofill } from "@/prototype"
 import { Screen } from "@/screen"
 import { focusFirstError } from "@/screen-start"
 
@@ -29,6 +31,8 @@ export function AddressForm({ initial, onBack, onDone }: { initial: Address; onB
   const [a, setA] = useState(initial)
   const [shown, setShown] = useState<Record<string, boolean>>({})
   const [fileError, setFileError] = useState("")
+
+  useAutofill(() => { setA(DONE_ALL.address!); setShown({}); setFileError("") })
 
   const error = (k: TextKey, required: boolean) => {
     const v = a[k].trim()

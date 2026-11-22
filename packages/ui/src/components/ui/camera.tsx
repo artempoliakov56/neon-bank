@@ -10,31 +10,41 @@ import { cn } from "cn"
 import { ChevronDownIcon } from "./icons"
 import { RoundButton } from "./round-button"
 
-function CameraView({ ref, title, onBack, instruction, children, footer, align = "center" }: {
+function CameraView({ ref, title, onBack, instruction, children, scene, footer, align = "center" }: {
   ref?: Ref<HTMLDivElement>
   title: string
   onBack: () => void
   instruction: string
-  children: ReactNode
+  children?: ReactNode
+  /** A picture under everything: the view then fills its nearest positioned parent, bars and edges included. */
+  scene?: ReactNode
   footer: ReactNode
   /** center: a frame in the middle over a dimmed bottom bar; start: a tall frame under the instruction, no bar. */
   align?: "center" | "start"
 }) {
   return (
-    <div ref={ref} data-camera data-theme="dark" className="relative flex flex-1 flex-col bg-surface-panel">
-      <div className="flex h-12.5 shrink-0 items-center gap-2 bg-(--nb-overlay) px-(--nb-page-px)">
-        <RoundButton variant="plain" label="Back" onClick={onBack}>
-          <ChevronDownIcon className="rotate-90" />
-        </RoundButton>
-        <h1 tabIndex={-1} className="flex-1 text-center text-base font-semibold outline-none">{title}</h1>
-        <span className="size-6" />
+    <div
+      ref={ref}
+      data-camera
+      data-theme="dark"
+      className={cn("flex flex-1 flex-col bg-surface-panel", scene ? "absolute inset-0 overflow-hidden" : "relative")}
+    >
+      {scene}
+      <div className={cn("relative shrink-0 bg-(--nb-overlay)", scene && "pt-(--nb-camera-top)")}>
+        <div className="flex h-12.5 items-center gap-2 px-(--nb-page-px)">
+          <RoundButton variant="plain" label="Back" onClick={onBack}>
+            <ChevronDownIcon className="rotate-90" />
+          </RoundButton>
+          <h1 tabIndex={-1} className="flex-1 text-center text-base font-semibold outline-none">{title}</h1>
+          <span className="size-6" />
+        </div>
       </div>
-      <p className="px-8 py-8 text-center text-sm font-semibold">{instruction}</p>
-      <div className={cn("flex flex-1 flex-col items-center px-(--nb-page-px)", align === "center" ? "justify-center gap-4 pb-8" : "gap-8")}>
+      <p className="relative px-8 py-8 text-center text-sm font-semibold">{instruction}</p>
+      <div className={cn("relative flex flex-1 flex-col items-center px-(--nb-page-px)", align === "center" ? "justify-center gap-4 pb-8" : "gap-8", scene && "pointer-events-none")}>
         {children}
       </div>
-      <div className={cn("flex shrink-0 flex-col gap-4 px-(--nb-page-px) pt-4 pb-6", align === "center" && "items-center bg-(--nb-overlay)")}>
-        {footer}
+      <div className={cn("relative shrink-0", align === "center" && "bg-(--nb-overlay)", scene && "pb-(--nb-camera-bottom)")}>
+        <div className={cn("flex flex-col gap-4 px-(--nb-page-px) pt-4 pb-6", align === "center" && "items-center")}>{footer}</div>
       </div>
     </div>
   )

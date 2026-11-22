@@ -26,6 +26,8 @@ The client screens follow the mockups as measured, not as remembered. The mockup
 6. **Screen layout (`apps/client/src/screen.tsx`), measured:** 72 px top bar with the back button (a 24 px ring and arrow, 44 px to tap); content 32 px under it, 16 px between blocks; actions pinned to the bottom over a fade into the page, 16 px apart. The phone frame on wide screens draws the status bar and the home indicator; on a phone they are the phone's own.
 7. **Log in (1.3)** is built, since Welcome now shows «Already Have an Account»: email, password, «Forgot Password?» (says it is not in the prototype), Log In, Face ID (simulated by the prototype switch).
 
+*Amended by [decision 012](012-motion-scanner-prototype-tools.md): the wordmark and the background lines are inline SVG components now, so they can move.*
+
 ## Kept different on purpose
 
 | Mockup | Ours | Why |

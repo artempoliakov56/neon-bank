@@ -3,28 +3,29 @@
  *   Choose Your Document — issuing country, then the document type (UX audit: the mockups go straight to a scanner
  *     that does not know what it is looking for);
  *   Camera Access — mockups 2.2.1 / 2.3.2: a card with a switch; if access is refused, a dialog says how to allow it;
- *   Scanner — mockup 2.4.1: the camera under a dimmed layer, a frame that turns lime once the document is in it,
- *     «Analyzing…», a shutter button; one side at a time;
+ *   Scanner — mockup 2.4.1 and its prototype: the photo moves into focus, the frame turns lime, «Analyzing…», and
+ *     the photo takes itself (kyc/scene.tsx); the shutter stays for doing it by hand; one side at a time;
  *   Check the Photo — mine (UX audit): the shot with what was checked, Retake or Use Photo; a failed check says
  *     what to fix.
- * The prototype has no camera: the «camera» shows a drawn specimen, and the server switch decides whether the shot
+ * The prototype has no camera: the «camera» shows the mockup's photo with a specimen card, and the server switch decides whether the shot
  * passes (Success), fails a check (Error) or never uploads (No response).
  */
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@neon/ui/components/button"
-import { CameraFrame, PhotoPreview, ShutterButton } from "@neon/ui/components/camera"
+import { PhotoPreview, ShutterButton } from "@neon/ui/components/camera"
 import { Card, CardContent } from "@neon/ui/components/card"
 import { ChoiceCard, ChoiceGroup } from "@neon/ui/components/choice"
 import { Dialog } from "@neon/ui/components/dialog"
 import { FieldDescription, FieldError } from "@neon/ui/components/field"
 import { Select } from "@neon/ui/components/select"
-import { Spinner } from "@neon/ui/components/spinner"
 import { StatusMark, type Status } from "@neon/ui/components/status-mark"
 import { Switch } from "@neon/ui/components/switch"
+import camera from "@/assets/camera.png"
 import { CameraScreen } from "@/camera-screen"
-import { COUNTRY_ITEMS, countryName, docTypesFor, type DocType } from "@/kyc/data"
-import { DocumentDrawing } from "@/kyc/illustrations"
-import { NO_CONNECTION, useRespond } from "@/prototype"
+import { COUNTRY_ITEMS, docTypesFor, type DocType } from "@/kyc/data"
+import { DONE_IDENTITY } from "@/kyc/fixtures"
+import { DocumentShot, preloadScene, SCAN_MS, ScannerScene, type ScanPhase } from "@/kyc/scene"
+import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
 export function ChooseDocument({ country, type, onBack, onNext }: {
@@ -35,6 +36,7 @@ export function ChooseDocument({ country, type, onBack, onNext }: {
 }) {
   const [c, setC] = useState(country)
   const [t, setT] = useState<DocType | null>(type)
+  useAutofill(() => { setC(DONE_IDENTITY.docCountry); setT(DONE_IDENTITY.docType) })
   const types = docTypesFor(c)
   const typeOk = t !== null && types.some((d) => d.value === t)
 
@@ -75,6 +77,11 @@ export function CameraAccess({ onBack, onGranted }: { onBack: () => void; onGran
     else setError("The camera did not answer. Close other apps that use it and try again")
   }
 
+  useAutofill(() => {
+    if (!on && !asking) void ask(true)
+  })
+  useEffect(preloadScene, [])
+
   return (
     <Screen
       onBack={onBack}
@@ -84,6 +91,7 @@ export function CameraAccess({ onBack, onGranted }: { onBack: () => void; onGran
     >
       <Card as="section" variant="filled">
         <CardContent className="flex items-center gap-2">
+          <img src={camera} alt="" className="size-8 shrink-0" />
           <span className="flex-1 text-base font-semibold" id="camera-label">Camera</span>
           <Switch aria-labelledby="camera-label" aria-describedby="camera-why" checked={on} disabled={asking} onCheckedChange={ask} />
         </CardContent>
@@ -109,39 +117,51 @@ export function CameraAccess({ onBack, onGranted }: { onBack: () => void; onGran
   )
 }
 
-export function Scanner({ side, sides, country, onBack, onShot }: {
+const SCAN_STATUS: Record<ScanPhase, string> = {
+  searching: "Looking for the document…",
+  focusing: "Focusing…",
+  analyzing: "Analyzing…",
+  captured: "Photo taken",
+}
+
+export function Scanner({ side, sides, type, onBack, onShot }: {
   side: "front" | "back"
   sides: 1 | 2
-  country: string
+  type: DocType | null
   onBack: () => void
   onShot: () => void
 }) {
-  const [aligned, setAligned] = useState(false)
+  const [phase, setPhase] = useState<ScanPhase>("searching")
+  const shot = useRef(onShot)
+  useEffect(() => { shot.current = onShot }, [onShot])
+
+  // The prototype's chain; pressing the shutter only skips the rest of it.
   useEffect(() => {
-    const t = setTimeout(() => setAligned(true), 1200)
+    const next = { searching: "focusing", focusing: "analyzing", analyzing: "captured" } as const
+    const t = setTimeout(() => (phase === "captured" ? shot.current() : setPhase(next[phase])), SCAN_MS[phase])
     return () => clearTimeout(t)
-  }, [side])
+  }, [phase])
 
   const name = sides === 1 ? "Photo Page" : side === "front" ? "Front Side" : "Back Side"
   return (
     <CameraScreen
       title={`Scan ${name}`}
       onBack={onBack}
-      instruction={aligned ? "Hold still and take the photo" : "Place the whole document inside the frame, in good light"}
+      instruction={
+        phase !== "searching"
+          ? "Hold still, the photo takes itself"
+          : side === "back"
+            ? "Turn the document over and keep it inside the frame"
+            : "Place the whole document inside the frame, in good light"
+      }
+      scene={<ScannerScene phase={phase} side={side} type={type} status={SCAN_STATUS[phase]} />}
       footer={
         <>
-          <p role="status" className="flex h-5 items-center gap-2 text-sm text-fg-secondary">
-            {aligned ? "Document found" : <>Looking for the document… <Spinner /></>}
-          </p>
-          <ShutterButton disabled={!aligned} onClick={onShot} />
+          <ShutterButton disabled={phase === "searching"} onClick={() => setPhase("captured")} />
           {sides === 2 && <p className="text-sm text-fg-secondary">Side {side === "front" ? 1 : 2} of 2</p>}
         </>
       }
-    >
-      <CameraFrame shape="document" found={aligned}>
-        <DocumentDrawing side={side} country={countryName(country)} className="w-full" />
-      </CameraFrame>
-    </CameraScreen>
+    />
   )
 }
 
@@ -152,9 +172,9 @@ const CHECKS: [string, string][] = [
   ["No glare on the photo or the text", "Glare covers part of the document"],
 ]
 
-export function CheckPhoto({ side, country, onRetake, onUse }: {
+export function CheckPhoto({ side, type, onRetake, onUse }: {
   side: "front" | "back"
-  country: string
+  type: DocType | null
   onRetake: () => void
   onUse: () => void
 }) {
@@ -183,7 +203,7 @@ export function CheckPhoto({ side, country, onRetake, onUse }: {
       }
     >
       <PhotoPreview>
-        <DocumentDrawing side={side} country={countryName(country)} blurred={state === "blurry"} className="w-full" />
+        <DocumentShot side={side} type={type} blurred={state === "blurry"} />
       </PhotoPreview>
       <ul aria-label="Photo checks" className="flex flex-col gap-2">
         {CHECKS.map(([passed, failedText], i) => {

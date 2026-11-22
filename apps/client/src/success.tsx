@@ -16,9 +16,13 @@ export function SuccessScreen({ title, message, note, children, actions }: {
 }) {
   return (
     <Screen actions={actions}>
-      <img src={sparkles} alt="" aria-hidden className="pointer-events-none absolute top-3.25 left-6.25 -z-10 h-148 w-83.25 max-w-none" />
+      <img src={sparkles} alt="" aria-hidden className="success-sparkles pointer-events-none absolute top-3.25 left-6.25 -z-10 h-148 w-83.25 max-w-none" />
       <div className="flex flex-col items-center gap-16 text-center">
-        <img src={successCheck} alt="" aria-hidden className="size-25" />
+        <div aria-hidden className="relative size-25">
+          <span className="success-ripple absolute inset-0 rounded-full ring-1 ring-brand-strong" />
+          <span data-late className="success-ripple absolute inset-0 rounded-full ring-1 ring-brand-strong" />
+          <img src={successCheck} alt="" className="success-check relative size-25" />
+        </div>
         <div className="flex flex-col gap-8 px-6">
           <h1 tabIndex={-1} className="text-2xl font-normal outline-none">{title}</h1>
           <p className="text-base font-semibold">{message}</p>
