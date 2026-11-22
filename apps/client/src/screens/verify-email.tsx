@@ -1,0 +1,77 @@
+/*
+ * 1.4 Verify email (mockups 1.4.1–1.4.4 «Two-factor authentication»).
+ * From the mockup: six code cells with lime edges once filled, a lime «resend» action, one primary action.
+ * Mine (UX audit): where the code went (the masked email), a resend timer, real error texts with attempts left.
+ * The numeric keypad in the mockup is the phone's own keyboard (inputmode="numeric"), not drawn.
+ */
+import { useEffect, useState } from "react"
+import { Button } from "@neon/ui/components/button"
+import { CodeInput } from "@neon/ui/components/code-input"
+import { Field, FieldDescription, FieldError } from "@neon/ui/components/field"
+import { NO_CONNECTION, useRespond } from "@/prototype"
+import { Screen } from "@/screen"
+
+const RESEND_AFTER = 45
+const ATTEMPTS = 3
+
+/** «amara.okafor@example.com» → «a•••r@example.com». */
+const mask = (email: string) => email.replace(/^(.)(.*)(.)@/, (_, a, mid: string, b) => `${a}${"•".repeat(Math.min(mid.length, 3))}${b}@`)
+
+export function VerifyEmail({ email, onBack, onVerified }: { email: string; onBack: () => void; onVerified: () => void }) {
+  const respond = useRespond()
+  const [code, setCode] = useState("")
+  const [left, setLeft] = useState(RESEND_AFTER)
+  const [attempts, setAttempts] = useState(ATTEMPTS)
+  const [checking, setChecking] = useState(false)
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    if (left === 0) return
+    const t = setTimeout(() => setLeft(left - 1), 1000)
+    return () => clearTimeout(t)
+  }, [left])
+
+  async function verify() {
+    setChecking(true)
+    setError("")
+    const answer = await respond()
+    setChecking(false)
+    if (answer === "success") return onVerified()
+    if (answer === "no-response") return setError(NO_CONNECTION)
+    const now = attempts - 1
+    setAttempts(now)
+    setError(now > 0 ? `Incorrect code. ${now} ${now === 1 ? "attempt" : "attempts"} left` : "Too many attempts. Request a new code")
+  }
+
+  const blocked = attempts === 0
+  return (
+    <Screen
+      onBack={onBack}
+      title="Verify Your Email"
+      lede={<>We sent a 6-digit code to <span className="text-fg-primary">{mask(email)}</span></>}
+      actions={
+        <>
+          {left > 0 ? (
+            <p className="text-center text-sm text-fg-secondary">Resend code in 0:{String(left).padStart(2, "0")}</p>
+          ) : (
+            <Button variant="link" onClick={() => { setLeft(RESEND_AFTER); setAttempts(ATTEMPTS); setCode(""); setError("") }}>
+              Resend Code
+            </Button>
+          )}
+          <Button block disabled={code.length < 6 || blocked} loading={checking} onClick={verify}>Verify</Button>
+        </>
+      }
+    >
+      <Field data-invalid={Boolean(error) || undefined}>
+        <CodeInput
+          aria-label="Verification code"
+          value={code}
+          invalid={Boolean(error) && error !== NO_CONNECTION}
+          disabled={blocked}
+          onValueChange={(v) => { setCode(v); if (error !== "" && !blocked) setError("") }}
+        />
+        {error ? <FieldError>{error}</FieldError> : <FieldDescription>Prototype: any 6 digits work; the switch below the phone sets the answer</FieldDescription>}
+      </Field>
+    </Screen>
+  )
+}

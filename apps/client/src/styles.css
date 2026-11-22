@@ -1,0 +1,8 @@
+/*
+ * The client app takes the kit's styles whole (tokens, Tailwind theme, component layer) and adds nothing of its own:
+ * screens are built from kit components and role utilities only (docs/rules.md, sections 2–3).
+ */
+@import "@neon/ui/styles.css";
+
+/* Tailwind does not scan packages linked through node_modules: name the kit's sources so their classes are built. */
+@source "../../../packages/ui/src/components";

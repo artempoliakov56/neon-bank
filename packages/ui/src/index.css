@@ -102,6 +102,25 @@
     color: var(--nb-color-text-disabled);
   }
 
+  /* Code cells: the same edges as a field, in the same order (rest → filled → active → error). */
+  [data-slot="code-cell"] {
+    border-color: var(--nb-field-border);
+  }
+  [data-slot="code-cell"][data-filled] {
+    border-color: var(--nb-field-border-valid);
+  }
+  [data-slot="code-cell"]:focus {
+    border-color: var(--nb-field-border-focus);
+  }
+  [data-slot="code-cell"][aria-invalid="true"] {
+    border-color: var(--nb-field-border-error);
+  }
+  [data-slot="code-cell"]:disabled {
+    border-color: transparent;
+    background-color: var(--nb-button-disabled-bg);
+    color: var(--nb-button-disabled-fg);
+  }
+
   /* The clear button shows while the field is active and has a value. */
   [data-slot="input-clear"] {
     display: none;

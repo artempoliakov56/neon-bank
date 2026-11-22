@@ -8,6 +8,7 @@
  *     shows only its placeholder; without one, `label` floats — it sits where the placeholder would be while the
  *     field is empty and idle, and moves up as a small caption once the field is active or has a value;
  *   - `onClear` shows a clear button while the field is active and has a value;
+ *   - a password field shows a show/hide button at the end (screens 1.2.x, 1.3.x); `aria-pressed` says its state;
  *   - sizes from the density; fields are taller than buttons in M and L (field-h, decision 006); 16 px text in the touch density (iOS zooms into smaller inputs) — decision 003;
  *   - `valid`: the value is accepted (lime edge in dark, green in light) — decision 004; error is `aria-invalid`;
  *   - lime icon and caret, as in the mockups; disabled is one grey, never opacity.
@@ -15,7 +16,7 @@
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
-import { XIcon } from "lucide-react"
+import { EyeIcon, EyeOffIcon, XIcon } from "lucide-react"
 
 type InputProps = React.ComponentProps<"input"> & {
   /** Leading icon (Lucide), drawn in the brand accent. A field with an icon names itself by its placeholder. */
@@ -32,6 +33,8 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
   const generatedId = React.useId()
   const inputId = id ?? generatedId
   const floating = Boolean(label) && !icon
+  const [shown, setShown] = React.useState(false)
+  const password = type === "password"
 
   return (
     <div
@@ -51,7 +54,7 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
       )}
       <InputPrimitive
         id={inputId}
-        type={type}
+        type={password && shown ? "text" : type}
         // A floating field keeps an empty placeholder: `:placeholder-shown` tells CSS the field is empty.
         placeholder={floating ? " " : placeholder}
         className={cn(
@@ -82,6 +85,19 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
           className="size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:wash-hover [&_svg]:size-4"
         >
           <XIcon />
+        </button>
+      )}
+      {password && (
+        <button
+          type="button"
+          data-slot="input-reveal"
+          aria-label="Show password"
+          aria-pressed={shown}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setShown((s) => !s)}
+          className="flex size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary outline-none hover:wash-hover focus-visible:focus-ring [&_svg]:size-4"
+        >
+          {shown ? <EyeOffIcon /> : <EyeIcon />}
         </button>
       )}
     </div>
