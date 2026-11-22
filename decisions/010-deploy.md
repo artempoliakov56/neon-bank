@@ -21,7 +21,7 @@ How the client app is built and published from the private repository, the same 
 3. Import `neon-bank`; Root Directory `apps/client`; keep «Include files outside the root directory in the Build Step» on.
 4. Before the first deploy add the environment variable `ENABLE_EXPERIMENTAL_COREPACK` = `1` for all environments.
 5. Deploy. The other build settings come from `vercel.json`.
-6. Check in the build log: pnpm 12.21, Node 24, 428 token checks. Open the production link in a private window.
+6. Check in the build log: pnpm 12.21, Node 24, all token checks passed (449 on 2026-11-22). Open the production link in a private window.
 
 After that every push to `main` is a production deploy: a push needs the owner's yes for that reason too.
 
