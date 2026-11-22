@@ -1,7 +1,8 @@
 /*
  * Field — shadcn/ui restyled with @neon/tokens.
- * Our changes to the library file: gaps from the density (stack-gap); hint and error are 12/16 under the field, the
- * error replaces the hint and is error.text; disabled is text.disabled, never opacity; the choice-card styles with
+ * Our changes to the library file: gaps from the density (stack-gap); hint and error under the field take their size
+ * from the density (`--nb-hint-*`: 12/16 in S and M, the mockups' 14/20 semibold in L, decision 008), the error
+ * replaces the hint and is error.text; disabled is text.disabled, never opacity; the choice-card styles with
  * translucent primary fills are removed (no opacity tints in this system).
  */
 "use client"
@@ -140,7 +141,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "text-left text-xs font-normal text-fg-secondary group-has-data-horizontal/field:text-balance",
+        "text-left text-(length:--nb-hint-text) leading-(--nb-hint-leading) font-(--nb-hint-weight) text-fg-secondary group-has-data-horizontal/field:text-balance",
         "last:mt-0 nth-last-2:-mt-1",
         "[&>a]:text-(color:--nb-link-fg) [&>a]:underline [&>a]:underline-offset-4",
         className
@@ -223,7 +224,7 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-xs font-normal text-error-text", className)}
+      className={cn("text-(length:--nb-hint-text) leading-(--nb-hint-leading) font-(--nb-hint-weight) text-error-text", className)}
       {...props}
     >
       {content}

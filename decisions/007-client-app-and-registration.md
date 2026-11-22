@@ -35,6 +35,6 @@ The «Verify Identity» button is disabled with a note until the next slice exis
 
 ## Open
 
-- Log in and «Already have an account» on Welcome.
-- The decorative curves of the mockups' backgrounds (an SVG asset, not tokens).
+- ~~Log in and «Already have an account» on Welcome~~ — built with decision 008.
+- ~~The decorative curves of the mockups' backgrounds~~ — decision 008.
 - Terms of Use and Privacy Policy as real pages or sheets.

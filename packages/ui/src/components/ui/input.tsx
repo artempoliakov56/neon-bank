@@ -11,15 +11,17 @@
  *   - a password field shows a show/hide button at the end (screens 1.2.x, 1.3.x); `aria-pressed` says its state;
  *   - sizes from the density; fields are taller than buttons in M and L (field-h, decision 006); 16 px text in the touch density (iOS zooms into smaller inputs) — decision 003;
  *   - `valid`: the value is accepted (lime edge in dark, green in light) — decision 004; error is `aria-invalid`;
- *   - lime icon and caret, as in the mockups; disabled is one grey, never opacity.
+ *   - lime icon and caret, as in the mockups; disabled is one grey, never opacity;
+ *   - icons are the mockups' own set (./icons, decision 008), 24 px as in the mockups: the leading icon, the eye
+ *     (closed while the password is hidden), the clear cross.
  */
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
-import { EyeIcon, EyeOffIcon, XIcon } from "lucide-react"
+import { CloseIcon, EyeClosedIcon, EyeIcon } from "./icons"
 
 type InputProps = React.ComponentProps<"input"> & {
-  /** Leading icon (Lucide), drawn in the brand accent. A field with an icon names itself by its placeholder. */
+  /** Leading icon (from ./icons), drawn in the brand accent. A field with an icon names itself by its placeholder. */
   icon?: React.ReactNode
   /** Floating label, for a field without an icon. Replaces the placeholder. */
   label?: string
@@ -48,7 +50,7 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
       )}
     >
       {icon && (
-        <span aria-hidden className="flex shrink-0 text-(color:--nb-field-icon) [&_svg]:size-4">
+        <span aria-hidden className="flex shrink-0 text-(color:--nb-field-icon) [&_svg]:size-6">
           {icon}
         </span>
       )}
@@ -82,9 +84,9 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
           onClick={onClear}
           // No display class here: index.css shows it only while the field is active and has a value
           // (a `flex` utility would win over that rule, utilities come after components).
-          className="size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:wash-hover [&_svg]:size-4"
+          className="size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:wash-hover [&_svg]:size-6"
         >
-          <XIcon />
+          <CloseIcon />
         </button>
       )}
       {password && (
@@ -95,9 +97,9 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
           aria-pressed={shown}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setShown((s) => !s)}
-          className="flex size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary outline-none hover:wash-hover focus-visible:focus-ring [&_svg]:size-4"
+          className="flex size-6 shrink-0 items-center justify-center rounded-full text-fg-primary outline-none hover:wash-hover focus-visible:focus-ring [&_svg]:size-6"
         >
-          {shown ? <EyeOffIcon /> : <EyeIcon />}
+          {shown ? <EyeIcon /> : <EyeClosedIcon />}
         </button>
       )}
     </div>

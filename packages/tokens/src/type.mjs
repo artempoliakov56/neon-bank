@@ -18,7 +18,7 @@ export const STEPS = [
   ['base', 16, 24],
   ['lg', 18, 28],
   ['xl', 20, 28],
-  ['2xl', 24, 32],
+  ['2xl', 24, 36], // 150 % as in the mockups' screen titles (decision 008)
   ['3xl', 32, 40],
 ];
 
@@ -31,18 +31,25 @@ export const WEIGHTS = [
 // [role, step, weight, what it is for]
 export const ROLES = [
   ['display', '3xl', 'semibold', 'Hero numbers and success screens: balance, «Account verified»'],
-  ['heading', '2xl', 'semibold', 'Screen title in the client app'],
+  ['heading', '2xl', 'normal', 'Screen title in the client app (regular, as in the mockups)'],
   ['title-lg', 'xl', 'semibold', 'Page title in the back-office, dialog and sheet titles'],
   ['title', 'base', 'semibold', 'Card and section titles'],
   ['body', 'base', 'normal', 'Body text and field values in the client app'],
   ['body-sm', 'sm', 'normal', 'Body text, field values and table cells in the back-office'],
-  ['label', 'sm', 'medium', 'Buttons, tabs, menu items, field labels'],
+  ['label', 'sm', 'medium', 'Tabs, menu items, field labels; button text in S and M'],
+  ['button', 'base', 'semibold', 'Button text in the touch density (L), as in the mockups'],
   ['caption', 'xs', 'normal', 'Hints, helper and error text, timestamps'],
   ['caption-strong', 'xs', 'semibold', 'Badges, table header'],
 ];
 
 // Text size inside fields, by density
 export const FIELD_TEXT = { s: 'sm', m: 'sm', l: 'base' };
+
+// Button text size by density: 16 px on touch screens, as in the mockups (decision 008); weight is semibold everywhere.
+export const BUTTON_TEXT = { s: 'sm', m: 'sm', l: 'base' };
+
+// Hint and error text under a field, by density: [step, weight]. Touch screens use the mockups' 14 px semibold.
+export const HINT_TEXT = { s: ['xs', 'normal'], m: ['xs', 'normal'], l: ['sm', 'semibold'] };
 
 const size = (step) => STEPS.find(([k]) => k === step)?.[1];
 

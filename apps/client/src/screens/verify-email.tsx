@@ -3,6 +3,7 @@
  * From the mockup: six code cells with lime edges once filled, a lime «resend» action, one primary action.
  * Mine (UX audit): where the code went (the masked email), a resend timer, real error texts with attempts left.
  * The numeric keypad in the mockup is the phone's own keyboard (inputmode="numeric"), not drawn.
+ * Look measured from the mockup (decision 008): the lede in white 16, the resend action lime semibold above «Verify».
  */
 import { useEffect, useState } from "react"
 import { Button } from "@neon/ui/components/button"
@@ -52,9 +53,9 @@ export function VerifyEmail({ email, onBack, onVerified }: { email: string; onBa
       actions={
         <>
           {left > 0 ? (
-            <p className="text-center text-sm text-fg-secondary">Resend code in 0:{String(left).padStart(2, "0")}</p>
+            <p className="text-center text-base font-semibold text-fg-secondary">Resend code in 0:{String(left).padStart(2, "0")}</p>
           ) : (
-            <Button variant="link" onClick={() => { setLeft(RESEND_AFTER); setAttempts(ATTEMPTS); setCode(""); setError("") }}>
+            <Button variant="link" className="self-center no-underline" onClick={() => { setLeft(RESEND_AFTER); setAttempts(ATTEMPTS); setCode(""); setError("") }}>
               Resend Code
             </Button>
           )}

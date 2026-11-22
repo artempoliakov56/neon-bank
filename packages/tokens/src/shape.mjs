@@ -17,13 +17,18 @@ export const DENSITY = [
   ['field-h', 'Height of fields and selects', 32, 48, 56],
   ['control-px', 'Side padding of a text button', 12, 16, 24],
   ['field-px', 'Side padding inside a field', 8, 12, 16],
+  ['page-px', 'Side padding of a screen or page', 16, 20, 24],
   ['block-p', 'Padding of a card or block, the same on every side', 12, 16, 20],
   ['section-gap', 'Between cards, blocks and columns', 12, 16, 20],
   ['stack-gap', 'Between the fields of a form', 8, 12, 16],
-  ['radius-control', 'Radius of fields, selects, menu items', 4, 8, 12],
+  // L as in the mockups' touch fields and code cells (8), the same as M (decision 008).
+  ['radius-control', 'Radius of fields, selects, menu items', 4, 8, 8],
   ['radius-block', 'Radius of cards, panels, dialogs, sheets', 8, 12, 16],
 ];
 export const DENSITIES = ['s', 'm', 'l'];
+// Rows that may keep one value across two neighbouring densities (still never smaller in a looser one): the mockups'
+// touch fields are rounded like the back-office ones (decision 008).
+const MAY_REPEAT = ['radius-control'];
 export const DENSITY_USE = {
   s: 'Dense back-office blocks: filter bars, table toolbars, controls inside table rows',
   m: 'Back-office default',
@@ -59,7 +64,8 @@ export function checkShape(checks) {
   const g = 'shape';
   for (const [k, , ...values] of DENSITY) {
     values.forEach((v, i) => checks.expect(g, `${k} ${DENSITIES[i]} on the 4 px grid`, v % 4 === 0, `${v}`));
-    checks.expect(g, `${k}: s < m < l (each density designed, not copied)`, values[0] < values[1] && values[1] < values[2], values.join(' < '));
+    if (MAY_REPEAT.includes(k)) checks.expect(g, `${k}: s ≤ m ≤ l and s < l (decision 008)`, values[0] <= values[1] && values[1] <= values[2] && values[0] < values[2], values.join(' ≤ '));
+    else checks.expect(g, `${k}: s < m < l (each density designed, not copied)`, values[0] < values[1] && values[1] < values[2], values.join(' < '));
   }
   checks.expect(g, 'control-h s ≥ 24 (WCAG 2.5.8 target size)', at('control-h', 's') >= 24, `${at('control-h', 's')}`);
   checks.expect(g, 'control-h l ≥ 44 (touch target)', at('control-h', 'l') >= 44, `${at('control-h', 'l')}`);

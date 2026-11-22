@@ -102,6 +102,10 @@ export const ROLES = [
   ['brand.fill', 'lime.100', 'lime.100', 'Lime as a fill: progress, a done step, the success check (#F2FF53)'],
   ['brand.on-fill', 'neutral.950', 'neutral.950', 'Ink on the lime fill'],
   ['brand.strong', 'lime.800', 'lime.100', 'Lime as a line or text: links, field icons, caret, a valid field edge'],
+  // A checked checkbox or radio is lime in the mockups (decision 008). On white the pale lime would vanish, so light
+  // takes the olive step of brand.strong with a white mark.
+  ['control.checked', 'lime.800', 'lime.100', 'Checked checkbox or radio fill (dark: lime, as in the mockups)'],
+  ['control.on-checked', 'neutral.0', 'neutral.950', 'Mark on a checked checkbox or radio'],
 
   // A field whose value is accepted. Dark: lime, as in the mockups. Light: green, because a lime dark enough for 3:1
   // on white turns olive and reads like the near-black focus edge (owner review, 2026-11-22).
@@ -208,6 +212,8 @@ export const PAIRS = [
   ['text.primary', 'state.hover@action.secondary', 4.5, 'secondary button, hover'],
   ['action.on-inverse', 'action.inverse', 4.5, 'secondary button, pressed (inverse)'],
   ['brand.on-fill', 'brand.fill', 4.5, 'ink on lime (success check, done step)'],
+  ['control.on-checked', 'control.checked', 4.5, 'mark on a checked checkbox'],
+  ...on('control.checked', 3, 'checked checkbox fill', [...SURF, 'surface.field']),
   ['destructive.on-fill', 'destructive.fill', 4.5, 'destructive button'],
   ['destructive.on-fill', 'state.fill-hover@destructive.fill', 4.5, 'destructive button, hover'],
   ['destructive.on-fill', 'state.fill-pressed@destructive.fill', 4.5, 'destructive button, pressed'],

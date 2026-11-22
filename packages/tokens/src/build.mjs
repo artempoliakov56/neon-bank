@@ -19,7 +19,7 @@ import { createChecks } from './lib/checks.mjs';
 import { css, hex, inGamut } from './lib/color.mjs';
 import { PRIMITIVES, ROLES, SHADOWS, THEMES, checkPalette, primitive } from './palette.mjs';
 import { DENSITY, DENSITIES, DENSITY_USE, RADIUS, SPACE, ICON, FOCUS, BORDER, FIELD_FLOAT, checkShape } from './shape.mjs';
-import { FONT, STEPS, WEIGHTS, ROLES as TYPE_ROLES, FIELD_TEXT, checkType } from './type.mjs';
+import { FONT, STEPS, WEIGHTS, ROLES as TYPE_ROLES, FIELD_TEXT, BUTTON_TEXT, HINT_TEXT, checkType } from './type.mjs';
 import { COMPONENT_COLOR, COMPONENT_SHAPE } from './component.mjs';
 import { renderStylesPage } from './styles-page.mjs';
 import { checkCss } from './css-check.mjs';
@@ -148,6 +148,11 @@ for (const d of DENSITIES) {
     `/* ${DENSITY_USE[d]} */`,
     ...DENSITY.map(([k, , ...v]) => `--nb-${k}: ${v[DENSITIES.indexOf(d)]}px;`),
     `--nb-field-text: ${stepOf[FIELD_TEXT[d]].s}px;`,
+    `--nb-button-text: ${stepOf[BUTTON_TEXT[d]].s}px;`,
+    `--nb-button-leading: ${stepOf[BUTTON_TEXT[d]].lh}px;`,
+    `--nb-hint-text: ${stepOf[HINT_TEXT[d][0]].s}px;`,
+    `--nb-hint-leading: ${stepOf[HINT_TEXT[d][0]].lh}px;`,
+    `--nb-hint-weight: ${weightOf[HINT_TEXT[d][1]]};`,
     ...componentShapeDecls,
   ]);
 }

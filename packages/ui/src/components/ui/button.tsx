@@ -6,7 +6,8 @@
  *   - size from the block's density (`data-density`), not fixed heights — decision 003, point 6; the pill radius and
  *     the 2 px edge come from tokens;
  *   - hover and pressed are washes; disabled is one grey fill, never opacity; focus uses the shared ring;
- *   - `loading`: disabled while a request runs, spinner as the last child, label unchanged (docs/rules.md, section 6).
+ *   - `loading`: disabled while a request runs, spinner as the last child, label unchanged (docs/rules.md, section 6);
+ *   - text: semibold, 16 px in the touch density (L) and 14 px in S and M (`--nb-button-text`, decision 008).
  */
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -17,7 +18,7 @@ const buttonVariants = cva(
   [
     "group/button inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap select-none",
     "rounded-(--nb-button-radius) border-(length:--nb-button-border-width) border-transparent bg-clip-padding",
-    "text-sm font-medium outline-none transition-[background-color,border-color,color]",
+    "text-(length:--nb-button-text) leading-(--nb-button-leading) font-semibold outline-none transition-[background-color,border-color,color]",
     "focus-visible:focus-ring",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     // Disabled: one grey, no opacity, no wash.

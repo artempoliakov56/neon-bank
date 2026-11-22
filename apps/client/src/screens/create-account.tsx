@@ -3,13 +3,15 @@
  * From the mockup: email and password fields with lime icons, the strength bar, the three password rules with lime
  * marks, one primary action at the bottom.
  * Mine (UX audit): the consents — Terms of Use and Privacy Policy required, unticked; marketing optional, unticked —
- * instead of two footer links; real error texts; the server's «email taken» answer.
+ * instead of two footer links; real error texts; the server's «email taken» answer; the title says what the screen
+ * does («Create Your Account», not «Password creation»).
+ * Look measured from the mockup (decision 008): the mockups' icons, 8 px strength bar, rules 16 px with 16 px marks.
  */
 import { useState } from "react"
-import { CircleCheckIcon, CircleIcon, KeyRoundIcon, MailIcon } from "lucide-react"
 import { Button } from "@neon/ui/components/button"
 import { Checkbox } from "@neon/ui/components/checkbox"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@neon/ui/components/field"
+import { CheckIcon, KeyIcon, MailIcon } from "@neon/ui/components/icons"
 import { Input } from "@neon/ui/components/input"
 import { Progress } from "@neon/ui/components/progress"
 import { NO_CONNECTION, useRespond } from "@/prototype"
@@ -79,7 +81,7 @@ export function CreateAccount({ onBack, onCreated }: { onBack: () => void; onCre
           <Input
             id="password"
             type="password"
-            icon={<KeyRoundIcon />}
+            icon={<KeyIcon />}
             placeholder="Create password"
             aria-label="Password"
             aria-describedby="password-rules"
@@ -88,13 +90,17 @@ export function CreateAccount({ onBack, onCreated }: { onBack: () => void; onCre
             valid={met === RULES.length}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <Progress value={(met / RULES.length) * 100} aria-label="Password strength" />
-          <ul id="password-rules" className="flex flex-col gap-1">
+          <Progress value={(met / RULES.length) * 100} aria-label="Password strength" className="mt-1" />
+          <ul id="password-rules" className="flex flex-col gap-2">
             {RULES.map(([rule, ok]) => {
               const done = ok(password)
               return (
-                <li key={rule} className="flex items-center gap-2 text-sm text-fg-secondary">
-                  {done ? <CircleCheckIcon aria-hidden className="size-4 text-brand-strong" /> : <CircleIcon aria-hidden className="size-4" />}
+                <li key={rule} className="flex items-center gap-2 text-base text-fg-secondary">
+                  {done ? (
+                    <CheckIcon className="size-4 shrink-0 rounded-full bg-(--nb-step-done) text-(color:--nb-step-done-mark)" />
+                  ) : (
+                    <span aria-hidden className="size-4 shrink-0 rounded-full ring-1 ring-line-input ring-inset" />
+                  )}
                   <span>{rule}</span>
                   <span className="sr-only">{done ? "met" : "not met"}</span>
                 </li>
@@ -105,11 +111,11 @@ export function CreateAccount({ onBack, onCreated }: { onBack: () => void; onCre
 
         <Field orientation="horizontal">
           <Checkbox id="terms" checked={terms} onCheckedChange={(v) => setTerms(Boolean(v))} />
-          <FieldLabel htmlFor="terms">I agree to the Terms of Use and have read the Privacy Policy</FieldLabel>
+          <FieldLabel htmlFor="terms" className="font-normal">I agree to the Terms of Use and have read the Privacy Policy</FieldLabel>
         </Field>
         <Field orientation="horizontal">
           <Checkbox id="news" checked={news} onCheckedChange={(v) => setNews(Boolean(v))} />
-          <FieldLabel htmlFor="news">Send me product news and offers (optional)</FieldLabel>
+          <FieldLabel htmlFor="news" className="font-normal">Send me product news and offers (optional)</FieldLabel>
         </Field>
         {!terms && isEmail(email) && met === RULES.length && <FieldDescription>Agree to the Terms of Use to continue</FieldDescription>}
       </FieldGroup>
