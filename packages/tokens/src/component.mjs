@@ -26,9 +26,10 @@ export const COMPONENT_COLOR = [
   ['field.placeholder', 'text.secondary', 'Field placeholder (names a field with an icon)'],
   ['field.icon', 'brand.strong', 'Leading icon in a field (lime)'],
   ['field.caret', 'brand.strong', 'Text caret (lime)'],
-  // A checkbox looks like a small field at rest (the mockups' checkbox_icon): field fill, quiet edge; lime when checked.
+  // A checkbox: field fill, lime when checked (the mockups' checkbox_icon). Its edge is the control edge, 3:1, not the
+  // mockups' quiet one: the edge is all that shows an empty box (owner, decision 008).
   ['checkbox.bg', 'surface.field', 'Unchecked box fill'],
-  ['checkbox.border', 'border.input', 'Unchecked box edge'],
+  ['checkbox.border', 'border.control', 'Unchecked box edge (3:1)'],
   ['checkbox.checked', 'control.checked', 'Checked box fill (lime)'],
   ['checkbox.mark', 'control.on-checked', 'Check mark on the fill'],
   ['progress.track', 'border.input', 'Progress track (#4D4D4D in dark, as under the password field)'],

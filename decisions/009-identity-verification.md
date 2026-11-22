@@ -47,7 +47,7 @@ Account Created → Verify Your Identity ─┬─ Identity Document: Choose You
 - The switch sets the next answer: it never changes a result already on screen.
 - Date of birth has no `bday` autofill: browsers give 1994-03-14 and the DD/MM/YYYY mask would garble it.
 
-**Different from the mockups on purpose:** Next and Done stay enabled and show what is missing (to confirm with the owner); drawn document and face instead of photos; no illustration of iOS settings in the camera dialog.
+**Different from the mockups on purpose:** Next and Done stay enabled and show what is missing (confirmed by the owner, 2026-11-22); drawn document and face instead of photos; no illustration of iOS settings in the camera dialog.
 
 ## Not taken and why
 

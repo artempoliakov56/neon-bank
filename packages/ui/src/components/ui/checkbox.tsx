@@ -1,7 +1,7 @@
 /*
  * Checkbox — shadcn/ui (Base UI Checkbox) restyled with @neon/tokens.
  * Our changes to the library file: a 16 px box like a small field, as in the mockups (checkbox_icon, decision 008):
- * field fill, quiet 1 px edge, radius `sm`; checked is lime with a dark mark (olive with a white mark in light, so
+ * field fill, 1 px edge in `border.control` (3:1, not the mockups' quiet edge), radius `sm`; checked is lime with a dark mark (olive with a white mark in light, so
  * the state shows on white); the mark is the mockups' own (./icons); the shared focus ring; disabled is one grey,
  * never opacity; a 14 px touch area around the box is kept from the library, so the target is 44 px.
  */

@@ -22,7 +22,7 @@ The client screens follow the mockups as measured, not as remembered. The mockup
    - field radius in L is 8, as the mockups' fields and code cells (it was 12); the shape check now lets `radius-control` keep M's value in L (s ≤ m ≤ l, s < l) and still forbids it to shrink;
    - new density token `page-px` (16 · 20 · 24): the side padding of a screen, 24 on touch, as in the mockups;
    - the strength bar is 8 px on a #4D4D4D track (`progress.track`).
-5. **Checkbox, as the mockups' `checkbox_icon`:** 16 px, field fill, quiet edge (in dark about 1.7:1, down from a checked 3:1 and below WCAG 1.4.11; to confirm with the owner), lime when checked with a dark mark. New roles `control.checked` / `control.on-checked`: lime in dark; olive with a white mark in light, where pale lime would not show on white (3:1 checked).
+5. **Checkbox, as the mockups' `checkbox_icon`:** 16 px, field fill, lime when checked with a dark mark. New roles `control.checked` / `control.on-checked`: lime in dark; olive with a white mark in light, where pale lime would not show on white (3:1 checked). The empty box's edge is `border.control`, not the mockups' quiet one (owner, 2026-11-22: 3.24:1 on its fill and 4.04:1 on the page in dark, measured in the browser; 3.64 and 3.49 in light).
 6. **Screen layout (`apps/client/src/screen.tsx`), measured:** 72 px top bar with the back button (a 24 px ring and arrow, 44 px to tap); content 32 px under it, 16 px between blocks; actions pinned to the bottom over a fade into the page, 16 px apart. The phone frame on wide screens draws the status bar and the home indicator; on a phone they are the phone's own.
 7. **Log in (1.3)** is built, since Welcome now shows «Already Have an Account»: email, password, «Forgot Password?» (says it is not in the prototype), Log In, Face ID (simulated by the prototype switch).
 
@@ -32,7 +32,9 @@ The client screens follow the mockups as measured, not as remembered. The mockup
 |---|---|---|
 | Fields 52 px | 56 px | Decision 006, chosen by the owner after comparing on 2.10.x |
 | Secondary button: 1 px #4D4D4D edge, no fill | 2 px white edge, field fill | Decision 004, the owner: without it the button sank into the page |
-| Titles in sentence case («Password creation») | Title Case, and titles that say what the screen does («Create Your Account») | Text rules (docs/rules.md, section 5) |
+| Titles in sentence case («Password creation») | Title Case, and titles that say what the screen does («Create Your Account») | Text rules (docs/rules.md, section 5); confirmed by the owner, 2026-11-22 |
+| Error red #B61400 | A lighter red | #B61400 is hard to read on #111111; confirmed by the owner, 2026-11-22 |
+| Empty checkbox edge #4D4D4D | `border.control`, 3:1 | WCAG 1.4.11; the owner, 2026-11-22 |
 | Disabled button text #111111 on #35353D | `text.disabled` | The mockups' disabled label is nearly invisible |
 | Privacy Policy and Terms of Use as two footer links | The required consent checkbox | UX audit (decision 007); the pages are not built |
 | Password as wide dots | The browser's own password dots | A drawn mask would break paste and password managers |
