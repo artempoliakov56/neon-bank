@@ -130,6 +130,7 @@ function checkExamples(list: Application[]) {
     expect(`${a.id}: history in order`, a.history.every((e, i) => i === 0 || a.history[i - 1]!.at <= e.at))
     expect(`${a.id}: plain data`, same(JSON.parse(JSON.stringify(a)), a))
     expect(`${a.id}: proof is named`, address.proof.name !== "" && address.proof.bytes > 0)
+    expect(`${a.id}: a bill issued by sending`, /^\d{4}-\d\d-\d\d$/.test(address.proof.read.issued) && address.proof.read.issued <= a.sentAt.slice(0, 10))
   }
   expect("a typed day becomes ISO", dayFromTyped("14/03/1994") === "1994-03-14")
   expect("an ISO day is shown as typed", formatDay("1994-03-14") === "14/03/1994")

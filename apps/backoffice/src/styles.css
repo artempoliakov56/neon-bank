@@ -1,0 +1,12 @@
+/*
+ * The back-office takes the kit's styles whole and adds nothing of its own (docs/rules.md, sections 2–3).
+ */
+@import "@neon/ui/styles.css";
+
+/* Tailwind does not scan packages linked through node_modules: name the kit's sources so their classes are built. */
+@source "../../../packages/ui/src/components";
+
+/* The decision bar is stuck to the bottom: a control reached by Tab stops above it, not under it. */
+html {
+  scroll-padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 36);
+}

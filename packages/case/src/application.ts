@@ -43,10 +43,7 @@ export type Background = {
   pep: boolean
 }
 
-/** The file's description, never the file. `mediaType` is empty when the browser did not know it. */
-export type Proof = { name: string; mediaType: string; bytes: number }
-
-export type Address = {
+export type AddressLines = {
   line1: string
   /** Optional: empty when not given. */
   line2: string
@@ -55,8 +52,15 @@ export type Address = {
   region: string
   postcode: string
   country: CountryCode
-  proof: Proof
 }
+
+/** What was read from the proof of address, to compare with the typed address (decision 015). */
+export type ProofReading = { holder: string; address: AddressLines; issued: Day }
+
+/** The file's description, never the file. `mediaType` is empty when the browser did not know it. */
+export type Proof = { name: string; mediaType: string; bytes: number; read: ProofReading }
+
+export type Address = AddressLines & { proof: Proof }
 
 /** What can be asked for again and sent again, one by one. */
 export type Blocks = {

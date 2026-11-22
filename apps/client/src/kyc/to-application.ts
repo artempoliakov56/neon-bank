@@ -2,7 +2,7 @@
  * What the client sends (decision 014): the forms' text turns into the codes, ISO days and plain data of @neon/case,
  * here and nowhere else. A missing part throws: an incomplete application must never look like a sent one.
  */
-import { codeFrom, COUNTRIES, createApplication, dayFromTyped, FUNDS, GENDERS, type Application } from "@neon/case"
+import { codeFrom, COUNTRIES, createApplication, dayFromTyped, FUNDS, GENDERS, readSpecimenProof, type Application } from "@neon/case"
 import type { Kyc } from "@/kyc/state"
 
 // Not randomUUID: it is missing over plain http, where the app is tried on a phone in the local network.
@@ -13,6 +13,7 @@ export function toApplication(kyc: Kyc, email: string, confirmedAt: string): App
   if (!email || !document || !faceConsentAt || !faceCheckedAt || !p || !b || !a?.proof) {
     throw new Error("An incomplete verification cannot be sent")
   }
+  const now = new Date().toISOString()
   return createApplication(
     {
       id: newId(),
@@ -42,9 +43,9 @@ export function toApplication(kyc: Kyc, email: string, confirmedAt: string): App
         region: a.region.trim(),
         postcode: a.postcode.trim(),
         country: codeFrom(COUNTRIES, a.country),
-        proof: { name: a.proof.name, mediaType: a.proof.type, bytes: a.proof.size },
+        proof: { name: a.proof.name, mediaType: a.proof.type, bytes: a.proof.size, read: readSpecimenProof(now) },
       },
     },
-    new Date().toISOString()
+    now
   )
 }

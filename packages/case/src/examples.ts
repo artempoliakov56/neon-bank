@@ -3,7 +3,7 @@
  * invented; e-mails are on example.com. Statuses are reached through `transition`, never typed by hand.
  * Times are fixed: count waiting time from EXAMPLES_NOW, so a screenshot stays the same tomorrow.
  */
-import { createApplication, type Application, type Background, type Blocks, type Personal } from "./application.ts"
+import { createApplication, type Address, type AddressLines, type Application, type Background, type Blocks, type Personal } from "./application.ts"
 import type { Moment } from "./dates.ts"
 import type { CountryCode, DocType } from "./reference.ts"
 import { SPECIMEN, scanSpecimen, specimenPhotos } from "./specimen.ts"
@@ -23,6 +23,14 @@ function after(application: Application, ...actions: Action[]) {
   }, application)
 }
 
+const fullName = (p: Personal) => [p.firstName, p.middleName, p.lastName].filter(Boolean).join(" ")
+
+/** An address with a bill that says the same. */
+function proved(lines: AddressLines, holder: string, file: Omit<Address["proof"], "read">, issued = "2026-10-28"): Address {
+  return { ...lines, proof: { ...file, read: { holder, address: lines, issued } } }
+}
+const BILL = { name: "utility-bill.pdf", mediaType: "application/pdf", bytes: 240_000 }
+
 /** An application where everything agrees; each example then changes what makes it a case. */
 function sent(p: {
   id: string
@@ -37,21 +45,19 @@ function sent(p: {
   street: string
   city: string
   postcode: string
+  billIssued?: string
 }, change: (blocks: Blocks) => Partial<Blocks> = () => ({})) {
   const blocks: Blocks = {
     document: { country: p.country, type: p.type, number: p.number, expires: p.expires ?? "2032-05-31", read: p.person, photos: specimenPhotos(p.type) },
     face: { consentAt: ago(p.minutesAgo + 6), checkedAt: ago(p.minutesAgo + 5), image: "specimen" },
     personal: p.person,
     background: { residence: p.country, citizenship: p.country, taxCountry: p.country, taxId: "TX 0000 1234", funds: "salary", pep: false, ...p.background },
-    address: {
-      line1: p.street,
-      line2: "",
-      city: p.city,
-      region: "",
-      postcode: p.postcode,
-      country: p.background?.residence ?? p.country,
-      proof: { name: "utility-bill.pdf", mediaType: "application/pdf", bytes: 240_000 },
-    },
+    address: proved(
+      { line1: p.street, line2: "", city: p.city, region: "", postcode: p.postcode, country: p.background?.residence ?? p.country },
+      fullName(p.person),
+      BILL,
+      p.billIssued
+    ),
   }
   return createApplication({ id: p.id, email: p.email, confirmedAt: ago(p.minutesAgo + 1), ...blocks, ...change(blocks) }, ago(p.minutesAgo))
 }
@@ -77,7 +83,11 @@ const differs = sent({
   person: { firstName: "Jonathan", middleName: "Peter", lastName: "Berg", gender: "male", dateOfBirth: "1987-11-02" },
   country: "GB", type: "driving-licence", number: "SP-DL-000002",
   street: "8 Example Road", city: "Leeds", postcode: "EX2 0AA",
-}, (b) => ({ personal: { ...b.personal, firstName: "Jon", middleName: "", dateOfBirth: "1987-02-11" } }))
+}, (b) => ({
+  personal: { ...b.personal, firstName: "Jon", middleName: "", dateOfBirth: "1987-02-11" },
+  // The bill is for another house of the same street.
+  address: { ...b.address, proof: { ...b.address.proof, read: { ...b.address.proof.read, address: { ...b.address.proof.read.address, line1: "18 Example Road" } } } },
+}))
 
 /** Everything as long as it gets, a photo that cannot be read. */
 const longest = sent({
@@ -89,12 +99,18 @@ const longest = sent({
   street: "1234 Burgemeester van Voorbeeldstraatweg, building C, entrance 4", city: "Nieuwerkerk aan den Voorbeeld", postcode: "0000 AA",
 }, (b) => ({
   document: { ...b.document, photos: [{ side: "front", image: "specimen-blurred" }, { side: "back", image: "specimen" }] },
-  address: {
-    ...b.address,
-    line2: "Apartment 1208, care of the Featherstonehaugh household",
-    region: "Zuid-Holland",
-    proof: { name: "scan_of_the_municipal_utility_bill_for_october_2026_final_version_2.jpeg", mediaType: "image/jpeg", bytes: 10_485_760 },
-  },
+  address: proved(
+    {
+      line1: b.address.line1,
+      line2: "Apartment 1208, care of the Featherstonehaugh household",
+      city: b.address.city,
+      region: "Zuid-Holland",
+      postcode: b.address.postcode,
+      country: b.address.country,
+    },
+    fullName(b.personal),
+    { name: "scan_of_the_municipal_utility_bill_for_october_2026_final_version_2.jpeg", mediaType: "image/jpeg", bytes: 10_485_760 }
+  ),
 }))
 
 /** Politically exposed; three countries in one application. */
@@ -122,7 +138,7 @@ const shortest = sent({
   country: "AT", type: "passport", number: "SP6", expires: "2026-11-22",
   background: { taxId: "0006", funds: "savings" },
   street: "6", city: "X", postcode: "6",
-}, (b) => ({ address: { ...b.address, proof: { name: "a.png", mediaType: "", bytes: 1 } } }))
+}, (b) => ({ address: { ...b.address, proof: { ...b.address.proof, name: "a.png", mediaType: "", bytes: 1 } } }))
 
 /** The same name as the ordinary case, another person: search has to tell them apart. */
 const namesake = sent({
@@ -138,7 +154,7 @@ const waitingForClient = after(
     id: "NB-00000008", minutesAgo: 2 * DAY, email: "lea.muster@example.com",
     person: { firstName: "Lea", middleName: "", lastName: "Muster", gender: "female", dateOfBirth: "1996-02-29" },
     country: "DE", type: "id-card", number: "SP-ID-000008",
-    street: "8 Musterweg", city: "Berlin", postcode: "00008",
+    street: "8 Musterweg", city: "Berlin", postcode: "00008", billIssued: "2026-07-30",
   }),
   { type: "request-info", at: ago(DAY), blocks: ["face", "address"], reason: { client: "more-needed", internal: "Face in shadow; the bill is older than 3 months." } }
 )
