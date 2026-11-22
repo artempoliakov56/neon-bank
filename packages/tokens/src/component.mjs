@@ -68,6 +68,7 @@ export const COMPONENT_SHAPE = [
   ['button.border-width', 'border-button', 'Button edge width'],
   ['field.border-width', 'border-field', 'Field edge width'],
   ['field.height', 'field-h', 'Field height'],
+  ['field.row-height', 'control-h', 'Height of a field in one row with a button: the button height (decision 006)'],
   ['field.padding-x', 'field-px', 'Field side padding'],
   ['field.radius', 'radius-control', 'Field radius'],
   ['card.padding', 'block-p', 'Card padding'],

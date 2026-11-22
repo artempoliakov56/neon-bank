@@ -43,4 +43,4 @@ The rule «a field and the button beside it share the size» (docs/rules.md, sec
 
 ## Open
 
-- **A field in one row with a button** (search + button, a code field + Resend): it has no floating label, so it can take the button's height. Settle when the first such row is built; likely a `size` on Input that reads `control-h`.
+- **A field in one row with a button** (search + button, a code field + Resend): **settled by the owner, 2026-11-22:** the button's height (`field.row-height` → `control-h`: 32 · 40 · 48) and no floating label. `inRow` on Input and Select: a label becomes the placeholder and the accessible name; a chosen select shows the value alone, so its options must read by themselves («All countries», not «All»). Checked in six panels: equal heights, aligned, named, hover and focus visible.

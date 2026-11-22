@@ -104,6 +104,16 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
         <Button variant="secondary" size="icon" aria-label="Search"><SearchIcon /></Button>
       </div>
 
+      <div data-row className="flex items-center gap-2">
+        <Input inRow icon={<SearchIcon />} label="Search applications" />
+        <Button>Search</Button>
+      </div>
+      <div data-row className="flex items-center gap-2">
+        <Input inRow label="Client name" />
+        <Select inRow label="Country" items={COUNTRIES} value="Spain" onValueChange={() => {}} />
+        <Button variant="secondary">Apply</Button>
+      </div>
+
       <FieldGroup>
         {density !== "s" && <NameFields p={p} />}
         <EmailField id={`${p}-email`} />

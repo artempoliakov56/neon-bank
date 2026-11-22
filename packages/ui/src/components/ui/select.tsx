@@ -5,6 +5,7 @@
  *     index.css); a chevron at the end turns over while the list is open;
  *   - named by a floating label, as a field without an icon: on the value's place while empty, a 12/16 caption over
  *     the value once chosen;
+ *   - `inRow`: in one row with a button it has the button's height and shows the value alone (decision 006);
  *   - the list is a popover under the field, rows as tall as a button (48 in L), the chosen row marked with a lime
  *     check; it never covers the field (`alignItemWithTrigger={false}`) and keeps the theme and density of the
  *     block it was opened from.
@@ -24,6 +25,8 @@ type SelectProps = {
   items: SelectItem[]
   value: string | null
   onValueChange: (value: string) => void
+  /** In one row with a button: the button's height, the value without a caption. */
+  inRow?: boolean
   /** The value is accepted (lime edge). */
   valid?: boolean
   invalid?: boolean
@@ -32,7 +35,7 @@ type SelectProps = {
   "aria-describedby"?: string
 }
 
-function Select({ id, label, items, value, onValueChange, valid, invalid, disabled, className, ...aria }: SelectProps) {
+function Select({ id, label, items, value, onValueChange, inRow, valid, invalid, disabled, className, ...aria }: SelectProps) {
   const trigger = useRef<HTMLButtonElement>(null)
   const [around, setAround] = useState<Surroundings>({})
   const chosen = value !== null && value !== ""
@@ -53,14 +56,15 @@ function Select({ id, label, items, value, onValueChange, valid, invalid, disabl
         aria-label={label}
         aria-describedby={aria["aria-describedby"]}
         className={cn(
-          "group/select flex h-(--nb-field-height) w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x) text-left",
+          "group/select flex w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x) text-left",
           "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) bg-(--nb-field-bg) transition-colors",
           "data-disabled:cursor-not-allowed data-disabled:bg-(--nb-button-disabled-bg)",
+          inRow ? "h-(--nb-field-row-height)" : "h-(--nb-field-height)",
           className
         )}
       >
         <span className="flex min-w-0 flex-1 flex-col justify-center gap-(--nb-field-float-gap)">
-          <span
+          {!(inRow && chosen) && (<span
             data-slot="select-label"
             data-chosen={chosen || undefined}
             className={cn(
@@ -71,7 +75,7 @@ function Select({ id, label, items, value, onValueChange, valid, invalid, disabl
             )}
           >
             {label}
-          </span>
+          </span>)}
           {chosen && (
             <SelectPrimitive.Value className="truncate text-(length:--nb-field-text) leading-(--nb-field-float-value) text-(color:--nb-field-fg) group-data-disabled/select:text-(color:--nb-button-disabled-fg)" />
           )}

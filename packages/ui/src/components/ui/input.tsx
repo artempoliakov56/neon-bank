@@ -7,6 +7,8 @@
  *   - two ways to name a field, as in the mockups (screens 2.10.1–2.10.3, 1.3.3): with a leading `icon` the field
  *     shows only its placeholder; without one, `label` floats — it sits where the placeholder would be while the
  *     field is empty and idle, and moves up as a small caption once the field is active or has a value;
+ *   - `inRow`: the field stands in one row with a button (search, filters): the button's height, no floating label —
+ *     a `label` becomes the placeholder and the accessible name (decision 006);
  *   - `onClear` shows a clear button while the field is active and has a value;
  *   - a password field shows a show/hide button at the end (screens 1.2.x, 1.3.x); `aria-pressed` says its state;
  *   - sizes from the density; fields are taller than buttons in M and L (field-h, decision 006); 16 px text in the touch density (iOS zooms into smaller inputs) — decision 003;
@@ -25,16 +27,18 @@ type InputProps = React.ComponentProps<"input"> & {
   icon?: React.ReactNode
   /** Floating label, for a field without an icon. Replaces the placeholder. */
   label?: string
+  /** In one row with a button: the button's height, no floating label. */
+  inRow?: boolean
   /** The value is accepted. Ignored while the field shows an error. */
   valid?: boolean
   /** Shows a clear button while the field is active and has a value. */
   onClear?: () => void
 }
 
-function Input({ className, type, icon, label, valid, onClear, placeholder, id, ...props }: InputProps) {
+function Input({ className, type, icon, label, inRow, valid, onClear, placeholder, id, ...props }: InputProps) {
   const generatedId = React.useId()
   const inputId = id ?? generatedId
-  const floating = Boolean(label) && !icon
+  const floating = Boolean(label) && !icon && !inRow
   const [shown, setShown] = React.useState(false)
   const password = type === "password"
 
@@ -44,8 +48,9 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
       data-valid={valid || undefined}
       data-float={floating || undefined}
       className={cn(
-        "group/input relative flex h-(--nb-field-height) w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x)",
+        "group/input relative flex w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x)",
         "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) bg-(--nb-field-bg) transition-colors has-[input:disabled]:bg-(--nb-button-disabled-bg)",
+        inRow ? "h-(--nb-field-row-height)" : "h-(--nb-field-height)",
         className
       )}
     >
@@ -58,7 +63,8 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
         id={inputId}
         type={password && shown ? "text" : type}
         // A floating field keeps an empty placeholder: `:placeholder-shown` tells CSS the field is empty.
-        placeholder={floating ? " " : placeholder}
+        placeholder={floating ? " " : inRow ? (placeholder ?? label) : placeholder}
+        aria-label={inRow ? label : undefined}
         className={cn(
           "h-full w-full min-w-0 bg-transparent outline-none",
           "text-(length:--nb-field-text) text-(color:--nb-field-fg) caret-(--nb-field-caret)",
