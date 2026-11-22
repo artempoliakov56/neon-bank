@@ -71,7 +71,7 @@ function FileInput({ id, label, file, onFileChange, accept, maxMb, onError, inva
           type="button"
           aria-label={`Remove ${file.name}`}
           onClick={() => { onFileChange(null); ref.current?.focus() }}
-          className="flex size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary outline-none hover:wash-hover focus-visible:focus-ring"
+          className="flex size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring"
         >
           <CloseIcon className="size-6" />
         </button>

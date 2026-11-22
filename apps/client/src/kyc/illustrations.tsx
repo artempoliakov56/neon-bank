@@ -1,12 +1,14 @@
 /*
  * What the prototype's «camera» shows: a drawn document and a drawn face, never a photo (the mockups use a real-looking
  * ID card and a stock face; this repository keeps synthetic data only). Colours are roles, so they follow the theme.
+ * The one place with sizes by hand: text sizes inside a drawing are in the drawing's own units, and the blur is part
+ * of the picture (decision 011).
  */
 import { READ_FROM_DOCUMENT as D } from "@/kyc/data"
 
-export function DocumentDrawing({ side, country, className }: { side: "front" | "back"; country: string; className?: string }) {
+export function DocumentDrawing({ side, country, blurred, className }: { side: "front" | "back"; country: string; blurred?: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 300 190" role="img" aria-label={`Drawn ${side} side of a specimen document`} className={className}>
+    <svg viewBox="0 0 300 190" role="img" aria-label={`Drawn ${side} side of a specimen document`} className={`${className ?? ""} ${blurred ? "blur-[2px]" : ""}`}>
       <rect width="300" height="190" rx="14" className="fill-surface-inset stroke-line-input" />
       {side === "front" ? (
         <>

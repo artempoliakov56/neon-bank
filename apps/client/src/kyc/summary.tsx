@@ -6,36 +6,30 @@
  * Home — mine: where «Later» and «Go to Home» lead; says what the account can do until it is verified.
  */
 import { useState } from "react"
-import { LoaderCircleIcon } from "lucide-react"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
+import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { Checkbox } from "@neon/ui/components/checkbox"
+import { DetailList, type Detail } from "@neon/ui/components/detail-list"
 import { Field, FieldError, FieldLabel } from "@neon/ui/components/field"
-import { CheckIcon } from "@neon/ui/components/icons"
+import { StatusMark } from "@neon/ui/components/status-mark"
 import { READ_FROM_DOCUMENT, countryName, docTitle, FUNDS, GENDERS } from "@/kyc/data"
 import type { Kyc } from "@/kyc/state"
 import { NO_CONNECTION, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 import { SuccessScreen } from "@/success"
 
-type Row = [string, string]
-
-function Block({ title, rows, onEdit }: { title: string; rows: Row[]; onEdit: () => void }) {
+function Block({ title, rows, onEdit }: { title: string; rows: Detail[]; onEdit: () => void }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-2 rounded-(--nb-field-radius) border-(length:--nb-field-border-width) border-(color:--nb-field-border) bg-(--nb-field-bg) p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">{title}</h2>
-        <Button variant="link" className="no-underline" onClick={onEdit} aria-label={`Edit ${title}`}>Edit</Button>
-      </div>
-      <dl className="flex flex-col gap-2">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex flex-col">
-            <dt className="text-sm text-fg-secondary">{k}</dt>
-            <dd className="text-base break-words">{v || "—"}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <Card as="section" variant="outlined" aria-label={title} className="gap-2">
+      <CardContent className="flex items-center justify-between gap-2">
+        <CardTitle as="h2">{title}</CardTitle>
+        <Button variant="action" onClick={onEdit} aria-label={`Edit ${title}`}>Edit</Button>
+      </CardContent>
+      <CardContent>
+        <DetailList items={rows} />
+      </CardContent>
+    </Card>
   )
 }
 
@@ -139,9 +133,7 @@ export function InReview({ onHome }: { onHome: () => void }) {
       <ol aria-label="What happens next" className="mt-4 flex flex-col gap-4 self-center">
         {NEXT.map(([text, state]) => (
           <li key={text} className="flex items-start gap-2 text-sm">
-            {state === "done" && <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 rounded-full bg-(--nb-step-done) text-(color:--nb-step-done-mark)" />}
-            {state === "now" && <LoaderCircleIcon aria-hidden className="mt-0.5 size-4 shrink-0 animate-spin text-brand-strong" />}
-            {state === "later" && <span aria-hidden className="mt-0.5 size-4 shrink-0 rounded-full ring-1 ring-line-input ring-inset" />}
+            <StatusMark status={state === "done" ? "done" : state === "now" ? "working" : "pending"} className="mt-0.5" />
             <span className={state === "later" ? "text-fg-secondary" : undefined}>{text}</span>
           </li>
         ))}
@@ -153,18 +145,24 @@ export function InReview({ onHome }: { onHome: () => void }) {
 export function Home({ name, status, onContinue }: { name: string; status: "not-started" | "in-review"; onContinue: () => void }) {
   return (
     <Screen title={name ? `Hello, ${name}` : "Hello"}>
-      <section className="flex flex-col gap-4 rounded-(--nb-field-radius) border-(length:--nb-field-border-width) border-(color:--nb-field-border) bg-(--nb-field-bg) p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">Account status</h2>
+      <Card as="section" variant="outlined">
+        <CardContent className="flex items-center justify-between gap-2">
+          <CardTitle as="h2">Account status</CardTitle>
           {status === "in-review" ? <Badge variant="info">In review</Badge> : <Badge variant="warning">Not verified</Badge>}
-        </div>
-        <p className="text-sm text-fg-secondary">
-          {status === "in-review"
-            ? "We are checking your details. You can look around; adding money and payments open once you are verified."
-            : "Verify your identity to add money, get a card and make payments. It takes about 5 minutes."}
-        </p>
-        {status === "not-started" && <Button block onClick={onContinue}>Continue Verification</Button>}
-      </section>
+        </CardContent>
+        <CardContent>
+          <p className="text-sm text-fg-secondary">
+            {status === "in-review"
+              ? "We are checking your details. You can look around; adding money and payments open once you are verified."
+              : "Verify your identity to add money, get a card and make payments. It takes about 5 minutes."}
+          </p>
+        </CardContent>
+        {status === "not-started" && (
+          <CardContent>
+            <Button block onClick={onContinue}>Continue Verification</Button>
+          </CardContent>
+        )}
+      </Card>
     </Screen>
   )
 }

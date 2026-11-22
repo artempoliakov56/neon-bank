@@ -1,22 +1,32 @@
 /*
  * Card — shadcn/ui restyled with @neon/tokens.
  * Our changes to the library file: surface.card with the card shadow (a hairline in dark) instead of a translucent ring;
- * padding and radius from the density (card.padding, card.radius); title semibold; description and footer in roles.
+ * padding and radius from the density (card.padding, card.radius); title semibold; description and footer in roles;
+ * variants `outlined` and `filled`, the mockups' field-filled blocks (decision 011); `as` for a section and a heading.
  */
 import * as React from "react"
 import { cn } from "cn"
 
+const cardVariants = {
+  default:
+    "overflow-hidden rounded-(--nb-card-radius) bg-surface-card text-sm shadow-card [--card-spacing:var(--nb-card-padding)]",
+  outlined:
+    "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) border-(color:--nb-field-border) bg-(--nb-field-bg) [--card-spacing:var(--nb-option-p)]",
+  filled: "rounded-(--nb-field-radius) bg-(--nb-field-bg) [--card-spacing:var(--nb-option-p)]",
+}
+
 function Card({
   className,
-  size = "default",
+  as: Tag = "div",
+  variant = "default",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" }) {
+}: React.ComponentProps<"div"> & { as?: "div" | "section"; variant?: keyof typeof cardVariants }) {
   return (
-    <div
+    <Tag
       data-slot="card"
-      data-size={size}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-(--nb-card-radius) bg-surface-card py-(--card-spacing) text-sm text-fg-primary shadow-card [--card-spacing:var(--nb-card-padding)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-(--nb-card-radius) *:[img:last-child]:rounded-b-(--nb-card-radius)",
+        "group/card flex flex-col gap-(--card-spacing) py-(--card-spacing) text-fg-primary has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-(--nb-card-radius) *:[img:last-child]:rounded-b-(--nb-card-radius)",
+        cardVariants[variant],
         className
       )}
       {...props}
@@ -37,9 +47,9 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
+function CardTitle({ className, as: Tag = "div", ...props }: React.ComponentProps<"div"> & { as?: "div" | "h2" | "h3" }) {
   return (
-    <div
+    <Tag
       data-slot="card-title"
       className={cn(
         "text-base font-semibold",

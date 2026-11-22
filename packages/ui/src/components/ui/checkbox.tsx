@@ -17,6 +17,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
         "peer relative flex size-4 shrink-0 items-center justify-center rounded-sm border-(length:--nb-field-border-width) border-(color:--nb-checkbox-border) bg-(--nb-checkbox-bg) outline-none transition-colors",
         "after:absolute after:-inset-3.5",
         "focus-visible:focus-ring",
+        "hover:wash-hover active:wash-pressed data-checked:hover:wash-fill-hover data-checked:active:wash-fill-pressed data-disabled:bg-none",
         "data-checked:border-(color:--nb-checkbox-checked) data-checked:bg-(--nb-checkbox-checked) data-checked:text-(color:--nb-checkbox-mark)",
         "aria-invalid:border-(color:--nb-field-border-error)",
         "data-disabled:cursor-not-allowed data-disabled:border-transparent data-disabled:bg-(--nb-button-disabled-bg) data-disabled:text-(color:--nb-button-disabled-fg)",

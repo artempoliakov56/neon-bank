@@ -50,9 +50,9 @@
   [data-slot="input"]:has([aria-invalid="true"]) {
     border-color: var(--nb-field-border-error);
   }
+  /* The disabled fill is in the components' utilities: a `bg-*` utility wins over any rule of this layer. */
   [data-slot="input"]:has(input:disabled) {
     border-color: transparent;
-    background-color: var(--nb-button-disabled-bg);
     color: var(--nb-button-disabled-fg);
   }
 
@@ -118,8 +118,12 @@
   }
   [data-slot="select-trigger"][data-disabled] {
     border-color: transparent;
-    background-color: var(--nb-button-disabled-bg);
     color: var(--nb-button-disabled-fg);
+  }
+
+  /* A chosen select in S shows the value alone: 32 px has no room for the caption (decision 006). */
+  [data-slot="select-label"][data-chosen] {
+    display: var(--nb-field-caption);
   }
 
   /* Code cells: the same edges as a field, in the same order (rest → filled → active → error). */
@@ -137,8 +141,37 @@
   }
   [data-slot="code-cell"]:disabled {
     border-color: transparent;
-    background-color: var(--nb-button-disabled-bg);
-    color: var(--nb-button-disabled-fg);
+  }
+
+  /*
+   * Outlines of fields that draw focus on their edge. An error keeps the edge red whatever the focus, so a field with
+   * an error shows the shared ring outside it. Here and not in utilities: `outline-none` would win over these rules.
+   */
+  [data-slot="select-trigger"],
+  [data-slot="code-cell"] {
+    outline: none;
+  }
+  [data-slot="input"]:has(input[aria-invalid="true"]:focus-visible),
+  [data-slot="select-trigger"][aria-invalid="true"]:focus-visible,
+  [data-slot="code-cell"][aria-invalid="true"]:focus-visible {
+    outline: var(--nb-focus-width) solid var(--nb-focus-ring);
+    outline-offset: var(--nb-focus-offset);
+  }
+
+  /* Hover and pressed of fields, for the pointer of the back-office: washes over the fill. */
+  @media (hover: hover) {
+    [data-slot="input"]:not(:focus-within):not(:has(input:disabled)):hover,
+    [data-slot="select-trigger"]:not([data-popup-open]):not([data-disabled]):hover {
+      background-image: linear-gradient(var(--nb-color-state-hover), var(--nb-color-state-hover));
+    }
+  }
+  [data-slot="input"]:not(:has(input:disabled)):has(> label:not([data-slot="input-label"]):active) {
+    background-image: linear-gradient(var(--nb-color-state-pressed), var(--nb-color-state-pressed));
+  }
+
+  /* The switch thumb travels the track less itself and 2 px at each end. */
+  [data-slot="switch-thumb"][data-checked] {
+    translate: calc(var(--nb-switch-w) - var(--nb-switch-knob) - 4px);
   }
 
   /* The clear button shows while the field is active and has a value. */

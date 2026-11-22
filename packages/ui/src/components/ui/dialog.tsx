@@ -2,10 +2,12 @@
  * Dialog — Base UI Dialog in NEON BANK roles (the mockups' `modal_window`, screen 2.3.2 «How to Grant Permission»):
  * a popover-filled card centred over a dimmed page, title, text, content, and the actions in a row at the bottom.
  * Ours, not a shadcn file. Focus is trapped while open and returns to the trigger; Escape and the backdrop close it.
+ * It keeps the theme and density of the place it is written in (decision 011).
  */
-import type { ReactNode } from "react"
+import { useCallback, useState, type ReactNode } from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
+import { surroundingsOf, type Surroundings } from "../../lib/surroundings"
 
 function Dialog({ open, onOpenChange, title, description, children, actions, className }: {
   open: boolean
@@ -17,11 +19,23 @@ function Dialog({ open, onOpenChange, title, description, children, actions, cla
   actions?: ReactNode
   className?: string
 }) {
+  // Measured afresh at each opening. The anchor lives only until then, before paint: a permanent element would
+  // change its neighbours' spacing by position (it moved the hint on Camera Access by 4 px).
+  const [around, setAround] = useState<Surroundings | null>(null)
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setAround(null)
+  }
+  const measure = useCallback((el: HTMLSpanElement | null) => {
+    if (el) setAround(surroundingsOf(el))
+  }, [])
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      {open && around === null && <span ref={measure} hidden />}
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-(--nb-overlay) transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <DialogPrimitive.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-(--nb-page-px)">
+        <DialogPrimitive.Backdrop {...around} className="fixed inset-0 z-50 bg-(--nb-overlay) transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <DialogPrimitive.Viewport {...around} className="fixed inset-0 z-50 flex items-center justify-center p-(--nb-page-px)">
           <DialogPrimitive.Popup
             data-slot="dialog"
             className={cn(

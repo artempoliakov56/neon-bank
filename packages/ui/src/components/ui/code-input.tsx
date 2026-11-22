@@ -45,8 +45,8 @@ function CodeInput({ id, length = 6, value, onValueChange, onComplete, invalid, 
           aria-label={i === 0 ? undefined : `Digit ${i + 1} of ${length}`}
           className={cn(
             "h-(--nb-field-height) w-full min-w-0 flex-1 rounded-(--nb-field-radius) border-(length:--nb-field-border-width)",
-            "bg-(--nb-field-bg) text-center text-xl font-semibold tabular-nums text-(color:--nb-field-fg) caret-(--nb-field-caret) outline-none transition-colors",
-            "disabled:cursor-not-allowed"
+            "bg-(--nb-field-bg) text-center text-xl font-semibold tabular-nums text-(color:--nb-field-fg) caret-(--nb-field-caret) transition-colors",
+            "disabled:cursor-not-allowed disabled:bg-(--nb-button-disabled-bg) disabled:text-(color:--nb-button-disabled-fg)"
           )}
         />
       ))}

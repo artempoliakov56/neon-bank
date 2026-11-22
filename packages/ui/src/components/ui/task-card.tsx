@@ -7,7 +7,7 @@
  */
 import type { ReactNode } from "react"
 import { cn } from "cn"
-import { CheckIcon } from "./icons"
+import { StatusMark } from "./status-mark"
 
 function TaskCard({ icon, title, description, done, action, className }: {
   icon: ReactNode
@@ -24,7 +24,7 @@ function TaskCard({ icon, title, description, done, action, className }: {
       data-done={done || undefined}
       aria-label={`${title}${done ? ", done" : ""}`}
       className={cn(
-        "flex flex-col gap-4 p-4",
+        "flex flex-col gap-(--nb-option-p) p-(--nb-option-p)",
         "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) border-(color:--nb-field-border) bg-(--nb-field-bg)",
         "data-done:border-(color:--nb-choice-border-checked)",
         className
@@ -32,15 +32,11 @@ function TaskCard({ icon, title, description, done, action, className }: {
     >
       <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
-          <span aria-hidden className="flex text-fg-primary [&_svg]:size-10">{icon}</span>
-          {done ? (
-            <CheckIcon aria-hidden className="size-4 shrink-0 rounded-full bg-(--nb-checkbox-checked) text-(color:--nb-checkbox-mark)" />
-          ) : (
-            <span aria-hidden className="size-4 shrink-0 rounded-full ring-1 ring-line-input ring-inset" />
-          )}
+          <span aria-hidden className="flex text-fg-primary [&_svg]:size-(--nb-option-icon)">{icon}</span>
+          <StatusMark status={done ? "done" : "pending"} />
         </div>
         <div className="flex flex-col">
-          <h2 className="text-base font-semibold">{title}</h2>
+          <h2 className="text-(length:--nb-field-text) leading-6 font-semibold">{title}</h2>
           <p className="text-sm text-fg-secondary">{description}</p>
         </div>
       </div>

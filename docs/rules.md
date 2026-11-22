@@ -30,7 +30,7 @@ Rules for whoever builds this project. The part about building screens becomes t
 - **Disabled is one grey from the palette**, never the control at half opacity (a faded accent still reads as an accent). No `opacity-*` except 0 and 100.
 - **Spacing on a 4 px grid**, radii too. Inside a block the gaps are smaller than the gap to its neighbours; a card is always rounder than its controls.
 - **Type scale only, nothing below 12 px.** Digits of one width (`tabular-nums`) wherever amounts and IDs line up.
-- **Icons: Lucide**, sizes 12 · 16 · 20 · 24 only; an icon takes the colour of the text beside it (`currentColor`). A bigger touch target grows the button, not the icon.
+- **Icons: the mockups' set** (`components/ui/icons.tsx`, decision 008), Lucide for what it lacks; sizes 12 · 16 · 20 · 24, larger only where the mockups draw the icon larger (an option card, a camera bar, Face ID); an icon takes the colour of the text beside it (`currentColor`). A bigger touch target grows the button, not the icon.
 - **Status always comes with a word or an icon**, never colour alone.
 - **Every interactive component shows its states** in Storybook: default · hover · focus · disabled · error (buttons also pressed · loading). A state cell must actually look different from Default: check it by eye.
 

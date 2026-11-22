@@ -12,7 +12,7 @@ import { cn } from "cn"
 import { CheckIcon } from "./icons"
 
 function ChoiceGroup({ className, ...props }: RadioGroup.Props) {
-  return <RadioGroup data-slot="choice-group" className={cn("flex flex-col gap-4", className)} {...props} />
+  return <RadioGroup data-slot="choice-group" className={cn("flex flex-col gap-(--nb-stack-gap)", className)} {...props} />
 }
 
 function ChoiceCard({ value, icon, title, description, disabled, className }: {
@@ -29,19 +29,19 @@ function ChoiceCard({ value, icon, title, description, disabled, className }: {
       disabled={disabled}
       data-slot="choice-card"
       className={cn(
-        "group/choice relative flex w-full flex-col gap-2 p-4 text-left outline-none transition-colors",
+        "group/choice relative flex w-full flex-col gap-2 p-(--nb-option-p) text-left outline-none transition-colors",
         "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) border-(color:--nb-field-border) bg-(--nb-field-bg)",
-        "hover:wash-hover focus-visible:focus-ring data-checked:border-(color:--nb-choice-border-checked)",
+        "hover:wash-hover active:wash-pressed data-disabled:bg-none focus-visible:focus-ring data-checked:border-(color:--nb-choice-border-checked)",
         "data-disabled:cursor-not-allowed data-disabled:text-fg-disabled",
         className
       )}
     >
-      {icon && <span aria-hidden className="flex text-fg-primary [&_svg]:size-10">{icon}</span>}
+      {icon && <span aria-hidden className="flex text-fg-primary [&_svg]:size-(--nb-option-icon)">{icon}</span>}
       <span className="flex flex-col pr-6">
-        <span className="text-base font-semibold">{title}</span>
+        <span className="text-(length:--nb-field-text) leading-6 font-semibold">{title}</span>
         {description && <span className="text-sm text-fg-secondary">{description}</span>}
       </span>
-      <span aria-hidden className="absolute top-4 right-4 flex size-4 items-center justify-center rounded-full ring-1 ring-(--nb-choice-mark-border) ring-inset group-data-checked/choice:bg-(--nb-checkbox-checked) group-data-checked/choice:text-(color:--nb-checkbox-mark) group-data-checked/choice:ring-0">
+      <span aria-hidden className="absolute top-(--nb-option-p) right-(--nb-option-p) flex size-4 items-center justify-center rounded-full ring-1 ring-(--nb-choice-mark-border) ring-inset group-data-checked/choice:bg-(--nb-checkbox-checked) group-data-checked/choice:text-(color:--nb-checkbox-mark) group-data-checked/choice:ring-0">
         <CheckIcon className="hidden size-4 group-data-checked/choice:block" />
       </span>
     </Radio.Root>

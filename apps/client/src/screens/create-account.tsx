@@ -11,9 +11,10 @@ import { useState } from "react"
 import { Button } from "@neon/ui/components/button"
 import { Checkbox } from "@neon/ui/components/checkbox"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@neon/ui/components/field"
-import { CheckIcon, KeyIcon, MailIcon } from "@neon/ui/components/icons"
+import { KeyIcon, MailIcon } from "@neon/ui/components/icons"
 import { Input } from "@neon/ui/components/input"
 import { Progress } from "@neon/ui/components/progress"
+import { StatusMark } from "@neon/ui/components/status-mark"
 import { NO_CONNECTION, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
@@ -96,11 +97,7 @@ export function CreateAccount({ onBack, onCreated }: { onBack: () => void; onCre
               const done = ok(password)
               return (
                 <li key={rule} className="flex items-center gap-2 text-base text-fg-secondary">
-                  {done ? (
-                    <CheckIcon className="size-4 shrink-0 rounded-full bg-(--nb-step-done) text-(color:--nb-step-done-mark)" />
-                  ) : (
-                    <span aria-hidden className="size-4 shrink-0 rounded-full ring-1 ring-line-input ring-inset" />
-                  )}
+                  <StatusMark status={done ? "done" : "pending"} />
                   <span>{rule}</span>
                   <span className="sr-only">{done ? "met" : "not met"}</span>
                 </li>

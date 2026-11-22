@@ -1,5 +1,5 @@
 /*
- * Playground: every component in both themes and three densities, built only from the kit.
+ * Playground: every component in all six pairs of theme and density, built only from the kit.
  * A working bench until Storybook arrives (stage 3). Names and data are synthetic.
  */
 import { useState } from "react"
@@ -7,16 +7,21 @@ import { SearchIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { CameraFrame, CameraView, ShutterButton } from "@/components/ui/camera"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ChoiceCard, ChoiceGroup } from "@/components/ui/choice"
+import { CodeInput } from "@/components/ui/code-input"
+import { DetailList } from "@/components/ui/detail-list"
 import { Dialog } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { FileInput } from "@/components/ui/file-input"
-import { IdCardIcon, KeyIcon, MailIcon, PersonIcon } from "@/components/ui/icons"
+import { ArrowBackIcon, IdCardIcon, KeyIcon, MailIcon, PersonIcon } from "@/components/ui/icons"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
+import { RoundButton } from "@/components/ui/round-button"
 import { Select } from "@/components/ui/select"
+import { StatusMark } from "@/components/ui/status-mark"
 import { Switch } from "@/components/ui/switch"
 import { TaskCard } from "@/components/ui/task-card"
 
@@ -94,6 +99,8 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
         <Button disabled>Continue</Button>
         <Button variant="ghost">Skip</Button>
         <Button variant="link">Forgot password?</Button>
+        <Button variant="action">Resend Code</Button>
+        <RoundButton label="Back"><ArrowBackIcon /></RoundButton>
         <Button variant="secondary" size="icon" aria-label="Search"><SearchIcon /></Button>
       </div>
 
@@ -117,6 +124,16 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
         <Field>
           <Select id={`${p}-select`} label="Country of residence" items={COUNTRIES} value={country} valid={Boolean(country)} onValueChange={setCountry} />
         </Field>
+        <Field data-disabled="true">
+          <Select id={`${p}-select-off`} label="Issuing country" items={COUNTRIES} value="Spain" disabled onValueChange={() => {}} />
+        </Field>
+        <Field data-disabled="true">
+          <CodeInput aria-label="Code, disabled" value="123" disabled onValueChange={() => {}} />
+        </Field>
+        <Field data-invalid>
+          <Select id={`${p}-select-error`} label="Citizenship" items={COUNTRIES} value={null} invalid onValueChange={() => {}} />
+          <FieldError>Choose one</FieldError>
+        </Field>
         <Field data-invalid={Boolean(fileError) || undefined}>
           <FileInput id={`${p}-file`} label="Proof of address" file={file} accept=".pdf,.jpg,.png" maxMb={10} invalid={Boolean(fileError)} onError={setFileError} onFileChange={(f) => { setFileError(""); setFile(f) }} />
           {fileError ? <FieldError>{fileError}</FieldError> : <FieldDescription>PDF, JPG or PNG, up to 10 MB</FieldDescription>}
@@ -133,6 +150,22 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
       </ChoiceGroup>
 
       <TaskCard icon={<PersonIcon />} title="Personal Information" description="Name, date of birth, tax residence" done action={<Button block variant="secondary">Edit</Button>} />
+
+      <ul className="flex flex-wrap gap-3 text-sm">
+        {(["done", "failed", "working", "pending"] as const).map((s) => (
+          <li key={s} className="flex items-center gap-2"><StatusMark status={s} />{s}</li>
+        ))}
+      </ul>
+
+      <Card as="section" variant="outlined">
+        <CardContent><DetailList items={[["Document", "National ID Card, Estonia"], ["Number", "XK4093271"], ["Middle name", ""]]} /></CardContent>
+      </Card>
+
+      <div className="flex h-96 flex-col overflow-hidden rounded-(--nb-radius-block)">
+        <CameraView title="Scan Front Side" onBack={() => {}} instruction="Hold still and take the photo" footer={<ShutterButton />}>
+          <CameraFrame shape="document" found><div className="h-8" /></CameraFrame>
+        </CameraView>
+      </div>
 
       <div>
         <Button variant="secondary" onClick={() => setDialog(true)}>Open Dialog</Button>
@@ -177,6 +210,8 @@ export default function App() {
         <Panel theme="dark" density="l" />
         <Panel theme="light" density="s" />
         <Panel theme="dark" density="m" />
+        <Panel theme="light" density="l" />
+        <Panel theme="dark" density="s" />
       </div>
     </main>
   )

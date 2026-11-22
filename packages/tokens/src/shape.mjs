@@ -23,6 +23,12 @@ export const DENSITY = [
   ['stack-gap', 'Between the fields of a form', 8, 12, 16],
   // L as in the mockups' touch fields and code cells (8), the same as M (decision 008).
   ['radius-control', 'Radius of fields, selects, menu items', 4, 8, 8],
+  ['option-p', 'Padding of an option card, task card and outlined card', 8, 12, 16],
+  ['option-icon', 'Icon of an option or task card', 24, 32, 40],
+  // A switch follows the density; L is the mockups' toggle (decision 011). The thumb has 2 px around it.
+  ['switch-h', 'Switch height', 20, 24, 32],
+  ['switch-w', 'Switch width', 36, 44, 52],
+  ['switch-knob', 'Switch thumb size (its colour is switch.thumb)', 16, 20, 28],
   ['radius-block', 'Radius of cards, panels, dialogs, sheets', 8, 12, 16],
 ];
 export const DENSITIES = ['s', 'm', 'l'];

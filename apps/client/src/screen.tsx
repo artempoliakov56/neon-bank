@@ -8,6 +8,7 @@
  */
 import type { ReactNode } from "react"
 import { ArrowBackIcon } from "@neon/ui/components/icons"
+import { RoundButton } from "@neon/ui/components/round-button"
 import { useScreenStart } from "@/screen-start"
 
 export function Screen({ onBack, aside, title, lede, children, actions, className }: {
@@ -24,7 +25,13 @@ export function Screen({ onBack, aside, title, lede, children, actions, classNam
   return (
     <div ref={root} className="relative isolate flex flex-1 flex-col">
       <div className="flex h-18 shrink-0 items-center justify-between px-(--nb-page-px)">
-        {onBack ? <BackButton onClick={onBack} /> : <span />}
+        {onBack ? (
+          <RoundButton label="Back" onClick={onBack}>
+            <ArrowBackIcon />
+          </RoundButton>
+        ) : (
+          <span />
+        )}
         {aside}
       </div>
       <div className={`flex flex-1 flex-col gap-4 px-(--nb-page-px) pt-8 pb-4 ${className ?? ""}`}>
@@ -42,21 +49,5 @@ export function Screen({ onBack, aside, title, lede, children, actions, classNam
         </footer>
       )}
     </div>
-  )
-}
-
-/** The mockups' back button: a thin ring with an arrow, 24 px, inside a 44 px touch target. */
-function BackButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label="Back"
-      onClick={onClick}
-      className="group -m-2.5 flex size-11 items-center justify-center rounded-full outline-none focus-visible:focus-ring"
-    >
-      <span className="flex size-6 items-center justify-center rounded-full text-fg-primary ring-1 ring-line-input ring-inset group-hover:wash-hover group-active:wash-pressed">
-        <ArrowBackIcon className="size-6" />
-      </span>
-    </button>
   )
 }

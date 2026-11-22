@@ -23,6 +23,8 @@ const cases = [
   ['component token declared on :root only', () => () => {}, (c) => checkCss(BROKEN_CSS, c), 'css'],
   // The bug of the same day: a component token named like the shape token it reads.
   ['a variable that reads itself', () => () => {}, (c) => checkCss(':root { --nb-field-px: var(--nb-field-px); }', c), 'css'],
+  // The bug of 2026-11-22: a size token and a colour token with one variable name.
+  ['a size and a colour under one name', () => () => {}, (c) => checkCss('[data-theme="dark"] { --nb-switch-thumb: white; } [data-density="l"] { --nb-switch-thumb: 28px; }', c), 'css'],
 ];
 
 const BROKEN_CSS = `

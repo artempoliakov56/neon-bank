@@ -44,13 +44,13 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
       data-valid={valid || undefined}
       data-float={floating || undefined}
       className={cn(
-        "relative flex h-(--nb-field-height) w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x)",
-        "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) bg-(--nb-field-bg) transition-colors",
+        "group/input relative flex h-(--nb-field-height) w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x)",
+        "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) bg-(--nb-field-bg) transition-colors has-[input:disabled]:bg-(--nb-button-disabled-bg)",
         className
       )}
     >
       {icon && (
-        <span aria-hidden className="flex shrink-0 text-(color:--nb-field-icon) [&_svg]:size-6">
+        <span aria-hidden className="flex shrink-0 text-(color:--nb-field-icon) group-has-[input:disabled]/input:text-(color:--nb-button-disabled-fg) [&_svg]:size-6">
           {icon}
         </span>
       )}
@@ -84,7 +84,7 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
           onClick={onClear}
           // No display class here: index.css shows it only while the field is active and has a value
           // (a `flex` utility would win over that rule, utilities come after components).
-          className="size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:wash-hover [&_svg]:size-6"
+          className="size-6 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:wash-hover active:wash-pressed [&_svg]:size-6"
         >
           <CloseIcon />
         </button>
@@ -97,7 +97,7 @@ function Input({ className, type, icon, label, valid, onClear, placeholder, id, 
           aria-pressed={shown}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setShown((s) => !s)}
-          className="flex size-6 shrink-0 items-center justify-center rounded-full text-fg-primary outline-none hover:wash-hover focus-visible:focus-ring [&_svg]:size-6"
+          className="flex size-6 shrink-0 items-center justify-center rounded-full text-fg-primary outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring [&_svg]:size-6"
         >
           {shown ? <EyeIcon /> : <EyeClosedIcon />}
         </button>

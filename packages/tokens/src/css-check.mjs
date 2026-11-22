@@ -48,6 +48,21 @@ export function checkCss(text, checks) {
   for (const name of graph.keys()) if (reaches(name, name)) cycles.push(name);
   checks.expect('css', 'no variable reads itself (a cycle is dropped by the browser without a word)', cycles.length === 0, cycles.length ? cycles.join(', ') : `${graph.size} variables, no cycles`);
 
+  // One name, one meaning. A colour and a size under one name override each other and no value check sees it
+  // (2026-11-22: the size token switch-thumb and the colour token switch.thumb both became --nb-switch-thumb).
+  const kinds = new Map();
+  const twice = new Set();
+  for (const b of blocks) {
+    const inBlock = new Set();
+    for (const d of b.decls) {
+      if (inBlock.has(d.name)) twice.add(d.name);
+      inBlock.add(d.name);
+      kinds.set(d.name, new Set([...(kinds.get(d.name) ?? []), kindOf(b.selector)]));
+    }
+  }
+  for (const [name, set] of kinds) if (set.size > 1) twice.add(name);
+  checks.expect('css', 'one name, one meaning (not twice in a block, not both a theme and a density variable)', twice.size === 0, twice.size ? [...twice].join(', ') : `${kinds.size} names`);
+
   checks.expect(
     'css',
     'a variable that reads a theme or density variable is declared in every block of that theme or density',

@@ -33,6 +33,13 @@ export const COMPONENT_COLOR = [
   ['checkbox.checked', 'control.checked', 'Checked box fill (lime)'],
   ['checkbox.mark', 'control.on-checked', 'Check mark on the fill'],
   ['progress.track', 'border.input', 'Progress track (#4D4D4D in dark, as under the password field)'],
+  // A status mark is not a control: an empty one keeps the mockups' quiet ring (decision 008). Done is the checked
+  // colour, so it shows on white too (lime in dark, olive in light).
+  ['mark.done', 'control.checked', 'Status mark, done'],
+  ['mark.done-ink', 'control.on-checked', 'Check on a done mark'],
+  ['mark.failed', 'destructive.fill', 'Status mark, failed'],
+  ['mark.failed-ink', 'destructive.on-fill', 'Cross on a failed mark'],
+  ['mark.pending', 'border.input', 'Status mark, not yet (a quiet ring)'],
   ['switch.track', 'border.control', 'Switch track, off'],
   ['switch.track-on', 'control.checked', 'Switch track, on (lime)'],
   ['switch.thumb', 'control.thumb', 'Switch thumb (white)'],

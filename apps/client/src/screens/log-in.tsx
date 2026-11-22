@@ -45,7 +45,7 @@ export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: 
       title="Welcome Back!"
       actions={
         <>
-          <Button variant="link" className="self-center no-underline" onClick={() => setForgot(true)}>Forgot Password?</Button>
+          <Button variant="action" className="self-center" onClick={() => setForgot(true)}>Forgot Password?</Button>
           {forgot && <FieldDescription className="text-center">Password reset is not part of this prototype</FieldDescription>}
           <Button block disabled={!isEmail(email) || password === "" || busy !== ""} loading={busy === "password"} onClick={() => logIn("password")}>
             Log In

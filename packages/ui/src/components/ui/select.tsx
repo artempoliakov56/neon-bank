@@ -6,10 +6,13 @@
  *   - named by a floating label, as a field without an icon: on the value's place while empty, a 12/16 caption over
  *     the value once chosen;
  *   - the list is a popover under the field, rows as tall as a button (48 in L), the chosen row marked with a lime
- *     check; it never covers the field (`alignItemWithTrigger={false}`).
+ *     check; it never covers the field (`alignItemWithTrigger={false}`) and keeps the theme and density of the
+ *     block it was opened from.
  */
+import { useRef, useState } from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
+import { surroundingsOf, type Surroundings } from "../../lib/surroundings"
 import { CheckIcon, ChevronDownIcon } from "./icons"
 
 type SelectItem = { value: string; label: string }
@@ -30,6 +33,8 @@ type SelectProps = {
 }
 
 function Select({ id, label, items, value, onValueChange, valid, invalid, disabled, className, ...aria }: SelectProps) {
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [around, setAround] = useState<Surroundings>({})
   const chosen = value !== null && value !== ""
   return (
     <SelectPrimitive.Root
@@ -37,8 +42,10 @@ function Select({ id, label, items, value, onValueChange, valid, invalid, disabl
       value={value}
       onValueChange={(v) => v !== null && onValueChange(v as string)}
       disabled={disabled}
+      onOpenChange={(open) => open && setAround(surroundingsOf(trigger.current))}
     >
       <SelectPrimitive.Trigger
+        ref={trigger}
         id={id}
         data-slot="select-trigger"
         data-valid={(valid && !invalid) || undefined}
@@ -46,17 +53,18 @@ function Select({ id, label, items, value, onValueChange, valid, invalid, disabl
         aria-label={label}
         aria-describedby={aria["aria-describedby"]}
         className={cn(
-          "flex h-(--nb-field-height) w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x) text-left",
-          "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) bg-(--nb-field-bg) outline-none transition-colors",
-          "data-disabled:cursor-not-allowed",
+          "group/select flex h-(--nb-field-height) w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x) text-left",
+          "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) bg-(--nb-field-bg) transition-colors",
+          "data-disabled:cursor-not-allowed data-disabled:bg-(--nb-button-disabled-bg)",
           className
         )}
       >
         <span className="flex min-w-0 flex-1 flex-col justify-center gap-(--nb-field-float-gap)">
           <span
             data-slot="select-label"
+            data-chosen={chosen || undefined}
             className={cn(
-              "truncate",
+              "truncate group-data-disabled/select:text-(color:--nb-button-disabled-fg)",
               chosen
                 ? "text-xs leading-(--nb-field-float-label) text-fg-secondary"
                 : "text-(length:--nb-field-text) text-(color:--nb-field-placeholder)"
@@ -65,15 +73,15 @@ function Select({ id, label, items, value, onValueChange, valid, invalid, disabl
             {label}
           </span>
           {chosen && (
-            <SelectPrimitive.Value className="truncate text-(length:--nb-field-text) leading-(--nb-field-float-value) text-(color:--nb-field-fg)" />
+            <SelectPrimitive.Value className="truncate text-(length:--nb-field-text) leading-(--nb-field-float-value) text-(color:--nb-field-fg) group-data-disabled/select:text-(color:--nb-button-disabled-fg)" />
           )}
         </span>
-        <SelectPrimitive.Icon className="flex shrink-0 text-fg-primary transition-transform data-popup-open:rotate-180">
+        <SelectPrimitive.Icon className="flex shrink-0 text-fg-primary group-data-disabled/select:text-(color:--nb-button-disabled-fg) transition-transform data-popup-open:rotate-180">
           <ChevronDownIcon className="size-6" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Positioner sideOffset={4} alignItemWithTrigger={false} className="z-50 outline-none">
+        <SelectPrimitive.Positioner {...around} sideOffset={4} alignItemWithTrigger={false} className="z-50 outline-none">
           <SelectPrimitive.Popup
             data-slot="select-popup"
             className={cn(
@@ -87,7 +95,7 @@ function Select({ id, label, items, value, onValueChange, valid, invalid, disabl
                 <SelectPrimitive.Item
                   key={item.value}
                   value={item.value}
-                  className="flex h-(--nb-control-h) cursor-default items-center justify-between gap-2 px-(--nb-field-padding-x) text-(length:--nb-field-text) outline-none select-none data-highlighted:wash-hover"
+                  className="flex h-(--nb-control-h) cursor-default items-center justify-between gap-2 px-(--nb-field-padding-x) text-(length:--nb-field-text) outline-none select-none data-highlighted:wash-hover active:wash-pressed"
                 >
                   <SelectPrimitive.ItemText>{item.label}</SelectPrimitive.ItemText>
                   <SelectPrimitive.ItemIndicator className="flex text-brand-strong">
