@@ -8,7 +8,7 @@ Slice 1 matched the mockups component by component, but the owner, holding the s
 
 ## Decision
 
-The client screens follow the mockups as measured, not as remembered. The mockups were read from the owner's Figma file through the plugin API (layer tree with fonts, sizes, fills; every frame at 1×; the assets as SVG), and every screen is checked next to its frame at 390 × 844 before it is shown.
+The client screens follow the mockups as measured, not as remembered. The mockups were read from the owner's Figma file through the plugin API (layer tree with fonts, sizes, fills; every frame at 1×; the assets as SVG), and a screen is to be checked next to its frame at 390 × 844 before it is shown (done so far for five registration screens; not for Log in).
 
 1. **Assets are the mockups' own vectors.** Brand pictures stay SVG files in `apps/client/src/assets`, drawn as images: the wordmark (Inter Bold outlined, the glowing ring for the O, the lime N), the background lines (two strokes at 40 % white behind every screen), the dots of the success screen, the big success check, the status bar of the phone frame. Their colours are part of the picture, not tokens (as decision 007 said of the background).
 2. **Icons are the mockups' own set,** in the kit (`packages/ui/src/components/ui/icons.tsx`): mail, key, eye open and closed, back arrow, close, chevron, plus, check, info, ID card, face scan, person, home. Generated once from the exported SVGs; every colour is `currentColor`, so the place gives the colour. Lucide stays for what the set lacks (spinner, Face ID).
@@ -22,7 +22,7 @@ The client screens follow the mockups as measured, not as remembered. The mockup
    - field radius in L is 8, as the mockups' fields and code cells (it was 12); the shape check now lets `radius-control` keep M's value in L (s ≤ m ≤ l, s < l) and still forbids it to shrink;
    - new density token `page-px` (16 · 20 · 24): the side padding of a screen, 24 on touch, as in the mockups;
    - the strength bar is 8 px on a #4D4D4D track (`progress.track`).
-5. **Checkbox, as the mockups' `checkbox_icon`:** 16 px, field fill, quiet edge, lime when checked with a dark mark. New roles `control.checked` / `control.on-checked`: lime in dark; olive with a white mark in light, where pale lime would not show on white (3:1 checked).
+5. **Checkbox, as the mockups' `checkbox_icon`:** 16 px, field fill, quiet edge (in dark about 1.7:1, down from a checked 3:1 and below WCAG 1.4.11; to confirm with the owner), lime when checked with a dark mark. New roles `control.checked` / `control.on-checked`: lime in dark; olive with a white mark in light, where pale lime would not show on white (3:1 checked).
 6. **Screen layout (`apps/client/src/screen.tsx`), measured:** 72 px top bar with the back button (a 24 px ring and arrow, 44 px to tap); content 32 px under it, 16 px between blocks; actions pinned to the bottom over a fade into the page, 16 px apart. The phone frame on wide screens draws the status bar and the home indicator; on a phone they are the phone's own.
 7. **Log in (1.3)** is built, since Welcome now shows «Already Have an Account»: email, password, «Forgot Password?» (says it is not in the prototype), Log In, Face ID (simulated by the prototype switch).
 
