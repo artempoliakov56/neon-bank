@@ -4,7 +4,7 @@
   "description": "A concept digital bank built code-first: the client KYC flow and the operator back-office on one design system.",
   "packageManager": "pnpm@12.21.0",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "build": "turbo run build",
