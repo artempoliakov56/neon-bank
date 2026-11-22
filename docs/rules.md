@@ -48,6 +48,7 @@ The build fails on the first broken rule. A rule we only describe in words is fo
 | Components, not raw tags | raw controls where the kit has a replacement |
 | Tokens exist | CSS reading a variable no token defines |
 | Types | TypeScript errors in components, stories and apps |
+| Application rules | a status change, request or reason that decisions 013 and 014 do not allow; a broken synthetic example |
 | Accessibility | axe violations in Storybook stories |
 
 **Not caught by the build:** a look-alike component made of `div`s, text case, layout quality. That is the review (section 7).

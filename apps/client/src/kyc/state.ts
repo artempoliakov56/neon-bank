@@ -1,50 +1,29 @@
 /* What the client has given for identity verification so far. Kept in the app's memory: a prototype has no server. */
-import type { DocType } from "@/kyc/data"
+import { formatDay, type Address, type Background, type IdentityDocument, type Personal } from "@neon/case"
 
-export type Personal = {
-  firstName: string
-  middleName: string
-  lastName: string
-  gender: string | null
-  dateOfBirth: string
-}
+/** A form holds a choice as text, or as null until something is chosen. */
+type Choosing<T, K extends keyof T> = Omit<T, K> & { [P in K]: string | null }
 
-export type Background = {
-  residence: string | null
-  citizenship: string | null
-  taxCountry: string | null
-  taxId: string
-  funds: string | null
-  pep: boolean
-}
+/** `dateOfBirth` as typed: DD/MM/YYYY. */
+export type PersonalInput = Choosing<Personal, "gender">
+export type BackgroundInput = Choosing<Background, "residence" | "citizenship" | "taxCountry" | "funds">
+export type AddressInput = Omit<Choosing<Address, "country">, "proof"> & { proof: File | null }
 
-export type Address = {
-  line1: string
-  line2: string
-  city: string
-  region: string
-  postcode: string
-  country: string | null
-  proof: File | null
-}
+export const personalInput = (p: Personal): PersonalInput => ({ ...p, dateOfBirth: formatDay(p.dateOfBirth) })
 
 export type Kyc = {
-  docCountry: string | null
-  docType: DocType | null
-  docDone: boolean
-  faceConsent: boolean
-  faceDone: boolean
-  personal: Personal | null
-  background: Background | null
-  address: Address | null
+  document: IdentityDocument | null
+  faceConsentAt: string | null
+  faceCheckedAt: string | null
+  personal: PersonalInput | null
+  background: BackgroundInput | null
+  address: AddressInput | null
 }
 
 export const EMPTY_KYC: Kyc = {
-  docCountry: null,
-  docType: null,
-  docDone: false,
-  faceConsent: false,
-  faceDone: false,
+  document: null,
+  faceConsentAt: null,
+  faceCheckedAt: null,
   personal: null,
   background: null,
   address: null,

@@ -5,10 +5,10 @@
  *     «Skip» at the top right becomes «Later» (UX audit: say what skipping means — the account stays limited);
  *   Personal Data — mockups 2.9.1 / 2.12.1 / 2.14.1: personal information and the address, «Add» then «Edit».
  */
+import { countryName, docTitle } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
 import { FaceScanIcon, HomeIcon, IdCardIcon, PersonIcon } from "@neon/ui/components/icons"
 import { TaskCard } from "@neon/ui/components/task-card"
-import { docTitle, countryName } from "@/kyc/data"
 import type { Kyc } from "@/kyc/state"
 import { Screen } from "@/screen"
 
@@ -30,21 +30,21 @@ export function IdentityHub({ kyc, onBack, onLater, onDocument, onFace, onContin
       aside={<Later onLater={onLater} />}
       title="Verify Your Identity"
       lede="Use your phone's camera to capture the following:"
-      actions={<Button block disabled={!kyc.docDone || !kyc.faceDone} onClick={onContinue}>Continue</Button>}
+      actions={<Button block disabled={!kyc.document || !kyc.faceCheckedAt} onClick={onContinue}>Continue</Button>}
     >
       <TaskCard
         icon={<IdCardIcon />}
         title="Identity Document"
-        description={kyc.docDone ? `${docTitle(kyc.docType)}, ${countryName(kyc.docCountry)}` : "Passport, national ID card, driving licence or residence permit"}
-        done={kyc.docDone}
-        action={<Button block variant={kyc.docDone ? "secondary" : "primary"} onClick={onDocument}>{kyc.docDone ? "Retake" : "Scan"}</Button>}
+        description={kyc.document ? `${docTitle(kyc.document.type)}, ${countryName(kyc.document.country)}` : "Passport, national ID card, driving licence or residence permit"}
+        done={Boolean(kyc.document)}
+        action={<Button block variant={kyc.document ? "secondary" : "primary"} onClick={onDocument}>{kyc.document ? "Retake" : "Scan"}</Button>}
       />
       <TaskCard
         icon={<FaceScanIcon />}
         title="Face Check"
         description="A few head moves in front of the camera, to show it is really you"
-        done={kyc.faceDone}
-        action={<Button block variant={kyc.faceDone ? "secondary" : "primary"} onClick={onFace}>{kyc.faceDone ? "Retake" : "Start"}</Button>}
+        done={Boolean(kyc.faceCheckedAt)}
+        action={<Button block variant={kyc.faceCheckedAt ? "secondary" : "primary"} onClick={onFace}>{kyc.faceCheckedAt ? "Retake" : "Start"}</Button>}
       />
     </Screen>
   )

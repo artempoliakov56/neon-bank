@@ -15,7 +15,7 @@ import { KeyIcon, MailIcon } from "@neon/ui/components/icons"
 import { Input } from "@neon/ui/components/input"
 import { Progress } from "@neon/ui/components/progress"
 import { StatusMark } from "@neon/ui/components/status-mark"
-import { TEST_LOGIN } from "@/kyc/data"
+import { TEST_LOGIN } from "@/kyc/fixtures"
 import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 

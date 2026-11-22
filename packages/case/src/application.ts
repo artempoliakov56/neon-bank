@@ -1,0 +1,98 @@
+/*
+ * The application: what the client sent and what has happened to it since (decisions 013, 014).
+ * Plain data only, no `File` and no class: it has to pass between apps and frames as it is.
+ */
+import type { Day, Moment } from "./dates.ts"
+import type { CountryCode, DocType, Funds, Gender, Side } from "./reference.ts"
+import type { RejectReason, RequestReason } from "./transitions.ts"
+
+export type Status = "in-review" | "need-info" | "verified" | "rejected"
+
+export type Personal = {
+  firstName: string
+  /** Empty when the document has none. */
+  middleName: string
+  lastName: string
+  gender: Gender
+  dateOfBirth: Day
+}
+
+/** A prototype keeps no photos: it names the specimen picture to draw. */
+export type DocumentImage = "specimen" | "specimen-blurred"
+export type FaceImage = "specimen" | "specimen-other-person"
+
+export type IdentityDocument = {
+  country: CountryCode
+  type: DocType
+  number: string
+  expires: Day
+  /** What was read from the document, to compare with what the client typed (`personal`). */
+  read: Personal
+  photos: { side: Side; image: DocumentImage }[]
+}
+
+export type Face = { consentAt: Moment; checkedAt: Moment; image: FaceImage }
+
+export type Background = {
+  residence: CountryCode
+  citizenship: CountryCode
+  taxCountry: CountryCode
+  taxId: string
+  funds: Funds
+  /** Politically exposed person. */
+  pep: boolean
+}
+
+/** The file's description, never the file. `mediaType` is empty when the browser did not know it. */
+export type Proof = { name: string; mediaType: string; bytes: number }
+
+export type Address = {
+  line1: string
+  /** Optional: empty when not given. */
+  line2: string
+  city: string
+  /** Optional: empty when not given. */
+  region: string
+  postcode: string
+  country: CountryCode
+  proof: Proof
+}
+
+/** What can be asked for again and sent again, one by one. */
+export type Blocks = {
+  document: IdentityDocument
+  face: Face
+  personal: Personal
+  background: Background
+  address: Address
+}
+export type Block = keyof Blocks
+export const BLOCKS: Block[] = ["document", "face", "personal", "background", "address"]
+
+/** `client` is picked from a list and is what the client reads; `internal` is never shown to the client. */
+export type Reason<Code extends string> = { client: Code; internal: string }
+
+export type HistoryEntry =
+  | { type: "sent"; at: Moment }
+  | { type: "verify"; at: Moment }
+  | { type: "request-info"; at: Moment; blocks: Block[]; reason: Reason<RequestReason> }
+  | { type: "reject"; at: Moment; reason: Reason<RejectReason> }
+  | { type: "resend"; at: Moment; blocks: Block[] }
+
+export type Submission = Blocks & {
+  id: string
+  email: string
+  /** When «I confirm that the information I have provided is true and complete» was ticked. */
+  confirmedAt: Moment
+}
+
+export type Application = Submission & {
+  sentAt: Moment
+  status: Status
+  /** Oldest first; only ever appended to. */
+  history: HistoryEntry[]
+}
+
+export function createApplication(submission: Submission, sentAt: Moment): Application {
+  return { ...submission, sentAt, status: "in-review", history: [{ type: "sent", at: sentAt }] }
+}

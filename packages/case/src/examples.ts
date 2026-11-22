@@ -1,0 +1,180 @@
+/*
+ * Synthetic applications with edge cases, for the back-office and the demo. Every person, number and address is
+ * invented; e-mails are on example.com. Statuses are reached through `transition`, never typed by hand.
+ * Times are fixed: count waiting time from EXAMPLES_NOW, so a screenshot stays the same tomorrow.
+ */
+import { createApplication, type Application, type Background, type Blocks, type Personal } from "./application.ts"
+import type { Moment } from "./dates.ts"
+import type { CountryCode, DocType } from "./reference.ts"
+import { SPECIMEN, scanSpecimen, specimenPhotos } from "./specimen.ts"
+import { transition, type Action } from "./transitions.ts"
+
+export const EXAMPLES_NOW: Moment = "2026-11-22T12:00:00.000Z"
+
+const ago = (minutes: number): Moment => new Date(Date.parse(EXAMPLES_NOW) - minutes * 60_000).toISOString()
+const HOUR = 60
+const DAY = 24 * HOUR
+
+function after(application: Application, ...actions: Action[]) {
+  return actions.reduce((current, action) => {
+    const result = transition(current, action)
+    if (!result.ok) throw new Error(`${current.id}: ${result.error}`)
+    return result.application
+  }, application)
+}
+
+/** An application where everything agrees; each example then changes what makes it a case. */
+function sent(p: {
+  id: string
+  minutesAgo: number
+  email: string
+  person: Personal
+  country: CountryCode
+  type: DocType
+  number: string
+  expires?: string
+  background?: Partial<Background>
+  street: string
+  city: string
+  postcode: string
+}, change: (blocks: Blocks) => Partial<Blocks> = () => ({})) {
+  const blocks: Blocks = {
+    document: { country: p.country, type: p.type, number: p.number, expires: p.expires ?? "2032-05-31", read: p.person, photos: specimenPhotos(p.type) },
+    face: { consentAt: ago(p.minutesAgo + 6), checkedAt: ago(p.minutesAgo + 5), image: "specimen" },
+    personal: p.person,
+    background: { residence: p.country, citizenship: p.country, taxCountry: p.country, taxId: "TX 0000 1234", funds: "salary", pep: false, ...p.background },
+    address: {
+      line1: p.street,
+      line2: "",
+      city: p.city,
+      region: "",
+      postcode: p.postcode,
+      country: p.background?.residence ?? p.country,
+      proof: { name: "utility-bill.pdf", mediaType: "application/pdf", bytes: 240_000 },
+    },
+  }
+  return createApplication({ id: p.id, email: p.email, confirmedAt: ago(p.minutesAgo + 1), ...blocks, ...change(blocks) }, ago(p.minutesAgo))
+}
+
+/** The ordinary case: everything agrees, waiting 8 minutes. */
+const typical = createApplication(
+  {
+    id: "NB-00000001",
+    email: SPECIMEN.email,
+    confirmedAt: ago(9),
+    document: scanSpecimen(SPECIMEN.document.country, SPECIMEN.document.type),
+    face: { consentAt: ago(14), checkedAt: ago(13), image: "specimen" },
+    personal: SPECIMEN.personal,
+    background: SPECIMEN.background,
+    address: SPECIMEN.address,
+  },
+  ago(8)
+)
+
+/** Waiting longest; what was typed differs from what was read. */
+const differs = sent({
+  id: "NB-00000002", minutesAgo: 3 * DAY, email: "jon.berg@example.com",
+  person: { firstName: "Jonathan", middleName: "Peter", lastName: "Berg", gender: "male", dateOfBirth: "1987-11-02" },
+  country: "GB", type: "driving-licence", number: "SP-DL-000002",
+  street: "8 Example Road", city: "Leeds", postcode: "EX2 0AA",
+}, (b) => ({ personal: { ...b.personal, firstName: "Jon", middleName: "", dateOfBirth: "1987-02-11" } }))
+
+/** Everything as long as it gets, a photo that cannot be read. */
+const longest = sent({
+  id: "NB-00000003", minutesAgo: 5 * HOUR,
+  email: "maximiliana.konstantina.featherstonehaugh-oyelaran-vandersloot@mail.example.com",
+  person: { firstName: "Maximiliana-Konstantína", middleName: "Anne-Sophie Théodora", lastName: "Featherstonehaugh-Oyelaran van der Sloot", gender: "female", dateOfBirth: "1979-01-31" },
+  country: "NL", type: "id-card", number: "SP-ID-000003-000000000",
+  background: { taxId: "TX 0000 0000 0000 03", funds: "investments" },
+  street: "1234 Burgemeester van Voorbeeldstraatweg, building C, entrance 4", city: "Nieuwerkerk aan den Voorbeeld", postcode: "0000 AA",
+}, (b) => ({
+  document: { ...b.document, photos: [{ side: "front", image: "specimen-blurred" }, { side: "back", image: "specimen" }] },
+  address: {
+    ...b.address,
+    line2: "Apartment 1208, care of the Featherstonehaugh household",
+    region: "Zuid-Holland",
+    proof: { name: "scan_of_the_municipal_utility_bill_for_october_2026_final_version_2.jpeg", mediaType: "image/jpeg", bytes: 10_485_760 },
+  },
+}))
+
+/** Politically exposed; three countries in one application. */
+const exposed = sent({
+  id: "NB-00000004", minutesAgo: 26 * HOUR, email: "nino.sample@example.com",
+  person: { firstName: "Nino", middleName: "", lastName: "Sample", gender: "unspecified", dateOfBirth: "1968-06-19" },
+  country: "PT", type: "residence-permit", number: "SP-RP-000004",
+  background: { citizenship: "GE", residence: "PT", taxCountry: "CY", funds: "other", pep: true },
+  street: "4 Rua do Exemplo", city: "Porto", postcode: "0000-004",
+})
+
+/** The document expired yesterday. */
+const expired = sent({
+  id: "NB-00000005", minutesAgo: 95, email: "piotr.example@example.com",
+  person: { firstName: "Piotr", middleName: "", lastName: "Przykład", gender: "male", dateOfBirth: "1955-09-09" },
+  country: "PL", type: "passport", number: "SP-PP-000005", expires: "2026-11-21",
+  background: { funds: "pension" },
+  street: "5 Example Square", city: "Gdansk", postcode: "00-005",
+})
+
+/** As short as it gets: 18 today, the document's last day, no known media type, just sent. */
+const shortest = sent({
+  id: "NB-00000006", minutesAgo: 0, email: "a@example.com",
+  person: { firstName: "A", middleName: "", lastName: "O", gender: "unspecified", dateOfBirth: "2008-11-22" },
+  country: "AT", type: "passport", number: "SP6", expires: "2026-11-22",
+  background: { taxId: "0006", funds: "savings" },
+  street: "6", city: "X", postcode: "6",
+}, (b) => ({ address: { ...b.address, proof: { name: "a.png", mediaType: "", bytes: 1 } } }))
+
+/** The same name as the ordinary case, another person: search has to tell them apart. */
+const namesake = sent({
+  id: "NB-00000007", minutesAgo: 40, email: "a.morgan@example.com",
+  person: { ...SPECIMEN.personal, gender: "male", dateOfBirth: "2001-12-01" },
+  country: "EE", type: "passport", number: "SP-PP-000007",
+  street: "7 Sample Lane", city: "Tartu", postcode: "00007",
+})
+
+/** Two blocks asked for, not sent again yet. */
+const waitingForClient = after(
+  sent({
+    id: "NB-00000008", minutesAgo: 2 * DAY, email: "lea.muster@example.com",
+    person: { firstName: "Lea", middleName: "", lastName: "Muster", gender: "female", dateOfBirth: "1996-02-29" },
+    country: "DE", type: "id-card", number: "SP-ID-000008",
+    street: "8 Musterweg", city: "Berlin", postcode: "00008",
+  }),
+  { type: "request-info", at: ago(DAY), blocks: ["face", "address"], reason: { client: "more-needed", internal: "Face in shadow; the bill is older than 3 months." } }
+)
+
+/** Asked, sent again, waiting for the second look. */
+const resent = after(
+  sent({
+    id: "NB-00000009", minutesAgo: 30 * HOUR, email: "marta.sintetica@example.com",
+    person: { firstName: "Marta", middleName: "", lastName: "Sintética", gender: "female", dateOfBirth: "1990-07-07" },
+    country: "ES", type: "passport", number: "SP-PP-000009",
+    street: "9 Calle Ejemplo", city: "Valencia", postcode: "00009",
+  }),
+  { type: "request-info", at: ago(20 * HOUR), blocks: ["face"], reason: { client: "face-unclear", internal: "Sunglasses on in every frame." } },
+  { type: "resend", at: ago(15), changes: { face: { consentAt: ago(30 * HOUR + 6), checkedAt: ago(16), image: "specimen" } } }
+)
+
+const verified = after(
+  sent({
+    id: "NB-00000010", minutesAgo: 6 * HOUR, email: "jonas.pavyzdys@example.com",
+    person: { firstName: "Jonas", middleName: "", lastName: "Pavyzdys", gender: "male", dateOfBirth: "1983-03-03" },
+    country: "LT", type: "id-card", number: "SP-ID-000010",
+    background: { funds: "business" },
+    street: "10 Example Street", city: "Vilnius", postcode: "00010",
+  }),
+  { type: "verify", at: ago(5 * HOUR) }
+)
+
+/** Another face: the client reads the neutral reason, the suspicion stays inside. */
+const rejected = after(
+  sent({
+    id: "NB-00000011", minutesAgo: 9 * DAY, email: "robin.fiction@example.com",
+    person: { firstName: "Robin", middleName: "", lastName: "Fiction", gender: "unspecified", dateOfBirth: "1992-10-10" },
+    country: "IT", type: "driving-licence", number: "SP-DL-000011",
+    street: "11 Via Esempio", city: "Turin", postcode: "00011",
+  }, (b) => ({ face: { ...b.face, image: "specimen-other-person" } })),
+  { type: "reject", at: ago(8 * DAY), reason: { client: "not-verified", internal: "The face is not the document's portrait: possible impersonation." } }
+)
+
+export const EXAMPLES: Application[] = [typical, differs, longest, exposed, expired, shortest, namesake, waitingForClient, resent, verified, rejected]

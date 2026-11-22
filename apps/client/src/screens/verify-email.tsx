@@ -9,7 +9,7 @@ import { useEffect, useState } from "react"
 import { Button } from "@neon/ui/components/button"
 import { CodeInput } from "@neon/ui/components/code-input"
 import { Field, FieldDescription, FieldError } from "@neon/ui/components/field"
-import { TEST_LOGIN } from "@/kyc/data"
+import { TEST_LOGIN } from "@/kyc/fixtures"
 import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 

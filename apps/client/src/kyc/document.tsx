@@ -11,6 +11,7 @@
  * passes (Success), fails a check (Error) or never uploads (No response).
  */
 import { useEffect, useRef, useState } from "react"
+import { COUNTRY_ITEMS, docTypesFor, SPECIMEN, type DocType } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
 import { PhotoPreview, ShutterButton } from "@neon/ui/components/camera"
 import { Card, CardContent } from "@neon/ui/components/card"
@@ -22,8 +23,6 @@ import { StatusMark, type Status } from "@neon/ui/components/status-mark"
 import { Switch } from "@neon/ui/components/switch"
 import camera from "@/assets/camera.png"
 import { CameraScreen } from "@/camera-screen"
-import { COUNTRY_ITEMS, docTypesFor, type DocType } from "@/kyc/data"
-import { DONE_IDENTITY } from "@/kyc/fixtures"
 import { DocumentShot, preloadScene, SCAN_MS, ScannerScene, type ScanPhase } from "@/kyc/scene"
 import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
@@ -36,7 +35,7 @@ export function ChooseDocument({ country, type, onBack, onNext }: {
 }) {
   const [c, setC] = useState(country)
   const [t, setT] = useState<DocType | null>(type)
-  useAutofill(() => { setC(DONE_IDENTITY.docCountry); setT(DONE_IDENTITY.docType) })
+  useAutofill(() => { setC(SPECIMEN.document.country); setT(SPECIMEN.document.type) })
   const types = docTypesFor(c)
   const typeOk = t !== null && types.some((d) => d.value === t)
 

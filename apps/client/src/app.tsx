@@ -3,14 +3,17 @@
  * On a phone it fills the screen. On a wider screen it sits in a 390 × 844 phone frame, as the mockups draw it: the
  * status bar and the home indicator are drawn only there (a real phone has its own), with the prototype switches
  * under the frame. The thin background lines of the mockups lie behind every screen (decision 008).
+ * Submit creates the application of @neon/case, kept here in memory and handed to `onApplication` (decision 014).
  */
 import { useCallback, useEffect, useState } from "react"
+import type { Application } from "@neon/case"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
-import { DONE_ALL, DONE_IDENTITY } from "@/kyc/fixtures"
+import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import { KycFlow, type KycStart } from "@/kyc/flow"
 import type { Kyc } from "@/kyc/state"
 import { Home } from "@/kyc/summary"
+import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
 import { PrototypePanel } from "@/prototype-panel"
 import { AccountCreated } from "@/screens/account-created"
@@ -26,9 +29,9 @@ type Step =
   | { at: "verify"; email: string }
   | { at: "created" }
   | { at: "kyc" }
-  | { at: "home"; name: string; status: "not-started" | "in-review" }
+  | { at: "home"; name: string }
 
-export function App() {
+export function App({ onApplication }: { onApplication?: (application: Application) => void }) {
   const [step, setStep] = useState<Step>({ at: "welcome" })
   const [response, setResponse] = useState<Response>("success")
   const [run, setRun] = useState(0)
@@ -36,6 +39,9 @@ export function App() {
   const [start, setStart] = useState<KycStart | undefined>()
   // Back from verification leads to where it was entered from: «Account created», or Home for a client who logged in.
   const [loggedIn, setLoggedIn] = useState(false)
+  // Whose account it is: known once the e-mail is verified or the client has logged in.
+  const [email, setEmail] = useState("")
+  const [application, setApplication] = useState<Application | null>(null)
 
   const [motion, setMotion] = useState(true)
   const [auto, setAuto] = useState(false)
@@ -55,9 +61,18 @@ export function App() {
     return () => clearTimeout(t)
   }, [auto, fill])
 
-  /** Prototype «Jump to»: open a part of the flow with the earlier parts filled in (synthetic data). */
+  function send(given: Kyc, confirmedAt: string) {
+    const sent = toApplication(given, email, confirmedAt)
+    setApplication(sent)
+    onApplication?.(sent)
+  }
+
+  /** Prototype «Jump to»: a new client, at a part of the flow, with the earlier parts filled in (synthetic data). */
   function jump(to: "welcome" | KycStart) {
-    setKyc(to === "personal-hub" ? DONE_IDENTITY : to === "summary" ? DONE_ALL : null)
+    const now = new Date().toISOString()
+    setKyc(to === "personal-hub" ? doneIdentity(now) : to === "summary" ? doneAll(now) : null)
+    setEmail(to === "welcome" ? "" : TEST_LOGIN.email)
+    setApplication(null)
     setStart(to === "welcome" ? undefined : to)
     setStep(to === "welcome" ? { at: "welcome" } : { at: "kyc" })
     setLoggedIn(false)
@@ -76,12 +91,12 @@ export function App() {
           <img src={statusBar} alt="" aria-hidden className="pointer-events-none relative z-10 hidden h-11 w-full shrink-0 sm:block" />
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-[env(safe-area-inset-top)] [scrollbar-width:none]">
             {step.at === "welcome" && <Welcome onStart={() => setStep({ at: "create" })} onLogIn={() => setStep({ at: "login" })} />}
-            {step.at === "login" && <LogIn onBack={() => setStep({ at: "welcome" })} onLoggedIn={() => { setLoggedIn(true); setStep({ at: "kyc" }) }} />}
+            {step.at === "login" && <LogIn onBack={() => setStep({ at: "welcome" })} onLoggedIn={(who) => { setEmail(who); setLoggedIn(true); setStep({ at: "kyc" }) }} />}
             {step.at === "create" && (
               <CreateAccount onBack={() => setStep({ at: "welcome" })} onCreated={(email) => setStep({ at: "verify", email })} />
             )}
             {step.at === "verify" && (
-              <VerifyEmail email={step.email} onBack={() => setStep({ at: "create" })} onVerified={() => setStep({ at: "created" })} />
+              <VerifyEmail email={step.email} onBack={() => setStep({ at: "create" })} onVerified={() => { setEmail(step.email); setStep({ at: "created" }) }} />
             )}
             {step.at === "created" && <AccountCreated onContinue={() => setStep({ at: "kyc" })} />}
             {step.at === "kyc" && (
@@ -91,13 +106,14 @@ export function App() {
                 onExit={(k) => {
                   setKyc(k)
                   setStart(undefined)
-                  setStep(loggedIn ? { at: "home", name: k.personal?.firstName ?? "", status: "not-started" } : { at: "created" })
+                  setStep(loggedIn ? { at: "home", name: k.personal?.firstName ?? "" } : { at: "created" })
                 }}
-                onLater={(k) => { setKyc(k); setStart(undefined); setStep({ at: "home", name: k.personal?.firstName ?? "", status: "not-started" }) }}
-                onHome={(k) => setStep({ at: "home", name: k.personal?.firstName ?? "", status: "in-review" })}
+                onLater={(k) => { setKyc(k); setStart(undefined); setStep({ at: "home", name: k.personal?.firstName ?? "" }) }}
+                onSubmit={send}
+                onHome={(k) => setStep({ at: "home", name: k.personal?.firstName ?? "" })}
               />
             )}
-            {step.at === "home" && <Home name={step.name} status={step.status} onContinue={() => setStep({ at: "kyc" })} />}
+            {step.at === "home" && <Home name={step.name} status={application ? "in-review" : "not-started"} onContinue={() => setStep({ at: "kyc" })} />}
           </div>
           <div aria-hidden className="pointer-events-none relative z-10 hidden h-8.5 shrink-0 items-center justify-center bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:flex">
             <span className="h-1.25 w-33.5 rounded-full bg-fg-primary" />

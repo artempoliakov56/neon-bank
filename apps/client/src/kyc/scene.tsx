@@ -5,8 +5,8 @@
  * The geometry is the mockup's: a 390 × 844 stage, the frame 342 × 226 at 24, 308; the photo 693 wide, then 457.
  * It lives in scanner.css, because it is a picture, not layout (decision 012).
  */
+import type { DocType } from "@neon/case"
 import scene from "@/assets/scanner-scene.webp"
-import type { DocType } from "@/kyc/data"
 import { CARD, DocumentCard } from "@/kyc/document-card"
 
 export type ScanPhase = "searching" | "focusing" | "analyzing" | "captured"

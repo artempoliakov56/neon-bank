@@ -6,14 +6,14 @@
  * changed; the attachment says which documents count, how recent, and which files (UX audit); errors name the field.
  */
 import { useState } from "react"
+import { COUNTRY_ITEMS } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
 import { Field, FieldDescription, FieldError, FieldGroup } from "@neon/ui/components/field"
 import { FileInput } from "@neon/ui/components/file-input"
 import { Input } from "@neon/ui/components/input"
 import { Select } from "@neon/ui/components/select"
-import { COUNTRY_ITEMS } from "@/kyc/data"
-import { DONE_ALL } from "@/kyc/fixtures"
-import { isLatinText, type Address } from "@/kyc/state"
+import { TEST_ADDRESS } from "@/kyc/fixtures"
+import { isLatinText, type AddressInput } from "@/kyc/state"
 import { useAutofill } from "@/prototype"
 import { Screen } from "@/screen"
 import { focusFirstError } from "@/screen-start"
@@ -27,12 +27,12 @@ const FIELDS: [TextKey, string, boolean, string][] = [
   ["postcode", "Postcode / ZIP", true, "postal-code"],
 ]
 
-export function AddressForm({ initial, onBack, onDone }: { initial: Address; onBack: () => void; onDone: (a: Address) => void }) {
+export function AddressForm({ initial, onBack, onDone }: { initial: AddressInput; onBack: () => void; onDone: (a: AddressInput) => void }) {
   const [a, setA] = useState(initial)
   const [shown, setShown] = useState<Record<string, boolean>>({})
   const [fileError, setFileError] = useState("")
 
-  useAutofill(() => { setA(DONE_ALL.address!); setShown({}); setFileError("") })
+  useAutofill(() => { setA(TEST_ADDRESS); setShown({}); setFileError("") })
 
   const error = (k: TextKey, required: boolean) => {
     const v = a[k].trim()

@@ -10,6 +10,7 @@ Everything is edited in one place and generated everywhere else. Generated files
 
 | What | Source (edited by hand) | Generated from it |
 |---|---|---|
+| The application: type, reference data, transitions, examples | `packages/case/src` | — (both apps import the source) |
 | Values: colour, shape, type | `packages/tokens/src/*.mjs` (palette, shape, type) | DTCG `tokens.json`, CSS variables for both themes, Tailwind theme, the Styles page, the contrast report |
 | Components | `packages/ui/src/ui` (library, our edits commented) and `packages/ui/src/kit` (ours) | the package, Storybook |
 | Screens | `apps/client`, `apps/backoffice` | the live apps, the demo, screenshots |
@@ -21,12 +22,13 @@ Everything is edited in one place and generated everywhere else. Generated files
 ```
 neon-bank/
 ├─ packages/
+│  ├─ case/          the application both apps share: type, transitions, synthetic examples; checks inside
 │  ├─ tokens/        value scripts → tokens.json (DTCG) + CSS; checks inside
 │  └─ ui/            shadcn/ui on Base UI + our components; Storybook stories
 ├─ apps/
 │  ├─ client/        KYC mobile web app (in a phone frame on desktop)
 │  ├─ backoffice/    operator console: queue, application card, decisions, audit log
-│  └─ demo/          both apps side by side, one shared state
+│  └─ demo/          both apps side by side, one shared state; the client in an iframe (decision 014)
 ├─ tools/
 │  ├─ audit/         lint for raw values, grid, type scale, raw tags
 │  ├─ check/         headless browser: scenarios, screenshots, axe

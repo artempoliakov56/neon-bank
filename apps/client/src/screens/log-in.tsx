@@ -11,7 +11,7 @@ import { Button } from "@neon/ui/components/button"
 import { Field, FieldDescription, FieldError, FieldGroup } from "@neon/ui/components/field"
 import { Input } from "@neon/ui/components/input"
 import { FaceIdIcon, KeyIcon, MailIcon } from "@neon/ui/components/icons"
-import { TEST_LOGIN } from "@/kyc/data"
+import { TEST_LOGIN } from "@/kyc/fixtures"
 import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
@@ -19,7 +19,7 @@ const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 
 const WRONG_PAIR = "Wrong email or password"
 
-export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: () => void }) {
+export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: (email: string) => void }) {
   const respond = useRespond()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -41,7 +41,8 @@ export function LogIn({ onBack, onLoggedIn }: { onBack: () => void; onLoggedIn: 
     setError("")
     const answer = await respond()
     setBusy("")
-    if (answer === "success") return onLoggedIn()
+    // Face ID names the account by itself, whatever is typed: in the prototype it is Alex Morgan's.
+    if (answer === "success") return onLoggedIn(how === "face" ? TEST_LOGIN.email : email)
     if (answer === "no-response") return setError(NO_CONNECTION)
     setError(how === "face" ? "Face ID did not recognise you. Log in with your password" : WRONG_PAIR)
   }

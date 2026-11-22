@@ -5,9 +5,12 @@
  * A picture of a physical thing: its colours are its own and do not follow the theme (decision 008, point 1).
  */
 import { useId } from "react"
-import { READ_FROM_DOCUMENT as D, docTitle, type DocType } from "@/kyc/data"
+import { docTitle, formatDay, SPECIMEN, type DocType } from "@neon/case"
 
 export const CARD = { width: 732, height: 452 }
+
+const { personal: P, document: D } = SPECIMEN
+const [expiryYear, expiryMonth] = D.expires.split("-")
 
 const INK = "#1d2340", LABEL = "#4a5aa8"
 
@@ -15,12 +18,12 @@ export function DocumentCard({ side, type }: { side: "front" | "back"; type: Doc
   const id = useId()
   const url = (name: string) => `url(#${id}-${name})`
   const fields: [string, string, number, number][] = [
-    ["SURNAME", D.lastName.toUpperCase(), 262, 124],
-    ["GIVEN NAMES", D.firstName.toUpperCase(), 262, 186],
-    ["DATE OF BIRTH", D.dateOfBirth.replaceAll("/", "."), 262, 248],
+    ["SURNAME", P.lastName.toUpperCase(), 262, 124],
+    ["GIVEN NAMES", P.firstName.toUpperCase(), 262, 186],
+    ["DATE OF BIRTH", formatDay(P.dateOfBirth).replaceAll("/", "."), 262, 248],
     ["SEX", "F", 430, 248],
-    ["DOCUMENT NO.", D.documentNumber, 262, 310],
-    ["DATE OF EXPIRY", D.expires.replace("/", "."), 262, 372],
+    ["DOCUMENT NO.", D.number, 262, 310],
+    ["DATE OF EXPIRY", `${expiryMonth}.${expiryYear}`, 262, 372],
   ]
 
   return (
@@ -76,7 +79,7 @@ export function DocumentCard({ side, type }: { side: "front" | "back"; type: Doc
               <ellipse cx="102" cy="108" rx="42" ry="54" fill="#e6bb9c" />
               <path d="M58 98c4-34 22-52 46-52 26 0 40 18 44 52-30-4-52-16-62-32-4 14-12 24-28 32z" fill="#5a3d35" />
             </g>
-            <text x="30" y="410" fontSize="20" letterSpacing="2" fill={INK}>{D.documentNumber}</text>
+            <text x="30" y="410" fontSize="20" letterSpacing="2" fill={INK}>{D.number}</text>
 
             {fields.map(([label, value, x, y]) => (
               <g key={label}>
@@ -100,9 +103,9 @@ export function DocumentCard({ side, type }: { side: "front" | "back"; type: Doc
             <rect x="530" y="136" width="158" height="104" rx="18" fill={url("holo")} fillOpacity="0.72" />
             <rect x="42" y="228" width="440" height="38" rx="4" fill="#ffffff" fillOpacity="0.6" />
             {[
-              `IDUTO${D.documentNumber}<<<<<<<<<<<<<<<`,
+              `IDUTO${D.number}<<<<<<<<<<<<<<<`,
               `9403146F3108311UTO<<<<<<<<<<<0`,
-              `${D.lastName.toUpperCase()}<<${D.firstName.toUpperCase()}<<<<<<<<<<<<<<<<`,
+              `${P.lastName.toUpperCase()}<<${P.firstName.toUpperCase()}<<<<<<<<<<<<<<<<`,
             ].map((line, i) => (
               <text key={i} x="42" y={324 + i * 40} fontFamily="var(--nb-font-mono)" fontSize="29" letterSpacing="3" fill={INK}>{line}</text>
             ))}

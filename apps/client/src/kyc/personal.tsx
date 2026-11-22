@@ -8,14 +8,14 @@
  * questions the mockups lack); the PEP question says what it means; «information is true» moves to the summary.
  */
 import { useState } from "react"
+import { COUNTRY_ITEMS, FUNDS, GENDERS } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
 import { Checkbox } from "@neon/ui/components/checkbox"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@neon/ui/components/field"
 import { Input } from "@neon/ui/components/input"
-import { Select } from "@neon/ui/components/select"
-import { COUNTRY_ITEMS, FUNDS, GENDERS } from "@/kyc/data"
-import { DONE_ALL } from "@/kyc/fixtures"
-import { ageOn, formatDateTyping, isLatinName, parseDate, type Background, type Personal } from "@/kyc/state"
+import { Select, type SelectItem } from "@neon/ui/components/select"
+import { TEST_BACKGROUND, TEST_PERSONAL } from "@/kyc/fixtures"
+import { ageOn, formatDateTyping, isLatinName, parseDate, type BackgroundInput, type PersonalInput } from "@/kyc/state"
 import { useAutofill } from "@/prototype"
 import { Screen } from "@/screen"
 import { focusFirstError } from "@/screen-start"
@@ -36,15 +36,15 @@ function dateError(v: string) {
 }
 
 export function PersonalInfo({ initial, fromDocument, onBack, onNext }: {
-  initial: Personal
+  initial: PersonalInput
   fromDocument: boolean
   onBack: () => void
-  onNext: (p: Personal) => void
+  onNext: (p: PersonalInput) => void
 }) {
   const [p, setP] = useState(initial)
   const [shown, setShown] = useState<Record<string, boolean>>({})
-  useAutofill(() => { setP(DONE_ALL.personal!); setShown({}) })
-  const set = (k: keyof Personal, v: string) => setP({ ...p, [k]: v })
+  useAutofill(() => { setP(TEST_PERSONAL); setShown({}) })
+  const set = (k: keyof PersonalInput, v: string) => setP({ ...p, [k]: v })
   const show = (k: string) => setShown({ ...shown, [k]: true })
 
   const errors = {
@@ -111,10 +111,10 @@ export function PersonalInfo({ initial, fromDocument, onBack, onNext }: {
   )
 }
 
-export function BackgroundInfo({ initial, onBack, onDone }: { initial: Background; onBack: () => void; onDone: (b: Background) => void }) {
+export function BackgroundInfo({ initial, onBack, onDone }: { initial: BackgroundInput; onBack: () => void; onDone: (b: BackgroundInput) => void }) {
   const [b, setB] = useState(initial)
   const [tried, setTried] = useState(false)
-  useAutofill(() => { setB(DONE_ALL.background!); setTried(false) })
+  useAutofill(() => { setB(TEST_BACKGROUND); setTried(false) })
   const taxIdOk = /^[A-Za-z0-9 -]{4,20}$/.test(b.taxId.trim())
   const missing = {
     residence: !b.residence,
@@ -126,7 +126,7 @@ export function BackgroundInfo({ initial, onBack, onDone }: { initial: Backgroun
   const ok = !Object.values(missing).some(Boolean)
   const bad = (k: keyof typeof missing) => tried && missing[k]
 
-  const select = (k: "residence" | "citizenship" | "taxCountry" | "funds", label: string, items = COUNTRY_ITEMS, hint?: string) => (
+  const select = (k: "residence" | "citizenship" | "taxCountry" | "funds", label: string, items: SelectItem[] = COUNTRY_ITEMS, hint?: string) => (
     <Field data-invalid={bad(k) || undefined}>
       <Select
         id={k}

@@ -5,7 +5,8 @@
  * as three steps (UX audit: the mockups give no status after submitting).
  * Home — mine: where «Later» and «Go to Home» lead; says what the account can do until it is verified.
  */
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { countryName, docTitle, FUNDS, GENDERS, optionLabel } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
@@ -13,7 +14,6 @@ import { Checkbox } from "@neon/ui/components/checkbox"
 import { DetailList, type Detail } from "@neon/ui/components/detail-list"
 import { Field, FieldError, FieldLabel } from "@neon/ui/components/field"
 import { StatusMark } from "@neon/ui/components/status-mark"
-import { READ_FROM_DOCUMENT, countryName, docTitle, FUNDS, GENDERS } from "@/kyc/data"
 import type { Kyc } from "@/kyc/state"
 import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
@@ -33,8 +33,6 @@ function Block({ title, rows, onEdit }: { title: string; rows: Detail[]; onEdit:
   )
 }
 
-const label = (items: { value: string; label: string }[], v: string | null) => items.find((i) => i.value === v)?.label ?? ""
-
 export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBackground, onEditAddress, onSubmitted }: {
   kyc: Kyc
   onBack: () => void
@@ -42,21 +40,27 @@ export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBac
   onEditPersonal: () => void
   onEditBackground: () => void
   onEditAddress: () => void
-  onSubmitted: () => void
+  onSubmitted: (confirmedAt: string) => void
 }) {
   const respond = useRespond()
-  const [sure, setSure] = useState(false)
+  // When it was confirmed; null while it is not.
+  const [sure, setSure] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
+  // The disabled button alone lets a second press through until React draws it: that made two applications.
+  const waiting = useRef(false)
   const [error, setError] = useState("")
-  useAutofill(() => setSure(true))
-  const p = kyc.personal!, b = kyc.background!, a = kyc.address!
+  useAutofill(() => setSure(new Date().toISOString()))
+  const d = kyc.document!, p = kyc.personal!, b = kyc.background!, a = kyc.address!
 
   async function submit() {
+    if (!sure || waiting.current) return
+    waiting.current = true
     setSending(true)
     setError("")
     const answer = await respond()
+    waiting.current = false
     setSending(false)
-    if (answer === "success") onSubmitted()
+    if (answer === "success") onSubmitted(sure)
     else setError(answer === "error" ? "We could not send your details. Nothing is lost: try again in a minute." : NO_CONNECTION)
   }
 
@@ -68,7 +72,7 @@ export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBac
       actions={
         <>
           {error && <FieldError>{error}</FieldError>}
-          <Button block disabled={!sure || !kyc.docDone || !kyc.faceDone} loading={sending} onClick={submit}>Submit</Button>
+          <Button block disabled={!sure || !kyc.faceCheckedAt} loading={sending} onClick={submit}>Submit</Button>
         </>
       }
     >
@@ -76,8 +80,8 @@ export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBac
         title="Identity Document"
         onEdit={onEditDocument}
         rows={[
-          ["Document", `${docTitle(kyc.docType)}, ${countryName(kyc.docCountry)}`],
-          ["Number", READ_FROM_DOCUMENT.documentNumber],
+          ["Document", `${docTitle(d.type)}, ${countryName(d.country)}`],
+          ["Number", d.number],
           ["Face check", "Done"],
         ]}
       />
@@ -86,7 +90,7 @@ export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBac
         onEdit={onEditPersonal}
         rows={[
           ["Name", [p.firstName, p.middleName, p.lastName].filter(Boolean).join(" ")],
-          ["Gender", label(GENDERS, p.gender)],
+          ["Gender", optionLabel(GENDERS, p.gender)],
           ["Date of birth", p.dateOfBirth],
         ]}
       />
@@ -97,7 +101,7 @@ export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBac
           ["Country of residence", countryName(b.residence)],
           ["Citizenship", countryName(b.citizenship)],
           ["Tax residence and Tax ID", `${countryName(b.taxCountry)}, ${b.taxId}`],
-          ["Main source of funds", label(FUNDS, b.funds)],
+          ["Main source of funds", optionLabel(FUNDS, b.funds)],
           ["Politically exposed person", b.pep ? "Yes" : "No"],
         ]}
       />
@@ -110,7 +114,7 @@ export function Summary({ kyc, onBack, onEditDocument, onEditPersonal, onEditBac
         ]}
       />
       <Field orientation="horizontal" className="items-start">
-        <Checkbox id="true" className="mt-1" checked={sure} onCheckedChange={(v) => setSure(Boolean(v))} />
+        <Checkbox id="true" className="mt-1" checked={sure !== null} onCheckedChange={(v) => setSure(v ? new Date().toISOString() : null)} />
         <FieldLabel htmlFor="true" className="text-base font-normal">I confirm that the information I have provided is true and complete</FieldLabel>
       </Field>
     </Screen>
