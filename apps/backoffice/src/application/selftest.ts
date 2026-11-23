@@ -6,7 +6,7 @@
 import { transition, type Application, type Part } from "@neon/case"
 import { EXAMPLES, EXAMPLES_NOW, OPERATORS } from "@neon/case/examples"
 import { findings } from "./checks.ts"
-import { canConfirm, confirmOutcome, EMPTY_ANSWER, emptyAnswers, reasonsFor, requestedParts, sendable, startingAnswers, willRead, type Answer, type Answers } from "./review.ts"
+import { canConfirm, confirmOutcome, EMPTY_ANSWER, emptyAnswers, pickReasons, reasonsFor, requestedParts, sendable, startingAnswers, willRead, type Answer, type Answers } from "./review.ts"
 
 const NOW = EXAMPLES_NOW
 const byId = (n: number) => EXAMPLES[n - 1]!
@@ -62,7 +62,12 @@ console.log(`screen checks: ${CASES.length - failed} of ${CASES.length} cases sa
 /* ---------- the three checks add up (decision 016) ---------- */
 
 const BY = OPERATORS[0]!
-const answer = (choice: Answer["choice"], reason: string | null = null, note = "", confirmed = true): Answer => ({ choice, reason, note, confirmed })
+const answer = (choice: Answer["choice"], reason: string | string[] | null = null, note = "", confirmed = true): Answer => ({
+  choice,
+  reasons: reason === null ? [] : Array.isArray(reason) ? reason : [reason],
+  note,
+  confirmed,
+})
 const OK = answer("approve")
 const all = (change: Partial<Answers> = {}): Answers => ({ face: OK, personal: OK, address: OK, ...change })
 // Confirm a part, then: what Confirm did by itself, or what the bar's button would send.
@@ -93,6 +98,8 @@ const SUMS: [string, Answers, Part, string][] = [
   ["«Other» without a note", all({ face: answer("reject", "face-other", " ", false) }), "face", "open"],
   ["«Other» with a note", all({ face: answer("reject", "face-other", "Seen before", false) }), "face", "button: need-info"],
   ["reject without a reason", all({ face: answer("reject", null, "", false) }), "face", "open"],
+  ["two reasons of one part: one request", all({ personal: answer("reject", ["document-not-valid", "details-differ"], "", false) }), "personal", "button: need-info"],
+  ["a closing reason with another: not confirmed", all({ personal: answer("reject", ["forged", "details-differ"], "", false) }), "personal", "open"],
 ]
 let wrong = 0
 for (const [what, answers, part, expected] of SUMS) {
@@ -116,6 +123,9 @@ const CONFIRMS: [string, Part, Answer, boolean][] = [
   ["a final reason of another part", "address", answer("reject", "another-person"), false],
   ["«Other» needs words", "personal", answer("reject", "personal-other"), false],
   ["«Other» with words", "personal", answer("reject", "personal-other", "Two people on the photo"), true],
+  ["two reasons of the part", "personal", answer("reject", ["document-not-valid", "answers-unclear"]), true],
+  ["«Other» among others needs words", "personal", answer("reject", ["details-differ", "personal-other"]), false],
+  ["one of another part among them", "personal", answer("reject", ["details-differ", "proof-not-valid"]), false],
 ]
 for (const [what, part, given, expected] of CONFIRMS) {
   if (canConfirm(part, given) !== expected) {
@@ -123,7 +133,28 @@ for (const [what, part, given, expected] of CONFIRMS) {
     console.log(`FAIL    Confirm: ${what}`)
   }
 }
+// Ticking: a closing reason stands alone; a reason to send again clears it.
+const PICKS: [string, string[], string[], string[]][] = [
+  ["a second reason to send again joins", ["details-differ"], ["details-differ", "document-not-valid"], ["details-differ", "document-not-valid"]],
+  ["a closing reason clears the others", ["details-differ", "document-not-valid"], ["details-differ", "document-not-valid", "forged"], ["forged"]],
+  ["a reason to send again clears a closing one", ["forged"], ["forged", "details-differ"], ["details-differ"]],
+  ["one closing reason replaces another", ["forged"], ["forged", "under-age"], ["under-age"]],
+  ["unticking leaves the rest", ["details-differ", "document-not-valid"], ["document-not-valid"], ["document-not-valid"]],
+]
+for (const [what, before, after, expected] of PICKS) {
+  if (pickReasons(before, after).join() !== expected.join()) {
+    wrong++
+    console.log(`FAIL    tick: ${what}`)
+  }
+}
+// Ticked in another order: sent in the list's order, the comment with the first.
+const both = sendable(all({ personal: answer("reject", ["details-differ", "document-not-valid"], " Glare on the number ") }), NOW, BY)
+if (both?.type !== "request-info" || both.reasons.map((r) => r.preset + ":" + r.note).join() !== "document-not-valid:Glare on the number,details-differ:") {
+  wrong++
+  console.log("FAIL    two reasons of one part: both sent, the comment once")
+}
 const READS: [string, Answers, number][] = [
+  ["two reasons of one part: both texts", all({ personal: answer("reject", ["document-not-valid", "details-differ"], "", false) }), 2],
   ["nothing chosen: nothing to read", emptyAnswers(), 0],
   ["all approved: nothing to read", all(), 0],
   ["two to send again: both texts", all({ face: answer("reject", "face-unclear", "", false), address: answer("reject", "proof-not-valid") }), 2],

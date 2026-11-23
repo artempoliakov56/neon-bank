@@ -7,9 +7,12 @@
  * has the same four rows in every state, so nothing moves.
  * Every picture opens large in the Viewer and pages within its card. Confirm marks a part; the third approval
  * verifies; a request or a rejection is sent by the button in the bar, with what the client will read beside it.
+ * A decision goes through the prototype's server (decision 019): while it is sent every control waits; if it is not
+ * sent, an alert in the bar says so with Try Again, and the answers stay as they were.
  */
 import { useRef, useState, type ReactNode } from "react"
 import { clientReads, countryName, docTitle, formatDay, FUNDS, optionLabel, PARTS, type Action, type Part } from "@neon/case"
+import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
@@ -22,6 +25,7 @@ import { CaseHeader, CaseNotice, DecisionActions, FindingList, History, Panel, u
 import { PartDecision } from "../part-decision.tsx"
 import { askedParts, confirmOutcome, problemParts, requestedParts, sendable, startingAnswers, willRead, type Answer, type Answers } from "../review.ts"
 import { formatMoment, verdict } from "../view.ts"
+import { NO_CONNECTION, useRespond, type Response } from "../../prototype.tsx"
 
 /* The card's areas. One column: title, pictures, data, decision. From 768 the pictures take a fixed column at the left. */
 const CARD = [
@@ -98,23 +102,44 @@ export function AllDocuments() {
   const { application: a, now, clock, operator, decide, found } = useCase()
   const [answers, setAnswers] = useState(() => startingAnswers(a))
   const status = useRef<HTMLDivElement>(null)
+  const respond = useRespond()
   // A second press in the same moment would send twice: the model refuses it, and the screen would break (review, 1).
   const sending = useRef(false)
+  /** Who is sending: the bar's button, or the part whose Confirm verifies. */
+  const [busy, setBusy] = useState<Part | "bar" | null>(null)
+  /** The last decision that was not sent, and why: for the bar's alert and its Try Again. */
+  const [failed, setFailed] = useState<{ answer: Exclude<Response, "success">; from: Part | "bar" } | null>(null)
 
-  const change = (part: Part, patch: Partial<Answer>) => setAnswers((all) => ({ ...all, [part]: { ...all[part], ...patch } }))
-
-  function act(action: Action) {
-    if (sending.current) return
-    sending.current = true
-    decide(action)
-    // The controls of a closed case are gone: focus goes to what happened.
-    requestAnimationFrame(() => status.current?.focus())
+  // Any change makes a failed decision stale: Try Again must not send what the answers no longer say.
+  const change = (part: Part, patch: Partial<Answer>) => {
+    setFailed(null)
+    setAnswers((all) => ({ ...all, [part]: { ...all[part], ...patch } }))
   }
 
+  function act(action: Action, from: Part | "bar") {
+    if (sending.current) return
+    sending.current = true
+    setBusy(from)
+    setFailed(null)
+    void respond().then((answer) => {
+      sending.current = false
+      setBusy(null)
+      if (answer !== "success") {
+        setFailed({ answer, from })
+        return
+      }
+      // Dated when the server took it, not when the button was pressed.
+      decide({ ...action, at: clock() })
+      // The controls of a closed case are gone: focus goes to what happened.
+      requestAnimationFrame(() => status.current?.focus())
+    })
+  }
+
+  // The third approval sends Verify; the part stays open until the server took it, so a failure leaves it as it was.
   function confirm(part: Part) {
     const verify = confirmOutcome(answers, part, clock(), operator, problemParts(found))
-    change(part, { confirmed: true })
-    if (verify) act(verify)
+    if (verify) act(verify, part)
+    else change(part, { confirmed: true })
   }
 
   const card = (part: Part, media: ReactNode, data: ReactNode) => (
@@ -122,7 +147,9 @@ export function AllDocuments() {
       part={part}
       answers={answers}
       media={media}
-      decision={<PartDecision part={part} answers={answers} onChange={(patch) => change(part, patch)} onConfirm={() => confirm(part)} />}
+      decision={
+        <PartDecision part={part} answers={answers} onChange={(patch) => change(part, patch)} onConfirm={() => confirm(part)} sending={busy === part} locked={busy !== null} />
+      }
     >
       {data}
     </PartCard>
@@ -207,6 +234,11 @@ export function AllDocuments() {
   const confirmed = PARTS.filter((p) => answers[p.value].confirmed).length
   const ready = sendable(answers, clock(), operator)
   const send = ready ? sendLabel(ready, requestedParts(answers)) : ""
+  function retry() {
+    if (!failed) return
+    if (failed.from !== "bar") confirm(failed.from)
+    else if (ready) act(ready, "bar")
+  }
   const reads = (ready ? clientReads(ready.type === "reject" ? { reject: ready.reason.preset } : { request: ready.reasons.map((r) => r.preset) }) : willRead(answers)).join(" ")
   // Named by the three checks, in their order: one column puts the last of them far down.
   const ordered = PARTS.flatMap((p) => found.filter((f) => p.blocks.includes(f.block)))
@@ -234,6 +266,21 @@ export function AllDocuments() {
         </div>
       </main>
       <footer aria-label="Decision" data-decision className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
+        {failed && a.status === "in-review" && (
+          <Alert
+            role="alert"
+            tone="error"
+            title="The decision was not sent"
+            className="basis-full"
+            action={
+              <Button variant="secondary" onClick={retry}>
+                Try Again
+              </Button>
+            }
+          >
+            {failed.answer === "error" ? "NEON BANK answered with an error. Nothing was changed, your answers are kept." : NO_CONNECTION}
+          </Alert>
+        )}
         <div ref={status} tabIndex={-1} role="status" className="flex min-h-5 min-w-0 flex-1 flex-wrap gap-x-4 gap-y-1 text-sm outline-none focus-visible:focus-ring">
           {a.status === "in-review" ? (
             <>
@@ -253,7 +300,7 @@ export function AllDocuments() {
         </div>
         {a.status === "in-review" && ready && (
           <div data-density="m" className="max-sm:w-full">
-            <Button block variant={ready.type === "reject" ? "destructive" : "primary"} onClick={() => act(ready)}>
+            <Button block variant={ready.type === "reject" ? "destructive" : "primary"} loading={busy === "bar"} disabled={busy !== null && busy !== "bar"} onClick={() => act(ready, "bar")}>
               {send}
             </Button>
           </div>

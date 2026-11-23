@@ -3,19 +3,31 @@
  * list of synthetic applications stands in for the queue until slice 4. No network, nothing stored.
  * The examples are a scene frozen at EXAMPLES_NOW; their clock runs on from it, so a decision is dated a few seconds
  * after it, not at it. An application from the client (the demo, slice 5) will run on the real clock.
+ * The prototype's strip on top says how the server answers opening a case and sending a decision (decision 019).
  */
 import { EXAMPLES, EXAMPLES_NOW, OPERATORS } from "@neon/case/examples"
 import { buttonVariants } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { fullName } from "./application/checks.ts"
 import { CaseProvider } from "./application/parts.tsx"
+import { Opening } from "./application/opening.tsx"
 import { AllDocuments } from "./application/variants/all-documents.tsx"
 import { STATUS } from "./application/view.ts"
+import { PrototypeStrip, ResponseProvider } from "./prototype.tsx"
 
 const opened = Date.now()
 const exampleClock = () => new Date(Date.parse(EXAMPLES_NOW) + (Date.now() - opened)).toISOString()
 
 export function App() {
+  return (
+    <ResponseProvider>
+      <PrototypeStrip />
+      <Page />
+    </ResponseProvider>
+  )
+}
+
+function Page() {
   const id = new URLSearchParams(window.location.search).get("case")
   const application = EXAMPLES.find((a) => a.id === id)
   if (!application) {
@@ -45,8 +57,10 @@ export function App() {
     )
   }
   return (
-    <CaseProvider application={application} now={EXAMPLES_NOW} clock={exampleClock} operator={OPERATORS[0]!}>
-      <AllDocuments />
-    </CaseProvider>
+    <Opening id={application.id}>
+      <CaseProvider application={application} now={EXAMPLES_NOW} clock={exampleClock} operator={OPERATORS[0]!}>
+        <AllDocuments />
+      </CaseProvider>
+    </Opening>
   )
 }

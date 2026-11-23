@@ -10,7 +10,9 @@
  *     check; it never covers the field (`alignItemWithTrigger={false}`) and keeps the theme and density of the
  *     block it was opened from;
  *   - items with a `group` are listed under its name, e.g. reasons to send again and reasons that close a case;
- *     what follows them without a group («Other») is set apart by a line (decision 016).
+ *     what follows them without a group («Other») is set apart by a line (decision 016);
+ *   - `multiple`: several values, each row with a box like Checkbox's at its start; the list stays open while rows
+ *     are ticked; the field shows the first value and «+N», so it keeps its height (decision 019).
  */
 import { Fragment, useRef, useState } from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
@@ -25,8 +27,6 @@ type SelectProps = {
   /** Floating label; also the accessible name. */
   label: string
   items: SelectItem[]
-  value: string | null
-  onValueChange: (value: string) => void
   /** In one row with a button: the button's height, the value without a caption. */
   inRow?: boolean
   /** The value is accepted (lime edge). */
@@ -35,7 +35,10 @@ type SelectProps = {
   disabled?: boolean
   className?: string
   "aria-describedby"?: string
-}
+} & (
+  | { multiple?: false; value: string | null; onValueChange: (value: string) => void }
+  | { multiple: true; value: string[]; onValueChange: (value: string[]) => void }
+)
 
 /** Neighbours with the same group together; without groups, one run of rows. */
 function inGroups(items: SelectItem[]) {
@@ -48,15 +51,27 @@ function inGroups(items: SelectItem[]) {
   return runs
 }
 
-function Select({ id, label, items, value, onValueChange, inRow, valid, invalid, disabled, className, ...aria }: SelectProps) {
+/** What a closed field of several values says: the first in the list's order, and how many more. */
+function manyText(items: SelectItem[], values: string[]) {
+  const first = items.find((item) => values.includes(item.value))
+  return first ? (values.length > 1 ? `${first.label} +${values.length - 1}` : first.label) : ""
+}
+
+function Select(props: SelectProps) {
+  const { id, label, items, inRow, valid, invalid, disabled, className, ...rest } = props
   const trigger = useRef<HTMLButtonElement>(null)
   const [around, setAround] = useState<Surroundings>({})
-  const chosen = value !== null && value !== ""
+  const chosen = props.multiple ? props.value.length > 0 : props.value !== null && props.value !== ""
+  const valueClass = "truncate text-(length:--nb-field-text) leading-(--nb-field-float-value) text-(color:--nb-field-fg) group-data-disabled/select:text-(color:--nb-button-disabled-fg)"
   return (
-    <SelectPrimitive.Root
+    <SelectPrimitive.Root<string, boolean>
       items={items}
-      value={value}
-      onValueChange={(v) => v !== null && onValueChange(v as string)}
+      multiple={props.multiple ?? false}
+      value={props.value}
+      onValueChange={(v) => {
+        if (props.multiple) props.onValueChange(Array.isArray(v) ? (v as string[]) : [])
+        else if (typeof v === "string") props.onValueChange(v)
+      }}
       disabled={disabled}
       onOpenChange={(open) => open && setAround(surroundingsOf(trigger.current))}
     >
@@ -67,7 +82,7 @@ function Select({ id, label, items, value, onValueChange, inRow, valid, invalid,
         data-valid={(valid && !invalid) || undefined}
         aria-invalid={invalid || undefined}
         aria-label={label}
-        aria-describedby={aria["aria-describedby"]}
+        aria-describedby={rest["aria-describedby"]}
         className={cn(
           "group/select flex w-full min-w-0 items-center gap-2 px-(--nb-field-padding-x) text-left",
           "rounded-(--nb-field-radius) border-(length:--nb-field-border-width) bg-(--nb-field-bg) transition-colors",
@@ -89,9 +104,7 @@ function Select({ id, label, items, value, onValueChange, inRow, valid, invalid,
           >
             {label}
           </span>)}
-          {chosen && (
-            <SelectPrimitive.Value className="truncate text-(length:--nb-field-text) leading-(--nb-field-float-value) text-(color:--nb-field-fg) group-data-disabled/select:text-(color:--nb-button-disabled-fg)" />
-          )}
+          {chosen && (props.multiple ? <span data-slot="select-value" className={valueClass}>{manyText(items, props.value)}</span> : <SelectPrimitive.Value className={valueClass} />)}
         </span>
         <SelectPrimitive.Icon className="flex shrink-0 text-fg-primary group-data-disabled/select:text-(color:--nb-button-disabled-fg) transition-transform data-popup-open:rotate-180">
           <ChevronDownIcon className="size-6" />
@@ -113,12 +126,27 @@ function Select({ id, label, items, value, onValueChange, inRow, valid, invalid,
                 <SelectPrimitive.Item
                   key={item.value}
                   value={item.value}
-                  className="flex h-(--nb-control-h) cursor-default items-center justify-between gap-2 px-(--nb-field-padding-x) text-(length:--nb-field-text) outline-none select-none data-highlighted:wash-hover active:wash-pressed"
+                  className={cn(
+                    "group/item flex h-(--nb-control-h) cursor-default items-center gap-2 px-(--nb-field-padding-x) text-(length:--nb-field-text) outline-none select-none data-highlighted:wash-hover active:wash-pressed",
+                    props.multiple ? "justify-start" : "justify-between"
+                  )}
                 >
+                  {props.multiple && (
+                    // Checkbox's box, drawn: the row is the control, so the box is a picture of its state.
+                    <span
+                      aria-hidden
+                      data-slot="select-box"
+                      className="flex size-4 shrink-0 items-center justify-center rounded-sm border-(length:--nb-field-border-width) border-(color:--nb-checkbox-border) bg-(--nb-checkbox-bg) text-transparent group-data-[selected]/item:border-(color:--nb-checkbox-checked) group-data-[selected]/item:bg-(--nb-checkbox-checked) group-data-[selected]/item:text-(color:--nb-checkbox-mark)"
+                    >
+                      <CheckIcon className="size-4" />
+                    </span>
+                  )}
                   <SelectPrimitive.ItemText>{item.label}</SelectPrimitive.ItemText>
-                  <SelectPrimitive.ItemIndicator className="flex text-brand-strong">
-                    <CheckIcon className="size-6" />
-                  </SelectPrimitive.ItemIndicator>
+                  {!props.multiple && (
+                    <SelectPrimitive.ItemIndicator className="flex text-brand-strong">
+                      <CheckIcon className="size-6" />
+                    </SelectPrimitive.ItemIndicator>
+                  )}
                 </SelectPrimitive.Item>
                 ))
                 return group ? (

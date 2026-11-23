@@ -5,14 +5,16 @@
  *   check; a request once all three are confirmed, so the client is asked once.
  * Every decision names its operator. A request keeps the parts approved, so after the client sends again only the
  * parts asked for wait for a check (the owner: «why all three, not only the needed one?»).
+ * A Reject has one reason or more (decision 019): reasons the client can fix go together; a reason that closes the
+ * application stands alone, so ticking one clears the others.
  */
 import { clientReads, openRequest, PARTS, REJECT_PRESETS, REQUEST_PRESETS, type Action, type Application, type Moment, type Operator, type Part, type PartComment } from "@neon/case"
 import type { Finding } from "./checks.ts"
 
 export type Answer = {
   choice: "approve" | "reject" | null
-  /** A code of REQUEST_PRESETS or REJECT_PRESETS; null until picked. */
-  reason: string | null
+  /** Codes of REQUEST_PRESETS, or one of REJECT_PRESETS alone; empty until picked. */
+  reasons: string[]
   note: string
   confirmed: boolean
   /** Approved before the client sent again: by whom and when. */
@@ -20,7 +22,7 @@ export type Answer = {
 }
 export type Answers = Record<Part, Answer>
 
-export const EMPTY_ANSWER: Answer = { choice: null, reason: null, note: "", confirmed: false }
+export const EMPTY_ANSWER: Answer = { choice: null, reasons: [], note: "", confirmed: false }
 export const emptyAnswers = (): Answers => ({ face: EMPTY_ANSWER, personal: EMPTY_ANSWER, address: EMPTY_ANSWER })
 
 /** Where a check starts: empty, or, after the client sent again, with the parts approved before already approved. */
@@ -43,25 +45,41 @@ export function reasonsFor(part: Part): { value: string; label: string; group?: 
   ]
 }
 
-const fixable = (code: string | null) => REQUEST_PRESETS.find((p) => p.value === code)
-const final = (code: string | null) => REJECT_PRESETS.find((p) => p.value === code)
+const fixable = (code: string) => REQUEST_PRESETS.find((p) => p.value === code)
+const final = (code: string) => REJECT_PRESETS.find((p) => p.value === code)
+const closing = (answer: Answer) => (answer.choice === "reject" ? answer.reasons.map(final).find((p) => p !== undefined) : undefined)
+
+/** In the list's order, not the order they were ticked: the field, the bar and the history say them alike. */
+const inOrder = (codes: string[]) => REQUEST_PRESETS.map((p) => p.value).filter((code) => codes.includes(code))
+
+/** What the list holds after a tick: a reason that closes the application stands alone, and is cleared by any other. */
+export function pickReasons(before: string[], after: string[]): string[] {
+  const added = after.filter((code) => !before.includes(code))
+  const closes = added.findLast((code) => final(code))
+  if (closes) return [closes]
+  return after.filter((code) => !final(code))
+}
 
 /**
  * A comment is required for «Other», and to approve a part where a problem was found: an expired document or
  * another face is not approved silently, the history keeps why (the owner's review, point 4).
  */
-export function needsNote({ choice, reason }: Answer, problem = false) {
+export function needsNote({ choice, reasons }: Answer, problem = false) {
   if (choice === "approve") return problem
-  return choice === "reject" && Boolean(fixable(reason)?.needsNote)
+  return choice === "reject" && reasons.some((code) => fixable(code)?.needsNote)
 }
 
 /** A Reject the client can fix: the card says «To send again», not «Rejected». */
-export const sendsBack = (answer: Answer) => answer.choice === "reject" && fixable(answer.reason) !== undefined
+export const sendsBack = (answer: Answer) => answer.choice === "reject" && answer.reasons.length > 0 && answer.reasons.every((code) => fixable(code))
 
 export function canConfirm(part: Part, answer: Answer, problem = false) {
   const noted = !needsNote(answer, problem) || answer.note.trim() !== ""
   if (answer.choice === "approve") return noted
-  if (answer.choice !== "reject" || !reasonsFor(part).some((r) => r.value === answer.reason)) return false
+  if (answer.choice !== "reject" || answer.reasons.length === 0) return false
+  const own = reasonsFor(part).map((r) => r.value)
+  if (!answer.reasons.every((code) => own.includes(code))) return false
+  // A closing reason alone: the screen keeps it so, this says it again for any other caller.
+  if (answer.reasons.some((code) => final(code)) && answer.reasons.length > 1) return false
   return noted
 }
 
@@ -87,14 +105,17 @@ export function confirmOutcome(answers: Answers, confirming: Part, at: Moment, b
 export function sendable(answers: Answers, at: Moment, by: Operator): Extract<Action, { type: "request-info" | "reject" }> | null {
   const confirmed = PARTS.map((p) => answers[p.value]).filter((answer) => answer.confirmed && answer.choice === "reject")
   for (const answer of confirmed) {
-    const closes = final(answer.reason)
+    const closes = closing(answer)
     if (closes) return { type: "reject", at, by, reason: { preset: closes.value, note: answer.note.trim() }, comments: comments(answers) }
   }
   if (PARTS.some((p) => !answers[p.value].confirmed)) return null
-  const reasons = confirmed.flatMap((answer) => {
-    const asked = fixable(answer.reason)
-    return asked ? [{ preset: asked.value, note: answer.note.trim() }] : []
-  })
+  // The part's one comment goes with its first reason, so the history says it once.
+  const reasons = confirmed.flatMap((answer) =>
+    inOrder(answer.reasons).flatMap((code, i) => {
+      const asked = fixable(code)
+      return asked ? [{ preset: asked.value, note: i === 0 ? answer.note.trim() : "" }] : []
+    })
+  )
   if (reasons.length === 0) return null
   const approved = PARTS.filter((p) => answers[p.value].choice === "approve").map((p) => p.value)
   return { type: "request-info", at, by, reasons, approved, comments: comments(answers) }
@@ -108,11 +129,11 @@ export function requestedParts(answers: Answers) {
 /** What the client would read as the answers stand, confirmed or not yet: for the bar at the bottom. */
 export function willRead(answers: Answers): string[] {
   const picked = PARTS.map((p) => answers[p.value]).filter((answer) => answer.choice === "reject")
-  for (const { reason } of picked) {
-    const closes = final(reason)
+  for (const answer of picked) {
+    const closes = closing(answer)
     if (closes) return clientReads({ reject: closes.value })
   }
-  return clientReads({ request: picked.flatMap(({ reason }) => fixable(reason)?.value ?? []) })
+  return clientReads({ request: picked.flatMap(({ reasons }) => inOrder(reasons).flatMap((code) => fixable(code)?.value ?? [])) })
 }
 
 /** The parts where a problem was found: approving one needs a comment. */

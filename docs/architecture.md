@@ -88,7 +88,7 @@ Not caught: a look-alike component made of `div`s, text case, layout quality. Th
 
 ## 5a. Browser checks (`tools/check`)
 
-`pnpm check:browser` builds, then runs each check in headless Chrome with an empty profile (Chrome from `CHROME_PATH` or its usual place), driven over the DevTools protocol with real mouse and key events; no test framework. Pictures, the profile and the Vite cache go to `tools/check/out` (ignored by git).
+`pnpm check:browser` builds, then runs each check in headless Chrome with an empty profile (Chrome from `CHROME_PATH` or its usual place), driven over the DevTools protocol with real mouse and key events; no test framework. Pictures, the profile and the Vite cache go to `tools/check/out` (ignored by git). `pnpm check:browser backoffice` (or `client`, `sheets`) runs only the named checks: after a change to one app, run its own; run them all before a commit that touches the kit or both apps. Never two runs at once: they share ports and a Chrome profile.
 
 - `backoffice.mjs`: the production build of the back-office. Every example at 1920, 1680, 1440, 1280, 768 and 375: nothing past an edge, the cards in order; the place of every card, field and button before and after each state (nothing may move); every outcome of the three checks; a resend, under 18, a double press; the viewer (paging, zoom, a quarter turn, focus back); keyboard; nothing stored or sent.
 - `client.mjs`: the client's flow from source through a harness page that exists only in the dev server, the application read through `onApplication`; every server answer; Back and cancel; then the production build alone. `node tools/check/client.mjs <words>` runs only the tests whose names have them.

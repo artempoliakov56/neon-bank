@@ -1,6 +1,6 @@
 # 016 — Three checks, each confirmed on its own; a reason is a preset
 
-**Date:** 2026-11-22 · **Status:** built in layout D at the owner's word; amended by [017](017-review-of-layout-d.md) after the review
+**Date:** 2026-11-22 · **Status:** built in layout D at the owner's word; amended by [017](017-review-of-layout-d.md) after the review and by [019](019-slice-3-reasons-and-server.md) (several reasons)
 
 ## Question
 
@@ -79,7 +79,7 @@ Not checked: Safari, Firefox, a screen reader, real operators.
 - ~~Who confirmed what and when~~: closed by 017.
 - A final reason that is none of the five has no preset: it goes as «risk» with a comment until the owner names it.
 - What happens after a decision (a card stays, its confirmation goes to the history, the case leaves the queue): proposed to the owner, not built.
-- One reason per part: a blurred document and a typo at once need «Other» or a second round (slice 3: several reasons).
+- ~~One reason per part~~: closed by [019](019-slice-3-reasons-and-server.md), several reasons in one field.
 - ~~Approve over a found problem; a resend checked whole~~: closed by 017.
 - Politically exposed clients are often approved by a second person in a real bank; one role here (013).
 - The wording of the client's texts, with the result screens (slice 5).

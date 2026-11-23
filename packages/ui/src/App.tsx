@@ -5,6 +5,7 @@
 import { useState } from "react"
 import { SearchIcon } from "lucide-react"
 
+import { Alert } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CameraFrame, CameraView, ShutterButton } from "@/components/ui/camera"
@@ -21,13 +22,21 @@ import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { RoundButton } from "@/components/ui/round-button"
 import { Select } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import { StatusMark } from "@/components/ui/status-mark"
 import { Switch } from "@/components/ui/switch"
 import { TaskCard } from "@/components/ui/task-card"
 
 const COUNTRIES = ["Estonia", "Portugal", "Spain", "Ukraine"].map((c) => ({ value: c, label: c }))
 
-const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
+const REASONS = [
+  { value: "blurred", label: "Document unreadable", group: "Client sends again" },
+  { value: "differs", label: "Details differ", group: "Client sends again" },
+  { value: "forged", label: "Forged or altered", group: "Closes the application" },
+  { value: "other", label: "Other" },
+]
+
+const isEmail =(v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 
 function EmailField({ id }: { id: string }) {
   const [value, setValue] = useState("")
@@ -84,6 +93,7 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
   const [fileError, setFileError] = useState("")
   const [dialog, setDialog] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [reasons, setReasons] = useState<string[]>(["blurred", "differs"])
   const p = `${theme}-${density}`
   return (
     <section data-theme={theme} data-density={density} className="flex min-w-0 flex-col gap-(--nb-section-gap) rounded-(--nb-radius-block) bg-surface-page p-(--nb-block-p) shadow-card">
@@ -186,6 +196,23 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
           description="Open the settings, allow the camera for this app, then come back."
           actions={<><Button variant="secondary" onClick={() => setDialog(false)}>Cancel</Button><Button onClick={() => setDialog(false)}>I Allowed It</Button></>}
         />
+      </div>
+
+      <Select multiple inRow label="Choose reasons" items={REASONS} value={reasons} onValueChange={setReasons} />
+
+      <div className="flex flex-col gap-2">
+        <Alert tone="error" title="The decision was not sent" action={<Button variant="secondary">Try Again</Button>}>
+          We could not reach NEON BANK. Check your connection and try again.
+        </Alert>
+        <Alert tone="warning">Expires in 12 days</Alert>
+        <Alert tone="info" title="The client sent again">Face Match</Alert>
+        <Alert tone="success">Verified on 22/11/2026</Alert>
+      </div>
+
+      <div className="flex flex-col gap-2" aria-label="Loading">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-2/3" />
       </div>
 
       <div className="flex flex-wrap gap-2">
