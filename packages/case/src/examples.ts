@@ -209,3 +209,35 @@ const underAge = sent({
 }, (b) => ({ personal: { ...b.personal, dateOfBirth: "2007-06-01" } }))
 
 export const EXAMPLES: Application[] = [typical, differs, longest, exposed, expired, shortest, namesake, waitingForClient, resent, verified, rejected, underAge]
+
+/* ---------- a long queue (decision 020): the same builder, many people ---------- */
+
+const FIRST = ["Ada", "Ben", "Cleo", "Dan", "Eli", "Fay", "Gus", "Hana", "Ivo", "Jade", "Kit", "Lior", "Mila", "Nils", "Oona", "Pia", "Quin", "Rui", "Sora", "Teo"]
+const LAST = ["Example", "Sample", "Specimen", "Placeholder", "Muster", "Esempio", "Ejemplo", "Przykład", "Pavyzdys", "Voorbeeld", "Mustermann", "Fiction", "Testa", "Probe", "Demo", "Mock"]
+const PLACES: [CountryCode, string][] = [["AT", "Graz"], ["BE", "Ghent"], ["CZ", "Brno"], ["DE", "Bremen"], ["EE", "Tallinn"], ["ES", "Malaga"], ["FR", "Nantes"], ["GE", "Batumi"], ["GB", "York"], ["IT", "Bari"], ["LT", "Kaunas"], ["LV", "Riga"], ["NL", "Utrecht"], ["PL", "Lodz"], ["PT", "Braga"], ["UA", "Lviv"]]
+const TYPES: DocType[] = ["passport", "id-card", "driving-licence", "residence-permit"]
+
+/** 108 more, numbered from 13: every 9th waits for the client, every 11th is verified, every 17th rejected; some flags. */
+export const CROWD: Application[] = Array.from({ length: 108 }, (_, k) => {
+  const n = k + 13
+  const id = `NB-${String(n).padStart(8, "0")}`
+  const first = FIRST[(n * 7) % FIRST.length]!
+  const last = LAST[(n * 5) % LAST.length]!
+  const [country, city] = PLACES[(n * 3) % PLACES.length]!
+  const type = country === "GB" && TYPES[n % 4] === "id-card" ? "passport" : TYPES[n % 4]!
+  // Spread over two weeks, not in the order of the numbers.
+  const minutesAgo = (n * 997) % (14 * DAY)
+  const application = sent({
+    id, minutesAgo, email: `${first}.${last}.${n}@example.com`.toLowerCase().replace("ł", "l"),
+    person: { firstName: first, middleName: n % 6 === 0 ? "Example" : "", lastName: last, gender: (["female", "male", "unspecified"] as const)[n % 3], dateOfBirth: `${1950 + (n % 50)}-0${1 + (n % 9)}-1${n % 9}` },
+    country, type, number: `SP-${String(n).padStart(6, "0")}`,
+    // A few that expire soon, are politically exposed or pay tax elsewhere: the queue's flags.
+    expires: n % 13 === 0 ? "2026-12-10" : undefined,
+    background: { pep: n % 23 === 0, taxCountry: n % 19 === 0 ? "CY" : country, funds: n % 29 === 0 ? "other" : "salary" },
+    street: `${n} Example Street`, city, postcode: String(10000 + n),
+  }, (b) => (n % 31 === 0 ? { document: { ...b.document, photos: b.document.photos.map((p, i) => (i === 0 ? { ...p, image: "specimen-blurred" as const } : p)) } } : {}))
+  if (n % 17 === 0) return after(application, { type: "reject", at: ago(Math.max(0, minutesAgo - HOUR)), by: sam, reason: { preset: "forged", note: "" } })
+  if (n % 11 === 0) return after(application, { type: "verify", at: ago(Math.max(0, minutesAgo - 30)), by: sam })
+  if (n % 9 === 0) return after(application, { type: "request-info", at: ago(Math.max(0, minutesAgo - 45)), by: sam, approved: ["personal", "address"], reasons: [{ preset: "face-unclear", note: "" }] })
+  return application
+})

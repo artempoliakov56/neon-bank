@@ -115,6 +115,18 @@ function RotateIcon(props: IconProps) {
   )
 }
 
+/** A magnifier (search a list). Drawn here, not in the mockups: Lucide's search at the plus's weight (decision 020). */
+function SearchIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <g transform="translate(12 12) scale(0.72) translate(-12 -12)" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </g>
+    </Svg>
+  )
+}
+
 /** Check mark (drawn on a filled circle or box) */
 function CheckIcon(props: IconProps) {
   return (
@@ -181,5 +193,5 @@ function InfoIcon(props: IconProps) {
   )
 }
 
-export { MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
+export { SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
 export type { IconProps }

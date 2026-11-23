@@ -479,9 +479,10 @@ try {
   await press("document.querySelector('footer [data-slot=alert] button')")
   r.ok("sending: Try Again verifies", (await status()) === "Verified", await status())
 
-  r.ok("nothing stored but the switch, nothing sent", (await p.eval("localStorage.length === 0 && Object.keys(sessionStorage).join() === 'nb-backoffice-response'")) && p.requests.every((q) => q.method === "GET"))
+  r.ok("nothing stored but the switch, nothing sent", (await p.eval("localStorage.length === 0 && Object.keys(sessionStorage).every(k => ['nb-backoffice-response', 'nb-backoffice-data', 'nb-backoffice-queue'].includes(k))")) && p.requests.every((q) => q.method === "GET"))
   await p.goto(`${site.url}index.html`)
-  r.ok("without a case: the list of applications", await p.eval("document.querySelectorAll('main li a').length === 12"))
+  await settle()
+  r.ok("without a case: the queue (its own check: queue.mjs)", await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).length === 9"))
   r.ok("no console error", p.errors.length === 0, p.errors.slice(0, 3).join())
 } catch (e) {
   r.ok("stopped", false, e.message)

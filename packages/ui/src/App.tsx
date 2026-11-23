@@ -25,6 +25,7 @@ import { Select } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatusMark } from "@/components/ui/status-mark"
 import { Switch } from "@/components/ui/switch"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowLink, TableSort } from "@/components/ui/table"
 import { TaskCard } from "@/components/ui/task-card"
 
 const COUNTRIES = ["Estonia", "Portugal", "Spain", "Ukraine"].map((c) => ({ value: c, label: c }))
@@ -94,6 +95,7 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
   const [dialog, setDialog] = useState(false)
   const [loading, setLoading] = useState(false)
   const [reasons, setReasons] = useState<string[]>(["blurred", "differs"])
+  const [sort, setSort] = useState<"ascending" | "descending">("descending")
   const p = `${theme}-${density}`
   return (
     <section data-theme={theme} data-density={density} className="flex min-w-0 flex-col gap-(--nb-section-gap) rounded-(--nb-radius-block) bg-surface-page p-(--nb-block-p) shadow-card">
@@ -208,6 +210,27 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
         <Alert tone="info" title="The client sent again">Face Match</Alert>
         <Alert tone="success">Verified on 22/11/2026</Alert>
       </div>
+
+      <Card as="section" aria-label="Applications" className="gap-0 py-0">
+        <Table aria-label="Applications">
+          <TableHeader>
+            <TableRow>
+              <TableSort direction={sort} onSort={() => setSort(sort === "descending" ? "ascending" : "descending")}>Waiting</TableSort>
+              <TableHead>Applicant</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {[["3 days", "Jon Berg", "info", "In review"], ["1 day", "Lea Muster", "warning", "Need more info"]].map(([wait, name, tone, status]) => (
+              <TableRow key={name}>
+                <TableCell>{wait}</TableCell>
+                <TableCell><TableRowLink href="#">{name}</TableRowLink></TableCell>
+                <TableCell><Badge variant={tone as "info" | "warning"}>{status}</Badge></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
 
       <div className="flex flex-col gap-2" aria-label="Loading">
         <Skeleton className="h-6 w-48" />

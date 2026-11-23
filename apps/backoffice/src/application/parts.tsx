@@ -7,7 +7,7 @@ import { clientReads, countryName, docTitle, openRequest, optionLabel, PARTS, RE
 import { Badge } from "@neon/ui/components/badge"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { DetailList, type Detail } from "@neon/ui/components/detail-list"
-import { InfoIcon } from "@neon/ui/components/icons"
+import { ArrowBackIcon, InfoIcon } from "@neon/ui/components/icons"
 import { StatusMark } from "@neon/ui/components/status-mark"
 import { findings, waitingSince, type Finding } from "./checks.ts"
 import { BLOCK_TITLE, duration, formatMoment, STATUS, verdict } from "./view.ts"
@@ -52,6 +52,15 @@ function reasonRows(entry: HistoryEntry): [label: string, value: string][] {
   const rows: [string, string][] = [["Reason", why], ["The client reads", texts.join(" ")]]
   return notes ? [...rows, ["Internal note", notes]] : rows
 }
+/** The queue's view kept by the queue screen for the tab; without it, the default queue. */
+function queueLink() {
+  try {
+    return sessionStorage.getItem("nb-backoffice-queue") || "?"
+  } catch {
+    return "?"
+  }
+}
+
 const blockList = (blocks: Block[]) => blocks.map((b) => BLOCK_TITLE[b]).join(", ")
 
 export function CaseHeader() {
@@ -68,7 +77,14 @@ export function CaseHeader() {
   return (
     <header className="flex flex-col gap-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-4">
       <p className="flex flex-wrap justify-between gap-x-4 text-xs text-fg-secondary">
-        <span className="font-semibold">NEON BANK Back Office</span>
+        <span className="flex flex-wrap items-center gap-x-3">
+          <span className="font-semibold">NEON BANK Back Office</span>
+          {/* Back to the queue as it was left: its filter, search, order and page (decision 020). */}
+          <a href={queueLink()} className="inline-flex items-center gap-1 font-semibold text-(color:--nb-link-fg) underline-offset-4 outline-none hover:underline focus-visible:focus-ring">
+            <ArrowBackIcon aria-hidden className="size-4" />
+            Applications
+          </a>
+        </span>
         <span>Signed in as {operator.name} ({operator.id})</span>
       </p>
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">

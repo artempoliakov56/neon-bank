@@ -84,7 +84,7 @@ Not checked: Safari, Firefox, a screen reader, the dark theme of the back-office
 - ~~The choice~~: D; A–C deleted (017).
 - UX, recommended for slice 3: Verify with problems left asks why; a picture can be enlarged; «Request Info» starts with the blocks that have problems.
 - Product: may an operator verify over a failed check; who may correct what was read; are earlier attempts kept (014 replaces them).
-- Loading, error, no access and the way back to the queue come with the chosen screen and the queue (slices 3 and 4).
+- ~~Loading, error and the way back to the queue~~: 019 and 020. No access: one role (013).
 
 ## Cost
 
