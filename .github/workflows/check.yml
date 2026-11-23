@@ -1,0 +1,79 @@
+# What CI runs (docs/architecture.md, «CI»): `pnpm check` on every push and pull request; then the browser checks
+# (`pnpm check:browser`) in the runner's headless Chrome, their pictures kept as an artifact of the run.
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+  # pnpm comes from package.json's packageManager through Corepack, as on Vercel (decision 010).
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+jobs:
+  check:
+    name: pnpm check (tokens, types, self-tests, lint, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - id: store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      # One task at a time, as on Vercel: tokens#check rewrites tokens/dist while others could read it (decision 010).
+      - run: pnpm check --concurrency=1
+
+  browser:
+    name: pnpm check:browser (headless Chrome)
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    # Not yet a gate: decision 023 makes it one after its first green run on Linux.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - id: store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      # Ubuntu 24.04 limits unprivileged user namespaces, which Chrome's sandbox uses; the runner is a throwaway VM.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: google-chrome --version
+      - run: pnpm check:browser
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-check-pictures
+          path: |
+            tools/check/out/**/*.png
+            tools/check/out/*.log
+          if-no-files-found: ignore
+          retention-days: 14

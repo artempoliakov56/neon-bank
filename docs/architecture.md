@@ -36,7 +36,7 @@ neon-bank/
 └─ decisions/        decision records
 ```
 
-pnpm workspaces + Turborepo, Vite, React, TypeScript, Tailwind v4. Deployed on Vercel: `apps/demo` as the main link, Storybook and the contrast report as separate pages.
+pnpm workspaces + Turborepo, Vite, React, TypeScript, Tailwind v4. Not yet built: `tools/audit`, `tools/kb`, Storybook, the hooks and `ENV.md`. Hosting: three Vercel projects from this repository, the demo, the back-office and the client, each configured by its `vercel.json` (decisions [010](../decisions/010-deploy.md), [023](../decisions/023-repository-shop-window.md)); not connected yet.
 
 ## 3. Value scripts with built-in checks
 
@@ -61,9 +61,11 @@ Each value script writes its tokens and **exits with an error on the first broke
 **Type (`type.mjs`)**
 - Nothing below 12 px; line heights on the 4 px grid and not smaller than the size; sizes in order; every text role points to an existing step.
 
-## 4. Code checks (`tools/audit`)
+## 4. Code checks
 
-Run in the build and in CI. Each fails with file and line.
+**Built:** TypeScript in every package and app (`tsc` in each `check`), and **ESLint** in the kit and the three apps: the same config in each (`eslint.config.js`: JS and TypeScript recommended, the rules of hooks, Vite's fast refresh), `eslint . --max-warnings 0`, a `lint` task in Turborepo that `pnpm check` runs (`turbo run check lint`; alone: `pnpm lint`). A rule switched off for one file says why in the config and in [023](../decisions/023-repository-shop-window.md); whoever next changes that file makes the rule hold and deletes the line.
+
+**Planned (`tools/audit`, stage 3),** run in the build and in CI, each failing with file and line:
 
 - colour literals, px radii, raw shadows in components and screens;
 - `opacity-*` other than 0 and 100;
@@ -112,7 +114,12 @@ Ports are fixed (43xx, 93xx): run one at a time. A check is proved by breaking w
 
 ## 8. CI (GitHub Actions)
 
-On every push: install → value scripts (tokens + contrast) → audit → types → build → Storybook build → scenarios + axe + screenshots → deploy preview. Badges in the README: build, contrast, accessibility. The contrast report and screenshots are published as artifacts of the run.
+`.github/workflows/check.yml`, on every push and pull request, on Ubuntu 24.04 (decision [023](../decisions/023-repository-shop-window.md)):
+
+1. **check:** Node from `.nvmrc`, pnpm from `packageManager` through Corepack, the pnpm store cached by the lockfile, `pnpm install --frozen-lockfile`, then `pnpm check --concurrency=1`: the token scripts and their self-test, TypeScript, the self-tests of the case model, the queue and the application screen, lint, and the builds the checks depend on. One task at a time, as on Vercel (decision 010, point 2). A failure fails the run.
+2. **browser:** after check, `pnpm check:browser` in the runner's Chrome (`CHROME_PATH=/usr/bin/google-chrome`); `tools/check/out`'s pictures and logs are kept as the artifact «browser-check-pictures» for 14 days. **Not a gate until its first green run on Linux** (`continue-on-error`); then that line is removed.
+
+The README's badge shows the workflow's last result on `main`. Planned, not built: `tools/audit`, Storybook's build, axe, deploy previews from CI (Vercel builds on its own, each `vercel.json` running `turbo run check lint build` for its app).
 
 ## 9. Definition of done for a screen
 

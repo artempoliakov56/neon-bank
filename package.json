@@ -8,9 +8,10 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "check": "turbo run check",
+    "check": "turbo run check lint",
     "check:browser": "turbo run build && node tools/check/run.mjs",
-    "dev": "turbo run dev"
+    "dev": "turbo run dev",
+    "lint": "turbo run lint"
   },
   "devDependencies": {
     "turbo": "^2.11.13",

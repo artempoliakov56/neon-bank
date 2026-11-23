@@ -1,5 +1,74 @@
 # NEON BANK
 
-A concept digital bank, built code-first: the KYC flow a customer goes through in the app, and the back-office an operator uses to review it, both on one design system.
+[![check](https://github.com/artempoliakov56/neon-bank/actions/workflows/check.yml/badge.svg)](https://github.com/artempoliakov56/neon-bank/actions/workflows/check.yml)
 
-Work in progress. Rules: [docs/rules.md](docs/rules.md) · architecture: [docs/architecture.md](docs/architecture.md) · decisions: [decisions/](decisions/).
+A made-up digital bank, built code-first as a design portfolio case: the identity check (KYC) a customer goes through on the phone, and the back-office where an operator reviews it. Both apps stand on one design system and share one model of the application.
+
+> **Everything here is synthetic.** NEON BANK is not a real bank. Every person, document, address, e-mail and number in the apps, fixtures and pictures is invented (`example.com` addresses, documents marked SPECIMEN). Nothing is sent anywhere: the apps keep their data in the page's memory.
+
+![The demo: the client's phone beside the back-office, the operator has asked for the face check again](docs/images/demo.png)
+
+## What is in it
+
+| App | What it shows | Run | Port |
+|---|---|---|---|
+| **Demo** (`apps/demo`) | The whole loop in one page: the client sends an application on the phone, the operator asks for a part again, the client sends it again, the operator verifies. | `pnpm --filter @neon/demo dev` | 5176 |
+| **Back-office** (`apps/backoffice`) | The operator's queue (filters, search, pages) and the application screen: every document in sight, three checks with reasons, history, the decision bar. Twelve hard cases and a crowd of 120; the server's errors on a switch. | `pnpm --filter @neon/backoffice dev` | 5175 |
+| **Client** (`apps/client`) | Registration and identity verification on the phone: document scan, face check, personal details, tax and AML questions, address with proof, review, the bank's answer. | `pnpm --filter @neon/client dev` | 5174 |
+| **Kit playground** (`packages/ui`) | Every component in both themes and three densities. | `pnpm --filter @neon/ui dev` | 5173 |
+
+Each app has a prototype strip or panel to reach any state without clicking through: Fill This Screen, Auto-fill, Jump to, the server's answers (Success, Error, No response), Loading and Error screens.
+
+<table>
+  <tr>
+    <td width="26%"><img src="docs/images/client.png" alt="The client app: Create Your Account"></td>
+    <td><img src="docs/images/queue.png" alt="The back-office queue: twelve synthetic applications with what was found in each"></td>
+  </tr>
+</table>
+
+![The application screen: personal information, face match and proof of address, each with Approve or Reject](docs/images/application.png)
+
+## How it is built
+
+```mermaid
+flowchart LR
+  tokens["<b>@neon/tokens</b><br/>colour, shape, type<br/>as scripts with checks"]
+  ui["<b>@neon/ui</b><br/>the kit: shadcn/ui on Base UI,<br/>styled only with tokens"]
+  case["<b>@neon/case</b><br/>the application: type,<br/>transitions, examples"]
+  client["<b>apps/client</b><br/>KYC on the phone"]
+  backoffice["<b>apps/backoffice</b><br/>the operator's console"]
+  demo["<b>apps/demo</b><br/>both, over one store"]
+  tokens --> ui
+  ui --> client
+  ui --> backoffice
+  case --> client
+  case --> backoffice
+  client --> demo
+  backoffice --> demo
+```
+
+- **Tokens** (`packages/tokens`): 53 colour roles in two themes (dark first, as the brand; light derived), densities S / M / L, ten type roles. The value scripts write DTCG JSON and CSS variables and **fail the build on the first broken rule**: contrast on every surface a colour can sit on, hue difference for states contrast cannot tell apart, the 4 px grid, S < M < L in every size. 449 checks.
+- **Kit** (`packages/ui`): shadcn/ui on Base UI, every library file restyled with tokens only and marked at the top with what changed. No hex, no px radius, no raw shadow in components or screens.
+- **Case model** (`packages/case`): one application type, the four statuses and the only transitions allowed between them, reference data and twelve synthetic examples with edge cases (a very long name, an expired document, a date of birth that makes the client 18 today).
+- **Apps**: Vite, React 19, TypeScript, Tailwind v4, built only from the kit. pnpm workspaces and Turborepo hold them together.
+
+More: [docs/architecture.md](docs/architecture.md) (the machinery), [docs/rules.md](docs/rules.md) (tokens, components, screens, forms).
+
+## How it is checked
+
+```sh
+pnpm install
+pnpm check            # token rules, types, self-tests of the model and the screens, lint, builds
+pnpm check:browser    # headless Chrome: every case at six widths, every state, keyboard, real mouse and key events
+```
+
+- `pnpm check` runs the token scripts (449 rules), TypeScript, the self-tests of the case model, the queue and the application screen, and ESLint in every app and the kit. It runs in [GitHub Actions](.github/workflows/check.yml) on every push and pull request.
+- `pnpm check:browser` drives the production builds in headless Chrome over the DevTools protocol, without a test framework: nearly 2,000 checks of the application screen (nothing past an edge, nothing moves when a state changes, every outcome of the three checks), the queue, the demo's whole loop, and some 300 of the client's flow. Chrome comes from `CHROME_PATH` or its usual place; pictures land in `tools/check/out`. `pnpm check:browser backoffice` runs one app's checks.
+
+## The design record
+
+Every choice is written down in [decisions/](decisions/): what was asked, what was studied, what was decided, which part is invented rather than taken from a source, what was not taken and why, what it cost. They start at [001](decisions/001-project-setup.md) (the setup) and run through the tokens ([003](decisions/003-tokens.md), [004](decisions/004-colour-roles-from-the-mockups.md)), the client's flow ([007](decisions/007-client-app-and-registration.md), [009](decisions/009-identity-verification.md)), the back-office plan ([013](decisions/013-back-office-plan.md)) and its layouts ([015](decisions/015-application-screen-layouts.md)) to the demo ([021](decisions/021-the-loop-and-the-demo.md)). [CONTEXT.md](CONTEXT.md) says where the work stands now.
+
+## Requirements
+
+Node.js 24 (`.nvmrc`) and pnpm 12 through Corepack (`corepack enable`; the version comes from `packageManager` in `package.json`).

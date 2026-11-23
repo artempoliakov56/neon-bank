@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
-  "buildCommand": "cd ../.. && pnpm exec turbo run check build --filter=@neon/client... --concurrency=1",
+  "buildCommand": "cd ../.. && pnpm exec turbo run check lint build --filter=@neon/client... --concurrency=1",
   "outputDirectory": "dist",
   "headers": [
     {
