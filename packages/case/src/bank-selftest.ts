@@ -5,9 +5,9 @@
  *   node src/bank-selftest.ts   (part of `pnpm check`)
  */
 import { isDeepStrictEqual as same } from "node:util"
-import { abaDigit, accountDetails, balance, canSend, CARD_LIMIT, COMMENT_MAX, effect, LIMITS, move, newAccount, passesAba, passesLuhn, type Account, type MoneyAction, type MoveResult } from "./account.ts"
+import { abaDigit, accountDetails, balance, canSend, CARD_LIMIT, COMMENT_MAX, effect, LIMITS, move, newAccount, passesAba, passesLuhn, recentPeople, type Account, type MoneyAction, type MoveResult } from "./account.ts"
 import { exampleAccount } from "./bank-examples.ts"
-import { initials, MERCHANTS, partyName, PEOPLE } from "./directory.ts"
+import { findPeople, initials, MERCHANTS, partyName, PEOPLE, searchProblem } from "./directory.ts"
 import { formatMoney, parseAmount, typedAmount } from "./money.ts"
 
 const NOW = "2026-11-23T12:00:00.000Z"
@@ -140,6 +140,13 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
   expect("people: unique ids", new Set(PEOPLE.map((p) => p.id)).size === PEOPLE.length)
   expect("a nameless customer is shown by the card ending", partyName(PEOPLE.find((p) => p.name === "")!) === "•••• 4821")
   expect("initials of a long name: first and last", initials(PEOPLE[4]!) === "AC")
+  expect("search: by a part of the name, any case", findPeople("rIVer").map((p) => p.id).join() === "P-001")
+  expect("search: by the card's last 4", findPeople("4821").map((p) => p.id).join() === "P-006")
+  expect("search: by phone digits with spaces", findPeople("555 0167").map((p) => p.id).join() === "P-002")
+  expect("search: nobody", findPeople("Zebedee").length === 0)
+  expect("search: signs that are no name or number say so", searchProblem("#$%^&*") !== "" && searchProblem("O'Neil-Smith +1 (202)") === "")
+  const ledger = exampleAccount(OWNER, NOW)
+  expect("recent people: newest first, each once", recentPeople(ledger).map((t) => (t.party as { id: string }).id).join() === "P-004,P-003,P-002,P-006,P-005,P-001")
   return { failed, count }
 }
 

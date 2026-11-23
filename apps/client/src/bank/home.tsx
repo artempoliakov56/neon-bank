@@ -3,7 +3,7 @@
  * last five transactions with View All. The same screen before and after verification: until the application is
  * verified the account is locked, the card is not issued, the actions are disabled and the row says why, and the
  * status of the application (decision 021) stands above the activity with its button.
- * Slice 2 builds Add Money and History; Send (slice 3) and Card (slice 4) are disabled until they exist.
+ * Card (slice 4) is disabled until it exists.
  */
 import { balance, clientReads, formatMoney, openRequest, type Account, type Application, type Transaction } from "@neon/case"
 import { ActionTile } from "@neon/ui/components/action-tile"
@@ -80,7 +80,7 @@ function StatusCard({ application, onContinue, onSendAgain }: { application: App
   )
 }
 
-export function BankHome({ name, account, application, onContinue, onSendAgain, onAddMoney, onHistory, onOpen }: {
+export function BankHome({ name, account, application, onContinue, onSendAgain, onAddMoney, onHistory, onSend, onOpen }: {
   name: string
   account: Account
   application: Application | null
@@ -88,6 +88,7 @@ export function BankHome({ name, account, application, onContinue, onSendAgain, 
   onSendAgain: () => void
   onAddMoney: () => void
   onHistory: () => void
+  onSend: () => void
   onOpen: (t: Transaction) => void
 }) {
   const open = account.status === "open"
@@ -117,7 +118,7 @@ export function BankHome({ name, account, application, onContinue, onSendAgain, 
       <div className="flex flex-col gap-2">
         <div className="flex justify-between">
           <ActionTile tone="add" label="Add Money" icon={<WalletIcon />} disabled={!open} onClick={onAddMoney} />
-          <ActionTile tone="send" label="Send" icon={<SendIcon />} disabled />
+          <ActionTile tone="send" label="Send" icon={<SendIcon />} disabled={!open} onClick={onSend} />
           <ActionTile tone="card" label="Card" icon={<CardIcon />} disabled />
           <ActionTile tone="history" label="History" icon={<ReceiptIcon />} disabled={!open} onClick={onHistory} />
         </div>

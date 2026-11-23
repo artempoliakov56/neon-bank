@@ -218,7 +218,7 @@ for (const [answer, badge, words, never] of [
     if (answer === "Verify") {
       // Verified opens the account (decision 023): the card is issued, the status card goes, Add Money works.
       r.ok("Verify: the account opens", await p.eval("!document.querySelector('[aria-label=\"Account status\"]') && /ending \\d{4}/.test(document.querySelector('[data-slot=bank-card]').getAttribute('aria-label')) && !document.querySelector('[data-slot=action-tile][data-tone=add]').disabled"), home)
-      r.ok("Verify: the empty activity says what to do", home.includes("Add money to get started"), home)
+      r.ok("Verify: the empty activity says what to do", home.includes("Add money from your account at another bank"), home)
     } else r.ok(`${answer}: Home says ${badge}`, (await p.eval("document.querySelector('main [data-slot=badge]').textContent")) === badge && home.includes(words), home)
     if (never) r.ok(`${answer}: the operator's label never reaches the client`, !home.includes(never))
     r.ok(`${answer}: Send Again only when asked`, (await p.eval("[...document.querySelectorAll('main button')].some(b => b.textContent === 'Send Again')")) === (answer === "Ask Again"))
@@ -279,6 +279,34 @@ await test("bank: History, its answers, a failed payment", async (p) => {
   r.ok("details: why it failed", await p.eval("document.querySelector('main').innerText.includes('Your card is frozen.') && document.querySelector('main [data-slot=badge]').textContent === 'Failed'"))
   await p.click("Back"); await p.screen("History")
   await p.click("Home"); await p.screen("Hello, Alex")
+})
+
+await test("bank: Send, phone linking, every answer, once", async (p) => {
+  await jump(p, "Bank", "Hello, Alex")
+  const before = cents(await balanceOnCard(p))
+  await p.click("Send"); await p.screen("Choose Recipient")
+  await p.text("Find Friends Faster"); await p.click("Link My Phone Number"); await p.screen("Link Your Phone")
+  await fill(p); await p.click("Continue"); await p.screen("Enter the Code")
+  await fill(p); await p.click("Verify"); await p.screen("Phone Number Linked")
+  await p.click("See My Contacts"); await p.screen("Choose Recipient")
+  r.ok("send: Find friends is offered once", await p.eval("!document.querySelector('[data-slot=sheet]')"))
+  await p.fill("recipient", "#$%"); await p.text("Use letters, digits and spaces")
+  await p.fill("recipient", "Zebedee"); await p.text("Nobody found")
+  await p.fill("recipient", "4821")
+  r.ok("send: found by the card's last 4", await p.eval("[...document.querySelectorAll('main [data-slot=list-row] button')].map(b => b.getAttribute('aria-label')).join() === 'Send to •••• 4821'"))
+  await p.fill("recipient", "jord"); await p.click("Send to Jordan Rivers"); await p.screen("Send Money")
+  await p.fill("amount", "6000"); await sleep(80)
+  r.ok("send: over one transfer's limit, in the model's words", await p.eval("document.querySelector('main [role=alert]')?.textContent === 'One transfer is at most $5,000.00.'"))
+  await p.fill("amount", "99999"); await sleep(80)
+  r.ok("send: over the balance", await p.eval("document.querySelector('main [role=alert]')?.textContent.startsWith('You have $')"))
+  await fill(p); await sleep(80)
+  await p.panel("Error"); await p.click("Send"); await p.text("Send $200.00 to Jordan Rivers?")
+  await p.click("Send $200.00"); await p.text("Nothing left your account")
+  await p.panel("No response"); await p.click("Try Again"); await p.text("it will not be sent twice", 6000)
+  await p.panel("Success"); await p.click("Try Again"); await p.screen("Transfer Successful")
+  await p.click("Done"); await p.screen("Hello, Alex")
+  r.ok("send: the balance fell by exactly $200.00, once", cents(await balanceOnCard(p)) === before - 200_00, `${before} → ${await balanceOnCard(p)}`)
+  r.ok("send: the newest row is the transfer with its comment", await p.eval("document.querySelector('main [data-slot=list-row]').innerText.includes('Jordan Rivers') && document.querySelector('main [data-slot=list-row]').innerText.includes('Thanks!')"))
 })
 
 /* ---------- Submit: answers, Back, repeats ---------- */

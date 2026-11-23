@@ -10,13 +10,15 @@
  * panel and the drawn phone (the demo draws both).
  */
 import { useCallback, useEffect, useState } from "react"
-import { move, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
+import { FAVOURITES, move, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
 import { exampleAccount } from "@neon/case/bank-examples"
+import { PhoneScreenContext } from "@/phone"
 import { BottomNav } from "@neon/ui/components/bottom-nav"
 import { HomeFilledIcon, ReceiptIcon } from "@neon/ui/components/icons"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
 import { AddMoney } from "@/bank/add-money"
+import { SendFlow } from "@/bank/send"
 import { History } from "@/bank/history"
 import { BankHome } from "@/bank/home"
 import { TransactionDetails } from "@/bank/transactions"
@@ -44,6 +46,7 @@ type Step =
   | { at: "add-money" }
   | { at: "history" }
   | { at: "details"; id: string; from: "home" | "history" }
+  | { at: "send" }
 
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
 export type JumpTarget = "welcome" | KycStart | "bank"
@@ -89,6 +92,11 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   const [application, setApplication] = useState<Application | null>(null)
   // The account exists from the start and stays locked until the application is verified (decision 023).
   const [account, setAccount] = useState<Account>(() => newAccount("A-0001", ""))
+  // Send (decision 027): the linked phone, whether Find friends was offered, the stars; kept between visits.
+  const [phone, setPhone] = useState<string | null>(null)
+  const [offered, setOffered] = useState(false)
+  const [favourites, setFavourites] = useState<string[]>(FAVOURITES)
+  const [phoneEl, setPhoneEl] = useState<HTMLElement | null>(null)
 
   const [motion, setMotion] = useState(true)
   const [auto, setAuto] = useState(autoFill)
@@ -158,6 +166,9 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
     const now = new Date().toISOString()
     setLoggedIn(false)
     setRun(run + 1)
+    setPhone(null)
+    setOffered(false)
+    setFavourites(FAVOURITES)
     if (to === "bank") {
       // A verified client with a month of history (decision 023): the application verified through the model, the
       // account built by the model's own moves.
@@ -187,7 +198,9 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
     <ResponseContext.Provider value={response}>
       <AutofillContext.Provider value={register}>
       <div className="flex min-h-dvh flex-col items-center sm:gap-(--nb-section-gap) sm:bg-surface-panel sm:p-(--nb-block-p)">
+        <PhoneScreenContext.Provider value={phoneEl}>
         <main
+          ref={setPhoneEl}
           key={run}
           className="group/app relative isolate flex min-h-dvh w-full flex-col overflow-hidden bg-surface-page has-[[data-camera]]:bg-surface-panel sm:h-211 sm:min-h-0 sm:w-97.5 sm:rounded-(--nb-radius-block) sm:shadow-card"
         >
@@ -226,7 +239,22 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 onSendAgain={() => setStep({ at: "resend" })}
                 onAddMoney={() => setStep({ at: "add-money" })}
                 onHistory={() => setStep({ at: "history" })}
+                onSend={() => setStep({ at: "send" })}
                 onOpen={(t) => setStep({ at: "details", id: t.id, from: "home" })}
+              />
+            )}
+            {step.at === "send" && (
+              <SendFlow
+                account={account}
+                onAccount={setAccount}
+                phone={phone}
+                onPhone={setPhone}
+                offered={offered}
+                onOffered={() => setOffered(true)}
+                favourites={favourites}
+                onFavourite={(id) => setFavourites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))}
+                onExit={goHome}
+                onReceipt={(t) => setStep({ at: "details", id: t.id, from: "home" })}
               />
             )}
             {step.at === "add-money" && (
@@ -258,6 +286,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             <span className="h-1.25 w-33.5 rounded-full bg-fg-primary" />
           </div>
         </main>
+        </PhoneScreenContext.Provider>
 
         {!embedded && (
           <PrototypePanel

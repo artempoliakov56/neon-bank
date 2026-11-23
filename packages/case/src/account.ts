@@ -232,3 +232,16 @@ export function move(account: Account, action: MoneyAction): MoveResult {
     }
   }
 }
+
+/** The people this account has sent to or received from, newest first, each with the last transaction between them. */
+export function recentPeople(account: Account) {
+  const seen = new Map<string, Transaction>()
+  for (const t of [...account.ledger].reverse()) {
+    if (t.party.kind === "person" && (t.kind === "sent" || t.kind === "received") && !seen.has(t.party.id)) seen.set(t.party.id, t)
+  }
+  return [...seen.values()]
+}
+
+/** The last completed transfer to or from one person, or undefined. */
+export const lastWith = (account: Account, personId: string) =>
+  [...account.ledger].reverse().find((t) => t.party.kind === "person" && t.party.id === personId && t.status === "completed")

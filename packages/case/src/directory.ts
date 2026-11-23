@@ -57,3 +57,18 @@ export function initials(party: Party) {
 }
 
 export const findPerson = (id: string) => PEOPLE.find((p) => p.id === id)
+
+/** What a recipient search may hold: letters, digits, spaces and the signs of names and phone numbers. */
+export const searchProblem = (query: string) =>
+  /^[\p{L}\d\s+\-'().]*$/u.test(query) ? "" : "Use letters, digits and spaces: a name, a phone number or the card's last 4 digits."
+
+/** NEON BANK customers matching a name, a phone number (digits anywhere) or the card's last digits. */
+export function findPeople(query: string, among: Person[] = PEOPLE) {
+  const q = query.trim().toLowerCase()
+  if (q === "") return among
+  const digits = q.replace(/\D/g, "")
+  return among.filter((p) =>
+    (p.name !== "" && p.name.toLowerCase().includes(q)) ||
+    (digits.length >= 3 && p.phone.replace(/\D/g, "").includes(digits)) ||
+    (digits.length >= 4 && digits.endsWith(p.cardEnd)))
+}
