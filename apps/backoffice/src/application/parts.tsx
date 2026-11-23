@@ -5,11 +5,14 @@
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react"
 import { clientReads, countryName, docTitle, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment, type Operator } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
+import { buttonVariants } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { DetailList, type Detail } from "@neon/ui/components/detail-list"
 import { ArrowBackIcon, InfoIcon } from "@neon/ui/components/icons"
 import { StatusMark } from "@neon/ui/components/status-mark"
+import { Timeline, TimelineItem, type TimelineTone } from "@neon/ui/components/timeline"
 import { follow } from "../navigation.ts"
+import { AppBar, queueLink } from "../shell.tsx"
 import { useStore } from "../prototype.tsx"
 import { findings, waitingSince, type Finding } from "./checks.ts"
 import { BLOCK_TITLE, duration, formatMoment, STATUS, verdict } from "./view.ts"
@@ -63,19 +66,10 @@ function reasonRows(entry: HistoryEntry): [label: string, value: string][] {
   const rows: [string, string][] = [["Reason", why], ["The client reads", texts.join(" ")]]
   return notes ? [...rows, ["Internal note", notes]] : rows
 }
-/** The queue's view kept by the queue screen for the tab; without it, the default queue. */
-function queueLink() {
-  try {
-    return sessionStorage.getItem("nb-backoffice-queue") || "?"
-  } catch {
-    return "?"
-  }
-}
-
 const blockList = (blocks: Block[]) => blocks.map((b) => BLOCK_TITLE[b]).join(", ")
 
 export function CaseHeader() {
-  const { application: a, now, found, operator } = useCase()
+  const { application: a, now, found } = useCase()
   const status = STATUS[a.status]
   const last = a.history.at(-1)!
   const when =
@@ -86,19 +80,17 @@ export function CaseHeader() {
         : `${status.label} ${formatMoment(last.at)}`
   const result = verdict(found)
   return (
-    <header className="flex flex-col gap-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-4">
-      <p className="flex flex-wrap justify-between gap-x-4 text-xs text-fg-secondary">
-        <span className="flex flex-wrap items-center gap-x-3">
-          <span className="font-semibold">NEON BANK Back Office</span>
-          {/* Back to the queue as it was left: its filter, search, order and page (decision 020). */}
-          <a href={queueLink()} onClick={follow} className="inline-flex items-center gap-1 font-semibold text-(color:--nb-link-fg) underline-offset-4 outline-none hover:underline focus-visible:focus-ring">
-            <ArrowBackIcon aria-hidden className="size-4" />
-            Applications
+    <>
+    <AppBar />
+    <header className="flex flex-col gap-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+        {/* Back to the queue as it was left (020); a button on the name's row, not a small link above it (022). */}
+        <span data-density="s" className="flex">
+          <a href={queueLink()} onClick={follow} className={buttonVariants({ variant: "secondary", className: "gap-1.5 focus-visible:focus-ring" })}>
+            <ArrowBackIcon aria-hidden className="size-5" />
+            All Applications
           </a>
         </span>
-        <span>Signed in as {operator.name} ({operator.id})</span>
-      </p>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{[a.personal.firstName, a.personal.middleName, a.personal.lastName].filter(Boolean).join(" ")}</h1>
         <Badge variant={status.tone}>{status.label}</Badge>
         {/* Nothing found is said in the list, not a second green badge beside Verified. */}
@@ -111,6 +103,7 @@ export function CaseHeader() {
         <span className="min-w-0 wrap-anywhere">{a.email}</span>
       </p>
     </header>
+    </>
   )
 }
 
@@ -205,36 +198,40 @@ const EVENT: Record<HistoryEntry["type"], string> = {
   resend: "Sent again by the client",
 }
 
+/** Each event's colour on the line: what it did to the case. */
+const TONE: Record<HistoryEntry["type"], TimelineTone> = { sent: "neutral", resend: "info", "request-info": "warning", verify: "success", reject: "error" }
+
+/** What an event says beyond its title, as rows: what was asked, approved, why, what the client reads, what stays inside. */
+function details(entry: HistoryEntry): Detail[] {
+  const rows: Detail[] = []
+  if (entry.type === "request-info") rows.push(["Asked again", blockList(entry.blocks)])
+  if (entry.type === "resend") rows.push(["Sent again", blockList(entry.blocks)])
+  if (entry.type === "request-info" && entry.approved.length > 0) rows.push(["Approved", entry.approved.map((p) => optionLabel(PARTS, p)).join(", ")])
+  rows.push(...reasonRows(entry))
+  if ("comments" in entry) for (const { part, text } of entry.comments ?? []) rows.push([`Why ${optionLabel(PARTS, part)} was approved`, text])
+  return rows
+}
+
+/** The case's history as a timeline (decision 022): before, loose lines of grey text (the owner: «looks bad»). */
 export function History() {
   const { application } = useCase()
   return (
     <Panel title="History">
-      <ol className="flex flex-col gap-3">
-        {application.history.map((entry, i) => (
-          <li key={i} className="flex min-w-0 flex-col gap-1 text-sm wrap-anywhere">
-            <span className="font-semibold">{EVENT[entry.type]}</span>
-            <span className="text-xs text-fg-secondary tabular-nums">
-              {formatMoment(entry.at)}
-              {"by" in entry && ` · ${entry.by.name} (${entry.by.id})`}
-            </span>
-            {entry.type === "request-info" && entry.approved.length > 0 && (
-              <span className="text-fg-secondary">Approved: {entry.approved.map((p) => optionLabel(PARTS, p)).join(", ")}</span>
-            )}
-            {"blocks" in entry && <span className="text-fg-secondary">{blockList(entry.blocks)}</span>}
-            {"comments" in entry &&
-              entry.comments?.map(({ part, text }) => (
-                <span key={part} className="text-fg-secondary">
-                  {optionLabel(PARTS, part)}, approved with a comment: {text}
-                </span>
-              ))}
-            {reasonRows(entry).map(([label, value]) => (
-              <span key={label} className="text-fg-secondary">
-                {label}: {value}
-              </span>
-            ))}
-          </li>
-        ))}
-      </ol>
+      <Timeline>
+        {application.history.map((entry, i) => {
+          const rows = details(entry)
+          return (
+            <TimelineItem
+              key={i}
+              tone={TONE[entry.type]}
+              title={EVENT[entry.type]}
+              meta={<>{formatMoment(entry.at)}{"by" in entry && ` · ${entry.by.name} (${entry.by.id})`}</>}
+            >
+              {rows.length > 0 && <DetailList inline items={rows} className="wrap-anywhere" />}
+            </TimelineItem>
+          )
+        })}
+      </Timeline>
     </Panel>
   )
 }

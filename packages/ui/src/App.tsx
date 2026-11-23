@@ -15,6 +15,7 @@ import { ChoiceCard, ChoiceGroup } from "@/components/ui/choice"
 import { CodeInput } from "@/components/ui/code-input"
 import { DetailList } from "@/components/ui/detail-list"
 import { Dialog } from "@/components/ui/dialog"
+import { EmptyState } from "@/components/ui/empty-state"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { FileInput } from "@/components/ui/file-input"
 import { ArrowBackIcon, IdCardIcon, KeyIcon, MailIcon, PersonIcon } from "@/components/ui/icons"
@@ -27,6 +28,7 @@ import { StatusMark } from "@/components/ui/status-mark"
 import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowLink, TableSort } from "@/components/ui/table"
 import { TaskCard } from "@/components/ui/task-card"
+import { Timeline, TimelineItem } from "@/components/ui/timeline"
 
 const COUNTRIES = ["Estonia", "Portugal", "Spain", "Ukraine"].map((c) => ({ value: c, label: c }))
 
@@ -231,6 +233,20 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
           </TableBody>
         </Table>
       </Card>
+
+      <Card as="section" aria-label="Empty states" className="gap-0 py-0">
+        <EmptyState tone="search" title="No application matches «zzz»" actions={<Button variant="secondary">Clear Search</Button>}>Check the spelling, or search by the number.</EmptyState>
+        <EmptyState tone="error" title="The application did not open" actions={<Button>Try Again</Button>}>NEON BANK answered with an error.</EmptyState>
+      </Card>
+
+      <Timeline aria-label="History">
+        <TimelineItem title="Application received" meta="19/11/2026, 12:00 UTC" />
+        <TimelineItem tone="warning" title="More info requested" meta="21/11/2026, 16:00 UTC · Sam Sample (OP-002)">
+          <DetailList inline items={[["Asked again", "Face Match"], ["The client reads", "We could not see your face clearly."]]} />
+        </TimelineItem>
+        <TimelineItem tone="info" title="Sent again by the client" meta="22/11/2026, 11:45 UTC" />
+        <TimelineItem tone="success" title="Verified" meta="22/11/2026, 12:03 UTC · Kai Example (OP-001)" />
+      </Timeline>
 
       <div className="flex flex-col gap-2" aria-label="Loading">
         <Skeleton className="h-6 w-48" />

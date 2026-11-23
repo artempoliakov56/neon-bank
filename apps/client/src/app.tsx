@@ -49,14 +49,16 @@ function operatorAnswer(answer: OperatorAnswer): Action {
 }
 
 /** The prototype's controls a page around the phone can show, since the embedded phone has no panel (014, 021). */
-export type PhoneControls = { fill: (() => void) | null; jump: (to: "welcome" | KycStart) => void }
+export type PhoneControls = { fill: (() => void) | null; jump: (to: "welcome" | KycStart) => void; auto: boolean; setAuto: (on: boolean) => void }
 
-export function App({ onApplication, latest, embedded = false, onControls }: {
+export function App({ onApplication, latest, embedded = false, onControls, autoFill = false }: {
   onApplication?: (application: Application) => void
   /** The newest version of an application, from the demo's store: the client shows it when it is its own. */
   latest?: (id: string) => Application | undefined
   embedded?: boolean
   onControls?: (controls: PhoneControls) => void
+  /** Auto-fill on from the start: the demo, where nobody should have to type (decision 022). */
+  autoFill?: boolean
 }) {
   const [step, setStep] = useState<Step>({ at: "welcome" })
   const [response, setResponse] = useState<Response>("success")
@@ -70,7 +72,7 @@ export function App({ onApplication, latest, embedded = false, onControls }: {
   const [application, setApplication] = useState<Application | null>(null)
 
   const [motion, setMotion] = useState(true)
-  const [auto, setAuto] = useState(false)
+  const [auto, setAuto] = useState(autoFill)
   const [fill, setFill] = useState<(() => void) | null>(null)
   const register = useCallback((fn: () => void) => {
     setFill(() => fn)
@@ -132,7 +134,7 @@ export function App({ onApplication, latest, embedded = false, onControls }: {
   }
 
   // Every render: «Fill This Screen» follows the screen, and «Jump to» starts the next run.
-  useEffect(() => onControls?.({ fill, jump }))
+  useEffect(() => onControls?.({ fill, jump, auto, setAuto }))
 
   return (
     <ResponseContext.Provider value={response}>

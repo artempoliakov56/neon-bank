@@ -4,7 +4,7 @@
  * Times are fixed: count waiting time from EXAMPLES_NOW, so a screenshot stays the same tomorrow.
  */
 import { createApplication, type Address, type AddressLines, type Application, type Background, type Blocks, type Operator, type Personal } from "./application.ts"
-import type { Moment } from "./dates.ts"
+import { yearsBetween, type Day, type Moment } from "./dates.ts"
 import type { CountryCode, DocType } from "./reference.ts"
 import { faceFrames, SPECIMEN, scanSpecimen, specimenPhotos } from "./specimen.ts"
 import { transition, type Action } from "./transitions.ts"
@@ -241,3 +241,37 @@ export const CROWD: Application[] = Array.from({ length: 108 }, (_, k) => {
   if (n % 9 === 0) return after(application, { type: "request-info", at: ago(Math.max(0, minutesAgo - 45)), by: sam, approved: ["personal", "address"], reasons: [{ preset: "face-unclear", note: "" }] })
   return application
 })
+
+/* ---------- the examples at another moment (decision 022) ---------- */
+
+const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * The examples as if the scene were `to` instead of EXAMPLES_NOW: every moment moves by the same time and every day
+ * by the same whole days, and an age stays the same, so every finding stays as it was (an expiry still «today», 17
+ * still 17, a bill still 3 months old). For the demo, whose applications come with the real time (021).
+ */
+export function examplesAt(to: Moment, applications: Application[] = EXAMPLES): Application[] {
+  const ms = Date.parse(to) - Date.parse(EXAMPLES_NOW)
+  // Whole days between the two dates, not a rounded duration: «today» is a date.
+  const days = Math.round((Date.parse(to.slice(0, 10)) - Date.parse(EXAMPLES_NOW.slice(0, 10))) / (DAY * 60_000))
+  const byDays = (day: Day, n: number): Day => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY * 60_000).toISOString().slice(0, 10)
+  const then = EXAMPLES_NOW.slice(0, 10), today = to.slice(0, 10)
+  /** An age counts years, not days: across a 29 February the same days can make 18 into 17. The age is kept. */
+  const born = (day: Day): Day => {
+    const age = yearsBetween(day, then)
+    let moved = byDays(day, days)
+    while (yearsBetween(moved, today) > age) moved = byDays(moved, 1)
+    while (yearsBetween(moved, today) < age) moved = byDays(moved, -1)
+    return moved
+  }
+  const shift = (value: unknown, key = ""): unknown => {
+    if (typeof value === "string" && MOMENT.test(value)) return new Date(Date.parse(value) + ms).toISOString()
+    if (typeof value === "string" && DAY_ONLY.test(value)) return key === "dateOfBirth" ? born(value) : byDays(value, days)
+    if (Array.isArray(value)) return value.map((v) => shift(v))
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shift(v, k)]))
+    return value
+  }
+  return applications.map((a) => shift(a) as Application)
+}

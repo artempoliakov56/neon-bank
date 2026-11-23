@@ -1,13 +1,14 @@
 /*
- * The prototype's server (decisions 019, 020), as in the client (012), and its data. Two switches, kept for the tab
- * (sessionStorage), so a reload keeps them:
- *   - «Server answers»: how the server answers the next request, the same for loading the queue, opening an
- *     application and sending a decision. A screen asks `respond()` and gets the answer after a network-like delay;
- *     nothing reaches a screen that was left.
+ * The prototype's switches (decisions 019, 020, 022), kept for the tab (sessionStorage), so a reload keeps them:
+ *   - «States» (first «Prototype · Screen»; the owner: two words in a row read oddly): the state of the open screen, at once (rules, section 5: states are switches): Ready; Loading, the
+ *     skeleton for as long as it is chosen; Error, the screen did not load, with Try Again. One error: for the one who
+ *     looks, «an error» and «no answer» of a page are the same screen (the owner, 2026-11-23).
+ *   - Sending a decision answers Success. Its Error and No response (019: the alert in the bar, Try Again) have no
+ *     switch: a second one was noise for someone who looks for the first time (the owner, 2026-11-23). The browser
+ *     checks reach them through `nb-backoffice-response` in sessionStorage.
  *   - «Data»: what the server holds: the 12 examples, 120 with a generated crowd, or none (the empty queue).
  * In the demo (decision 021) the store holds the applications instead: «Data» is gone, the store is what there is.
- * The client has the same small hook in its own `prototype.tsx`: two apps, two copies of eight lines, until the demo
- * (slice 5) puts both in one page and they share one switch.
+ * The client has a server switch of its own in its `prototype.tsx`, for its own requests.
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { CROWD, EXAMPLES, EXAMPLES_NOW } from "@neon/case/examples"
@@ -19,6 +20,13 @@ export const RESPONSES: [Response, string][] = [
   ["success", "Success"],
   ["error", "Error"],
   ["no-response", "No response"],
+]
+
+export type ScreenState = "ready" | "loading" | "error"
+export const SCREEN_STATES: [ScreenState, string][] = [
+  ["ready", "Ready"],
+  ["loading", "Loading"],
+  ["error", "Error"],
 ]
 
 export type DataSet = "typical" | "many" | "none"
@@ -47,18 +55,24 @@ function keep(key: string, value: string) {
   }
 }
 
-type Prototype = { response: Response; setResponse: (r: Response) => void; data: DataSet; setData: (d: DataSet) => void; store?: Store }
-const PrototypeContext = createContext<Prototype>({ response: "success", setResponse: () => {}, data: "typical", setData: () => {} })
+type Prototype = {
+  screen: ScreenState
+  setScreen: (s: ScreenState) => void
+  data: DataSet
+  setData: (d: DataSet) => void
+  store?: Store
+}
+const PrototypeContext = createContext<Prototype>({ screen: "ready", setScreen: () => {}, data: "typical", setData: () => {} })
 
 const never = () => () => {}
 const none = () => undefined
 
 export function ResponseProvider({ store, children }: { store?: Store; children: ReactNode }) {
-  const [response, setR] = useState(() => stored("nb-backoffice-response", RESPONSES))
+  const [screen, setS] = useState(() => stored("nb-backoffice-screen", SCREEN_STATES))
   const [data, setD] = useState(() => stored("nb-backoffice-data", DATA_SETS))
   const value: Prototype = {
-    response,
-    setResponse: (r) => (setR(r), keep("nb-backoffice-response", r)),
+    screen,
+    setScreen: (s) => (setS(s), keep("nb-backoffice-screen", s)),
     data,
     setData: (d) => (setD(d), keep("nb-backoffice-data", d)),
     store,
@@ -66,7 +80,7 @@ export function ResponseProvider({ store, children }: { store?: Store; children:
   return <PrototypeContext value={value}>{children}</PrototypeContext>
 }
 
-/** What the server holds now; the screens read it only through `respond()`'s answer. */
+/** What the server holds now. */
 export function useHeld() {
   const { data, store } = useContext(PrototypeContext)
   const live = useSyncExternalStore(store?.subscribe ?? never, store?.all ?? none)
@@ -89,9 +103,25 @@ export function useTime(): { now: Moment; clock: () => Moment } {
   return useStore() ? { now: realClock(), clock: realClock } : { now: EXAMPLES_NOW, clock: exampleClock }
 }
 
-/** Resolves with the switch's answer after a network-like delay, if the screen is still there. */
+/**
+ * A screen's load, as the «Screen» switch says, at once when it changes: Ready after a short skeleton, Loading for
+ * as long as it is chosen, Error. `again` asks once more (Try Again); `key` changes ask again too (another data set).
+ */
+export function useScreenLoad(key: unknown = null): { state: "loading" | "ready" | "error"; again: () => void } {
+  const { screen } = useContext(PrototypeContext)
+  const [attempt, setAttempt] = useState(0)
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading")
+  useEffect(() => {
+    setState("loading")
+    if (screen === "loading") return
+    const t = setTimeout(() => setState(screen), 400)
+    return () => clearTimeout(t)
+  }, [screen, attempt, key])
+  return { state, again: () => setAttempt((n) => n + 1) }
+}
+
+/** Sending a decision: resolves with the switch's answer after a network-like delay, if the screen is still there. */
 export function useRespond() {
-  const { response } = useContext(PrototypeContext)
   const onScreen = useRef(false)
   useEffect(() => {
     onScreen.current = true
@@ -99,37 +129,38 @@ export function useRespond() {
       onScreen.current = false
     }
   }, [])
-  return useCallback(
-    () => new Promise<Response>((resolve) => setTimeout(() => onScreen.current && resolve(response), response === "no-response" ? 2500 : 900)),
-    [response]
-  )
+  return useCallback(() => {
+    // Read when pressed, so a check can change it between two presses without a reload.
+    const response = stored("nb-backoffice-response", RESPONSES)
+    return new Promise<Response>((resolve) => setTimeout(() => onScreen.current && resolve(response), response === "no-response" ? 2500 : 900))
+  }, [])
 }
 
 function Switch<T extends string>({ id, label, values, value, onChange }: { id: string; label: string; values: [T, string][]; value: T; onChange: (v: T) => void }) {
   return (
-    <>
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <span id={id} className="text-xs text-fg-secondary">
         {label}
       </span>
-      <div role="group" aria-labelledby={id} className="flex flex-wrap gap-1">
+      <span role="group" aria-labelledby={id} className="flex flex-wrap gap-1">
         {values.map(([v, text]) => (
           <Button key={v} variant={v === value ? "primary" : "ghost"} aria-pressed={v === value} onClick={() => onChange(v)}>
             {text}
           </Button>
         ))}
-      </div>
-    </>
+      </span>
+    </span>
   )
 }
 
 /** A thin strip above the product, in S: it is the prototype's, not the operator's. */
 export function PrototypeStrip() {
-  const { response, setResponse, data, setData, store } = useContext(PrototypeContext)
+  const { screen, setScreen, data, setData, store } = useContext(PrototypeContext)
   return (
-    <aside aria-label="Prototype" data-density="s" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-panel px-(--nb-page-px) py-1.5">
-      <span className="text-xs font-semibold text-fg-secondary">Prototype</span>
-      <Switch id="server-answers" label="Server answers" values={RESPONSES} value={response} onChange={setResponse} />
+    <aside aria-label="Prototype" data-density="s" className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line-subtle bg-surface-panel px-(--nb-page-px) py-1.5">
+      <Switch id="screen-state" label="States" values={SCREEN_STATES} value={screen} onChange={setScreen} />
       {!store && <Switch id="server-data" label="Data" values={DATA_SETS} value={data} onChange={setData} />}
+      <span className="text-xs text-fg-secondary lg:ml-auto">A made-up bank for a portfolio, synthetic data</span>
     </aside>
   )
 }

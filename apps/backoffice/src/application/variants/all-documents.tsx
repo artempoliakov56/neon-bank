@@ -272,44 +272,71 @@ export function AllDocuments() {
           <History />
         </div>
       </main>
-      <footer aria-label="Decision" data-decision className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
-        {failed && a.status === "in-review" && (
-          <Alert
-            role="alert"
-            tone="error"
-            title="The decision was not sent"
-            className="basis-full"
-            action={
-              <Button variant="secondary" onClick={retry}>
-                Try Again
-              </Button>
-            }
-          >
-            {failed.answer === "error" ? "NEON BANK answered with an error. Nothing was changed, your answers are kept." : NO_CONNECTION}
-          </Alert>
-        )}
-        <div ref={status} tabIndex={-1} role="status" className="flex min-h-5 min-w-0 flex-1 flex-wrap gap-x-4 gap-y-1 text-sm outline-none focus-visible:focus-ring">
-          {a.status === "in-review" ? (
-            <>
-              <span className="font-semibold">{confirmed} of {PARTS.length} confirmed</span>
-              {/* Said in the live region, so a screen reader hears the button appear (review, 12). */}
-              {send && <span className="sr-only">Ready to send: {send}.</span>}
-              {reads ? (
-                <span data-reads className="min-w-0 text-fg-secondary wrap-anywhere">The client will read: {reads}</span>
-              ) : (
-                // On a phone this line is a third of the bar: the cards say it anyway.
-                <span data-reads className="text-fg-secondary max-sm:hidden">The decision follows from the three checks</span>
+      {/*
+        The decision bar (022). Thin while nothing is ready: how many parts are confirmed. When there is something to
+        send it rises from the bottom as a raised panel: what it does, what the client will read, the button, large.
+        It was a button at the end of a thin bar, easy to miss (the owner).
+      */}
+      <footer aria-label="Decision" data-decision data-ready={(a.status === "in-review" && ready !== null) || undefined} className="sticky bottom-0 z-10">
+        {a.status === "in-review" && (ready || failed) ? (
+          <div className="px-(--nb-page-px) pb-3">
+            <div className="mx-auto flex max-w-400 flex-col gap-3 rounded-(--nb-radius-block) bg-surface-card p-4 shadow-popover ring-1 ring-line-subtle motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-200">
+              {failed && (
+                <Alert
+                  role="alert"
+                  tone="error"
+                  title="The decision was not sent"
+                  action={
+                    <Button variant="secondary" onClick={retry}>
+                      Try Again
+                    </Button>
+                  }
+                >
+                  {failed.answer === "error" ? "NEON BANK answered with an error. Nothing was changed, your answers are kept." : NO_CONNECTION}
+                </Alert>
               )}
-            </>
-          ) : (
-            <DecisionActions />
-          )}
-        </div>
-        {a.status === "in-review" && ready && (
-          <div data-density="m" className="max-sm:w-full">
-            <Button block variant={ready.type === "reject" ? "destructive" : "primary"} loading={busy === "bar"} disabled={busy !== null && busy !== "bar"} onClick={() => act(ready, "bar")}>
-              {send}
-            </Button>
+              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                <div ref={status} tabIndex={-1} role="status" className="flex min-w-0 flex-[1_1_20rem] flex-col gap-1 outline-none focus-visible:focus-ring">
+                  <span className="text-xs font-semibold text-fg-secondary">
+                    {confirmed} of {PARTS.length} confirmed{ready ? " · ready to send" : ""}
+                  </span>
+                  {send && <span className="text-base font-semibold">{send}</span>}
+                  {/* Said in the live region, so a screen reader hears the button appear (review, 12). */}
+                  {send && <span className="sr-only">Ready to send: {send}.</span>}
+                  {reads && (
+                    <span data-reads className="min-w-0 text-sm wrap-anywhere">
+                      <span className="text-fg-secondary">The client will read: </span>
+                      {reads}
+                    </span>
+                  )}
+                </div>
+                {ready && (
+                  <div data-density="l" className="max-sm:w-full sm:min-w-64">
+                    <Button block variant={ready.type === "reject" ? "destructive" : "primary"} loading={busy === "bar"} disabled={busy !== null && busy !== "bar"} onClick={() => act(ready, "bar")}>
+                      {send}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
+            <div ref={status} tabIndex={-1} role="status" className="flex min-h-5 min-w-0 flex-1 flex-wrap gap-x-4 gap-y-1 text-sm outline-none focus-visible:focus-ring">
+              {a.status === "in-review" ? (
+                <>
+                  <span className="font-semibold">{confirmed} of {PARTS.length} confirmed</span>
+                  {reads ? (
+                    <span data-reads className="min-w-0 text-fg-secondary wrap-anywhere">The client will read: {reads}</span>
+                  ) : (
+                    // On a phone this line is a third of the bar: the cards say it anyway.
+                    <span data-reads className="text-fg-secondary max-sm:hidden">The decision follows from the three checks</span>
+                  )}
+                </>
+              ) : (
+                <DecisionActions />
+              )}
+            </div>
           </div>
         )}
       </footer>

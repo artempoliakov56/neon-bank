@@ -26,13 +26,21 @@ const shot = async (name) => {
   await p.park(); await sleep(150)
   writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(await p.shot(), "base64"))
 }
+/** A press that does not wait until nothing is busy: the strip's «Loading» keeps the skeleton busy on purpose. */
+async function tap(element) {
+  await p.until(element, 5000)
+  await p.eval(`(${element}).scrollIntoView({ block: 'center', behavior: 'instant' }); true`); await sleep(80)
+  const { x, y } = await p.eval(`(() => { const b = (${element}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+  await p.mouse(x, y); await sleep(160)
+}
 async function press(element) {
   await p.until(element, 5000)
   await p.eval(`(${element}).scrollIntoView({ block: 'center', behavior: 'instant' }); true`); await sleep(80)
   const { x, y } = await p.eval(`(() => { const b = (${element}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
   await p.mouse(x, y); await sleep(140); await settle()
 }
-const strip = (group, label) => press(`[...document.querySelectorAll('aside[aria-label=Prototype] [role=group]')].find(g => document.getElementById(g.getAttribute('aria-labelledby')).textContent === ${JSON.stringify(group)}).querySelector('button:nth-child(' + (${JSON.stringify(label)} === 'Success' || ${JSON.stringify(label)} === 'Typical' ? 1 : ${JSON.stringify(label)} === 'Error' || ${JSON.stringify(label)} === 'Many' ? 2 : 3) + ')')`)
+const inGroup = (group, label) => `[...document.querySelectorAll('aside[aria-label=Prototype] [role=group]')].find(g => document.getElementById(g.getAttribute('aria-labelledby')).textContent === ${JSON.stringify(group)}).querySelector('button') && [...[...document.querySelectorAll('aside[aria-label=Prototype] [role=group]')].find(g => document.getElementById(g.getAttribute('aria-labelledby')).textContent === ${JSON.stringify(group)}).querySelectorAll('button')].find(b => b.textContent === ${JSON.stringify(label)})`
+const strip = (group, label) => tap(inGroup(group, label))
 const OPEN_LIST = "[...document.querySelectorAll('[data-slot=select-popup]')].find(e => e.getClientRects().length)"
 async function choose(label, option) {
   await press(`[...document.querySelectorAll('[data-slot=select-trigger]')].find(t => t.getAttribute('aria-label') === ${JSON.stringify(label)})`)
@@ -52,7 +60,7 @@ const count = () => p.eval("document.getElementById('queue-count')?.textContent 
 const text = () => p.eval("document.querySelector('main').innerText")
 
 try {
-  await open(); await strip("Server answers", "Success")
+  await open(); await strip("States", "Ready")
   for (const [w, h] of [[1440, 900], [768, 1024], [375, 812]]) {
     await p.size(w, h)
     for (const data of ["Typical", "Many", "None"]) {
@@ -127,17 +135,17 @@ try {
   await open("?case=NB-99999999")
   r.ok("an unknown case: said, and the queue under it", (await text()).includes("There is no application NB-99999999") && (await ids()).length > 0)
 
-  // The server's answers.
-  await strip("Server answers", "Error")
-  await p.eval(`location.href = "${QUEUE}"; true`); await sleep(400)
-  await p.until("document.querySelectorAll('[data-slot=skeleton]').length > 4", 2000, "the skeleton")
-  r.ok("loading: skeleton rows, said once", await p.eval("document.querySelector('main [role=status]')?.textContent === 'Loading the applications…'"))
-  await settle()
-  r.ok("Error: an alert with Try Again", (await text()).includes("The applications did not load") && (await text()).includes("answered with an error"))
+  // The screen's state (022): at once, without a reload.
+  await p.eval("window.__kept = true")
+  await strip("States", "Loading"); await sleep(600)
+  r.ok("Loading: skeleton rows while chosen, said once", await p.eval("document.querySelectorAll('[data-slot=skeleton]').length > 4 && document.querySelector('main [role=status]')?.textContent === 'Loading the applications…'"))
+  await strip("States", "Error"); await sleep(600)
+  r.ok("Error: at once, an alert with Try Again", (await text()).includes("The applications did not load") && (await text()).includes("answered with an error"))
   await shot("q-error")
-  await strip("Server answers", "Success")
-  await press("document.querySelector('[data-slot=alert] button')")
-  r.ok("Try Again: the queue", (await ids()).length === 25)
+  await press("document.querySelector('[data-slot=empty-state] button')"); await sleep(600)
+  r.ok("Try Again with Error chosen: the error again", (await text()).includes("The applications did not load"))
+  await strip("States", "Ready"); await settle(); await sleep(500)
+  r.ok("Ready: the queue at once, without a reload", (await ids()).length === 25 && (await p.eval("window.__kept === true")))
 
   // Keyboard: the search, the two filters, the sort buttons, then one stop per row with a visible ring.
   await open(); await strip("Data", "Typical"); await settle()

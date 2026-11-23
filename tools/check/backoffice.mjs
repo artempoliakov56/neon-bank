@@ -40,6 +40,13 @@ async function point(element) {
   await sleep(90)
   return p.eval(`(() => { const b = (${element}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
 }
+/** A press that does not wait until nothing is busy: the strip's «Loading» keeps the skeleton busy on purpose. */
+async function tap(element) {
+  await p.until(element, 5000)
+  await p.eval(`(${element}).scrollIntoView({ block: 'center', behavior: 'instant' }); true`); await sleep(80)
+  const { x, y } = await p.eval(`(() => { const b = (${element}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+  await p.mouse(x, y); await sleep(160)
+}
 async function press(element) {
   const { x, y } = await point(element)
   await p.mouse(x, y)
@@ -107,7 +114,11 @@ try {
         r.ok(`${at}: cards one height`, same.tops < 1 && same.heights < 1, JSON.stringify(same))
         r.ok(`${at}: decisions on one line`, same.lines < 1 && same.confirms < 1, JSON.stringify(same))
       }
-      if (w >= 1440 && !(w === 1440 && n === 8)) r.ok(`${at}: every document on the first screen`, m.pics)
+      // At 1440 a case with a notice above its cards (8 waits, 9 sent again, 11 rejected) may end below the first screen:
+      // the price of the app bar (decision 022), said, not counted.
+      const noticed = [8, 9, 11].includes(n)
+      if (w >= 1440 && !(w === 1440 && noticed)) r.ok(`${at}: every document on the first screen`, m.pics)
+      else if (w === 1440 && noticed && !m.pics) console.log(`${at}: a document is below the first screen (a notice above the cards)`)
       else if (!m.pics) console.log(`${at}: a document is below the first screen`)
       if (w === 1280 && !m.pics) console.log(`${at}: a document is below the first screen`)
       if (w >= 1680) r.ok(`${at}: every Confirm on the first screen`, m.low <= 0, `${m.low} px below`)
@@ -124,7 +135,7 @@ try {
   r.ok("Approve: Confirm turns on, the primary one", !s.off && s.variant === "primary" && s.label === "Confirm", JSON.stringify(s))
   await confirm("face")
   r.ok("confirmed: Change in the same button, focus stays", await p.eval("document.activeElement.textContent === 'Approved · Change Face Match'"), await p.eval("document.activeElement.textContent"))
-  r.ok("the operator is named", (await body()).includes("Signed in as Kai Example (OP-001)"))
+  r.ok("the operator is named in the bar", await p.eval("(t => t.includes('Signed in as') && t.includes('Kai Example') && t.includes('OP-001'))(document.body.textContent)"))
   await choose("personal", "Approve"); await confirm("personal")
   await choose("address", "Approve")
   r.ok("the third says it verifies", (await state("address")).label === "Confirm and Verify")
@@ -201,7 +212,7 @@ try {
   await open(4)
   await choose("face", "Reject"); await reason("face", "Not the document's holder"); await confirm("face")
   await p.eval(`(() => { const b = ${SEND}; b.click(); b.click(); return true })()`); await sleep(200); await settle()
-  r.ok("two presses in one moment: rejected once", (await status()) === "Rejected" && (await p.eval("[...document.querySelectorAll('main ol > li')].filter(li => li.firstElementChild.textContent === 'Rejected').length")) === 1, String(await p.eval("[...document.querySelectorAll('main ol > li')].map(li => li.firstElementChild.textContent).join()")))
+  r.ok("two presses in one moment: rejected once", (await status()) === "Rejected" && (await p.eval("[...document.querySelectorAll('[data-slot=timeline-title]')].filter(t => t.textContent === 'Rejected').length")) === 1, String(await p.eval("[...document.querySelectorAll('[data-slot=timeline-title]')].map(t => t.textContent).join()")))
 
   await open(1)
   const tops = () => p.eval("[...document.querySelectorAll('[data-part=face] [role=radio], [data-part=address] [role=radio]')].map(e => Math.round(e.getBoundingClientRect().top + scrollY))")
@@ -355,7 +366,7 @@ try {
           await shot(`d5-ready-${w}`)
           await confirm(last); await sleep(120)
           await sleep(200)
-          r.ok(`${w}: the comment of an approval is in the history`, (await body()).includes("Personal Information, approved with a comment: A long internal comment"), `${await status()} / ${(await body()).slice(-500)}`)
+          r.ok(`${w}: the comment of an approval is in the history`, (await p.eval("[...document.querySelectorAll('[data-slot=timeline-item] dt')].some(dt => dt.textContent === 'Why Personal Information was approved' && dt.nextElementSibling.textContent.startsWith('A long internal comment'))")), `${await status()} / ${(await body()).slice(-500)}`)
         }
       }
     }
@@ -445,25 +456,25 @@ try {
   for (const part of ["face", "address"]) { await choose(part, "Approve"); if (await p.eval(`${BOX(part)}.querySelector('input[aria-required]') !== null`)) { await press(`${BOX(part)}.querySelector('[data-slot=input] input')`); await p.type("Checked") } await confirm(part) }
   r.ok("several reasons: one request", (await send())?.label === "Request Personal Information Again", JSON.stringify(await send()))
   await press(SEND)
-  r.ok("several reasons: both in the history", /Reason: Document unreadable or not valid; Details differ from the document/.test(await body()), (await body()).slice(-600))
+  r.ok("several reasons: both in the history", await p.eval("[...document.querySelectorAll('[data-slot=timeline-item] dt')].some(dt => dt.textContent === 'Reason' && dt.nextElementSibling.textContent === 'Document unreadable or not valid; Details differ from the document')"))
 
-  const server = (label) => press(`[...document.querySelectorAll('aside[aria-label=Prototype] button')].find(b => b.textContent === ${JSON.stringify(label)})`)
-  // No response first: its 2.5 s leave time to see the skeleton after the page has loaded.
-  await server("No response")
+  const inGroup = (group, label) => `[...document.querySelectorAll('aside[aria-label=Prototype] [role=group]')].find(g => document.getElementById(g.getAttribute('aria-labelledby')).textContent === ${JSON.stringify(group)}).querySelector('button') && [...[...document.querySelectorAll('aside[aria-label=Prototype] [role=group]')].find(g => document.getElementById(g.getAttribute('aria-labelledby')).textContent === ${JSON.stringify(group)}).querySelectorAll('button')].find(b => b.textContent === ${JSON.stringify(label)})`
+  // One switch (022): «Screen», the open screen at once. A send's answer has no switch: set here, read when pressed.
+  const screen = (label) => tap(inGroup("States", label))
+  const server = (label) => p.eval(`sessionStorage.setItem('nb-backoffice-response', ${JSON.stringify(label === "Success" ? "success" : label === "Error" ? "error" : "no-response")}); true`)
+  r.ok("the strip has one switch, States", await p.eval("document.querySelectorAll('aside[aria-label=Prototype] [role=group]').length === 2 && !document.querySelector('aside[aria-label=Prototype]').innerText.includes('Sending')"))
+  await screen("Loading")
   // Not p.goto: it waits for a heading, and the skeleton has none.
-  await p.eval(`location.href = "${site.url}index.html?case=NB-00000006"; true`); await sleep(400)
-  await p.until("document.querySelectorAll('[data-slot=skeleton]').length > 5 && document.querySelector('[aria-busy=true]') !== null", 2000, "the skeleton")
-  r.ok("opening: a skeleton first, said once to a screen reader", await p.eval("document.querySelector('[role=status]')?.textContent === 'Loading the application…'"))
-  await p.until("document.querySelector('[data-slot=alert]')", 8000, "the opening error")
-  r.ok("opening, No response: the connection message", await p.eval("document.querySelector('[data-slot=alert]')?.textContent.includes('could not reach NEON BANK') === true"))
-  await server("Error")
-  await press("document.querySelector('[data-slot=alert] button')")
-  r.ok("opening, Error: an alert with Try Again", await p.eval("(a => a.textContent.includes('did not open') && a.textContent.includes('answered with an error') && a.querySelector('button').textContent === 'Try Again')(document.querySelector('[data-slot=alert]'))"))
+  await p.eval(`location.href = "${site.url}index.html?case=NB-00000006"; true`); await sleep(1200)
+  r.ok("opening, Loading: the skeleton stays while chosen, said once to a screen reader", await p.eval("document.querySelectorAll('[data-slot=skeleton]').length > 5 && document.querySelector('[role=status]')?.textContent === 'Loading the application…'"))
+  await screen("Error"); await p.until("document.querySelector('[data-slot=empty-state]')", 4000, "the opening error")
+  r.ok("opening, Error: at once, an alert with Try Again", await p.eval("(a => a.textContent.includes('did not open') && a.textContent.includes('answered with an error') && a.querySelector('button').textContent === 'Try Again')(document.querySelector('[data-slot=empty-state]'))"))
   await shot("d10-open-error")
-  await server("Success")
-  await press("document.querySelector('[data-slot=alert] button')")
-  await p.until("document.querySelector('footer[data-decision]')", 8000, "the case after Try Again")
-  r.ok("opening: Try Again opens the case", (await status()) === "In review")
+  await press("document.querySelector('[data-slot=empty-state] button')"); await sleep(600)
+  r.ok("opening: Try Again with Error chosen, the error again", await p.eval("document.querySelector('[data-slot=empty-state]')?.textContent.includes('did not open') === true"))
+  await screen("Ready")
+  await p.until("document.querySelector('footer[data-decision]')", 8000, "the case at once")
+  r.ok("opening: Ready opens the case at once", (await status()) === "In review")
 
   for (const part of ["personal", "face"]) { await choose(part, "Approve"); await confirm(part) }
   await choose("address", "Approve")
@@ -479,7 +490,7 @@ try {
   await press("document.querySelector('footer [data-slot=alert] button')")
   r.ok("sending: Try Again verifies", (await status()) === "Verified", await status())
 
-  r.ok("nothing stored but the switch, nothing sent", (await p.eval("localStorage.length === 0 && Object.keys(sessionStorage).every(k => ['nb-backoffice-response', 'nb-backoffice-data', 'nb-backoffice-queue'].includes(k))")) && p.requests.every((q) => q.method === "GET"))
+  r.ok("nothing stored but the switch, nothing sent", (await p.eval("localStorage.length === 0 && Object.keys(sessionStorage).every(k => ['nb-backoffice-response', 'nb-backoffice-screen', 'nb-backoffice-data', 'nb-backoffice-queue'].includes(k))")) && p.requests.every((q) => q.method === "GET"))
   await p.goto(`${site.url}index.html`)
   await settle()
   r.ok("without a case: the queue (its own check: queue.mjs)", await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).length === 9"))

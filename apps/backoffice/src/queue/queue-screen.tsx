@@ -6,9 +6,9 @@
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { countryName, docTitle, formatDay, type Application } from "@neon/case"
-import { OPERATORS } from "@neon/case/examples"
 import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
+import { EmptyState } from "@neon/ui/components/empty-state"
 import { Button } from "@neon/ui/components/button"
 import { Card } from "@neon/ui/components/card"
 import { SearchIcon } from "@neon/ui/components/icons"
@@ -18,7 +18,8 @@ import { Skeleton } from "@neon/ui/components/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowLink, TableSort } from "@neon/ui/components/table"
 import { duration, STATUS, verdict } from "../application/view.ts"
 import { follow } from "../navigation.ts"
-import { NO_CONNECTION, useHeld, useRespond, useStore, useTime, type Response } from "../prototype.tsx"
+import { AppBar } from "../shell.tsx"
+import { useHeld, useScreenLoad, useStore, useTime } from "../prototype.tsx"
 import { DEFAULT_QUERY, FOUND_FILTERS, PAGE_SIZE, readQuery, select, STATUS_FILTERS, toRow, writeQuery, type Query, type Row, type Sort } from "./queue.ts"
 
 /** Where the case screen's «Applications» goes back to: the queue as it was left. */
@@ -55,24 +56,14 @@ function Found({ row }: { row: Row }) {
 const documentOf = ({ application: a }: Row) => `${docTitle(a.document.type)}, ${countryName(a.document.country)}`
 
 export function QueueScreen({ missing }: { missing?: string }) {
-  const respond = useRespond()
   const held = useHeld()
   // Another data set asks the server again; in the demo a change in the store is news, not a new load (021).
   const source = useStore() ? "store" : held
   const { now } = useTime()
-  const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState<"loading" | Response>("loading")
   const [query, setQuery] = useState<Query>(() => readQuery(new URLSearchParams(window.location.search)))
 
-  useEffect(() => {
-    let current = true
-    setState("loading")
-    void respond().then((answer) => current && setState(answer))
-    return () => {
-      current = false
-    }
-    // A new attempt or another data set asks again; a change of the server switch waits for Try Again.
-  }, [attempt, source])
+  // The «Screen» switch says the state at once; Try Again or another data set loads again (022).
+  const { state, again } = useScreenLoad(source)
 
   // The query in the URL (Back from a case returns to it) and for the case screen's link back.
   useEffect(() => {
@@ -98,14 +89,14 @@ export function QueueScreen({ missing }: { missing?: string }) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface-page">
-      <header className="flex flex-col gap-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-4">
-        <p className="flex flex-wrap justify-between gap-x-4 text-xs text-fg-secondary">
-          <span className="font-semibold">NEON BANK Back Office</span>
-          <span>
-            Signed in as {OPERATORS[0]!.name} ({OPERATORS[0]!.id})
-          </span>
-        </p>
+      <AppBar />
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-(--nb-page-px) pt-5">
         <h1 className="text-xl font-semibold">Applications</h1>
+        {state === "ready" && held.length > 0 && (
+          <p className="text-sm text-fg-secondary tabular-nums">
+            {shown.counts["in-review"]} in review · {shown.counts["need-info"]} waiting for the client
+          </p>
+        )}
       </header>
       <main className="flex flex-1 p-(--nb-page-px)">
         <div className="mx-auto flex w-full max-w-400 min-w-0 flex-col gap-(--nb-section-gap)">
@@ -116,7 +107,7 @@ export function QueueScreen({ missing }: { missing?: string }) {
           )}
           <Card as="section" aria-label="Applications" className="gap-0 py-0">
             <div data-density="s" className="flex flex-wrap items-center gap-2 border-b border-line-subtle p-3">
-              <div className="min-w-0 basis-full lg:flex-[2_1_24rem]">
+              <div className="min-w-0 basis-full lg:flex-[0_1_26rem]">
                 <Input
                   inRow
                   icon={<SearchIcon />}
@@ -126,7 +117,7 @@ export function QueueScreen({ missing }: { missing?: string }) {
                   onClear={() => change({ search: "" })}
                 />
               </div>
-              <div className="min-w-0 flex-1 lg:flex-[0_1_13rem]">
+              <div className="min-w-0 flex-1 lg:flex-[0_0_13rem]">
                 <Select
                   inRow
                   label="Status"
@@ -135,11 +126,11 @@ export function QueueScreen({ missing }: { missing?: string }) {
                   onValueChange={(status) => change({ status: status as Query["status"] })}
                 />
               </div>
-              <div className="min-w-0 flex-1 lg:flex-[0_1_13rem]">
+              <div className="min-w-0 flex-1 lg:flex-[0_0_13rem]">
                 <Select inRow label="What was found" items={FOUND_FILTERS} value={query.found} onValueChange={(found) => change({ found: found as Query["found"] })} />
               </div>
             </div>
-            <Body now={now} state={state} retry={() => setAttempt((n) => n + 1)} held={held.length} shown={shown} query={query} filtered={filtered} change={change} sortBy={sortBy} direction={direction} />
+            <Body now={now} state={state} retry={again} held={held.length} shown={shown} query={query} filtered={filtered} change={change} sortBy={sortBy} direction={direction} />
           </Card>
         </div>
       </main>
@@ -149,7 +140,7 @@ export function QueueScreen({ missing }: { missing?: string }) {
 
 type BodyProps = {
   now: string
-  state: "loading" | Response
+  state: "loading" | "ready" | "error"
   retry: () => void
   held: number
   shown: ReturnType<typeof select>
@@ -162,20 +153,18 @@ type BodyProps = {
 
 function Body({ now, state, retry, held, shown, query, filtered, change, sortBy, direction }: BodyProps) {
   if (state === "loading") return <QueueSkeleton />
-  if (state !== "success") {
+  if (state === "error") {
     return (
-      <div className="p-3">
-        <Alert role="alert" tone="error" title="The applications did not load" action={<Button onClick={retry}>Try Again</Button>}>
-          {state === "error" ? "NEON BANK answered with an error. Try again in a moment." : NO_CONNECTION}
-        </Alert>
-      </div>
+      <EmptyState role="alert" tone="error" title="The applications did not load" actions={<Button onClick={retry}>Try Again</Button>}>
+        NEON BANK answered with an error. Try again in a moment.
+      </EmptyState>
     )
   }
   if (held === 0) return <Empty title="No applications yet" text="When a client sends an application, it appears here." />
   if (shown.total === 0) {
     const status = STATUS_FILTERS.find((f) => f.value === query.status)!.label
     return query.search.trim() ? (
-      <Empty title={`No application matches «${query.search.trim()}»`} text="Check the spelling, or search by the number or the e-mail." action={<Button variant="secondary" onClick={() => change({ search: "" })}>Clear Search</Button>} />
+      <Empty tone="search" title={`No application matches «${query.search.trim()}»`} text="Check the spelling, or search by the number or the e-mail." action={<Button variant="secondary" onClick={() => change({ search: "" })}>Clear Search</Button>} />
     ) : (
       <Empty title={query.status === "in-review" ? "Nothing waits for review" : `No applications: ${status}`} text="Other applications are under other filters." action={<Button variant="secondary" onClick={() => change({ status: "all", found: "any" })}>Show All</Button>} />
     )
@@ -281,17 +270,12 @@ function Body({ now, state, retry, held, shown, query, filtered, change, sortBy,
   )
 }
 
-function Empty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
+/** The queue's empty states on the kit's EmptyState (022), with their one action in S. */
+function Empty({ title, text, action, tone }: { title: string; text: string; action?: ReactNode; tone?: "search" }) {
   return (
-    <div className="flex flex-col items-start gap-2 p-(--nb-block-p)">
-      <h2 className="font-semibold wrap-anywhere">{title}</h2>
-      <p className="text-sm text-fg-secondary">{text}</p>
-      {action && (
-        <div data-density="s" className="pt-1">
-          {action}
-        </div>
-      )}
-    </div>
+    <EmptyState tone={tone} title={title} actions={action && <span data-density="s">{action}</span>}>
+      {text}
+    </EmptyState>
   )
 }
 

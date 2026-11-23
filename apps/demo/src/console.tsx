@@ -1,13 +1,18 @@
 /*
- * The demo (decision 021, slice 5 of 013): the client's phone beside the back-office, over one store in memory.
+ * The demo (decisions 021, 022, slice 5 of 013): the client's phone beside the back-office, over one store in memory.
  * The phone is a frame of its own document (014): its motion, breakpoints and focus are its own. The store lives on
  * this window, where the phone's page reaches it; nothing is stored and nothing leaves the page, so a reload starts
- * the scene again. The store starts empty: the queue fills when the phone sends.
+ * the scene again. It starts with the 12 examples moved to this moment, so the queue has hard cases to open; the
+ * phone's application joins them when it is sent.
+ * Two sides, each said in words above it: the client's app, the bank's back-office in a window of its own (022).
  */
-import { StrictMode, useEffect, useRef, useState } from "react"
+import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { createStore, type Store } from "@neon/case"
+import { examplesAt } from "@neon/case/examples"
+import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
+import { Switch } from "@neon/ui/components/switch"
 import type { PhoneControls } from "@/app"
 import { App as BackOffice } from "../../backoffice/src/app.tsx"
 import "./console.css"
@@ -20,7 +25,7 @@ declare global {
   }
 }
 
-const store = createStore()
+const store = createStore(examplesAt(new Date().toISOString()))
 window.neonStore = store
 
 const PHONE = { width: 390, height: 844 }
@@ -33,7 +38,7 @@ function Phone() {
     const fit = () => {
       const top = box.current?.getBoundingClientRect().top ?? 0
       // Room is left under it for the phone's controls.
-      setScale(Math.min(1, Math.max(0.5, (window.innerHeight - Math.max(top, 16) - 64) / PHONE.height)))
+      setScale(Math.min(1, Math.max(0.5, (window.innerHeight - Math.max(top, 16) - 120) / PHONE.height)))
     }
     fit()
     window.addEventListener("resize", fit)
@@ -53,8 +58,8 @@ function Phone() {
   )
 }
 
-/** Under the phone: the client's prototype controls, for a demo that does not type every field. */
-function PhoneBar() {
+/** Under the phone: the client's prototype controls, so nobody has to type every field (022). */
+function PhoneControlsPanel() {
   const [controls, setControls] = useState<PhoneControls | null>(null)
   useEffect(() => {
     window.neonPhone = (next) => setControls(next)
@@ -62,46 +67,89 @@ function PhoneBar() {
       window.neonPhone = undefined
     }
   }, [])
+  // Three rows, each one thing (the owner: Jump to beside Auto-fill, wrapping, looked strange); Fill This Screen first.
   return (
-    <div aria-label="The phone's prototype controls" role="group" data-density="s" className="flex flex-wrap items-center justify-center gap-2">
-      <Button variant="secondary" disabled={!controls?.fill} onClick={() => controls?.fill?.()}>
-        Fill This Screen
-      </Button>
-      <span className="text-xs text-fg-secondary">Jump to</span>
-      <Button variant="ghost" disabled={!controls} onClick={() => controls?.jump("welcome")}>
-        Welcome
-      </Button>
-      <Button variant="ghost" disabled={!controls} onClick={() => controls?.jump("summary")}>
-        Summary
-      </Button>
+    <div role="group" aria-label="The phone's prototype controls" data-density="s" className="flex w-full flex-col divide-y divide-line-subtle rounded-(--nb-radius-block) bg-surface-card shadow-card">
+      <div className="px-3 py-2.5">
+        <Button block variant="secondary" disabled={!controls?.fill} onClick={() => controls?.fill?.()}>
+          Fill This Screen
+        </Button>
+      </div>
+      <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+        <label htmlFor="auto-fill" className="flex min-w-0 flex-col text-sm">
+          <span className="font-semibold">Auto-fill</span>
+          <span className="text-xs text-fg-secondary">Every screen fills itself with synthetic data</span>
+        </label>
+        <Switch id="auto-fill" checked={controls?.auto ?? false} disabled={!controls} onCheckedChange={(on) => controls?.setAuto(on)} />
+      </div>
+      <div className="flex flex-col gap-1.5 px-3 py-2.5">
+        <span id="jump-to" className="text-xs font-semibold text-fg-secondary">Jump to</span>
+        <div role="group" aria-labelledby="jump-to" className="grid grid-cols-2 gap-2">
+          <Button block variant="secondary" disabled={!controls} onClick={() => controls?.jump("welcome")}>
+            Welcome
+          </Button>
+          <Button block variant="secondary" disabled={!controls} onClick={() => controls?.jump("summary")}>
+            Check Your Details
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }
 
+/** What a side of the demo is, in words above it. */
+function Side({ name, who, label, className, children }: { name: string; who: string; label: string; className?: string; children: ReactNode }) {
+  return (
+    <section aria-label={label} className={className}>
+      <header className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <Badge>{name}</Badge>
+        <span className="text-sm text-fg-secondary">{who}</span>
+      </header>
+      {children}
+    </section>
+  )
+}
+
+const STEPS = ["The client sends", "The operator decides", "The client sees the answer"]
+
 function Demo() {
   return (
     <div className="flex min-h-dvh flex-col bg-surface-panel">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-(--nb-page-px) py-3">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="text-base font-semibold">NEON BANK Demo</h1>
-          <p className="text-sm text-fg-secondary">
-            The client&apos;s phone and the back-office share one store in this page. Send from the phone, decide in the back-office.
-          </p>
+          <h1 className="text-base font-semibold">NEON BANK · Demo</h1>
+          <p className="text-sm text-fg-secondary">One application, two apps, one store in this page. Nothing leaves it.</p>
+          {/* The owner: a small mark that the whole thing is made up (022). */}
+          <p className="text-xs text-fg-secondary">A made-up bank for a design portfolio: every person, document and address is synthetic.</p>
         </div>
+        <ol aria-label="The scene" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          {STEPS.map((step, i) => (
+            <li key={step} className="flex items-center gap-2">
+              <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-tag-fill text-xs font-semibold text-tag-on-fill tabular-nums">
+                {i + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
         <div data-density="s">
           <Button variant="secondary" onClick={() => window.location.assign(window.location.pathname)}>
             Start Again
           </Button>
         </div>
       </header>
-      <div className="flex flex-1 flex-col items-center gap-(--nb-section-gap) px-(--nb-page-px) pb-(--nb-page-px) xl:flex-row xl:items-start">
-        <section aria-label="The client" className="flex flex-col items-center gap-3 xl:sticky xl:top-4">
+      <div className="flex flex-1 flex-col items-center gap-(--nb-section-gap) p-(--nb-page-px) xl:flex-row xl:items-start">
+        <Side name="Client app" who="What the customer sees on the phone" label="The client" className="flex w-full max-w-97.5 flex-col gap-3 xl:sticky xl:top-4 xl:w-auto">
           <Phone />
-          <PhoneBar />
-        </section>
-        <section aria-label="The back-office" className="w-full min-w-0 flex-1 overflow-hidden rounded-(--nb-radius-block) bg-surface-page shadow-card">
-          <BackOffice store={store} />
-        </section>
+          <PhoneControlsPanel />
+        </Side>
+        <Side name="Back-office" who="What the bank's operator sees" label="The back-office" className="flex w-full min-w-0 flex-1 flex-col gap-3">
+          {/* A window of its own; clipped, not hidden: `overflow: hidden` would make it the scroll box, and the decision
+              bar would stick to its bottom, far down the page, instead of the window's (the owner, 2026-11-23). */}
+          <div className="overflow-clip rounded-(--nb-radius-block) bg-surface-page shadow-card ring-1 ring-line-subtle">
+            <BackOffice store={store} />
+          </div>
+        </Side>
       </div>
     </div>
   )

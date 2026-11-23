@@ -1,49 +1,62 @@
 /*
- * Opening an application (decision 019): it comes from the prototype's server, so the screen has three states
- * before it: loading (a skeleton of the page as it will stand, so nothing jumps when it arrives), an error and no
- * response, each with Try Again and the way back to the list. The data are the examples, already in memory; only the
- * answer is the switch's.
+ * Opening an application (decisions 019, 022): before the page, a skeleton of it as it will stand, so nothing jumps
+ * when it arrives; or the error, with Try Again and the way back to the list. The prototype's «Screen» switch says
+ * which, at once.
  */
-import { useEffect, useState, type ReactNode } from "react"
-import { Alert } from "@neon/ui/components/alert"
+import type { ReactNode } from "react"
 import { Button, buttonVariants } from "@neon/ui/components/button"
 import { Card, CardContent } from "@neon/ui/components/card"
+import { EmptyState } from "@neon/ui/components/empty-state"
+import { ArrowBackIcon } from "@neon/ui/components/icons"
 import { Skeleton } from "@neon/ui/components/skeleton"
 import { follow } from "../navigation.ts"
-import { NO_CONNECTION, useRespond, type Response } from "../prototype.tsx"
-
-type State = "loading" | Response
+import { AppBar, queueLink } from "../shell.tsx"
+import { useScreenLoad } from "../prototype.tsx"
 
 export function Opening({ id, children }: { id: string; children: ReactNode }) {
-  const respond = useRespond()
-  const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState<State>("loading")
-  useEffect(() => {
-    let current = true
-    setState("loading")
-    void respond().then((answer) => current && setState(answer))
-    return () => {
-      current = false
-    }
-    // A new attempt asks again; a change of the switch waits for Try Again, as a real server would.
-  }, [attempt])
-  if (state === "success") return children
+  const { state, again } = useScreenLoad()
+  if (state === "ready") return children
   if (state === "loading") return <CaseSkeleton />
+  // Inside the application's own frame: the bar, the way back, then the error where the case would be (022).
   return (
-    <main className="mx-auto flex w-full max-w-180 flex-col gap-(--nb-section-gap) p-(--nb-page-px)">
-      <h1 className="text-xl font-semibold">Application {id}</h1>
-      <Alert
-        role="alert"
-        tone="error"
-        title="The application did not open"
-        action={<Button onClick={() => setAttempt((n) => n + 1)}>Try Again</Button>}
-      >
-        {state === "error" ? "NEON BANK answered with an error. Try again in a moment." : NO_CONNECTION}
-      </Alert>
-      <a href="?" onClick={follow} className={buttonVariants({ variant: "link", className: "self-start px-0 focus-visible:focus-ring" })}>
-        All Applications
-      </a>
-    </main>
+    <div className="flex min-h-dvh flex-col bg-surface-page">
+      <AppBar />
+      <BackRow id={id} />
+      <main className="flex flex-1 p-(--nb-page-px)">
+        <Card as="section" aria-label="The application did not open" className="mx-auto w-full max-w-180 self-start">
+          <EmptyState
+            role="alert"
+            tone="error"
+            title="The application did not open"
+            actions={
+              <>
+                <Button onClick={again}>Try Again</Button>
+                <a href={queueLink()} onClick={follow} className={buttonVariants({ variant: "secondary", className: "focus-visible:focus-ring" })}>
+                  All Applications
+                </a>
+              </>
+            }
+          >
+            NEON BANK answered with an error. Nothing was changed. Try again in a moment.
+          </EmptyState>
+        </Card>
+      </main>
+    </div>
+  )
+}
+
+/** The case header's first row before the case is there: the way back and the number, as it will stand. */
+function BackRow({ id }: { id: string }) {
+  return (
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
+      <span data-density="s" className="flex">
+        <a href={queueLink()} onClick={follow} className={buttonVariants({ variant: "secondary", className: "gap-1.5 focus-visible:focus-ring" })}>
+          <ArrowBackIcon aria-hidden className="size-5" />
+          All Applications
+        </a>
+      </span>
+      <h1 className="text-xl font-semibold tabular-nums">{id}</h1>
+    </header>
   )
 }
 
@@ -63,13 +76,15 @@ function CaseSkeleton() {
     </Card>
   )
   return (
-    <div aria-busy="true" className="flex min-h-dvh flex-col bg-surface-page">
+    <div className="flex min-h-dvh flex-col bg-surface-page">
+      {/* The bar and the way back are there at once: only the case is coming (022). */}
+      <AppBar />
+      <div aria-busy="true" className="flex flex-1 flex-col">
       <p role="status" className="sr-only">
         Loading the application…
       </p>
-      <header className="flex flex-col gap-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-4">
-        <Skeleton className="h-4 w-48" />
-        <Skeleton className="h-7 w-72 max-w-full" />
+      <header className="flex flex-col gap-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
+        <Skeleton className="h-8 w-80 max-w-full" />
         <Skeleton className="h-5 w-96 max-w-full" />
       </header>
       <main className="flex flex-1 p-(--nb-page-px)">
@@ -81,6 +96,7 @@ function CaseSkeleton() {
           </div>
         </div>
       </main>
+      </div>
     </div>
   )
 }

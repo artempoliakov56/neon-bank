@@ -85,6 +85,7 @@ export function PrototypePanel(props: PanelProps) {
     <>
       <aside aria-label="Prototype" data-density="m" className="hidden flex-col gap-2 sm:flex">
         <Controls {...props} />
+        <p className="text-center text-xs text-fg-secondary">A made-up bank for a design portfolio: every person, document and address is synthetic.</p>
       </aside>
       {/* Not over the camera, whose title sits there: the answer is chosen before the shot anyway. */}
       <div
@@ -94,7 +95,7 @@ export function PrototypePanel(props: PanelProps) {
         <Button variant="secondary" onClick={() => setOpen(true)}>
           {props.response === "success" ? "Prototype" : `Prototype: ${answer}`}
         </Button>
-        <Dialog open={open} onOpenChange={setOpen} title="Prototype" description="Test controls, not part of the product.">
+        <Dialog open={open} onOpenChange={setOpen} title="Prototype" description="Test controls, not part of the product. A made-up bank for a portfolio, synthetic data.">
           <Controls {...props} onDone={() => setOpen(false)} />
           <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>
         </Dialog>

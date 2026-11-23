@@ -1,5 +1,6 @@
 /*
- * The demo (decision 021) in its production build: the whole loop in one page, without a reload, with real mouse and
+ * The demo (decisions 021, 022) in its production build: the 12 examples in the queue at the start; Auto-fill off,
+ * then on and filling the registration; then the whole loop in one page, without a reload, with real mouse and
  * key events: the phone sends → the queue shows it → the operator asks for the face again → the phone says so, in
  * the preset's words and without the operator's note → the phone redoes only the face and sends again → the queue
  * says «Sent again», only the face waits → one approval verifies → the phone says Verified. Pictures in
@@ -42,7 +43,8 @@ async function press(where, element) {
 const button = (doc, label) => `[...DOC.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(label)} && !b.disabled)`
 const phoneText = () => p.eval(`${FRAME}.querySelector('main')?.innerText ?? ''`)
 const phoneScreen = (title, timeout = 20000) => p.until(`${FRAME}.querySelector('main h1')?.textContent === ${JSON.stringify(title)}`, timeout, `the phone at ${title}`)
-const status = () => p.eval("document.querySelector('header [data-slot=badge]')?.textContent ?? ''")
+// The case header has the h1; the demo's captions are headers with badges too.
+const status = () => p.eval("document.querySelector('header:has(h1) [data-slot=badge]')?.textContent ?? ''")
 const OPEN_LIST = "[...document.querySelectorAll('[data-slot=select-popup]')].find(e => e.getClientRects().length)"
 const BOX = (part) => `document.querySelector('[data-part=${part}]')`
 const choose = (part, label) => press("top", `[...${BOX(part)}.querySelectorAll('label')].find(l => l.textContent === ${JSON.stringify(label)})`)
@@ -53,22 +55,37 @@ try {
   await p.goto(site.url)
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
   await settle()
-  r.ok("the queue starts empty", (await p.eval("document.querySelector('main').innerText")).includes("No applications yet"))
+  r.ok("the queue starts with the examples, nine in review", (await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).length")) === 9)
+  r.ok("the examples at this moment: as in the scene, case 2 waited longest, 3 days", await p.eval("(r => r.dataset.case === 'NB-00000002' && r.innerText.includes('3 days'))([...document.querySelectorAll('[data-case]')].find(e => e.getClientRects().length))"))
+  r.ok("two sides, each said", await p.eval("(t => t.includes('Client app') && t.includes('What the customer sees') && t.includes('Back-office') && t.includes('operator sees'))(document.body.innerText)"))
+  // Auto-fill is off at the start (the owner, 022); on, the registration fills itself.
+  r.ok("auto-fill is off from the start", await p.eval("document.querySelector('[aria-label^=\"The phone\"] [role=switch]').getAttribute('aria-checked') === 'false'"))
+  r.ok("Fill This Screen is the first control", await p.eval("document.querySelector('[aria-label^=\"The phone\"] button').textContent === 'Fill This Screen'"))
+  await press("top", "document.querySelector('[aria-label^=\"The phone\"] [role=switch]')")
+  await press("phone", button("phone", "Create Account"))
+  await p.until(`[...${FRAME}.querySelectorAll('main input')].some(i => i.value)`, 5000, "the registration filled")
+  r.ok("auto-fill: the registration fills itself", true)
+  await shot("demo-0-autofill")
+  // Off, so the walk below presses what it means to press.
+  await press("top", "document.querySelector('[aria-label^=\"The phone\"] [role=switch]')")
+  r.ok("auto-fill turns off", await p.eval("document.querySelector('[aria-label^=\"The phone\"] [role=switch]').getAttribute('aria-checked') === 'false'"))
   r.ok("the phone at its size, beside the console", await p.eval("(f => f.getBoundingClientRect().width === 390 && f.getBoundingClientRect().right < document.querySelector('section[aria-label=\"The back-office\"]').getBoundingClientRect().left)(document.querySelector('iframe'))"))
   r.ok("the console has no Data switch: the store is the data", await p.eval("!document.body.innerText.includes('Typical')"))
   await shot("demo-1-start")
 
   // The phone sends.
-  await press("top", button("top", "Summary").replace("DOC", "document"))
+  await press("top", button("top", "Check Your Details").replace("DOC", "document"))
   await phoneScreen("Check Your Details")
   await press("phone", "DOC.querySelector('main [role=checkbox]')")
   await press("phone", button("phone", "Submit"))
   await phoneScreen("Nice Job!")
   await press("phone", button("phone", "Go to Home"))
   await phoneScreen("Hello, Alex")
-  await p.until("document.querySelectorAll('[data-case]').length > 0", 5000, "the application in the queue")
-  const id = await p.eval("document.querySelector('[data-case]').dataset.case")
-  r.ok("sent: in the queue at once, without a reload", (await p.eval("document.getElementById('queue-count').textContent")) === "1 application" && (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
+  // The phone's application is the last one put into the store, after the 12 examples.
+  await p.until("window.neonStore.all().length === 13", 5000, "the phone's application in the store")
+  const id = await p.eval("window.neonStore.all().at(-1).id")
+  await p.until(`document.querySelector('[data-case="${id}"]')`, 5000, "the phone's application in the queue")
+  r.ok("sent: in the queue at once, without a reload", (await p.eval("document.getElementById('queue-count').textContent")) === "10 applications" && (await p.eval("performance.getEntriesByType('navigation').length")) === 1, await p.eval("document.getElementById('queue-count').textContent"))
   r.ok("sent: the phone says In review", (await phoneText()).includes("In review"))
 
   // The operator asks for the face again, with a note the client must never read.
@@ -111,7 +128,7 @@ try {
   r.ok("sent again: only the face waits", await p.eval(`${BOX("personal")}.querySelector('button[data-slot=button]').textContent.startsWith('Approved earlier') && ${BOX("address")}.querySelector('button[data-slot=button]').textContent.startsWith('Approved earlier')`))
   await press("top", "[...document.querySelectorAll('header a')].find(a => a.textContent.includes('Applications'))")
   await p.until("document.getElementById('queue-count')", 8000, "the queue"); await settle()
-  r.ok("the queue: sent again", (await p.eval("document.querySelector('[data-case]').innerText")).includes("Sent again"))
+  r.ok("the queue: sent again", (await p.eval(`document.querySelector('[data-case="${id}"]').innerText`)).includes("Sent again"))
   await press("top", `document.querySelector('[data-case="${id}"] [data-slot=table-row-link]')`)
   await p.until("document.querySelector('footer[data-decision]')", 8000); await settle()
   await choose("face", "Approve"); await confirm("face"); await sleep(200)
