@@ -16,7 +16,7 @@ import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { ComparisonList, type Comparison } from "@neon/ui/components/comparison-list"
 import { Thumbnail } from "@neon/ui/components/thumbnail"
 import { Viewer, type ViewerItem } from "@neon/ui/components/viewer"
-import { addressRows, personalRows, receivedAt } from "../checks.ts"
+import { addressRows, personalRows, receivedAt, type Finding } from "../checks.ts"
 import { DocumentPhoto, facePictures, MOVE_SHORT, ProofPhoto } from "../evidence.tsx"
 import { CaseHeader, CaseNotice, DecisionActions, FindingList, History, Panel, useCase } from "../parts.tsx"
 import { PartDecision } from "../part-decision.tsx"
@@ -34,7 +34,7 @@ function PartCard({ part, answers, media, children, decision }: { part: Part; an
   const { application, found } = useCase()
   const { label, blocks } = PARTS.find((p) => p.value === part)!
   const own = found.filter((f) => blocks.includes(f.block))
-  const said = own.filter((f) => !f.row)
+  const said = own.filter((f) => !f.field)
   const answer = answers[part]
   const asked = askedParts(application).includes(part)
   const again = blocks.some((b) => receivedAt(application, b) !== application.sentAt)
@@ -54,7 +54,7 @@ function PartCard({ part, answers, media, children, decision }: { part: Part; an
       </CardContent>
       <div className="min-w-0 [grid-area:media]">{media}</div>
       <CardContent className="flex min-w-0 flex-col gap-3 px-0 [grid-area:text]">
-        {/* At the top, so it is not approved unseen; a difference is already a row marked «Differs». */}
+        {/* At the top, so it is not approved unseen; a finding about a row is marked in that row. */}
         {said.length > 0 && <FindingList list={said} />}
         {children}
       </CardContent>
@@ -80,6 +80,17 @@ function Gallery({ items, layout }: { items: ViewerItem[]; layout: (thumb: (inde
 }
 
 const plain = (label: string, value: string): Comparison => ({ label, value, reference: value, differs: false })
+
+/** Each row gets the marks of the part's findings about it: red for a problem, amber for one to look into. */
+function marked(part: Part, found: Finding[], items: Comparison[]): Comparison[] {
+  const { blocks } = PARTS.find((p) => p.value === part)!
+  return items.map((item) => {
+    const marks = found
+      .filter((f) => f.field === item.label && f.mark && blocks.includes(f.block))
+      .map((f) => ({ text: f.mark!, tone: f.level === "problem" ? ("error" as const) : ("warning" as const) }))
+    return marks.length ? { ...item, marks } : item
+  })
+}
 const sendLabel = (action: Extract<Action, { type: "request-info" | "reject" }>, parts: { label: string }[]) =>
   action.type === "reject" ? "Reject Application" : parts.length === 1 ? `Request ${parts[0]!.label} Again` : `Request ${parts.length} Checks Again`
 
@@ -133,7 +144,7 @@ export function AllDocuments() {
     <ComparisonList
       collapseSame
       sources={["Typed", "Document"]}
-      items={[
+      items={marked("personal", found, [
         plain("Document", `${docTitle(a.document.type)}, ${countryName(a.document.country)}`),
         plain("Number", a.document.number),
         plain("Expires", formatDay(a.document.expires)),
@@ -144,7 +155,7 @@ export function AllDocuments() {
         plain("Tax ID", a.background.taxId),
         plain("Source of funds", optionLabel(FUNDS, a.background.funds)),
         plain("Politically exposed", a.background.pep ? "Yes" : "No"),
-      ]}
+      ])}
     />
   )
 
@@ -189,7 +200,7 @@ export function AllDocuments() {
     <ComparisonList
       collapseSame
       sources={["Typed", "Proof"]}
-      items={[...addressRows(a.address), plain("Name on the proof", a.address.proof.read.holder), plain("Issued", formatDay(a.address.proof.read.issued))]}
+      items={marked("address", found, [...addressRows(a.address), plain("Name on the proof", a.address.proof.read.holder), plain("Issued", formatDay(a.address.proof.read.issued))])}
     />
   )
 

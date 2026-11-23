@@ -1,6 +1,6 @@
 # 017 — After the review of layout D: who decided, what stays approved, the viewer, one layout
 
-**Date:** 2026-11-23 · **Status:** built; the owner answered the review point by point and left the rest to me («do it all yourself, I trust you»)
+**Date:** 2026-11-23 · **Status:** built; the row mark of point 5 is generalised by [018](018-owner-look-at-slice-2.md); the owner answered the review point by point and left the rest to me («do it all yourself, I trust you»)
 
 ## Question
 

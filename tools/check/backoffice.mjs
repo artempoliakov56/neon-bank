@@ -173,8 +173,21 @@ try {
   // Under 18 by the document: the age in the row, a red mark, the reason in the list.
   await open(12)
   r.ok("under 18: the age beside the date", await p.eval("document.querySelector('[data-part=personal]').closest('section').innerText.includes('01/06/2009 (17)')"))
-  r.ok("under 18: a red mark in the row", await p.eval("[...document.querySelectorAll('dt')].some(d => d.textContent.includes('Date of birth') && d.textContent.includes('Under 18'))"))
+  r.ok("under 18: a red mark in the row", await p.eval("[...document.querySelectorAll('dt')].some(d => d.textContent.includes('Date of birth') && d.querySelector('[data-mark=error]')?.textContent === 'Under 18')"))
   await shot("d8-under-age")
+
+  // A finding about a row is marked in that row, amber for one to look into, and not said again above the list (the owner, 2026-11-23).
+  const marks = () => p.eval("[...document.querySelectorAll('dt')].filter(d => d.querySelector('[data-mark]')).map(d => d.firstChild.textContent + ':' + [...d.querySelectorAll('[data-mark]')].map(m => m.dataset.mark + ' ' + m.textContent).join())")
+  const above = () => p.eval("[...document.querySelectorAll('[data-parts] section ul li')].map(li => li.textContent)")
+  await open(6)
+  r.ok("to look into: expiring today is amber in its row", JSON.stringify(await marks()) === JSON.stringify(["Expires:warning Today"]), JSON.stringify(await marks()))
+  r.ok("to look into: not said again above the list", (await above()).length === 0, JSON.stringify(await above()))
+  await open(4)
+  r.ok("to look into: three amber rows", JSON.stringify(await marks()) === JSON.stringify(["Tax residence:warning Not the residence", "Source of funds:warning To look into", "Politically exposed:warning To look into"]), JSON.stringify(await marks()))
+  await open(5)
+  r.ok("expired: red in its row", JSON.stringify(await marks()) === JSON.stringify(["Expires:error Expired"]), JSON.stringify(await marks()))
+  await open(3)
+  r.ok("a finding without a row stays above the list", (await above()).some((t) => t.includes("too blurred")), JSON.stringify(await above()))
 
   // Two sends in one moment send once (review, 1).
   await open(4)
