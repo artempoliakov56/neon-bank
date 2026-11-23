@@ -91,7 +91,8 @@ export function BankHome({ name, account, application, onContinue, onSendAgain, 
   onOpen: (t: Transaction) => void
 }) {
   const open = account.status === "open"
-  const recent = account.ledger.slice(-5)
+  // Four, so the last ends above the bottom bar on a 844 high screen (the owner, 2026-11-24).
+  const recent = account.ledger.slice(-4)
   return (
     <Screen
       tight
@@ -134,7 +135,7 @@ export function BankHome({ name, account, application, onContinue, onSendAgain, 
         </CardContent>
         <CardContent>
           {recent.length > 0 ? (
-            <TransactionList items={[...recent].reverse()} onOpen={onOpen} />
+            <TransactionList items={[...recent].reverse()} onOpen={onOpen} dated />
           ) : (
             <EmptyState title="No activity yet" className="py-4">
               {open ? "Add money from your account at another bank to get started." : "Your payments will show here once you are verified."}

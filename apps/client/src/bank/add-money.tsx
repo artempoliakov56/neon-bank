@@ -112,16 +112,20 @@ export function AddMoney({ account, holder, onBack, onAdded, onDone }: {
                 ]}
               />
             </CardContent>
+            {!arrived && (
+              // On the card, not on the bare background, whose lines would cross it (decision 026).
+              <CardContent>
+                <p role="status" className="flex items-center gap-2 text-sm text-fg-secondary">
+                  <Spinner />
+                  Waiting for your transfer. It usually arrives in minutes.
+                </p>
+              </CardContent>
+            )}
           </Card>
-          {arrived ? (
+          {arrived && (
             <Alert tone="success" title={`${formatMoney(arrived.amount)} arrived`}>
               From your account at {OWN_BANK.name}. Your balance is {formatMoney(arrived.balance)}.
             </Alert>
-          ) : (
-            <p role="status" className="flex items-center gap-2 text-sm text-fg-secondary">
-              <Spinner />
-              Waiting for your transfer. It usually arrives in minutes.
-            </p>
           )}
         </>
       )}

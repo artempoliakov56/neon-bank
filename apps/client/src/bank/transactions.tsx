@@ -8,10 +8,11 @@ import { Badge } from "@neon/ui/components/badge"
 import { Card, CardContent } from "@neon/ui/components/card"
 import { DetailList } from "@neon/ui/components/detail-list"
 import { List, ListRow } from "@neon/ui/components/list-row"
-import { AMOUNT_CLASS, DETAILS_TITLE, KIND_WORDS, markFor, nameFor, rowAmount, rowDetail, whenLong } from "@/bank/words"
+import { AMOUNT_CLASS, dayLabel, DETAILS_TITLE, markFor, nameFor, rowAmount, rowDetail, whenLong } from "@/bank/words"
 import { Screen } from "@/screen"
 
-export function TransactionList({ items, onOpen }: { items: Transaction[]; onOpen: (t: Transaction) => void }) {
+/** `dated`: a short date under each amount, where rows of different days stand together (Home's Activity). */
+export function TransactionList({ items, onOpen, dated = false }: { items: Transaction[]; onOpen: (t: Transaction) => void; dated?: boolean }) {
   return (
     <List>
       {items.map((t) => {
@@ -22,7 +23,12 @@ export function TransactionList({ items, onOpen }: { items: Transaction[]; onOpe
             lead={<Avatar initials={markFor(t)} />}
             title={nameFor(t)}
             detail={rowDetail(t)}
-            end={<span className={`text-base font-semibold tabular-nums ${AMOUNT_CLASS[amount.tone]}`}>{amount.text}</span>}
+            end={
+              <span className="flex flex-col items-end">
+                <span className={`text-base font-semibold tabular-nums ${AMOUNT_CLASS[amount.tone]}`}>{amount.text}</span>
+                {dated && <span className="text-sm text-fg-secondary">{dayLabel(t.at)}</span>}
+              </span>
+            }
             label={`${nameFor(t)}, ${rowDetail(t)}, ${amount.text}${t.status === "failed" ? ", failed" : ""}`}
             onClick={() => onOpen(t)}
           />
@@ -48,7 +54,6 @@ export function TransactionDetails({ transaction: t, onBack }: { transaction: Tr
           <DetailList
             items={[
               [party, nameFor(t)],
-              ["What", KIND_WORDS[t.kind]],
               ["When", whenLong(t.at)],
               ...(t.failure ? [["Why it failed", t.failure] as [string, string]] : []),
               ...(t.comment ? [["Comment", t.comment] as [string, string]] : []),

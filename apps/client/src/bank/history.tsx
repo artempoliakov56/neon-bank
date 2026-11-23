@@ -1,10 +1,12 @@
 /*
  * History (decision 023, the mockups' «View all»): every transaction, newest first, grouped by day. It loads through
- * the prototype's server: skeleton rows while it loads, an error with Try Again, the list, or nothing yet.
+ * the prototype's server: skeleton rows while it loads, an error with Try Again, the list, or nothing yet. Each day is
+ * a raised block, and the title sits in the top bar, as a tab's (decision 026).
  */
 import { useCallback, useEffect, useState } from "react"
 import type { Account, Transaction } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
+import { Card, CardContent } from "@neon/ui/components/card"
 import { EmptyState } from "@neon/ui/components/empty-state"
 import { Skeleton } from "@neon/ui/components/skeleton"
 import { TransactionList } from "@/bank/transactions"
@@ -12,7 +14,7 @@ import { byDay } from "@/bank/words"
 import { useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
-export function History({ account, onBack, onOpen, onAddMoney }: { account: Account; onBack?: () => void; onOpen: (t: Transaction) => void; onAddMoney: () => void }) {
+export function History({ account, onOpen, onAddMoney }: { account: Account; onOpen: (t: Transaction) => void; onAddMoney: () => void }) {
   const respond = useRespond()
   const [state, setState] = useState<"loading" | "error" | "ready">("loading")
   const load = useCallback(async () => {
@@ -25,7 +27,8 @@ export function History({ account, onBack, onOpen, onAddMoney }: { account: Acco
   useEffect(() => { void load() }, [])
 
   return (
-    <Screen onBack={onBack} title="History">
+    // A tab, not a step: its title stands where Home's greeting does, in the top bar (the owner, 2026-11-24).
+    <Screen tight lead={<h1 tabIndex={-1} className="text-2xl font-normal outline-none">History</h1>}>
       {state === "loading" && (
         <div aria-busy="true" aria-label="Loading your transactions" className="flex flex-col gap-4">
           {Array.from({ length: 6 }, (_, i) => (
@@ -51,10 +54,13 @@ export function History({ account, onBack, onOpen, onAddMoney }: { account: Acco
           </EmptyState>
         ) : (
           byDay(account.ledger).map((group) => (
-            <section key={group.day} aria-label={group.day} className="flex flex-col gap-1">
-              <h2 className="text-sm text-fg-secondary">{group.day}</h2>
-              <TransactionList items={group.items} onOpen={onOpen} />
-            </section>
+            // Each day on the raised surface of Home's Activity: the background's lines never cross the text.
+            <Card key={group.day} as="section" aria-label={group.day} className="gap-1">
+              <CardContent className="flex flex-col gap-1">
+                <h2 className="text-sm text-fg-secondary">{group.day}</h2>
+                <TransactionList items={group.items} onOpen={onOpen} />
+              </CardContent>
+            </Card>
           ))
         ))}
     </Screen>
