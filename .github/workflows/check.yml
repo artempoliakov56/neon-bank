@@ -46,7 +46,7 @@ jobs:
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    # Not yet a gate: decision 023 makes it one after its first green run on Linux.
+    # Not yet a gate: decision 025 makes it one after its first green run on Linux.
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5

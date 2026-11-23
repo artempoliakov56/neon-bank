@@ -1,6 +1,6 @@
-# 023 — The repository as a shop window: README, CI, lint in the apps, three Vercel projects
+# 025 — The repository as a shop window: README, CI, lint in the apps, three Vercel projects
 
-**Date:** 2026-11-23 · **Status:** built on a branch; CI and Vercel wait for the owner's push and accounts
+**Date:** 2026-11-23 · **Status:** built on a branch; CI and Vercel wait for the owner's push and accounts. First numbered 023; renumbered on 2026-11-24, because the bank after verification took 023 and 024 on `main` meanwhile.
 
 ## Question
 
