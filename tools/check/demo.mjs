@@ -1,0 +1,131 @@
+/*
+ * The demo (decision 021) in its production build: the whole loop in one page, without a reload, with real mouse and
+ * key events: the phone sends → the queue shows it → the operator asks for the face again → the phone says so, in
+ * the preset's words and without the operator's note → the phone redoes only the face and sends again → the queue
+ * says «Sent again», only the face waits → one approval verifies → the phone says Verified. Pictures in
+ * tools/check/out/demo. Build first: pnpm build.
+ */
+import { mkdirSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { launch, serveStatic, sleep, report, OUT, REPO } from "./lib.mjs"
+
+const SHOTS = join(OUT, "demo")
+mkdirSync(SHOTS, { recursive: true })
+
+const site = await serveStatic(`${REPO}/apps/demo/dist`, 4368)
+const chrome = await launch(9368)
+const r = report()
+const p = await chrome.page()
+await p.reduced(true)
+
+const FRAME = "document.querySelector('iframe').contentDocument"
+const shot = async (name) => {
+  await p.park(); await sleep(200)
+  writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(await p.shot(), "base64"))
+}
+const settle = () => p.until("!document.querySelector('[aria-busy=true]')", 8000, "the console not busy")
+
+/** Presses an element of the console (`top`) or of the phone (`phone`): the phone's rect goes through the frame's scale. */
+async function press(where, element) {
+  const doc = where === "phone" ? FRAME : "document"
+  const el = `(${element.replaceAll("DOC", doc)})`
+  await p.until(el, 20000, element)
+  await p.eval(`${el}.scrollIntoView({ block: 'center', behavior: 'instant' }); true`); await sleep(120)
+  const { x, y } = await p.eval(`(() => {
+    const b = ${el}.getBoundingClientRect()
+    if (${JSON.stringify(where)} !== 'phone') return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+    const f = document.querySelector('iframe'), fr = f.getBoundingClientRect(), k = fr.width / f.offsetWidth
+    return { x: fr.x + (b.x + b.width / 2) * k, y: fr.y + (b.y + b.height / 2) * k }
+  })()`)
+  await p.mouse(x, y); await sleep(160)
+}
+const button = (doc, label) => `[...DOC.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(label)} && !b.disabled)`
+const phoneText = () => p.eval(`${FRAME}.querySelector('main')?.innerText ?? ''`)
+const phoneScreen = (title, timeout = 20000) => p.until(`${FRAME}.querySelector('main h1')?.textContent === ${JSON.stringify(title)}`, timeout, `the phone at ${title}`)
+const status = () => p.eval("document.querySelector('header [data-slot=badge]')?.textContent ?? ''")
+const OPEN_LIST = "[...document.querySelectorAll('[data-slot=select-popup]')].find(e => e.getClientRects().length)"
+const BOX = (part) => `document.querySelector('[data-part=${part}]')`
+const choose = (part, label) => press("top", `[...${BOX(part)}.querySelectorAll('label')].find(l => l.textContent === ${JSON.stringify(label)})`)
+const confirm = async (part) => { await press("top", `[...${BOX(part)}.querySelectorAll('button[data-slot=button]')].at(-1)`); await settle() }
+
+try {
+  await p.size(1680, 1200)
+  await p.goto(site.url)
+  await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
+  await settle()
+  r.ok("the queue starts empty", (await p.eval("document.querySelector('main').innerText")).includes("No applications yet"))
+  r.ok("the phone at its size, beside the console", await p.eval("(f => f.getBoundingClientRect().width === 390 && f.getBoundingClientRect().right < document.querySelector('section[aria-label=\"The back-office\"]').getBoundingClientRect().left)(document.querySelector('iframe'))"))
+  r.ok("the console has no Data switch: the store is the data", await p.eval("!document.body.innerText.includes('Typical')"))
+  await shot("demo-1-start")
+
+  // The phone sends.
+  await press("top", button("top", "Summary").replace("DOC", "document"))
+  await phoneScreen("Check Your Details")
+  await press("phone", "DOC.querySelector('main [role=checkbox]')")
+  await press("phone", button("phone", "Submit"))
+  await phoneScreen("Nice Job!")
+  await press("phone", button("phone", "Go to Home"))
+  await phoneScreen("Hello, Alex")
+  await p.until("document.querySelectorAll('[data-case]').length > 0", 5000, "the application in the queue")
+  const id = await p.eval("document.querySelector('[data-case]').dataset.case")
+  r.ok("sent: in the queue at once, without a reload", (await p.eval("document.getElementById('queue-count').textContent")) === "1 application" && (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
+  r.ok("sent: the phone says In review", (await phoneText()).includes("In review"))
+
+  // The operator asks for the face again, with a note the client must never read.
+  await press("top", `document.querySelector('[data-case="${id}"] [data-slot=table-row-link]')`)
+  await p.until("document.querySelector('footer[data-decision]')", 8000, "the case"); await settle()
+  r.ok("a case opens in the page, the store kept", (await p.eval("location.search")) === `?case=${id}` && (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
+  await choose("face", "Reject")
+  await press("top", `${BOX("face")}.querySelector('[data-slot=select-trigger]')`); await p.until(OPEN_LIST); await sleep(160)
+  await press("top", `[...(${OPEN_LIST}).querySelectorAll('[role=option]')].find(o => o.textContent === 'Face not clearly visible')`)
+  await p.key("Escape"); await p.until(`!(${OPEN_LIST})`)
+  await press("top", `${BOX("face")}.querySelector('[data-slot=input] input')`); await p.type("Internal: sunglasses on"); await sleep(100)
+  await confirm("face")
+  for (const part of ["personal", "address"]) { await choose(part, "Approve"); await confirm(part) }
+  await press("top", "document.querySelector('footer[data-decision] button[data-slot=button]')"); await settle(); await sleep(200)
+  r.ok("asked: the case waits for the client", (await status()) === "Need more info", await status())
+  r.ok("asked: the focus stays in the console", await p.eval("document.activeElement !== document.querySelector('iframe') && document.activeElement.getAttribute('role') === 'status'"))
+  const asked = await phoneText()
+  r.ok("asked: the phone says so at once", asked.includes("Action needed") && asked.includes("We could not see your face clearly.") && asked.includes("The face check"), asked)
+  r.ok("asked: the operator's note never reaches the phone", !asked.includes("sunglasses") && !asked.includes("Face not clearly visible"))
+  await shot("demo-2-asked")
+
+  // The phone redoes only the face.
+  await press("phone", button("phone", "Send Again"))
+  await phoneScreen("Send Again")
+  r.ok("send again: only the face to redo", await p.eval(`(d => [...d.querySelectorAll('main section')].map(s => s.querySelector('[data-slot=badge]')?.textContent ?? '-').join())(${FRAME})`) === "Asked again,-,-,-")
+  r.ok("send again: waits for the face", await p.eval(`[...${FRAME}.querySelectorAll('button')].find(b => b.textContent.trim() === 'Send Again').disabled`))
+  await press("phone", button("phone", "Redo Face Check"))
+  await phoneScreen("Before the Face Check")
+  await press("phone", button("phone", "Start Face Check"))
+  await phoneScreen("Send Again", 25000)
+  r.ok("send again: the face is updated", await p.eval(`${FRAME}.querySelector('main section [data-slot=badge]')?.textContent`) === "Updated")
+  await press("phone", "DOC.querySelector('main [role=checkbox]')")
+  await press("phone", button("phone", "Send Again"))
+  await phoneScreen("Nice Job!")
+  await press("phone", button("phone", "Go to Home"))
+  await phoneScreen("Hello, Alex")
+
+  // Back in the console: the resend, only the face waits, one approval verifies.
+  r.ok("sent again: the case is in review again", (await status()) === "In review", await status())
+  r.ok("sent again: only the face waits", await p.eval(`${BOX("personal")}.querySelector('button[data-slot=button]').textContent.startsWith('Approved earlier') && ${BOX("address")}.querySelector('button[data-slot=button]').textContent.startsWith('Approved earlier')`))
+  await press("top", "[...document.querySelectorAll('header a')].find(a => a.textContent.includes('Applications'))")
+  await p.until("document.getElementById('queue-count')", 8000, "the queue"); await settle()
+  r.ok("the queue: sent again", (await p.eval("document.querySelector('[data-case]').innerText")).includes("Sent again"))
+  await press("top", `document.querySelector('[data-case="${id}"] [data-slot=table-row-link]')`)
+  await p.until("document.querySelector('footer[data-decision]')", 8000); await settle()
+  await choose("face", "Approve"); await confirm("face"); await sleep(200)
+  r.ok("one approval verifies", (await status()) === "Verified", await status())
+  await p.until(`${FRAME}.querySelector('main').innerText.includes('Your account is verified')`, 5000, "the phone verified")
+  r.ok("the phone says Verified", (await phoneText()).includes("Verified"))
+  r.ok("the whole loop in one page load", (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
+  await shot("demo-3-verified")
+
+  r.ok("no console error", p.errors.length === 0, p.errors.slice(0, 3).join())
+} catch (e) {
+  r.ok("stopped", false, e.message)
+  await shot("demo-stopped").catch(() => {})
+}
+chrome.close(); site.close()
+r.done("the demo")
+process.exit(process.exitCode ?? 0)

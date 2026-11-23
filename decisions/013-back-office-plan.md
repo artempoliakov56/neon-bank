@@ -1,6 +1,6 @@
 # 013 — The back-office: what it is and the order of building it
 
-**Date:** 2026-11-22 · **Status:** accepted by the owner on 2026-11-22; slices 1–4 are built ([014](014-application-model.md), [015](015-application-screen-layouts.md), [019](019-slice-3-reasons-and-server.md), [020](020-the-queue.md)); points 3–4 amended by [016](016-three-checks-and-reasons.md)
+**Date:** 2026-11-22 · **Status:** accepted by the owner on 2026-11-22; slices 1–5 are built ([014](014-application-model.md), [015](015-application-screen-layouts.md), [019](019-slice-3-reasons-and-server.md), [020](020-the-queue.md), [021](021-the-loop-and-the-demo.md)); points 3–4 amended by [016](016-three-checks-and-reasons.md)
 
 ## Question
 

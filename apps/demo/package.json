@@ -1,0 +1,29 @@
+{
+  "name": "@neon/demo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "NEON BANK demo: the client's phone beside the back-office, over one store in memory (decision 021).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@neon/case": "workspace:*",
+    "@neon/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "tailwindcss": "^4",
+    "typescript": "~6.0.2",
+    "vite": "^8"
+  }
+}

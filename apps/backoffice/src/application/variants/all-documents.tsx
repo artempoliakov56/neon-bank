@@ -101,6 +101,13 @@ const sendLabel = (action: Extract<Action, { type: "request-info" | "reject" }>,
 export function AllDocuments() {
   const { application: a, now, clock, operator, decide, found } = useCase()
   const [answers, setAnswers] = useState(() => startingAnswers(a))
+  // In the demo the client may send again while the case is open (decision 021): the check then starts again, with
+  // what was approved before. Only a resend does this; the operator's own decisions keep the screen as it is.
+  const [seen, setSeen] = useState(a.history.length)
+  if (seen !== a.history.length) {
+    setSeen(a.history.length)
+    if (a.history.at(-1)?.type === "resend") setAnswers(startingAnswers(a))
+  }
   const status = useRef<HTMLDivElement>(null)
   const respond = useRespond()
   // A second press in the same moment would send twice: the model refuses it, and the screen would break (review, 1).

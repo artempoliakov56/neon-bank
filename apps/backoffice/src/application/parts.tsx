@@ -2,13 +2,15 @@
  * The parts of the application screen (decisions 015, 016): the case in memory, the header, the notice, what was
  * found, the history. Layouts A–C that also used them were deleted on 2026-11-23 (the owner); git keeps them.
  */
-import { createContext, useContext, useState, type ReactNode } from "react"
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react"
 import { clientReads, countryName, docTitle, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment, type Operator } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { DetailList, type Detail } from "@neon/ui/components/detail-list"
 import { ArrowBackIcon, InfoIcon } from "@neon/ui/components/icons"
 import { StatusMark } from "@neon/ui/components/status-mark"
+import { follow } from "../navigation.ts"
+import { useStore } from "../prototype.tsx"
 import { findings, waitingSince, type Finding } from "./checks.ts"
 import { BLOCK_TITLE, duration, formatMoment, STATUS, verdict } from "./view.ts"
 
@@ -26,12 +28,21 @@ const CaseContext = createContext<Case | null>(null)
 
 /** One case in memory: a decision goes through the model's `transition` and nowhere else. */
 export function CaseProvider({ application: initial, now, clock, operator, children }: { application: Application; now: Moment; clock: () => Moment; operator: Operator; children: ReactNode }) {
-  const [application, setApplication] = useState(initial)
+  // In the demo the store holds the case (decision 021): the client may send again while it is open.
+  const store = useStore()
+  const live = useSyncExternalStore(store?.subscribe ?? (() => () => {}), () => store?.get(initial.id))
+  const [local, setLocal] = useState(initial)
+  const application = live ?? local
   function decide(action: Action) {
-    const result = transition(application, action)
     // The screen offers only what is allowed: a refusal here is a fault of the screen.
+    if (store) {
+      const result = store.apply(application.id, action)
+      if (!result.ok) throw new Error(result.error)
+      return
+    }
+    const result = transition(application, action)
     if (!result.ok) throw new Error(result.error)
-    setApplication(result.application)
+    setLocal(result.application)
   }
   return <CaseContext value={{ application, now, clock, operator, found: findings(application, now), decide }}>{children}</CaseContext>
 }
@@ -80,7 +91,7 @@ export function CaseHeader() {
         <span className="flex flex-wrap items-center gap-x-3">
           <span className="font-semibold">NEON BANK Back Office</span>
           {/* Back to the queue as it was left: its filter, search, order and page (decision 020). */}
-          <a href={queueLink()} className="inline-flex items-center gap-1 font-semibold text-(color:--nb-link-fg) underline-offset-4 outline-none hover:underline focus-visible:focus-ring">
+          <a href={queueLink()} onClick={follow} className="inline-flex items-center gap-1 font-semibold text-(color:--nb-link-fg) underline-offset-4 outline-none hover:underline focus-visible:focus-ring">
             <ArrowBackIcon aria-hidden className="size-4" />
             Applications
           </a>

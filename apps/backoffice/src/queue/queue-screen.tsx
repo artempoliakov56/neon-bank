@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { countryName, docTitle, formatDay, type Application } from "@neon/case"
-import { EXAMPLES_NOW, OPERATORS } from "@neon/case/examples"
+import { OPERATORS } from "@neon/case/examples"
 import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
@@ -17,7 +17,8 @@ import { Select } from "@neon/ui/components/select"
 import { Skeleton } from "@neon/ui/components/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowLink, TableSort } from "@neon/ui/components/table"
 import { duration, STATUS, verdict } from "../application/view.ts"
-import { NO_CONNECTION, useHeld, useRespond, type Response } from "../prototype.tsx"
+import { follow } from "../navigation.ts"
+import { NO_CONNECTION, useHeld, useRespond, useStore, useTime, type Response } from "../prototype.tsx"
 import { DEFAULT_QUERY, FOUND_FILTERS, PAGE_SIZE, readQuery, select, STATUS_FILTERS, toRow, writeQuery, type Query, type Row, type Sort } from "./queue.ts"
 
 /** Where the case screen's «Applications» goes back to: the queue as it was left. */
@@ -26,12 +27,12 @@ export const QUEUE_KEY = "nb-backoffice-queue"
 const caseLink = (application: Application) => `?case=${application.id}`
 
 /** «Waiting» in words, by status: for the operator, for the client, or the day of the decision. */
-function waiting({ application, since }: Row) {
+function waiting({ application, since }: Row, now: string) {
   if (application.status === "in-review") {
     const again = application.history.at(-1)?.type === "resend"
-    return { text: duration(since, EXAMPLES_NOW), note: again ? "Sent again" : "" }
+    return { text: duration(since, now), note: again ? "Sent again" : "" }
   }
-  if (application.status === "need-info") return { text: duration(since, EXAMPLES_NOW), note: "For the client" }
+  if (application.status === "need-info") return { text: duration(since, now), note: "For the client" }
   return { text: formatDay(since.slice(0, 10)), note: STATUS[application.status].label }
 }
 
@@ -56,6 +57,9 @@ const documentOf = ({ application: a }: Row) => `${docTitle(a.document.type)}, $
 export function QueueScreen({ missing }: { missing?: string }) {
   const respond = useRespond()
   const held = useHeld()
+  // Another data set asks the server again; in the demo a change in the store is news, not a new load (021).
+  const source = useStore() ? "store" : held
+  const { now } = useTime()
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<"loading" | Response>("loading")
   const [query, setQuery] = useState<Query>(() => readQuery(new URLSearchParams(window.location.search)))
@@ -68,20 +72,22 @@ export function QueueScreen({ missing }: { missing?: string }) {
       current = false
     }
     // A new attempt or another data set asks again; a change of the server switch waits for Try Again.
-  }, [attempt, held])
+  }, [attempt, source])
 
   // The query in the URL (Back from a case returns to it) and for the case screen's link back.
   useEffect(() => {
     const search = writeQuery(query)
-    window.history.replaceState(null, "", search || window.location.pathname)
+    // An unknown case keeps its address while it is said above the queue: rewriting it would redraw the plain queue.
+    if (!missing) window.history.replaceState(null, "", search || window.location.pathname)
     try {
       sessionStorage.setItem(QUEUE_KEY, search)
     } catch {
       // Without storage the link back opens the default queue.
     }
-  }, [query])
+  }, [query, missing])
 
-  const rows = useMemo(() => held.map((a) => toRow(a, EXAMPLES_NOW)), [held])
+  // Judged at the scene's moment alone, at the real one in the demo; a minute's difference does not change a finding.
+  const rows = useMemo(() => held.map((a) => toRow(a, now)), [held, now.slice(0, 16)])
   const shown = select(rows, query)
   // Any change but the page starts again at page 1.
   const change = (patch: Partial<Query>) => setQuery((q) => ({ ...q, page: 1, ...patch }))
@@ -133,7 +139,7 @@ export function QueueScreen({ missing }: { missing?: string }) {
                 <Select inRow label="What was found" items={FOUND_FILTERS} value={query.found} onValueChange={(found) => change({ found: found as Query["found"] })} />
               </div>
             </div>
-            <Body state={state} retry={() => setAttempt((n) => n + 1)} held={held.length} shown={shown} query={query} filtered={filtered} change={change} sortBy={sortBy} direction={direction} />
+            <Body now={now} state={state} retry={() => setAttempt((n) => n + 1)} held={held.length} shown={shown} query={query} filtered={filtered} change={change} sortBy={sortBy} direction={direction} />
           </Card>
         </div>
       </main>
@@ -142,6 +148,7 @@ export function QueueScreen({ missing }: { missing?: string }) {
 }
 
 type BodyProps = {
+  now: string
   state: "loading" | Response
   retry: () => void
   held: number
@@ -153,7 +160,7 @@ type BodyProps = {
   direction: (sort: Sort) => "ascending" | "descending" | null
 }
 
-function Body({ state, retry, held, shown, query, filtered, change, sortBy, direction }: BodyProps) {
+function Body({ now, state, retry, held, shown, query, filtered, change, sortBy, direction }: BodyProps) {
   if (state === "loading") return <QueueSkeleton />
   if (state !== "success") {
     return (
@@ -196,12 +203,12 @@ function Body({ state, retry, held, shown, query, filtered, change, sortBy, dire
           <TableBody>
             {shown.rows.map((row) => {
               const a = row.application
-              const wait = waiting(row)
+              const wait = waiting(row, now)
               return (
                 <TableRow key={a.id} data-case={a.id}>
                   <TableCell className="max-w-72 min-w-48">
                     <span className="flex min-w-0 flex-col gap-0.5">
-                      <TableRowLink href={caseLink(a)} className="wrap-anywhere">
+                      <TableRowLink href={caseLink(a)} onClick={follow} className="wrap-anywhere">
                         {row.name}
                       </TableRowLink>
                       <span className="text-xs text-fg-secondary tabular-nums">{a.id}</span>
@@ -231,11 +238,11 @@ function Body({ state, retry, held, shown, query, filtered, change, sortBy, dire
       <ul aria-label="Applications" aria-describedby="queue-count" className="flex flex-col md:hidden">
         {shown.rows.map((row) => {
           const a = row.application
-          const wait = waiting(row)
+          const wait = waiting(row, now)
           return (
             <li key={a.id} data-case={a.id} className="relative flex flex-col gap-1.5 border-b border-line-subtle px-3 py-3 last:border-b-0 has-[a:focus-visible]:focus-ring has-[a:focus-visible]:-outline-offset-2">
               <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <a href={caseLink(a)} className="min-w-0 font-semibold wrap-anywhere outline-none after:absolute after:inset-0">
+                <a href={caseLink(a)} onClick={follow} className="min-w-0 font-semibold wrap-anywhere outline-none after:absolute after:inset-0">
                   {row.name}
                 </a>
                 <span className="text-sm whitespace-nowrap tabular-nums">{wait.text}</span>

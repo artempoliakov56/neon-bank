@@ -5,12 +5,13 @@
  *     application and sending a decision. A screen asks `respond()` and gets the answer after a network-like delay;
  *     nothing reaches a screen that was left.
  *   - «Data»: what the server holds: the 12 examples, 120 with a generated crowd, or none (the empty queue).
+ * In the demo (decision 021) the store holds the applications instead: «Data» is gone, the store is what there is.
  * The client has the same small hook in its own `prototype.tsx`: two apps, two copies of eight lines, until the demo
  * (slice 5) puts both in one page and they share one switch.
  */
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react"
-import { CROWD, EXAMPLES } from "@neon/case/examples"
-import type { Application } from "@neon/case"
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { CROWD, EXAMPLES, EXAMPLES_NOW } from "@neon/case/examples"
+import type { Application, Moment, Store } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
 
 export type Response = "success" | "error" | "no-response"
@@ -46,10 +47,13 @@ function keep(key: string, value: string) {
   }
 }
 
-type Prototype = { response: Response; setResponse: (r: Response) => void; data: DataSet; setData: (d: DataSet) => void }
+type Prototype = { response: Response; setResponse: (r: Response) => void; data: DataSet; setData: (d: DataSet) => void; store?: Store }
 const PrototypeContext = createContext<Prototype>({ response: "success", setResponse: () => {}, data: "typical", setData: () => {} })
 
-export function ResponseProvider({ children }: { children: ReactNode }) {
+const never = () => () => {}
+const none = () => undefined
+
+export function ResponseProvider({ store, children }: { store?: Store; children: ReactNode }) {
   const [response, setR] = useState(() => stored("nb-backoffice-response", RESPONSES))
   const [data, setD] = useState(() => stored("nb-backoffice-data", DATA_SETS))
   const value: Prototype = {
@@ -57,13 +61,32 @@ export function ResponseProvider({ children }: { children: ReactNode }) {
     setResponse: (r) => (setR(r), keep("nb-backoffice-response", r)),
     data,
     setData: (d) => (setD(d), keep("nb-backoffice-data", d)),
+    store,
   }
   return <PrototypeContext value={value}>{children}</PrototypeContext>
 }
 
 /** What the server holds now; the screens read it only through `respond()`'s answer. */
 export function useHeld() {
-  return HELD[useContext(PrototypeContext).data]
+  const { data, store } = useContext(PrototypeContext)
+  const live = useSyncExternalStore(store?.subscribe ?? never, store?.all ?? none)
+  return live ?? HELD[data]
+}
+
+/** The demo's store, or none when the back-office runs alone. */
+export const useStore = () => useContext(PrototypeContext).store
+
+/*
+ * Time. Alone, the examples are a scene frozen at EXAMPLES_NOW: findings and waiting are judged then, and a decision
+ * is dated by a clock that runs on from it. In the demo (021) the applications come from the phone with the real
+ * time, so both are the real clock.
+ */
+const opened = Date.now()
+const exampleClock = (): Moment => new Date(Date.parse(EXAMPLES_NOW) + (Date.now() - opened)).toISOString()
+const realClock = (): Moment => new Date().toISOString()
+
+export function useTime(): { now: Moment; clock: () => Moment } {
+  return useStore() ? { now: realClock(), clock: realClock } : { now: EXAMPLES_NOW, clock: exampleClock }
 }
 
 /** Resolves with the switch's answer after a network-like delay, if the screen is still there. */
@@ -101,12 +124,12 @@ function Switch<T extends string>({ id, label, values, value, onChange }: { id: 
 
 /** A thin strip above the product, in S: it is the prototype's, not the operator's. */
 export function PrototypeStrip() {
-  const { response, setResponse, data, setData } = useContext(PrototypeContext)
+  const { response, setResponse, data, setData, store } = useContext(PrototypeContext)
   return (
     <aside aria-label="Prototype" data-density="s" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-panel px-(--nb-page-px) py-1.5">
       <span className="text-xs font-semibold text-fg-secondary">Prototype</span>
       <Switch id="server-answers" label="Server answers" values={RESPONSES} value={response} onChange={setResponse} />
-      <Switch id="server-data" label="Data" values={DATA_SETS} value={data} onChange={setData} />
+      {!store && <Switch id="server-data" label="Data" values={DATA_SETS} value={data} onChange={setData} />}
     </aside>
   )
 }

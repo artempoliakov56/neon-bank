@@ -202,6 +202,30 @@ await test("face retake cancelled keeps the first consent", async (p) => {
   r.ok("consent is not after the check", a.face.consentAt <= a.face.checkedAt)
 })
 
+/* ---------- the answer on Home (decision 021), through the panel's «Operator answers» ---------- */
+
+for (const [answer, badge, words, never] of [
+  ["Verify", "Verified", "Your account is verified", null],
+  ["Ask Again", "Action needed", "We could not see your face clearly.", "Face not clearly visible"],
+  ["Reject", "Not verified", "We could not verify your identity.", "Not the document's holder"],
+]) {
+  await test(`the answer: ${answer}`, async (p) => {
+    await jump(p, "Summary", "Check Your Details"); await send(p)
+    await p.click("Go to Home"); await p.screen("Hello, Alex")
+    r.ok(`${answer}: In review before`, await p.eval("document.querySelector('main [data-slot=badge]').textContent === 'In review'"))
+    await p.panel(answer); await sleep(150)
+    const home = await p.eval("document.querySelector('main').innerText")
+    r.ok(`${answer}: Home says ${badge}`, (await p.eval("document.querySelector('main [data-slot=badge]').textContent")) === badge && home.includes(words), home)
+    if (never) r.ok(`${answer}: the operator's label never reaches the client`, !home.includes(never))
+    r.ok(`${answer}: Send Again only when asked`, (await p.eval("[...document.querySelectorAll('main button')].some(b => b.textContent === 'Send Again')")) === (answer === "Ask Again"))
+    if (answer === "Ask Again") {
+      await p.click("Send Again"); await p.screen("Send Again")
+      r.ok("Ask Again: the face and the address to redo, Send Again waits", await p.eval("[...document.querySelectorAll('main section [data-slot=badge]')].map(b => b.textContent).join() === 'Asked again,Asked again' && [...document.querySelectorAll('main button')].find(b => b.textContent === 'Send Again').disabled"))
+      r.ok("Ask Again: nothing else can be edited", await p.eval("![...document.querySelectorAll('main button')].some(b => /^Edit (Personal|Background)/.test(b.getAttribute('aria-label') ?? ''))"))
+    }
+  })
+}
+
 /* ---------- Submit: answers, Back, repeats ---------- */
 
 for (const [answer, message] of [["Error", "We could not send your details"], ["No response", "We could not reach"]]) {

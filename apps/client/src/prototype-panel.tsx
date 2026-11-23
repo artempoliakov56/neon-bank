@@ -3,6 +3,8 @@
  * server's answer, motion, and «Jump to». Under the phone frame on a wide screen; on a narrow one behind a
  * «Prototype» button, which also names the server's answer when it is not Success: hidden but in force, «No response»
  * read as a broken app (the owner, 2026-11-22).
+ * «Operator answers» (decision 021): with an application in review, what the back-office could decide, so the
+ * client's answers can be seen without the demo.
  */
 import { useId, useState } from "react"
 import { Button } from "@neon/ui/components/button"
@@ -27,9 +29,18 @@ type PanelProps = {
   response: Response
   onResponse: (r: Response) => void
   onJump: (to: "welcome" | KycStart) => void
+  /** Shown while an application is in review: verify it, ask for the face and the address again, or reject it. */
+  onAnswer: ((answer: OperatorAnswer) => void) | null
 }
 
-function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onDone }: PanelProps & { onDone?: () => void }) {
+export type OperatorAnswer = "verify" | "ask" | "reject"
+const ANSWERS: [OperatorAnswer, string][] = [
+  ["verify", "Verify"],
+  ["ask", "Ask Again"],
+  ["reject", "Reject"],
+]
+
+function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onAnswer, onDone }: PanelProps & { onDone?: () => void }) {
   const id = useId()
   const row = "flex flex-wrap items-center justify-center gap-2"
   return (
@@ -49,6 +60,14 @@ function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, 
           </Button>
         ))}
       </div>
+      {onAnswer && (
+        <div className={row}>
+          <span className="text-sm text-fg-secondary">Operator answers</span>
+          {ANSWERS.map(([a, label]) => (
+            <Button key={a} variant="secondary" onClick={() => { onAnswer(a); onDone?.() }}>{label}</Button>
+          ))}
+        </div>
+      )}
       <div className={row}>
         <span className="text-sm text-fg-secondary">Jump to</span>
         {JUMPS.map(([to, label]) => (

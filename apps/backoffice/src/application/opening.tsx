@@ -9,6 +9,7 @@ import { Alert } from "@neon/ui/components/alert"
 import { Button, buttonVariants } from "@neon/ui/components/button"
 import { Card, CardContent } from "@neon/ui/components/card"
 import { Skeleton } from "@neon/ui/components/skeleton"
+import { follow } from "../navigation.ts"
 import { NO_CONNECTION, useRespond, type Response } from "../prototype.tsx"
 
 type State = "loading" | Response
@@ -39,7 +40,7 @@ export function Opening({ id, children }: { id: string; children: ReactNode }) {
       >
         {state === "error" ? "NEON BANK answered with an error. Try again in a moment." : NO_CONNECTION}
       </Alert>
-      <a href="?" className={buttonVariants({ variant: "link", className: "self-start px-0 focus-visible:focus-ring" })}>
+      <a href="?" onClick={follow} className={buttonVariants({ variant: "link", className: "self-start px-0 focus-visible:focus-ring" })}>
         All Applications
       </a>
     </main>

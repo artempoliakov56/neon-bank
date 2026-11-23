@@ -1,0 +1,12 @@
+/*
+ * The demo's page: the back-office's styles, and the sources Tailwind has to scan, which lie outside this app.
+ */
+@import "@neon/ui/styles.css";
+
+@source "../../../packages/ui/src/components";
+@source "../../backoffice/src";
+@source ".";
+
+html {
+  scroll-padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 36);
+}

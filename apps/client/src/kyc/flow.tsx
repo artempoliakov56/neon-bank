@@ -11,7 +11,7 @@
  * Submit hands what was given to the app, which makes the application of it (decision 014).
  */
 import { useState } from "react"
-import { codeFrom, COUNTRIES, scanSpecimen, sideCount, type DocType, type Side } from "@neon/case"
+import { codeFrom, COUNTRIES, scanSpecimen, sideCount, type Block, type DocType, type Side } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
 import { AddressForm } from "@/kyc/address"
 import { CameraAccess, CheckPhoto, ChooseDocument, Scanner } from "@/kyc/document"
@@ -40,7 +40,9 @@ type Step =
 
 export type KycStart = "hub" | "personal-hub" | "summary"
 
-export function KycFlow({ initial, start, onExit, onLater, onSubmit, onHome }: {
+export function KycFlow({ initial, start, asked, onExit, onLater, onSubmit, onHome }: {
+  /** Sending again (decision 021): the blocks the bank asked for. The flow opens at «Send Again» with only those to redo. */
+  asked?: Block[]
   /** Where to open (the prototype's «Jump to»); by default where the client left off. */
   start?: KycStart
   /** What was given before «Later», to carry on from. */
@@ -55,12 +57,15 @@ export function KycFlow({ initial, start, onExit, onLater, onSubmit, onHome }: {
   onHome: (kyc: Kyc) => void
 }) {
   const [kyc, setKyc] = useState<Kyc>(initial ?? EMPTY_KYC)
-  const [step, setStep] = useState<Step>({ at: start ?? (initial?.document && initial.faceCheckedAt ? "personal-hub" : "hub") })
+  const [step, setStep] = useState<Step>({ at: asked ? "summary" : start ?? (initial?.document && initial.faceCheckedAt ? "personal-hub" : "hub") })
+  // Which asked blocks were redone; Send Again waits for all of them.
+  const [redone, setRedone] = useState<Block[]>([])
+  const did = (block: Block) => setRedone((all) => (all.includes(block) ? all : [...all, block]))
   // Consent is asked after camera access, so either of these means access was given.
   const [camera, setCamera] = useState(Boolean(initial?.document || initial?.faceConsentAt))
   const [draft, setDraft] = useState<{ country: string; type: DocType } | null>(null)
   const doc = draft ?? kyc.document
-  const [fromSummary, setFromSummary] = useState(start === "summary")
+  const [fromSummary, setFromSummary] = useState(start === "summary" || asked !== undefined)
   const update = (patch: Partial<Kyc>) => setKyc((k) => ({ ...k, ...patch }))
   const go = (s: Step) => setStep(s)
   const docType = doc?.type ?? null
@@ -120,6 +125,7 @@ export function KycFlow({ initial, start, onExit, onLater, onSubmit, onHome }: {
             if (step.side === "front" && sides === 2) return go({ at: "scan", side: "back" })
             const chosen = draft! // «Choose Your Document» comes before every scan
             update({ document: scanSpecimen(codeFrom(COUNTRIES, chosen.country), chosen.type) })
+            did("document")
             setDraft(null)
             afterEdit({ at: "hub" })
           }}
@@ -129,13 +135,13 @@ export function KycFlow({ initial, start, onExit, onLater, onSubmit, onHome }: {
       return (
         <FaceConsent
           agreed={Boolean(kyc.faceConsentAt)}
-          onBack={() => go({ at: "hub" })}
+          onBack={() => go(fromSummary ? { at: "summary" } : { at: "hub" })}
           // The first consent's time stays: a retake cancelled half-way must not date the consent after the check.
           onStart={() => { update({ faceConsentAt: kyc.faceConsentAt ?? new Date().toISOString() }); go({ at: "face" }) }}
         />
       )
     case "face":
-      return <FaceCheck onBack={() => go({ at: "face-consent" })} onDone={() => { update({ faceCheckedAt: new Date().toISOString() }); go({ at: "hub" }) }} />
+      return <FaceCheck onBack={() => go({ at: "face-consent" })} onDone={() => { update({ faceCheckedAt: new Date().toISOString() }); did("face"); afterEdit({ at: "hub" }) }} />
     case "received":
       return (
         <SuccessScreen
@@ -161,7 +167,7 @@ export function KycFlow({ initial, start, onExit, onLater, onSubmit, onHome }: {
           initial={kyc.personal ?? personalInput(kyc.document!.read)}
           fromDocument={!kyc.personal}
           onBack={() => go(fromSummary ? { at: "summary" } : { at: "personal-hub" })}
-          onNext={(personal) => { update({ personal }); afterEdit({ at: "background" }) }}
+          onNext={(personal) => { update({ personal }); did("personal"); afterEdit({ at: "background" }) }}
         />
       )
     case "background": {
@@ -170,7 +176,7 @@ export function KycFlow({ initial, start, onExit, onLater, onSubmit, onHome }: {
         <BackgroundInfo
           initial={kyc.background ?? { residence: null, citizenship: fromPassport ? kyc.document!.country : null, taxCountry: null, taxId: "", funds: null, pep: false }}
           onBack={() => go(fromSummary ? { at: "summary" } : { at: "personal" })}
-          onDone={(background) => { update({ background }); afterEdit({ at: "personal-hub" }) }}
+          onDone={(background) => { update({ background }); did("background"); afterEdit({ at: "personal-hub" }) }}
         />
       )
     }
@@ -179,15 +185,19 @@ export function KycFlow({ initial, start, onExit, onLater, onSubmit, onHome }: {
         <AddressForm
           initial={kyc.address ?? { line1: "", line2: "", city: "", region: "", postcode: "", country: kyc.background?.residence ?? null, proof: null }}
           onBack={() => go(fromSummary ? { at: "summary" } : { at: "personal-hub" })}
-          onDone={(address) => { update({ address }); afterEdit({ at: "personal-hub" }) }}
+          onDone={(address) => { update({ address }); did("address"); afterEdit({ at: "personal-hub" }) }}
         />
       )
     case "summary":
       return (
         <Summary
           kyc={kyc}
-          onBack={() => { setFromSummary(false); go({ at: "personal-hub" }) }}
+          asked={asked}
+          redone={redone}
+          // Sending again has nothing before it but Home.
+          onBack={() => (asked ? onHome(kyc) : (setFromSummary(false), go({ at: "personal-hub" })))}
           onEditDocument={() => go({ at: "choose" })}
+          onEditFace={() => go({ at: "face-consent" })}
           onEditPersonal={() => go({ at: "personal" })}
           onEditBackground={() => go({ at: "background" })}
           onEditAddress={() => go({ at: "address" })}

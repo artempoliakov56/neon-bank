@@ -4,9 +4,13 @@
  * status bar and the home indicator are drawn only there (a real phone has its own), with the prototype switches
  * under the frame. The thin background lines of the mockups lie behind every screen (decision 008).
  * Submit creates the application of @neon/case, kept here in memory and handed to `onApplication` (decision 014).
+ * The answer (decision 021): Home shows the newest version of the client's application, from `latest` when the demo
+ * gives it (the operator's decision), or from the prototype panel's «Operator answers» alone. Send Again sends
+ * `resend` with exactly the blocks asked for, through the model. `embedded`: in the demo's phone frame, without the
+ * panel and the drawn phone (the demo draws both).
  */
 import { useCallback, useEffect, useState } from "react"
-import type { Application } from "@neon/case"
+import { openRequest, transition, type Action, type Application } from "@neon/case"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
@@ -15,7 +19,7 @@ import type { Kyc } from "@/kyc/state"
 import { Home } from "@/kyc/summary"
 import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
-import { PrototypePanel } from "@/prototype-panel"
+import { PrototypePanel, type OperatorAnswer } from "@/prototype-panel"
 import { AccountCreated } from "@/screens/account-created"
 import { CreateAccount } from "@/screens/create-account"
 import { LogIn } from "@/screens/log-in"
@@ -30,8 +34,30 @@ type Step =
   | { at: "created" }
   | { at: "kyc" }
   | { at: "home"; name: string }
+  | { at: "resend" }
 
-export function App({ onApplication }: { onApplication?: (application: Application) => void }) {
+// The prototype's operator, invented, as the back-office's first (decision 017); not imported from the examples, so
+// the client's bundle does not carry them (014).
+const OPERATOR = { id: "OP-001", name: "Kai Example" }
+
+/** What «Operator answers» decides: the face and the address asked again, or a neutral rejection. */
+function operatorAnswer(answer: OperatorAnswer): Action {
+  const at = new Date().toISOString()
+  if (answer === "verify") return { type: "verify", at, by: OPERATOR }
+  if (answer === "reject") return { type: "reject", at, by: OPERATOR, reason: { preset: "another-person", note: "" } }
+  return { type: "request-info", at, by: OPERATOR, approved: ["personal"], reasons: [{ preset: "face-unclear", note: "" }, { preset: "proof-not-valid", note: "" }] }
+}
+
+/** The prototype's controls a page around the phone can show, since the embedded phone has no panel (014, 021). */
+export type PhoneControls = { fill: (() => void) | null; jump: (to: "welcome" | KycStart) => void }
+
+export function App({ onApplication, latest, embedded = false, onControls }: {
+  onApplication?: (application: Application) => void
+  /** The newest version of an application, from the demo's store: the client shows it when it is its own. */
+  latest?: (id: string) => Application | undefined
+  embedded?: boolean
+  onControls?: (controls: PhoneControls) => void
+}) {
   const [step, setStep] = useState<Step>({ at: "welcome" })
   const [response, setResponse] = useState<Response>("success")
   const [run, setRun] = useState(0)
@@ -61,10 +87,36 @@ export function App({ onApplication }: { onApplication?: (application: Applicati
     return () => clearTimeout(t)
   }, [auto, fill])
 
+  // The store's version wins: it holds the operator's decision.
+  const current = application ? (latest?.(application.id) ?? application) : null
+  const firstName = (k: Kyc | null) => k?.personal?.firstName ?? ""
+
   function send(given: Kyc, confirmedAt: string) {
     const sent = toApplication(given, email, confirmedAt)
+    setKyc(given)
     setApplication(sent)
     onApplication?.(sent)
+  }
+
+  /** Sending again: the asked blocks as they are now, through the model's `resend`. */
+  function sendAgain(given: Kyc) {
+    if (!current) return
+    const asked = openRequest(current)?.blocks ?? []
+    const fresh = toApplication(given, email, new Date().toISOString())
+    const changes = Object.fromEntries(asked.map((block) => [block, fresh[block]]))
+    const result = transition(current, { type: "resend", at: new Date().toISOString(), changes })
+    // The screen offers Send Again only with every asked block redone: a refusal is a fault of the screen.
+    if (!result.ok) throw new Error(result.error)
+    setKyc(given)
+    setApplication(result.application)
+    onApplication?.(result.application)
+  }
+
+  /** The prototype panel's «Operator answers», for the client alone: what the back-office would decide. */
+  function answer(action: Action | null) {
+    if (!current || !action) return
+    const result = transition(current, action)
+    if (result.ok) setApplication(result.application)
   }
 
   /** Prototype «Jump to»: a new client, at a part of the flow, with the earlier parts filled in (synthetic data). */
@@ -78,6 +130,9 @@ export function App({ onApplication }: { onApplication?: (application: Applicati
     setLoggedIn(false)
     setRun(run + 1)
   }
+
+  // Every render: «Fill This Screen» follows the screen, and «Jump to» starts the next run.
+  useEffect(() => onControls?.({ fill, jump }))
 
   return (
     <ResponseContext.Provider value={response}>
@@ -113,23 +168,36 @@ export function App({ onApplication }: { onApplication?: (application: Applicati
                 onHome={(k) => setStep({ at: "home", name: k.personal?.firstName ?? "" })}
               />
             )}
-            {step.at === "home" && <Home name={step.name} status={application ? "in-review" : "not-started"} onContinue={() => setStep({ at: "kyc" })} />}
+            {step.at === "home" && <Home name={step.name} application={current} onContinue={() => setStep({ at: "kyc" })} onSendAgain={() => setStep({ at: "resend" })} />}
+            {step.at === "resend" && current && kyc && (
+              <KycFlow
+                initial={kyc}
+                asked={openRequest(current)?.blocks ?? []}
+                onExit={(k) => setStep({ at: "home", name: firstName(k) })}
+                onLater={(k) => setStep({ at: "home", name: firstName(k) })}
+                onSubmit={(k) => sendAgain(k)}
+                onHome={(k) => setStep({ at: "home", name: firstName(k) })}
+              />
+            )}
           </div>
           <div aria-hidden className="pointer-events-none relative z-10 hidden h-8.5 shrink-0 items-center justify-center bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:flex">
             <span className="h-1.25 w-33.5 rounded-full bg-fg-primary" />
           </div>
         </main>
 
-        <PrototypePanel
-          fill={fill}
-          auto={auto}
-          onAuto={setAuto}
-          motion={motion}
-          onMotion={setMotion}
-          response={response}
-          onResponse={setResponse}
-          onJump={jump}
-        />
+        {!embedded && (
+          <PrototypePanel
+            fill={fill}
+            auto={auto}
+            onAuto={setAuto}
+            motion={motion}
+            onMotion={setMotion}
+            response={response}
+            onResponse={setResponse}
+            onJump={jump}
+            onAnswer={current?.status === "in-review" ? (a) => answer(operatorAnswer(a)) : null}
+          />
+        )}
       </div>
       </AutofillContext.Provider>
     </ResponseContext.Provider>
