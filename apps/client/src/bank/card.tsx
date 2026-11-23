@@ -1,0 +1,173 @@
+/*
+ * The card (decision 028, slice 4 of 023): not in the mockups, drawn in their style from Home's card (3.1.1).
+ * A tab: the title in the top bar (026). The card large; Show Details with the number, the expiry and the CVC, hidden
+ * again after 30 seconds; Freeze with a switch; the monthly limit with what is spent, changed in a sheet; the card's
+ * payments. Freeze, the limit and the details go through the prototype's server; every change through the model.
+ */
+import { useEffect, useRef, useState } from "react"
+import { balance, CARD_LIMIT, cardSpentIn, formatMoney, move, parseAmount, type Account, type MoneyAction, type Transaction } from "@neon/case"
+import { Alert } from "@neon/ui/components/alert"
+import { AmountInput } from "@neon/ui/components/amount-input"
+import { BankCard } from "@neon/ui/components/bank-card"
+import { Button } from "@neon/ui/components/button"
+import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
+import { DetailList } from "@neon/ui/components/detail-list"
+import { EmptyState } from "@neon/ui/components/empty-state"
+import { Progress } from "@neon/ui/components/progress"
+import { Sheet } from "@neon/ui/components/sheet"
+import { Switch } from "@neon/ui/components/switch"
+import { TransactionList } from "@/bank/transactions"
+import { usePhoneScreen } from "@/phone"
+import { NO_CONNECTION, useRespond } from "@/prototype"
+import { Screen } from "@/screen"
+
+const HIDE_AFTER = 30
+const groups = (digits: string) => digits.replace(/(\d{4})(?=\d)/g, "$1 ")
+
+export function CardScreen({ account, onAccount, onOpen }: { account: Account; onAccount: (a: Account) => void; onOpen: (t: Transaction) => void }) {
+  const respond = useRespond()
+  const container = usePhoneScreen()
+  const card = account.card
+  const [shown, setShown] = useState(false)
+  const [busy, setBusy] = useState<"details" | "freeze" | "limit" | null>(null)
+  const [error, setError] = useState("")
+  const [limitOpen, setLimitOpen] = useState(false)
+  const [typed, setTyped] = useState("")
+  const [limitError, setLimitError] = useState("")
+  const latest = useRef(account)
+  useEffect(() => { latest.current = account })
+
+  // Shown details hide themselves, as a bank app does when the phone is put down.
+  useEffect(() => {
+    if (!shown) return
+    const t = setTimeout(() => setShown(false), HIDE_AFTER * 1000)
+    return () => clearTimeout(t)
+  }, [shown])
+
+  if (!card) return <Screen tight lead={<h1 tabIndex={-1} className="text-2xl font-normal outline-none">Card</h1>}><EmptyState title="No card yet">Your card is issued once your identity is verified.</EmptyState></Screen>
+
+  const now = new Date().toISOString()
+  const spent = cardSpentIn(account, now)
+  const payments = account.ledger.filter((t) => t.kind === "card").slice(-3).reverse()
+
+  async function ask(what: "details" | "freeze" | "limit") {
+    setBusy(what)
+    setError("")
+    const answer = await respond()
+    setBusy(null)
+    if (answer === "success") return true
+    const message = answer === "error" ? "We could not do that now. Nothing has changed: try again." : NO_CONNECTION
+    if (what === "limit") setLimitError(message)
+    else setError(message)
+    return false
+  }
+  function apply(action: MoneyAction) {
+    const result = move(latest.current, action)
+    if (!result.ok) return result.error
+    onAccount(result.account)
+    return ""
+  }
+  async function toggleDetails() {
+    if (shown) return setShown(false)
+    if (await ask("details")) setShown(true)
+  }
+  async function toggleFreeze(frozen: boolean) {
+    if (busy) return
+    if (await ask("freeze")) setError(apply({ type: frozen ? "freeze" : "unfreeze", at: new Date().toISOString() }))
+  }
+  const parsed = parseAmount(typed)
+  const limitTyped = parsed.ok ? parsed.cents : null
+  const limitWrong = !parsed.ok
+    ? ("empty" in parsed ? "" : parsed.error)
+    : limitTyped! % 100 !== 0 || limitTyped! < CARD_LIMIT.min || limitTyped! > CARD_LIMIT.max
+      ? `Choose whole dollars from ${formatMoney(CARD_LIMIT.min)} to ${formatMoney(CARD_LIMIT.max)}.`
+      : ""
+  async function saveLimit() {
+    if (limitTyped === null || limitWrong || busy) return
+    setLimitError("")
+    if (!(await ask("limit"))) return
+    const problem = apply({ type: "set-limit", at: new Date().toISOString(), monthlyLimit: limitTyped })
+    if (problem) return setLimitError(problem)
+    setLimitOpen(false)
+  }
+
+  return (
+    <Screen tight lead={<h1 tabIndex={-1} className="text-2xl font-normal outline-none">Card</h1>}>
+      <BankCard number={card.number} shown={shown} balance={formatMoney(balance(account))} expires={card.expires} frozen={card.frozen} />
+      {error && <Alert tone="error" role="alert">{error}</Alert>}
+
+      <Card as="section" aria-labelledby="details-title">
+        <CardContent className="flex items-center justify-between gap-2">
+          <CardTitle as="h2" id="details-title">Card details</CardTitle>
+          <span data-density="s">
+            <Button variant="tonal" loading={busy === "details"} onClick={toggleDetails}>{shown ? "Hide Details" : "Show Details"}</Button>
+          </span>
+        </CardContent>
+        <CardContent>
+          {shown ? (
+            <DetailList
+              items={[
+                ["Card number", <span key="n" className="tabular-nums">{groups(card.number)}</span>],
+                ["Expires", card.expires],
+                ["CVC", <span key="c" className="tabular-nums">{card.cvc}</span>],
+              ]}
+            />
+          ) : (
+            <p className="text-sm text-fg-secondary">The number, expiry date and CVC stay hidden until you ask. They hide again after {HIDE_AFTER} seconds.</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card as="section" aria-label="Freeze card">
+        <CardContent className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <span id="freeze-label" className="text-base font-semibold">Freeze card</span>
+            <span className="text-sm text-fg-secondary">
+              {card.frozen ? "Frozen: every payment is declined. Unfreeze it any time." : "Lost it, or not sure? A frozen card declines every payment until you unfreeze it."}
+            </span>
+          </div>
+          <Switch aria-labelledby="freeze-label" checked={card.frozen} disabled={busy === "freeze"} onCheckedChange={(v) => void toggleFreeze(v)} />
+        </CardContent>
+      </Card>
+
+      <Card as="section" aria-labelledby="limit-title">
+        <CardContent className="flex items-center justify-between gap-2">
+          <CardTitle as="h2" id="limit-title">Monthly limit</CardTitle>
+          <span data-density="s">
+            <Button variant="tonal" onClick={() => { setTyped(String(card.monthlyLimit / 100)); setLimitError(""); setLimitOpen(true) }}>Change</Button>
+          </span>
+        </CardContent>
+        <CardContent className="flex flex-col gap-2">
+          <Progress value={Math.min(100, Math.round((spent / card.monthlyLimit) * 100))} aria-label="Spent of the monthly limit" />
+          <p className="text-sm text-fg-secondary tabular-nums">{formatMoney(spent)} of {formatMoney(card.monthlyLimit)} spent this month</p>
+        </CardContent>
+      </Card>
+
+      <Card as="section" aria-labelledby="payments-title" className="gap-2">
+        <CardContent>
+          <CardTitle as="h2" id="payments-title">Card payments</CardTitle>
+        </CardContent>
+        <CardContent>
+          {payments.length > 0 ? <TransactionList items={payments} onOpen={onOpen} dated /> : <p className="text-sm text-fg-secondary">No card payments yet.</p>}
+        </CardContent>
+      </Card>
+
+      <Sheet
+        open={limitOpen}
+        onOpenChange={(open) => { if (!open && !busy) setLimitOpen(false) }}
+        container={container}
+        title="Monthly Limit"
+        description="How much the card may spend in a calendar month."
+        actions={
+          <>
+            <Button block disabled={limitTyped === null || Boolean(limitWrong)} loading={busy === "limit"} onClick={saveLimit}>Save Limit</Button>
+            <Button block variant="secondary" disabled={busy === "limit"} onClick={() => setLimitOpen(false)}>Cancel</Button>
+          </>
+        }
+      >
+        <AmountInput id="limit" label="Monthly limit, in whole dollars" value={typed} onChange={(t) => { setTyped(t); setLimitError("") }} error={limitWrong} hint={`From ${formatMoney(CARD_LIMIT.min)} to ${formatMoney(CARD_LIMIT.max)}`} onEnter={saveLimit} />
+        {limitError && <Alert tone="error" role="alert">{limitError}</Alert>}
+      </Sheet>
+    </Screen>
+  )
+}

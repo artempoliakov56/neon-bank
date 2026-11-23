@@ -14,10 +14,11 @@ import { FAVOURITES, move, newAccount, openRequest, transition, type Account, ty
 import { exampleAccount } from "@neon/case/bank-examples"
 import { PhoneScreenContext } from "@/phone"
 import { BottomNav } from "@neon/ui/components/bottom-nav"
-import { HomeFilledIcon, ReceiptIcon } from "@neon/ui/components/icons"
+import { CardIcon, HomeFilledIcon, ReceiptIcon } from "@neon/ui/components/icons"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
 import { AddMoney } from "@/bank/add-money"
+import { CardScreen } from "@/bank/card"
 import { SendFlow } from "@/bank/send"
 import { History } from "@/bank/history"
 import { BankHome } from "@/bank/home"
@@ -45,14 +46,16 @@ type Step =
   | { at: "resend" }
   | { at: "add-money" }
   | { at: "history" }
-  | { at: "details"; id: string; from: "home" | "history" }
+  | { at: "details"; id: string; from: "home" | "history" | "card" }
   | { at: "send" }
+  | { at: "card" }
 
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
 export type JumpTarget = "welcome" | KycStart | "bank"
 
 const NAV = [
   { id: "home", label: "Home", icon: <HomeFilledIcon /> },
+  { id: "card", label: "Card", icon: <CardIcon /> },
   { id: "history", label: "History", icon: <ReceiptIcon /> },
 ]
 
@@ -240,9 +243,11 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 onAddMoney={() => setStep({ at: "add-money" })}
                 onHistory={() => setStep({ at: "history" })}
                 onSend={() => setStep({ at: "send" })}
+                onCard={() => setStep({ at: "card" })}
                 onOpen={(t) => setStep({ at: "details", id: t.id, from: "home" })}
               />
             )}
+            {step.at === "card" && <CardScreen account={account} onAccount={setAccount} onOpen={(t) => setStep({ at: "details", id: t.id, from: "card" })} />}
             {step.at === "send" && (
               <SendFlow
                 account={account}
@@ -265,7 +270,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             )}
             {step.at === "details" && (() => {
               const t = account.ledger.find((x) => x.id === step.id)
-              const back = () => (step.from === "history" ? setStep({ at: "history" }) : goHome())
+              const back = () => (step.from === "home" ? goHome() : setStep({ at: step.from }))
               return t ? <TransactionDetails transaction={t} onBack={back} /> : null
             })()}
             {step.at === "resend" && current && kyc && (
@@ -279,8 +284,8 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
               />
             )}
           </div>
-          {(step.at === "home" || step.at === "history") && account.status === "open" && (
-            <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: "history" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />
+          {(step.at === "home" || step.at === "history" || step.at === "card") && account.status === "open" && (
+            <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: id === "card" ? "card" : "history" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />
           )}
           <div aria-hidden className="pointer-events-none relative z-10 hidden h-8.5 shrink-0 items-center justify-center bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:flex">
             <span className="h-1.25 w-33.5 rounded-full bg-fg-primary" />

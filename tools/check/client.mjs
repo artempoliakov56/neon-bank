@@ -309,6 +309,22 @@ await test("bank: Send, phone linking, every answer, once", async (p) => {
   r.ok("send: the newest row is the transfer with its comment", await p.eval("document.querySelector('main [data-slot=list-row]').innerText.includes('Jordan Rivers') && document.querySelector('main [data-slot=list-row]').innerText.includes('Thanks!')"))
 })
 
+await test("bank: the card, details, freeze, limit", async (p) => {
+  await jump(p, "Bank", "Hello, Alex")
+  await p.click("Card"); await p.screen("Card")
+  r.ok("card: the number masked", await p.eval("/•••• •••• •••• \\d{4}/.test(document.querySelector('[data-slot=bank-card]').innerText)"))
+  await p.panel("Error"); await p.click("Show Details"); await p.text("Nothing has changed")
+  await p.panel("Success"); await p.click("Show Details"); await p.text("CVC")
+  r.ok("card: the details shown, the number never a real card's (9…)", await p.eval("/Card number\\n9\\d{3}( \\d{4}){3}/.test(document.querySelector('main dl').innerText)"))
+  await p.click("Freeze card"); await sleep(1300)
+  r.ok("card: frozen, said in words", (await p.eval("document.querySelector('[data-slot=bank-card]').getAttribute('aria-label')")).endsWith("frozen") && await p.eval("document.querySelector('[data-slot=bank-card]').innerText.includes('Frozen')"))
+  await p.click("Change"); await p.text("Monthly Limit")
+  await p.fill("limit", "150.5"); await sleep(80)
+  r.ok("card: a limit in cents is refused", await p.eval("document.querySelector('[data-slot=sheet] [role=alert]')?.textContent.startsWith('Choose whole dollars')"))
+  await p.fill("limit", "500"); await p.click("Save Limit"); await p.until("!document.querySelector('[data-slot=sheet]')", 4000, "sheet closed")
+  r.ok("card: the new limit", await p.eval("document.querySelector('main').innerText.includes('of $500.00 spent this month')"))
+})
+
 /* ---------- Submit: answers, Back, repeats ---------- */
 
 for (const [answer, message] of [["Error", "We could not send your details"], ["No response", "We could not reach"]]) {
