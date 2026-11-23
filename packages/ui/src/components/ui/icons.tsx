@@ -193,5 +193,92 @@ function InfoIcon(props: IconProps) {
   )
 }
 
-export { SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
+/*
+ * The bank's icons (decision 023). Exported from the mockups in the owner's editor on 2026-11-23 (coordinates rounded to
+ * 0.01): Send, Wallet, the filled home of the bottom bar, the star, the comment. Drawn here in the set's filled style,
+ * because the mockups have none: Card, Receipt, Chevron right, Snowflake.
+ */
+
+/** Paper plane, filled (Send; the mockups' send_icon) */
+function SendIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M20.78 3.22C20.68 3.12 20.55 3.05 20.41 3.02C20.27 2.99 20.13 3 19.99 3.05L3.49 9.05C3.35 9.1 3.23 9.19 3.14 9.32C3.06 9.45 3.01 9.59 3.01 9.75C3.01 9.9 3.06 10.05 3.14 10.17C3.23 10.3 3.35 10.39 3.49 10.45L9.94 13.02L14.69 8.25L15.75 9.31L10.97 14.09L13.55 20.53C13.61 20.67 13.7 20.79 13.83 20.87C13.95 20.96 14.1 21 14.25 21C14.4 21 14.55 20.95 14.67 20.86C14.79 20.77 14.89 20.65 14.94 20.5L20.94 4.01C20.99 3.87 21 3.73 20.98 3.59C20.95 3.45 20.88 3.32 20.78 3.22Z" fill="currentColor"/>
+    </Svg>
+  )
+}
+
+/** Wallet, filled (Add Money; the mockups' wallet_icon of E-wallet) */
+function WalletIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M19.2 7.2H4.2V6.6L17.4 5.54V6.6H19.2V4.8C19.2 3.48 18.13 2.55 16.83 2.74L4.78 4.46C3.47 4.65 2.4 5.88 2.4 7.2V19.2C2.4 19.84 2.65 20.45 3.1 20.9C3.55 21.35 4.16 21.6 4.8 21.6H19.2C19.84 21.6 20.45 21.35 20.9 20.9C21.35 20.45 21.6 19.84 21.6 19.2V9.6C21.6 8.96 21.35 8.35 20.9 7.9C20.45 7.45 19.84 7.2 19.2 7.2V7.2ZM17.4 15.61C17.16 15.61 16.93 15.56 16.71 15.47C16.49 15.38 16.29 15.25 16.13 15.08C15.96 14.91 15.83 14.71 15.74 14.5C15.65 14.28 15.6 14.04 15.6 13.81C15.6 13.57 15.65 13.34 15.74 13.12C15.83 12.9 15.96 12.7 16.13 12.53C16.3 12.37 16.49 12.23 16.71 12.14C16.93 12.05 17.17 12.01 17.4 12.01C17.88 12.01 18.34 12.2 18.67 12.53C19.01 12.87 19.2 13.33 19.2 13.81C19.2 14.28 19.01 14.74 18.67 15.08C18.34 15.42 17.88 15.61 17.4 15.61Z" fill="currentColor"/>
+    </Svg>
+  )
+}
+
+/** Home, filled (the bottom bar; the mockups' fluent home) */
+function HomeFilledIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M13.2 2.87C12.87 2.57 12.44 2.4 12 2.4C11.55 2.4 11.13 2.57 10.8 2.87L4.2 8.8C4.01 8.96 3.86 9.17 3.76 9.4C3.65 9.63 3.6 9.88 3.6 10.13V18.6C3.6 19.08 3.79 19.54 4.13 19.87C4.46 20.21 4.92 20.4 5.4 20.4H7.8C8.28 20.4 8.73 20.21 9.07 19.87C9.41 19.54 9.6 19.08 9.6 18.6V13.8C9.6 13.64 9.66 13.49 9.78 13.38C9.89 13.26 10.04 13.2 10.2 13.2H13.8C13.96 13.2 14.11 13.26 14.22 13.38C14.34 13.49 14.4 13.64 14.4 13.8V18.6C14.4 19.08 14.59 19.54 14.93 19.87C15.26 20.21 15.72 20.4 16.2 20.4H18.6C19.08 20.4 19.53 20.21 19.87 19.87C20.21 19.54 20.4 19.08 20.4 18.6V10.13C20.4 9.88 20.35 9.63 20.24 9.4C20.14 9.17 19.99 8.96 19.8 8.8L13.2 2.87Z" fill="currentColor"/>
+    </Svg>
+  )
+}
+
+/** Star: filled for a favourite, `outline` for one that is not (the mockups' star_icon) */
+function StarIcon({ outline = false, ...props }: IconProps & { outline?: boolean }) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M15.75 19.85C15.91 19.93 16.08 19.98 16.26 19.98C16.37 20.03 16.69 20.02 17.11 19.56C17.33 19.29 17.41 18.96 17.36 18.62L16.66 14.26L19.67 11.19C19.97 10.88 20.07 10.43 19.95 10.01C19.82 9.59 19.47 9.29 19.06 9.22L14.85 8.57L13 4.64C12.8 4.24 12.41 4 12 4C11.58 4 11.2 4.24 11.01 4.64L9.11 8.6L4.95 9.23C4.54 9.3 4.2 9.6 4.06 10.02C3.92 10.44 4.03 10.89 4.34 11.2L7.36 14.3L6.65 18.63C6.6 18.97 6.68 19.31 6.89 19.57C7.11 19.82 7.41 19.98 7.74 19.98C7.92 19.98 8.1 19.93 8.26 19.85L12.03 17.81L15.75 19.85Z" fill={outline ? "none" : "currentColor"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/>
+    </Svg>
+  )
+}
+
+/** Speech bubble, filled (Add a Comment; the mockups' comment_icon) */
+function CommentIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M12 2C10.69 2 9.39 2.26 8.17 2.76C6.96 3.26 5.86 4 4.93 4.93C3.05 6.8 2 9.35 2 12C1.99 14.31 2.79 16.55 4.26 18.33L2.26 20.33C2.12 20.47 2.03 20.65 1.99 20.84C1.95 21.04 1.97 21.24 2.05 21.42C2.13 21.6 2.27 21.75 2.44 21.85C2.61 21.96 2.8 22.01 3 22H12C14.65 22 17.2 20.95 19.07 19.07C20.95 17.2 22 14.65 22 12C22 9.35 20.95 6.8 19.07 4.93C17.2 3.05 14.65 2 12 2Z" fill="currentColor"/>
+    </Svg>
+  )
+}
+
+/** Bank card, filled (Card) */
+function CardIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M2 7.5A2.5 2.5 0 0 1 4.5 5h15A2.5 2.5 0 0 1 22 7.5V9H2V7.5ZM2 11h20v5.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5V11Zm3.5 3.25a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5h-4Z" fillRule="evenodd" clipRule="evenodd" fill="currentColor"/>
+    </Svg>
+  )
+}
+
+/** Receipt, filled (History) */
+function ReceiptIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M5 2.5h14a1 1 0 0 1 1 1V21a.5.5 0 0 1-.8.4L16.5 19.5l-2.2 1.85a.5.5 0 0 1-.64 0L12 19.95l-1.66 1.4a.5.5 0 0 1-.64 0L7.5 19.5l-2.7 1.9A.5.5 0 0 1 4 21V3.5a1 1 0 0 1 1-1Zm3 5a.75.75 0 0 0 0 1.5h8a.75.75 0 0 0 0-1.5H8Zm0 4a.75.75 0 0 0 0 1.5h8a.75.75 0 0 0 0-1.5H8Zm0 4a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5H8Z" fillRule="evenodd" clipRule="evenodd" fill="currentColor"/>
+    </Svg>
+  )
+}
+
+/** Chevron pointing right (View All, a row that opens) */
+function ChevronRightIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M8.7 5.3a1 1 0 0 1 1.4 0l5.98 5.98a1 1 0 0 1 0 1.42L10.1 18.7a1 1 0 1 1-1.41-1.42L13.96 12 8.7 6.7a1 1 0 0 1 0-1.4Z" fill="currentColor"/>
+    </Svg>
+  )
+}
+
+/** Snowflake (a frozen card) */
+function SnowflakeIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M12 2a1 1 0 0 1 1 1v2.59l1.3-1.3a1 1 0 1 1 1.4 1.42L13 8.4v2.87l2.49-1.44.99-3.68a1 1 0 1 1 1.93.52l-.48 1.78 2.24-1.3a1 1 0 1 1 1 1.74l-2.24 1.29 1.78.48a1 1 0 0 1-.52 1.93l-3.68-.99L14 12l2.49 1.44 3.68-.99a1 1 0 0 1 .52 1.93l-1.78.48 2.24 1.3a1 1 0 0 1-1 1.73l-2.24-1.3.48 1.79a1 1 0 0 1-1.93.52l-.99-3.68L13 13.73v2.87l2.7 2.7a1 1 0 0 1-1.4 1.41L13 19.41V21a1 1 0 1 1-2 0v-1.59l-1.3 1.3a1 1 0 1 1-1.4-1.42l2.7-2.69v-2.87l-2.49 1.44-.99 3.68a1 1 0 1 1-1.93-.52l.48-1.78-2.24 1.3a1 1 0 1 1-1-1.74l2.24-1.29-1.78-.48a1 1 0 0 1 .52-1.93l3.68.99L10 12l-2.49-1.44-3.68.99a1 1 0 1 1-.52-1.93l1.78-.48-2.24-1.3a1 1 0 0 1 1-1.73l2.24 1.3-.48-1.79a1 1 0 0 1 1.93-.52l.99 3.68L11 10.27V7.4l-2.7-2.7a1 1 0 0 1 1.4-1.41L11 4.59V3a1 1 0 0 1 1-1Z" fill="currentColor"/>
+    </Svg>
+  )
+}
+
+export { SendIcon, WalletIcon, HomeFilledIcon, StarIcon, CommentIcon, CardIcon, ReceiptIcon, ChevronRightIcon, SnowflakeIcon, SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
 export type { IconProps }

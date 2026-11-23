@@ -1,0 +1,66 @@
+/*
+ * How the client app says a transaction (decision 023): who, what, how much, which way, when. The amounts and the
+ * balance come from @neon/case; only the words and the dates are the screen's.
+ */
+import { effect, formatMoney, initials, partyName, type Transaction } from "@neon/case"
+
+export const KIND_WORDS: Record<Transaction["kind"], string> = {
+  "top-up": "Bank transfer in",
+  sent: "Sent",
+  received: "Received",
+  card: "Card payment",
+}
+
+export const DETAILS_TITLE: Record<Transaction["kind"], string> = {
+  "top-up": "Money Added",
+  sent: "Money Sent",
+  received: "Money Received",
+  card: "Card Payment",
+}
+
+/** What a row says under the name: the kind, the shop's trade, or why it failed. */
+export function rowDetail(t: Transaction) {
+  if (t.status === "failed") return `Declined: ${t.failure.replace(/\.$/, "").toLowerCase()}`
+  if (t.kind === "card" && t.party.kind === "merchant") return `${KIND_WORDS.card} · ${t.party.category}`
+  if (t.kind === "top-up") return "From your account"
+  return t.comment || KIND_WORDS[t.kind]
+}
+
+/** The amount as the row shows it, and its tone: credits green, debits white, a failed one red and struck. */
+export function rowAmount(t: Transaction) {
+  const credit = t.kind === "top-up" || t.kind === "received"
+  const text = formatMoney(credit ? t.amount : -t.amount, { signed: true })
+  const tone = t.status === "failed" ? "failed" : effect(t) > 0 ? "credit" : "debit"
+  return { text, tone } as const
+}
+
+export const AMOUNT_CLASS = { credit: "text-money-positive", debit: "text-fg-primary", failed: "text-money-negative line-through" } as const
+
+export const markFor = (t: Transaction) => initials(t.party)
+export const nameFor = (t: Transaction) => partyName(t.party)
+
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
+const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" })
+const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
+
+/** «Today», «Yesterday» or «14 Nov 2026», in the phone's own time zone. */
+export function dayLabel(at: string, now = new Date()) {
+  const d = new Date(at)
+  if (sameDay(d, now)) return "Today"
+  if (sameDay(d, new Date(now.getTime() - 86_400_000))) return "Yesterday"
+  return DAY.format(d)
+}
+
+export const whenLong = (at: string) => `${DAY.format(new Date(at))}, ${TIME.format(new Date(at))}`
+
+/** Newest first, grouped by the day they happened. */
+export function byDay(ledger: Transaction[]) {
+  const groups: { day: string; items: Transaction[] }[] = []
+  for (const t of [...ledger].reverse()) {
+    const day = dayLabel(t.at)
+    const last = groups.at(-1)
+    if (last?.day === day) last.items.push(t)
+    else groups.push({ day, items: [t] })
+  }
+  return groups
+}

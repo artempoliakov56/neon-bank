@@ -1,0 +1,234 @@
+/*
+ * The client's account (decision 023): locked until the application is verified, then open with a card.
+ *
+ * The ledger is only appended to, and **the balance is derived from it**, never stored beside it: two numbers that
+ * must agree eventually do not. `move` is a pure function and the only way money moves (as `transition` is for the
+ * application): the time and the ids come from the caller, the account passed in is never changed.
+ *
+ * Every money action carries its id. The same id twice is refused: Try Again after «No response» sends the same id,
+ * so one transfer can never go out twice, whatever the network did.
+ */
+import type { Moment } from "./dates.ts"
+import { findPerson, type Merchant, type Party, type Person, OWN_BANK } from "./directory.ts"
+import { formatMoney, type Cents } from "./money.ts"
+
+export type TransactionKind = "top-up" | "sent" | "received" | "card"
+
+export type Transaction = {
+  id: string
+  at: Moment
+  kind: TransactionKind
+  /** Always positive; the kind says which way it went. */
+  amount: Cents
+  fee: Cents
+  status: "completed" | "failed"
+  party: Party
+  /** What the sender wrote; empty when nothing. */
+  comment: string
+  /** Why a failed one failed, in the client's words; empty when it went through. */
+  failure: string
+}
+
+export type Card = {
+  /** 16 invented digits that fail the Luhn check, so they can never be a real card's. */
+  number: string
+  expires: string
+  cvc: string
+  frozen: boolean
+  /** How much the card may spend in a calendar month. */
+  monthlyLimit: Cents
+}
+
+export type Account = {
+  id: string
+  /** The e-mail the application was sent with: the account belongs to that client. */
+  owner: string
+  status: "locked" | "open"
+  openedAt: Moment | null
+  limits: { perTransfer: Cents; perDay: Cents; topUp: Cents }
+  card: Card | null
+  ledger: Transaction[]
+}
+
+export const LIMITS = { perTransfer: 5_000_00, perDay: 10_000_00, topUp: 10_000_00 }
+/** The monthly limits a client may choose for the card, in whole dollars. */
+export const CARD_LIMIT = { min: 100_00, max: 10_000_00, start: 2_000_00 }
+export const COMMENT_MAX = 140
+/** Transfers between NEON BANK customers are free, as the mockups say («Transfer fee: $0.00»). */
+export const TRANSFER_FEE = 0
+
+export type MoneyAction =
+  | { type: "open"; at: Moment }
+  | { type: "top-up"; id: string; at: Moment; amount: Cents }
+  | { type: "send"; id: string; at: Moment; amount: Cents; to: string; comment: string }
+  | { type: "receive"; id: string; at: Moment; amount: Cents; from: string; comment: string }
+  | { type: "card-payment"; id: string; at: Moment; amount: Cents; merchant: Merchant }
+  | { type: "freeze" | "unfreeze"; at: Moment }
+  | { type: "set-limit"; at: Moment; monthlyLimit: Cents }
+
+/** Why a move was refused: a code for the screen to place the message, and the message. */
+export type Refusal =
+  | "locked" | "open" | "no-card" | "duplicate" | "amount" | "balance" | "per-transfer" | "per-day" | "top-up-limit"
+  | "self" | "unknown-recipient" | "comment" | "frozen" | "not-frozen" | "card-limit"
+
+export type MoveResult =
+  | { ok: true; account: Account; transaction?: Transaction }
+  | { ok: false; refusal: Refusal; error: string }
+
+export const newAccount = (id: string, owner: string): Account => ({
+  id, owner, status: "locked", openedAt: null, limits: { ...LIMITS }, card: null, ledger: [],
+})
+
+/** What a transaction did to the balance: credits in, debits with their fee out, failed ones nothing. */
+export function effect(t: Transaction): Cents {
+  if (t.status !== "completed") return 0
+  return t.kind === "top-up" || t.kind === "received" ? t.amount : -(t.amount + t.fee)
+}
+
+export const balance = (account: Account): Cents => account.ledger.reduce((sum, t) => sum + effect(t), 0)
+
+/** Sent on the UTC day of `at`, completed transfers only. */
+export const sentOn = (account: Account, at: Moment) =>
+  account.ledger.filter((t) => t.kind === "sent" && t.status === "completed" && t.at.slice(0, 10) === at.slice(0, 10)).reduce((s, t) => s + t.amount, 0)
+
+/** Spent by card in the UTC month of `at`. */
+export const cardSpentIn = (account: Account, at: Moment) =>
+  account.ledger.filter((t) => t.kind === "card" && t.status === "completed" && t.at.slice(0, 7) === at.slice(0, 7)).reduce((s, t) => s + t.amount, 0)
+
+/** How much one transfer may carry now: the smallest of the balance, one transfer's limit and what is left of today. */
+export const canSend = (account: Account, at: Moment) =>
+  Math.max(0, Math.min(balance(account) - TRANSFER_FEE, account.limits.perTransfer, account.limits.perDay - sentOn(account, at)))
+
+const refuse = (refusal: Refusal, error: string): MoveResult => ({ ok: false, refusal, error })
+
+/** A transfer's or a top-up's amount: whole cents above zero. */
+function amountProblem(amount: Cents) {
+  return Number.isInteger(amount) && amount > 0 ? "" : "Enter an amount above $0.00."
+}
+
+/** The card, made when the account opens: invented digits from the account's id, chosen to fail the Luhn check. */
+export function issueCard(accountId: string, at: Moment): Card {
+  let seed = [...accountId].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7)
+  const digit = () => {
+    seed = (seed * 1103515245 + 12345) >>> 0
+    return String((seed >>> 16) % 10)
+  }
+  // 9 is the first digit no card network uses; the last digit is then set so the whole number fails Luhn.
+  const body = "9" + Array.from({ length: 14 }, digit).join("")
+  const good = luhnDigit(body)
+  const number = body + String((good + 5) % 10)
+  const year = Number(at.slice(2, 4)) + 4
+  return { number, expires: `${at.slice(5, 7)}/${String(year).padStart(2, "0")}`, cvc: digit() + digit() + digit(), frozen: false, monthlyLimit: CARD_LIMIT.start }
+}
+
+/** The check digit that would make `body` pass the Luhn check. */
+export function luhnDigit(body: string) {
+  const sum = [...body].reverse().reduce((s, ch, i) => {
+    const d = Number(ch) * (i % 2 === 0 ? 2 : 1)
+    return s + (d > 9 ? d - 9 : d)
+  }, 0)
+  return (10 - (sum % 10)) % 10
+}
+
+export const passesLuhn = (number: string) => luhnDigit(number.slice(0, -1)) === Number(number.at(-1))
+
+/**
+ * Where another bank sends money to this account (decision 024): a 12-digit account number and a 9-digit routing
+ * number, invented from the account's id. The routing number starts with 99, which no US bank is given, and its
+ * last digit is chosen to fail the ABA check: neither can be a real bank's.
+ */
+export function accountDetails(accountId: string) {
+  let seed = [...accountId].reduce((h, ch) => (h * 33 + ch.charCodeAt(0)) >>> 0, 11)
+  const digit = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0
+    return String((seed >>> 16) % 10)
+  }
+  const accountNumber = "90" + Array.from({ length: 10 }, digit).join("")
+  const body = "99" + Array.from({ length: 6 }, digit).join("")
+  return { accountNumber, routingNumber: body + String((abaDigit(body) + 5) % 10), bank: "NEON BANK" }
+}
+
+/** The check digit that would make an 8-digit `body` a valid ABA routing number (weights 3, 7, 1). */
+export function abaDigit(body: string) {
+  const w = [3, 7, 1, 3, 7, 1, 3, 7]
+  const sum = [...body].reduce((s, ch, i) => s + Number(ch) * w[i]!, 0)
+  return (10 - (sum % 10)) % 10
+}
+
+export const passesAba = (routing: string) => routing.length === 9 && abaDigit(routing.slice(0, 8)) === Number(routing[8])
+
+/** How much a top-up by bank transfer brings in the prototype, and how long it «takes». */
+export const PROTOTYPE_TRANSFER = { amount: 500_00, seconds: 3 }
+
+export function move(account: Account, action: MoneyAction): MoveResult {
+  if (action.type === "open") {
+    if (account.status === "open") return refuse("open", "The account is already open.")
+    return { ok: true, account: { ...account, status: "open", openedAt: action.at, card: issueCard(account.id, action.at) } }
+  }
+  if (account.status !== "open") return refuse("locked", "Verify your identity to use your account.")
+
+  if ("id" in action && account.ledger.some((t) => t.id === action.id)) return refuse("duplicate", "This was already done.")
+
+  const record = (t: Omit<Transaction, "fee" | "comment" | "failure"> & Partial<Transaction>): MoveResult => {
+    const transaction: Transaction = { fee: 0, comment: "", failure: "", ...t }
+    return { ok: true, account: { ...account, ledger: [...account.ledger, transaction] }, transaction }
+  }
+  const withCard = (change: Partial<Card>): MoveResult =>
+    account.card ? { ok: true, account: { ...account, card: { ...account.card, ...change } } } : refuse("no-card", "There is no card on this account.")
+
+  switch (action.type) {
+    case "top-up": {
+      const problem = amountProblem(action.amount)
+      if (problem) return refuse("amount", problem)
+      if (action.amount > account.limits.topUp) return refuse("top-up-limit", `One top-up is at most ${formatMoney(account.limits.topUp)}.`)
+      return record({ id: action.id, at: action.at, kind: "top-up", amount: action.amount, status: "completed", party: OWN_BANK })
+    }
+    case "send": {
+      const problem = amountProblem(action.amount)
+      if (problem) return refuse("amount", problem)
+      const to = findPerson(action.to)
+      if (!to) return refuse("unknown-recipient", "There is no NEON BANK customer with these details.")
+      if (to.email === account.owner) return refuse("self", "You cannot send money to yourself.")
+      if (action.comment.length > COMMENT_MAX) return refuse("comment", `A comment is at most ${COMMENT_MAX} characters.`)
+      if (action.amount + TRANSFER_FEE > balance(account)) return refuse("balance", `You have ${formatMoney(balance(account))}. Add money or send less.`)
+      if (action.amount > account.limits.perTransfer) return refuse("per-transfer", `One transfer is at most ${formatMoney(account.limits.perTransfer)}.`)
+      const left = account.limits.perDay - sentOn(account, action.at)
+      if (action.amount > left) return refuse("per-day", `You can send ${formatMoney(Math.max(0, left))} more today.`)
+      return record({ id: action.id, at: action.at, kind: "sent", amount: action.amount, fee: TRANSFER_FEE, status: "completed", party: to, comment: action.comment.trim() })
+    }
+    case "receive": {
+      const problem = amountProblem(action.amount)
+      if (problem) return refuse("amount", problem)
+      const from = findPerson(action.from)
+      if (!from) return refuse("unknown-recipient", "There is no NEON BANK customer with these details.")
+      return record({ id: action.id, at: action.at, kind: "received", amount: action.amount, status: "completed", party: from as Person, comment: action.comment.trim() })
+    }
+    case "card-payment": {
+      const card = account.card
+      if (!card) return refuse("no-card", "There is no card on this account.")
+      const problem = amountProblem(action.amount)
+      if (problem) return refuse("amount", problem)
+      // A card payment is the shop's request: a refused one is kept as failed, so the client sees the attempt.
+      const failure = card.frozen
+        ? "Your card is frozen."
+        : cardSpentIn(account, action.at) + action.amount > card.monthlyLimit
+          ? "Over your card's monthly limit."
+          : action.amount > balance(account)
+            ? "Not enough money."
+            : ""
+      return record({ id: action.id, at: action.at, kind: "card", amount: action.amount, status: failure ? "failed" : "completed", party: action.merchant, failure })
+    }
+    case "freeze":
+      if (account.card?.frozen) return refuse("frozen", "The card is already frozen.")
+      return withCard({ frozen: true })
+    case "unfreeze":
+      if (account.card && !account.card.frozen) return refuse("not-frozen", "The card is not frozen.")
+      return withCard({ frozen: false })
+    case "set-limit": {
+      const { monthlyLimit: l } = action
+      if (!Number.isInteger(l) || l % 100 !== 0 || l < CARD_LIMIT.min || l > CARD_LIMIT.max)
+        return refuse("card-limit", `Choose whole dollars from ${formatMoney(CARD_LIMIT.min)} to ${formatMoney(CARD_LIMIT.max)}.`)
+      return withCard({ monthlyLimit: l })
+    }
+  }
+}

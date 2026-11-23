@@ -205,7 +205,7 @@ await test("face retake cancelled keeps the first consent", async (p) => {
 /* ---------- the answer on Home (decision 021), through the panel's «Operator answers» ---------- */
 
 for (const [answer, badge, words, never] of [
-  ["Verify", "Verified", "Your account is verified", null],
+  ["Verify", "", "", null],
   ["Ask Again", "Action needed", "We could not see your face clearly.", "Face not clearly visible"],
   ["Reject", "Not verified", "We could not verify your identity.", "Not the document's holder"],
 ]) {
@@ -215,7 +215,11 @@ for (const [answer, badge, words, never] of [
     r.ok(`${answer}: In review before`, await p.eval("document.querySelector('main [data-slot=badge]').textContent === 'In review'"))
     await p.panel(answer); await sleep(150)
     const home = await p.eval("document.querySelector('main').innerText")
-    r.ok(`${answer}: Home says ${badge}`, (await p.eval("document.querySelector('main [data-slot=badge]').textContent")) === badge && home.includes(words), home)
+    if (answer === "Verify") {
+      // Verified opens the account (decision 023): the card is issued, the status card goes, Add Money works.
+      r.ok("Verify: the account opens", await p.eval("!document.querySelector('[aria-label=\"Account status\"]') && /ending \\d{4}/.test(document.querySelector('[data-slot=bank-card]').getAttribute('aria-label')) && !document.querySelector('[data-slot=action-tile][data-tone=add]').disabled"), home)
+      r.ok("Verify: the empty activity says what to do", home.includes("Add money to get started"), home)
+    } else r.ok(`${answer}: Home says ${badge}`, (await p.eval("document.querySelector('main [data-slot=badge]').textContent")) === badge && home.includes(words), home)
     if (never) r.ok(`${answer}: the operator's label never reaches the client`, !home.includes(never))
     r.ok(`${answer}: Send Again only when asked`, (await p.eval("[...document.querySelectorAll('main button')].some(b => b.textContent === 'Send Again')")) === (answer === "Ask Again"))
     if (answer === "Ask Again") {
@@ -225,6 +229,57 @@ for (const [answer, badge, words, never] of [
     }
   })
 }
+
+/* ---------- the bank after verification (decision 023) ---------- */
+
+const balanceOnCard = (p) => p.eval("document.querySelector('[data-slot=bank-card]').innerText.match(/\\$[\\d,]+\\.\\d\\d/)[0]")
+const cents = (money) => Math.round(Number(money.replace(/[^\d.]/g, "")) * 100)
+
+await test("bank: locked until verified", async (p) => {
+  await jump(p, "Summary", "Check Your Details"); await send(p)
+  await p.click("Go to Home"); await p.screen("Hello, Alex")
+  r.ok("locked: every action disabled", await p.eval("[...document.querySelectorAll('[data-slot=action-tile]')].every(b => b.disabled)"))
+  r.ok("locked: says why", await p.eval("document.querySelector('main').innerText.includes('Verify your identity to send money')"))
+  r.ok("locked: no card yet, $0.00", (await p.eval("document.querySelector('[data-slot=bank-card]').getAttribute('aria-label')")).includes("not issued yet") && (await balanceOnCard(p)) === "$0.00")
+  r.ok("locked: no bottom bar", await p.eval("!document.querySelector('nav[aria-label=Main]')"))
+  r.ok("locked: the application's status stands", await p.eval("Boolean(document.querySelector('[aria-label=\"Account status\"]'))"))
+})
+
+await test("bank: Add Money by bank transfer, its answers, once", async (p) => {
+  await jump(p, "Bank", "Hello, Alex")
+  const before = cents(await balanceOnCard(p))
+  await p.panel("Error"); await p.click("Add Money"); await p.screen("Add Money")
+  r.ok("add: a skeleton while the details load", await p.eval("Boolean(document.querySelector('main [aria-busy=true]'))"))
+  await p.text("Your account details did not load")
+  await sleep(3500)
+  r.ok("add: nothing arrives while the details failed", !(await p.eval("document.body.innerText.includes('arrived')")))
+  await p.panel("Success"); await p.click("Try Again"); await p.text("Waiting for your transfer")
+  const details = await p.eval("document.querySelector('main dl').innerText")
+  r.ok("add: the details, invented: account from 90, routing from 99", /Account number\n90\d\d( \d{4}){2}/.test(details) && /Routing number\n99\d{7}/.test(details) && details.includes("Alex Morgan"), details)
+  await p.click("Copy account number"); await p.text("Copied")
+  await p.text("$500.00 arrived", 6000)
+  r.ok("add: Done once it arrived", await p.eval("[...document.querySelectorAll('main footer button')].some(b => b.textContent === 'Done')"))
+  await sleep(3500)
+  r.ok("add: it arrives once per visit", (await p.eval("document.querySelectorAll('main [data-slot=alert]').length")) === 1)
+  await p.click("Done"); await p.screen("Hello, Alex")
+  r.ok("add: the balance grew by exactly $500.00, once", cents(await balanceOnCard(p)) === before + 500_00, `${before} → ${await balanceOnCard(p)}`)
+  r.ok("add: the newest row is the transfer from the other bank", await p.eval("document.querySelector('main [data-slot=list-row]').innerText.includes('Example Bank') && document.querySelector('main [data-slot=list-row]').innerText.includes('+$500.00')"))
+})
+
+await test("bank: History, its answers, a failed payment", async (p) => {
+  await jump(p, "Bank", "Hello, Alex")
+  await p.panel("Error"); await p.click("View All"); await p.screen("History")
+  r.ok("history: a skeleton while it loads", await p.eval("Boolean(document.querySelector('main [aria-busy=true]'))"))
+  await p.text("Your history did not load")
+  await p.panel("Success"); await p.click("Try Again")
+  await p.until("document.querySelectorAll('main [data-slot=list-row]').length > 10", 4000, "the list")
+  r.ok("history: grouped by day, today first", await p.eval("document.querySelector('main section h2').textContent === 'Today'"))
+  r.ok("history: the bar marks History", await p.eval("document.querySelector('nav[aria-label=Main] [aria-current=page]').getAttribute('aria-label') === 'History'"))
+  await p.click("Lumen Books, Declined: your card is frozen, −$23.50, failed"); await p.screen("Card Payment")
+  r.ok("details: why it failed", await p.eval("document.querySelector('main').innerText.includes('Your card is frozen.') && document.querySelector('main [data-slot=badge]').textContent === 'Failed'"))
+  await p.click("Back"); await p.screen("History")
+  await p.click("Home"); await p.screen("Hello, Alex")
+})
 
 /* ---------- Submit: answers, Back, repeats ---------- */
 

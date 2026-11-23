@@ -10,14 +10,15 @@ import { useId, useState } from "react"
 import { Button } from "@neon/ui/components/button"
 import { Dialog } from "@neon/ui/components/dialog"
 import { Switch } from "@neon/ui/components/switch"
-import type { KycStart } from "@/kyc/flow"
+import type { JumpTarget } from "@/app"
 import { RESPONSES, type Response } from "@/prototype"
 
-const JUMPS: ["welcome" | KycStart, string][] = [
+const JUMPS: [JumpTarget, string][] = [
   ["welcome", "Welcome"],
   ["hub", "Verification"],
   ["personal-hub", "Personal Data"],
   ["summary", "Summary"],
+  ["bank", "Bank"],
 ]
 
 type PanelProps = {
@@ -28,7 +29,7 @@ type PanelProps = {
   onMotion: (on: boolean) => void
   response: Response
   onResponse: (r: Response) => void
-  onJump: (to: "welcome" | KycStart) => void
+  onJump: (to: JumpTarget) => void
   /** Shown while an application is in review: verify it, ask for the face and the address again, or reject it. */
   onAnswer: ((answer: OperatorAnswer) => void) | null
 }

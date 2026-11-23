@@ -10,13 +10,19 @@
  * panel and the drawn phone (the demo draws both).
  */
 import { useCallback, useEffect, useState } from "react"
-import { openRequest, transition, type Action, type Application } from "@neon/case"
+import { move, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
+import { exampleAccount } from "@neon/case/bank-examples"
+import { BottomNav } from "@neon/ui/components/bottom-nav"
+import { HomeFilledIcon, ReceiptIcon } from "@neon/ui/components/icons"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
+import { AddMoney } from "@/bank/add-money"
+import { History } from "@/bank/history"
+import { BankHome } from "@/bank/home"
+import { TransactionDetails } from "@/bank/transactions"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import { KycFlow, type KycStart } from "@/kyc/flow"
 import type { Kyc } from "@/kyc/state"
-import { Home } from "@/kyc/summary"
 import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
 import { PrototypePanel, type OperatorAnswer } from "@/prototype-panel"
@@ -35,6 +41,17 @@ type Step =
   | { at: "kyc" }
   | { at: "home"; name: string }
   | { at: "resend" }
+  | { at: "add-money" }
+  | { at: "history" }
+  | { at: "details"; id: string; from: "home" | "history" }
+
+/** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
+export type JumpTarget = "welcome" | KycStart | "bank"
+
+const NAV = [
+  { id: "home", label: "Home", icon: <HomeFilledIcon /> },
+  { id: "history", label: "History", icon: <ReceiptIcon /> },
+]
 
 // The prototype's operator, invented, as the back-office's first (decision 017); not imported from the examples, so
 // the client's bundle does not carry them (014).
@@ -49,7 +66,7 @@ function operatorAnswer(answer: OperatorAnswer): Action {
 }
 
 /** The prototype's controls a page around the phone can show, since the embedded phone has no panel (014, 021). */
-export type PhoneControls = { fill: (() => void) | null; jump: (to: "welcome" | KycStart) => void; auto: boolean; setAuto: (on: boolean) => void }
+export type PhoneControls = { fill: (() => void) | null; jump: (to: JumpTarget) => void; auto: boolean; setAuto: (on: boolean) => void }
 
 export function App({ onApplication, latest, embedded = false, onControls, autoFill = false }: {
   onApplication?: (application: Application) => void
@@ -70,6 +87,8 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   // Whose account it is: known once the e-mail is verified or the client has logged in.
   const [email, setEmail] = useState("")
   const [application, setApplication] = useState<Application | null>(null)
+  // The account exists from the start and stays locked until the application is verified (decision 023).
+  const [account, setAccount] = useState<Account>(() => newAccount("A-0001", ""))
 
   const [motion, setMotion] = useState(true)
   const [auto, setAuto] = useState(autoFill)
@@ -92,6 +111,19 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   // The store's version wins: it holds the operator's decision.
   const current = application ? (latest?.(application.id) ?? application) : null
   const firstName = (k: Kyc | null) => k?.personal?.firstName ?? ""
+
+  // The gate (decision 023): the moment the application is verified, here or by the demo's operator, the account
+  // opens, once, through the model.
+  const verified = current?.status === "verified"
+  useEffect(() => {
+    if (!verified) return
+    setAccount((a) => {
+      const opened = move({ ...a, owner: a.owner || email }, { type: "open", at: new Date().toISOString() })
+      return opened.ok ? opened.account : a
+    })
+  }, [verified, email])
+  const name = kyc?.personal?.firstName ?? ""
+  const goHome = () => setStep({ at: "home", name })
 
   function send(given: Kyc, confirmedAt: string) {
     const sent = toApplication(given, email, confirmedAt)
@@ -122,15 +154,30 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   }
 
   /** Prototype «Jump to»: a new client, at a part of the flow, with the earlier parts filled in (synthetic data). */
-  function jump(to: "welcome" | KycStart) {
+  function jump(to: JumpTarget) {
     const now = new Date().toISOString()
+    setLoggedIn(false)
+    setRun(run + 1)
+    if (to === "bank") {
+      // A verified client with a month of history (decision 023): the application verified through the model, the
+      // account built by the model's own moves.
+      const done = doneAll(now)
+      const verifiedNow = transition(toApplication(done, TEST_LOGIN.email, now), { type: "verify", at: now, by: OPERATOR })
+      if (!verifiedNow.ok) throw new Error(verifiedNow.error)
+      setKyc(done)
+      setEmail(TEST_LOGIN.email)
+      setApplication(verifiedNow.application)
+      setAccount(exampleAccount(TEST_LOGIN.email, now))
+      setStart(undefined)
+      setStep({ at: "home", name: done.personal?.firstName ?? "" })
+      return
+    }
     setKyc(to === "personal-hub" ? doneIdentity(now) : to === "summary" ? doneAll(now) : null)
     setEmail(to === "welcome" ? "" : TEST_LOGIN.email)
     setApplication(null)
+    setAccount(newAccount("A-0001", to === "welcome" ? "" : TEST_LOGIN.email))
     setStart(to === "welcome" ? undefined : to)
     setStep(to === "welcome" ? { at: "welcome" } : { at: "kyc" })
-    setLoggedIn(false)
-    setRun(run + 1)
   }
 
   // Every render: «Fill This Screen» follows the screen, and «Jump to» starts the next run.
@@ -170,7 +217,29 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 onHome={(k) => setStep({ at: "home", name: k.personal?.firstName ?? "" })}
               />
             )}
-            {step.at === "home" && <Home name={step.name} application={current} onContinue={() => setStep({ at: "kyc" })} onSendAgain={() => setStep({ at: "resend" })} />}
+            {step.at === "home" && (
+              <BankHome
+                name={step.name}
+                account={account}
+                application={current}
+                onContinue={() => setStep({ at: "kyc" })}
+                onSendAgain={() => setStep({ at: "resend" })}
+                onAddMoney={() => setStep({ at: "add-money" })}
+                onHistory={() => setStep({ at: "history" })}
+                onOpen={(t) => setStep({ at: "details", id: t.id, from: "home" })}
+              />
+            )}
+            {step.at === "add-money" && (
+              <AddMoney account={account} holder={[kyc?.personal?.firstName, kyc?.personal?.lastName].filter(Boolean).join(" ")} onBack={goHome} onAdded={setAccount} onDone={goHome} />
+            )}
+            {step.at === "history" && (
+              <History account={account} onOpen={(t) => setStep({ at: "details", id: t.id, from: "history" })} onAddMoney={() => setStep({ at: "add-money" })} />
+            )}
+            {step.at === "details" && (() => {
+              const t = account.ledger.find((x) => x.id === step.id)
+              const back = () => (step.from === "history" ? setStep({ at: "history" }) : goHome())
+              return t ? <TransactionDetails transaction={t} onBack={back} /> : null
+            })()}
             {step.at === "resend" && current && kyc && (
               <KycFlow
                 initial={kyc}
@@ -182,6 +251,9 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
               />
             )}
           </div>
+          {(step.at === "home" || step.at === "history") && account.status === "open" && (
+            <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: "history" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />
+          )}
           <div aria-hidden className="pointer-events-none relative z-10 hidden h-8.5 shrink-0 items-center justify-center bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:flex">
             <span className="h-1.25 w-33.5 rounded-full bg-fg-primary" />
           </div>

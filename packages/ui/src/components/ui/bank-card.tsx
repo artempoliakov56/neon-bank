@@ -1,0 +1,67 @@
+/*
+ * BankCard — ours, not a shadcn file (decision 023): the mockups' white card on Home (3.1.1), 342 × 176 at 390,
+ * radius 8, 24 px inside. The issuer at the top left, the chip at the right, two pale shapes behind; the number,
+ * «Balance», the balance and the expiry. The card network's logo of the mockups (VISA) is a real brand: the bank's
+ * name stands there instead.
+ * The number is masked to its last four unless `shown`; a card not yet issued shows four groups of dots and says so.
+ * Frozen: the face turns grey with a snowflake and the word, never only a colour (rules 3).
+ */
+import type { ReactNode } from "react"
+import { cn } from "cn"
+import { SnowflakeIcon } from "./icons"
+
+const groups = (digits: string) => digits.replace(/(\d{4})(?=\d)/g, "$1 ")
+
+function BankCard({ number, shown = false, balance, expires, frozen = false, note, className }: {
+  /** 16 digits, or null when the card is not issued yet. */
+  number: string | null
+  shown?: boolean
+  /** The balance as the screen formats it. */
+  balance: string
+  expires?: string
+  frozen?: boolean
+  /** A line in place of the expiry, e.g. why there is no card yet. */
+  note?: ReactNode
+  className?: string
+}) {
+  const masked = number ? `•••• •••• •••• ${number.slice(-4)}` : "•••• •••• •••• ••••"
+  return (
+    <section
+      data-slot="bank-card"
+      data-frozen={frozen || undefined}
+      aria-label={`NEON BANK card${number ? ` ending ${number.slice(-4)}` : ", not issued yet"}${frozen ? ", frozen" : ""}`}
+      className={cn(
+        "relative isolate flex flex-col gap-1 overflow-hidden rounded-control p-6 text-card-face-fg",
+        frozen ? "bg-card-face-frozen" : "bg-card-face-bg",
+        className
+      )}
+    >
+      {/* The mockups' two pale shapes, decorative; the grey face of a frozen card hides them. */}
+      <svg aria-hidden viewBox="0 0 342 176" preserveAspectRatio="xMaxYMin slice" className={cn("absolute inset-0 -z-10 size-full", frozen && "hidden")}>
+        <path d="M168 -10h74v52a37 37 0 0 1-37 37h0a37 37 0 0 1-37-37Z" className="fill-card-face-shape-a" />
+        <path d="M244 32a24 24 0 0 1 24-24h0a24 24 0 0 1 24 24v32h-48Z" className="fill-card-face-shape-b" />
+      </svg>
+      <div className="flex items-start justify-between">
+        <span className="text-lg leading-7 font-semibold">NEON BANK</span>
+        {frozen ? (
+          <span className="flex items-center gap-1 text-sm font-semibold"><SnowflakeIcon className="size-5" />Frozen</span>
+        ) : (
+          <svg aria-hidden viewBox="0 0 36 28" className="h-7 w-9">
+            <rect width="36" height="28" rx="6" className="fill-card-face-chip" />
+            <path d="M0 10h10M0 18h10M26 10h10M26 18h10M10 4v20M26 4v20M10 14h16" strokeWidth="1.5" className="stroke-card-face-chip-line" fill="none" />
+          </svg>
+        )}
+      </div>
+      <p className="mt-3 text-xl leading-7 font-semibold tracking-wide tabular-nums">
+        {shown && number ? groups(number) : <span aria-label={number ? `Ending ${number.slice(-4)}` : "No card yet"}>{masked}</span>}
+      </p>
+      <p className="mt-1 text-sm text-card-face-muted">Balance</p>
+      <div className="flex items-end justify-between gap-4">
+        <p className="text-2xl leading-8 tabular-nums">{balance}</p>
+        <p className="text-sm text-card-face-muted tabular-nums">{note ?? (expires ? `EX ${expires}` : "")}</p>
+      </div>
+    </section>
+  )
+}
+
+export { BankCard }

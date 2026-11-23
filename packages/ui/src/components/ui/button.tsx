@@ -3,6 +3,7 @@
  * Our changes to the library file:
  *   - variants: primary (lavender), secondary (edge; pressed turns into the inverse fill, as in the mockups),
  *     destructive, ghost, link — decision 004; action, the mockups' lime text action without underline — decision 011;
+ *     tonal, the mockups' grey pill «View all» on Home — decision 023;
  *   - size from the block's density (`data-density`), not fixed heights — decision 003, point 6; the pill radius and
  *     the 2 px edge come from tokens;
  *   - hover and pressed are washes; disabled is one grey fill, never opacity; focus uses the shared ring;
@@ -37,6 +38,7 @@ const buttonVariants = cva(
         destructive:
           "bg-(--nb-button-destructive-bg) text-(color:--nb-button-destructive-fg) hover:wash-fill-hover active:wash-fill-pressed",
         ghost: "bg-transparent text-fg-primary hover:wash-hover active:wash-pressed",
+        tonal: "bg-tag-fill text-tag-on-fill hover:wash-hover active:wash-pressed",
         link: "h-auto! bg-transparent px-0! text-(color:--nb-link-fg) underline underline-offset-4 hover:no-underline active:text-fg-primary",
         action:
           "h-auto! bg-transparent px-0! text-(color:--nb-link-fg) underline-offset-4 hover:underline active:text-fg-primary",

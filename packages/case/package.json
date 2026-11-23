@@ -3,13 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "The KYC application both apps share: its type, reference data, allowed transitions and synthetic examples.",
+  "description": "What both apps share about the client: the KYC application (type, reference data, transitions, examples) and, after verification, the account and its money.",
   "exports": {
     ".": "./src/index.ts",
-    "./examples": "./src/examples.ts"
+    "./examples": "./src/examples.ts",
+    "./bank-examples": "./src/bank-examples.ts"
   },
   "scripts": {
-    "check": "tsc --noEmit && node src/selftest.ts"
+    "check": "tsc --noEmit && node src/selftest.ts && node src/bank-selftest.ts"
   },
   "devDependencies": {
     "@types/node": "^24",

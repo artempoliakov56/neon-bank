@@ -1,0 +1,176 @@
+/*
+ * Checks of the money rules (decision 023), then the same checks against the model broken on purpose: each break
+ * must be caught, or the check is worth nothing (as selftest.ts for the application).
+ *
+ *   node src/bank-selftest.ts   (part of `pnpm check`)
+ */
+import { isDeepStrictEqual as same } from "node:util"
+import { abaDigit, accountDetails, balance, canSend, CARD_LIMIT, COMMENT_MAX, effect, LIMITS, move, newAccount, passesAba, passesLuhn, type Account, type MoneyAction, type MoveResult } from "./account.ts"
+import { exampleAccount } from "./bank-examples.ts"
+import { initials, MERCHANTS, partyName, PEOPLE } from "./directory.ts"
+import { formatMoney, parseAmount, typedAmount } from "./money.ts"
+
+const NOW = "2026-11-23T12:00:00.000Z"
+const LATER = "2026-11-23T13:00:00.000Z"
+const OWNER = "alex.morgan@example.com"
+type Move = typeof move
+type Parse = typeof parseAmount
+type Details = typeof accountDetails
+
+function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
+  const failed: string[] = []
+  let count = 0
+  const expect = (what: string, passed: boolean) => {
+    count++
+    if (!passed) failed.push(what)
+  }
+  const ok = (r: MoveResult): Account => {
+    if (!r.ok) throw new Error(r.error)
+    return r.account
+  }
+  const refusedAs = (what: string, r: MoveResult, refusal: string) => expect(what, !r.ok && r.refusal === refusal)
+
+  // Money as text
+  const cents = (t: string) => {
+    const r = parse(t)
+    return r.ok ? r.cents : null
+  }
+  expect("«200» is 20000 cents", cents("200") === 200_00)
+  expect("«1,200.5» is 120050 cents", cents("1,200.5") === 1_200_50)
+  expect("«$0.29» is 29 cents, not 28.999…", cents("$0.29") === 29)
+  expect("a third decimal is refused", cents("1.005") === null)
+  expect("letters are refused", cents("12a") === null)
+  expect("a second point is refused", cents("1.2.3") === null)
+  expect("an empty field is empty, not an error", (() => { const r = parse(" "); return !r.ok && "empty" in r && r.error === "" })())
+  expect("$1,234,567.89 with separators", formatMoney(1_234_567_89) === "$1,234,567.89")
+  expect("a credit has a plus", formatMoney(165_00, { signed: true }) === "+$165.00")
+  expect("a debit has the minus sign", formatMoney(-165_00, { signed: true }) === "−$165.00")
+  expect("a filled field shows plain digits", typedAmount(1_200_50) === "1200.50")
+
+  // The gate
+  const locked = newAccount("A-TEST", OWNER)
+  const anyMoney: MoneyAction[] = [
+    { type: "top-up", id: "T1", at: NOW, amount: 10_00 },
+    { type: "send", id: "T2", at: NOW, amount: 10_00, to: "P-001", comment: "" },
+    { type: "freeze", at: NOW },
+  ]
+  for (const a of anyMoney) refusedAs(`locked: ${a.type} refused`, mv(locked, a), "locked")
+  const open = ok(mv(locked, { type: "open", at: NOW }))
+  refusedAs("opened twice", mv(open, { type: "open", at: NOW }), "open")
+  expect("opening issues a card", open.card !== null && open.card.frozen === false && open.card.monthlyLimit === CARD_LIMIT.start)
+  const n = open.card?.number ?? ""
+  expect("the card number: 16 digits from 9, no network's", /^9\d{15}$/.test(n))
+  expect("the card number fails Luhn, so it is no real card", !passesLuhn(n))
+  expect("a real-shaped number passes our Luhn", passesLuhn("4242424242424242"))
+  const details = detailsOf("A-TEST")
+  expect("account details: 12 and 9 digits", /^\d{12}$/.test(details.accountNumber) && /^\d{9}$/.test(details.routingNumber))
+  expect("the routing number fails the ABA check, so it is no real bank's", !passesAba(details.routingNumber) && details.routingNumber.startsWith("99"))
+  expect("a real-shaped routing number passes our ABA check", passesAba("011000015"))
+
+  // Top-up
+  const funded = ok(mv(open, { type: "top-up", id: "T-TOP", at: NOW, amount: 1_000_00 }))
+  expect("a top-up adds to the balance", balance(funded) === 1_000_00)
+  refusedAs("a zero top-up", mv(open, { type: "top-up", id: "T0", at: NOW, amount: 0 }), "amount")
+  refusedAs("a negative top-up", mv(open, { type: "top-up", id: "T0", at: NOW, amount: -5 }), "amount")
+  refusedAs("a fraction of a cent", mv(open, { type: "top-up", id: "T0", at: NOW, amount: 10.5 }), "amount")
+  refusedAs("a top-up over its limit", mv(open, { type: "top-up", id: "T0", at: NOW, amount: LIMITS.topUp + 1 }), "top-up-limit")
+  refusedAs("the same top-up id twice", mv(funded, { type: "top-up", id: "T-TOP", at: NOW, amount: 1_00 }), "duplicate")
+
+  // Send
+  const send = (a: Account, amount: number, id = "T-S", extra: Partial<Extract<MoneyAction, { type: "send" }>> = {}) =>
+    mv(a, { type: "send", id, at: NOW, amount, to: "P-001", comment: "", ...extra })
+  const sent = ok(send(funded, 200_00))
+  expect("a transfer takes exactly its amount and fee", balance(sent) === 800_00)
+  expect("a transfer is in the ledger once", sent.ledger.filter((t) => t.id === "T-S").length === 1)
+  refusedAs("the same transfer id twice (Try Again)", send(sent, 200_00), "duplicate")
+  refusedAs("more than the balance", send(funded, 1_000_01, "T-B"), "balance")
+  const jordans = ok(mv(ok(mv(newAccount("A-J", PEOPLE[0]!.email), { type: "open", at: NOW })), { type: "top-up", id: "J1", at: NOW, amount: 10_00 }))
+  refusedAs("to oneself", send(jordans, 1_00, "T-SELF", { to: PEOPLE[0]!.id }), "self")
+  refusedAs("to nobody", send(funded, 1_00, "T-N", { to: "P-404" }), "unknown-recipient")
+  refusedAs("a comment too long", send(funded, 1_00, "T-C", { comment: "x".repeat(COMMENT_MAX + 1) }), "comment")
+  expect("a comment at the limit goes", send(funded, 1_00, "T-C2", { comment: "x".repeat(COMMENT_MAX) }).ok)
+  refusedAs("a zero transfer", send(funded, 0, "T-Z"), "amount")
+  const rich = ok(mv(ok(mv(open, { type: "top-up", id: "R1", at: NOW, amount: 10_000_00 })), { type: "top-up", id: "R2", at: NOW, amount: 10_000_00 }))
+  refusedAs("over one transfer's limit", send(rich, LIMITS.perTransfer + 1, "T-L"), "per-transfer")
+  const twice = ok(send(ok(send(rich, 5_000_00, "D1")), 4_000_00, "D2"))
+  refusedAs("over the day's limit", send(twice, 1_000_01, "D3"), "per-day")
+  expect("the day's limit counts the day", send(twice, 1_000_00, "D4").ok)
+  expect("tomorrow the day's limit starts again", mv(twice, { type: "send", id: "D5", at: "2026-11-24T08:00:00.000Z", amount: 5_000_00, to: "P-002", comment: "" }).ok)
+  expect("what one may send: the smallest of the three", canSend(twice, LATER) === 1_000_00 && canSend(funded, NOW) === 1_000_00)
+
+  // Card
+  const coffee = (a: Account, id: string, amount = 4_80) => mv(a, { type: "card-payment", id, at: NOW, amount, merchant: MERCHANTS[0]! })
+  const frozen = ok(mv(funded, { type: "freeze", at: NOW }))
+  refusedAs("frozen twice", mv(frozen, { type: "freeze", at: NOW }), "frozen")
+  refusedAs("unfrozen when not frozen", mv(funded, { type: "unfreeze", at: NOW }), "not-frozen")
+  const declined = coffee(frozen, "C1")
+  expect("a payment on a frozen card is kept as failed", declined.ok && declined.transaction?.status === "failed" && declined.transaction.failure !== "")
+  expect("a failed payment takes nothing", declined.ok && balance(declined.account) === balance(frozen))
+  expect("a payment on a card in force goes", (() => { const r = coffee(funded, "C2"); return r.ok && r.transaction?.status === "completed" && balance(r.account) === 1_000_00 - 4_80 })())
+  const over = coffee(ok(mv(rich, { type: "set-limit", at: NOW, monthlyLimit: 100_00 })), "C3", 100_01)
+  expect("over the monthly limit is kept as failed", over.ok && over.transaction?.status === "failed")
+  refusedAs("a limit below the least", mv(funded, { type: "set-limit", at: NOW, monthlyLimit: CARD_LIMIT.min - 100 }), "card-limit")
+  refusedAs("a limit in cents", mv(funded, { type: "set-limit", at: NOW, monthlyLimit: 150_50 }), "card-limit")
+
+  // The ledger
+  const before = structuredClone(funded)
+  send(funded, 50_00, "T-IMM")
+  expect("the account passed in is untouched", same(funded, before))
+  expect("the ledger is appended to", same(sent.ledger.slice(0, funded.ledger.length), funded.ledger))
+  expect("the balance is the sum of the ledger", balance(twice) === twice.ledger.reduce((s, t) => s + effect(t), 0))
+
+  // The examples and the directory
+  for (const at of [NOW, "2026-03-01T00:30:00.000Z", "2028-02-29T23:59:00.000Z"]) {
+    let example: Account | null = null
+    try {
+      example = exampleAccount(OWNER, at)
+    } catch {
+      /* a broken example is reported below */
+    }
+    expect(`examples at ${at}: built by the model`, example !== null)
+    if (!example) continue
+    expect(`examples at ${at}: nothing after now`, example.ledger.every((t) => t.at <= at))
+    expect(`examples at ${at}: in order`, example.ledger.every((t, i) => i === 0 || example!.ledger[i - 1]!.at <= t.at))
+    expect(`examples at ${at}: ids unique`, new Set(example.ledger.map((t) => t.id)).size === example.ledger.length)
+    expect(`examples at ${at}: a failed one`, example.ledger.some((t) => t.status === "failed"))
+    expect(`examples at ${at}: money left`, balance(example) > 0)
+  }
+  expect("people: synthetic e-mails", PEOPLE.every((p) => p.email.endsWith("@example.com")))
+  expect("people: fictional phone numbers (555-01xx)", PEOPLE.every((p) => /^\+1 \d{3} 555 01\d\d$/.test(p.phone)))
+  expect("people: unique ids", new Set(PEOPLE.map((p) => p.id)).size === PEOPLE.length)
+  expect("a nameless customer is shown by the card ending", partyName(PEOPLE.find((p) => p.name === "")!) === "•••• 4821")
+  expect("initials of a long name: first and last", initials(PEOPLE[4]!) === "AC")
+  return { failed, count }
+}
+
+const results = checks(move, parseAmount)
+for (const what of results.failed) console.log(`FAIL    ${what}`)
+
+// The model broken on purpose: [what, the broken pair, a failure that must appear].
+const fakeCredit = { id: "FAKE", at: NOW, kind: "top-up" as const, amount: 100_000_00, fee: 0, status: "completed" as const, party: { kind: "top-up" as const, id: "own-bank" as const, name: "x" }, comment: "", failure: "" }
+const BROKEN: [string, Move, Parse, string, Details?][] = [
+  ["a real routing number", move, parseAmount, "the routing number fails the ABA check, so it is no real bank's", (id) => ({ ...accountDetails(id), routingNumber: "991234560".slice(0, 8) + String(abaDigit("99123456")) })],
+  ["the gate left open", (a, x) => move(x.type === "open" ? a : { ...a, status: "open" }, x), parseAmount, "locked: send refused"],
+  ["ids not remembered", (a, x) => move({ ...a, ledger: a.ledger.map((t) => ({ ...t, id: `${t.id}-old` })) }, x), parseAmount, "the same transfer id twice (Try Again)"],
+  ["the balance not checked", (a, x) => (x.type === "send" ? move({ ...a, ledger: [...a.ledger, fakeCredit] }, x) : move(a, x)), parseAmount, "more than the balance"],
+  ["the day forgotten", (a, x) => move({ ...a, ledger: a.ledger.filter((t) => t.kind !== "sent") }, x), parseAmount, "over the day's limit"],
+  ["a real-looking card", (a, x) => { const r = move(a, x); return r.ok && x.type === "open" ? { ...r, account: { ...r.account, card: { ...r.account.card!, number: "4242424242424242" } } } : r }, parseAmount, "the card number fails Luhn, so it is no real card"],
+  ["the account changed in place", (a, x) => { const r = move(a, x); if (r.ok && r.transaction) a.ledger.push(r.transaction); return r }, parseAmount, "the account passed in is untouched"],
+  ["floats for money", move, (t) => ({ ok: true, cents: Number.parseFloat(t.replace(/[$,]/g, "")) * 100 }), "«$0.29» is 29 cents, not 28.999…"],
+]
+
+let missed = 0
+for (const [what, mv, parse, failure, det] of BROKEN) {
+  let found: string[]
+  try {
+    found = checks(mv, parse, det).failed
+  } catch (e) {
+    found = [String(e)]
+  }
+  const caught = found.includes(failure)
+  console.log(`${caught ? "caught " : "MISSED "} ${what}`)
+  if (!caught) missed++
+}
+
+console.log(`bank: ${results.count - results.failed.length} of ${results.count} checks passed; self-test: ${missed ? `${missed} missed` : "every broken rule was caught"}`)
+process.exitCode = results.failed.length || missed ? 1 : 0

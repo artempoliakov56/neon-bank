@@ -1,0 +1,147 @@
+/*
+ * The bank's Home (decision 023, mockup 3.1.1): the greeting, the card with the balance, four round actions, the
+ * last five transactions with View All. The same screen before and after verification: until the application is
+ * verified the account is locked, the card is not issued, the actions are disabled and the row says why, and the
+ * status of the application (decision 021) stands above the activity with its button.
+ * Slice 2 builds Add Money and History; Send (slice 3) and Card (slice 4) are disabled until they exist.
+ */
+import { balance, clientReads, formatMoney, openRequest, type Account, type Application, type Transaction } from "@neon/case"
+import { ActionTile } from "@neon/ui/components/action-tile"
+import { Avatar } from "@neon/ui/components/avatar"
+import { Badge } from "@neon/ui/components/badge"
+import { BankCard } from "@neon/ui/components/bank-card"
+import { Button } from "@neon/ui/components/button"
+import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
+import { EmptyState } from "@neon/ui/components/empty-state"
+import { CardIcon, ChevronRightIcon, ReceiptIcon, SendIcon, WalletIcon } from "@neon/ui/components/icons"
+import { StatusMark } from "@neon/ui/components/status-mark"
+import { TransactionList } from "@/bank/transactions"
+import { ASKED_WORDS } from "@/kyc/summary"
+import { Screen } from "@/screen"
+
+const STATUS = {
+  "not-started": { badge: "Not verified", tone: "warning", text: "Verify your identity to add money, get a card and make payments. It takes about 5 minutes." },
+  "in-review": { badge: "In review", tone: "info", text: "We are checking your details. Your account opens once you are verified." },
+  "need-info": { badge: "Action needed", tone: "warning", text: "" },
+  rejected: { badge: "Not verified", tone: "error", text: "" },
+} as const
+
+/** The application's status while the account is locked (decision 021), with what to do next. */
+function StatusCard({ application, onContinue, onSendAgain }: { application: Application | null; onContinue: () => void; onSendAgain: () => void }) {
+  const status = application?.status ?? "not-started"
+  if (status === "verified") return null
+  const answer = STATUS[status]
+  const request = application ? openRequest(application) : null
+  const last = application?.history.at(-1)
+  // Only the preset's words reach the client: never the operator's note, never the label a suspicion has inside.
+  const reads =
+    request?.type === "request-info"
+      ? clientReads({ request: request.reasons.map((r) => r.preset) })
+      : status === "rejected" && last?.type === "reject"
+        ? clientReads({ reject: last.reason.preset })
+        : []
+  return (
+    <Card as="section" variant="outlined" aria-label="Account status">
+      <CardContent className="flex items-center justify-between gap-2">
+        <CardTitle as="h2">Account status</CardTitle>
+        <Badge variant={answer.tone}>{answer.badge}</Badge>
+      </CardContent>
+      <CardContent className="flex flex-col gap-3 text-sm text-fg-secondary">
+        {answer.text && <p>{answer.text}</p>}
+        {reads.map((text) => (
+          <p key={text} className="text-fg-primary">{text}</p>
+        ))}
+        {request?.type === "request-info" && (
+          <div className="flex flex-col gap-2">
+            <p>Please send again:</p>
+            <ul className="flex flex-col gap-1.5">
+              {request.blocks.map((b) => (
+                <li key={b} className="flex items-start gap-2 text-fg-primary">
+                  <StatusMark status="pending" className="mt-0.5" />
+                  {ASKED_WORDS[b]}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {status === "rejected" && <p>We cannot open an account for you now. If you think this is a mistake, contact our support.</p>}
+      </CardContent>
+      {status === "not-started" && (
+        <CardContent>
+          <Button block onClick={onContinue}>Continue Verification</Button>
+        </CardContent>
+      )}
+      {status === "need-info" && (
+        <CardContent>
+          <Button block onClick={onSendAgain}>Send Again</Button>
+        </CardContent>
+      )}
+    </Card>
+  )
+}
+
+export function BankHome({ name, account, application, onContinue, onSendAgain, onAddMoney, onHistory, onOpen }: {
+  name: string
+  account: Account
+  application: Application | null
+  onContinue: () => void
+  onSendAgain: () => void
+  onAddMoney: () => void
+  onHistory: () => void
+  onOpen: (t: Transaction) => void
+}) {
+  const open = account.status === "open"
+  const recent = account.ledger.slice(-5)
+  return (
+    <Screen
+      tight
+      lead={
+        <div className="flex items-center gap-3">
+          <Avatar size="lg" initials={(name[0] ?? "").toUpperCase() || "•"} />
+          <div className="flex flex-col">
+            {/* The greeting is the screen's title; the mockups' larger line under it is a line, not the title. */}
+            <h1 tabIndex={-1} className="text-base text-fg-secondary outline-none">{name ? `Hello, ${name}` : "Hello"}</h1>
+            <p className="text-xl font-semibold">Nice to see you!</p>
+          </div>
+        </div>
+      }
+    >
+      <BankCard
+        number={account.card?.number ?? null}
+        balance={formatMoney(balance(account))}
+        expires={account.card?.expires}
+        frozen={account.card?.frozen}
+        note={open ? undefined : "After verification"}
+      />
+      <div className="flex flex-col gap-2">
+        <div className="flex justify-between">
+          <ActionTile tone="add" label="Add Money" icon={<WalletIcon />} disabled={!open} onClick={onAddMoney} />
+          <ActionTile tone="send" label="Send" icon={<SendIcon />} disabled />
+          <ActionTile tone="card" label="Card" icon={<CardIcon />} disabled />
+          <ActionTile tone="history" label="History" icon={<ReceiptIcon />} disabled={!open} onClick={onHistory} />
+        </div>
+        {!open && <p className="text-center text-sm text-fg-secondary">Verify your identity to send money</p>}
+      </div>
+      <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} />
+      <Card as="section" aria-labelledby="activity-title" className="gap-2">
+        <CardContent className="flex items-center justify-between gap-2">
+          <CardTitle as="h2" id="activity-title" className="text-lg">Activity</CardTitle>
+          {open && account.ledger.length > 0 && (
+            <span data-density="s">
+              <Button variant="tonal" onClick={onHistory}>View All<ChevronRightIcon /></Button>
+            </span>
+          )}
+        </CardContent>
+        <CardContent>
+          {recent.length > 0 ? (
+            <TransactionList items={[...recent].reverse()} onOpen={onOpen} />
+          ) : (
+            <EmptyState title="No activity yet" className="py-4">
+              {open ? "Add money from your account at another bank to get started." : "Your payments will show here once you are verified."}
+            </EmptyState>
+          )}
+        </CardContent>
+      </Card>
+    </Screen>
+  )
+}

@@ -4,6 +4,7 @@
  *   - the content: 32 px under the bar, screen padding at the sides, 16 px between blocks; the title is the regular
  *     24/36 heading;
  *   - the actions pinned to the bottom over a fade into the page, 16 px apart, 24 px from the bottom edge.
+ *   - the bank (decision 023): `lead` in place of Back (the greeting on Home) and a `tight` top for Home.
  * Layout only; every control inside comes from the kit.
  */
 import type { ReactNode } from "react"
@@ -11,8 +12,12 @@ import { ArrowBackIcon } from "@neon/ui/components/icons"
 import { RoundButton } from "@neon/ui/components/round-button"
 import { markBack, useEnterDirection, useScreenStart } from "@/screen-start"
 
-export function Screen({ onBack, aside, title, lede, children, actions, className }: {
+export function Screen({ onBack, lead, tight = false, aside, title, lede, children, actions, className }: {
   onBack?: () => void
+  /** What stands at the left of the top bar instead of Back: the greeting on the bank's Home (decision 023). */
+  lead?: ReactNode
+  /** 12 px under the bar instead of 32: Home, where the card follows the greeting (3.1.1). */
+  tight?: boolean
   /** Action at the right of the top bar, e.g. «Skip». */
   aside?: ReactNode
   title?: string
@@ -31,11 +36,11 @@ export function Screen({ onBack, aside, title, lede, children, actions, classNam
             <ArrowBackIcon />
           </RoundButton>
         ) : (
-          <span />
+          (lead ?? <span />)
         )}
         {aside}
       </div>
-      <div data-content className={`flex flex-1 flex-col gap-4 px-(--nb-page-px) pt-8 pb-4 ${className ?? ""}`}>
+      <div data-content className={`flex flex-1 flex-col gap-4 px-(--nb-page-px) ${tight ? "pt-3" : "pt-8"} pb-4 ${className ?? ""}`}>
         {(title || lede) && (
           <header className="flex flex-col gap-4">
             {title && <h1 tabIndex={-1} className="text-2xl font-normal outline-none">{title}</h1>}

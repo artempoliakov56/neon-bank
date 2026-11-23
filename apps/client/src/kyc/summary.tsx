@@ -3,14 +3,12 @@
  * «the information I have provided is true» (mockup 2.11.1) is confirmed here, once, over all of it.
  * In Review — mockup 2.15.1 «Nice job! Personal data submitted», drawn as the success screen, with what happens next
  * as three steps (UX audit: the mockups give no status after submitting).
- * Home — mine: where «Later» and «Go to Home» lead; says what the account can do until it is verified, and the
- * answer once it came (decision 021): verified; more information, with what to send again; or not verified, in the
- * neutral words of the reason's preset. The operator's notes never reach the phone.
+ * Home moved to the bank (bank/home.tsx, decision 023); the application's status stands there until it is verified.
  * Send Again (021) is this same screen with only the asked blocks to redo: each says «Asked again» until it is redone,
  * and the button waits for all of them.
  */
 import { useRef, useState } from "react"
-import { clientReads, countryName, docTitle, FUNDS, GENDERS, openRequest, optionLabel, type Application, type Block as Part } from "@neon/case"
+import { countryName, docTitle, FUNDS, GENDERS, optionLabel, type Block as Part } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
@@ -192,66 +190,4 @@ export const ASKED_WORDS: Record<Part, string> = {
   personal: "Your personal information",
   background: "Your tax and background answers",
   address: "A proof of address from the last 3 months",
-}
-
-const ANSWER = {
-  "not-started": { badge: "Not verified", tone: "warning", text: "Verify your identity to add money, get a card and make payments. It takes about 5 minutes." },
-  "in-review": { badge: "In review", tone: "info", text: "We are checking your details. You can look around; adding money and payments open once you are verified." },
-  "need-info": { badge: "Action needed", tone: "warning", text: "" },
-  verified: { badge: "Verified", tone: "success", text: "Your account is verified. You can add money, get a card and make payments." },
-  rejected: { badge: "Not verified", tone: "error", text: "" },
-} as const
-
-export function Home({ name, application, onContinue, onSendAgain }: { name: string; application: Application | null; onContinue: () => void; onSendAgain: () => void }) {
-  const status = application?.status ?? "not-started"
-  const answer = ANSWER[status]
-  const request = application ? openRequest(application) : null
-  const last = application?.history.at(-1)
-  // Only the preset's words reach the client: never the operator's note, never the label a suspicion has inside.
-  const reads =
-    request?.type === "request-info"
-      ? clientReads({ request: request.reasons.map((r) => r.preset) })
-      : status === "rejected" && last?.type === "reject"
-        ? clientReads({ reject: last.reason.preset })
-        : []
-  return (
-    <Screen title={name ? `Hello, ${name}` : "Hello"}>
-      <Card as="section" variant="outlined">
-        <CardContent className="flex items-center justify-between gap-2">
-          <CardTitle as="h2">Account status</CardTitle>
-          <Badge variant={answer.tone}>{answer.badge}</Badge>
-        </CardContent>
-        <CardContent className="flex flex-col gap-3 text-sm text-fg-secondary">
-          {answer.text && <p>{answer.text}</p>}
-          {reads.map((text) => (
-            <p key={text} className="text-fg-primary">{text}</p>
-          ))}
-          {request?.type === "request-info" && (
-            <div className="flex flex-col gap-2">
-              <p>Please send again:</p>
-              <ul className="flex flex-col gap-1.5">
-                {request.blocks.map((b) => (
-                  <li key={b} className="flex items-start gap-2 text-fg-primary">
-                    <StatusMark status="pending" className="mt-0.5" />
-                    {ASKED_WORDS[b]}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {status === "rejected" && <p>We cannot open an account for you now. If you think this is a mistake, contact our support.</p>}
-        </CardContent>
-        {status === "not-started" && (
-          <CardContent>
-            <Button block onClick={onContinue}>Continue Verification</Button>
-          </CardContent>
-        )}
-        {status === "need-info" && (
-          <CardContent>
-            <Button block onClick={onSendAgain}>Send Again</Button>
-          </CardContent>
-        )}
-      </Card>
-    </Screen>
-  )
 }

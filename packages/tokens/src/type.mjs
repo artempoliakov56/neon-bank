@@ -21,6 +21,7 @@ export const STEPS = [
   ['xl', 20, 28],
   ['2xl', 24, 36], // 150 % as in the mockups' screen titles (decision 008)
   ['3xl', 32, 40],
+  ['4xl', 48, 56], // the amount being typed, measured from the mockups' «$200.00» (decision 023)
 ];
 
 export const WEIGHTS = [
@@ -32,6 +33,7 @@ export const WEIGHTS = [
 // [role, step, weight, what it is for]
 export const ROLES = [
   ['display', '3xl', 'semibold', 'Hero numbers and success screens: balance, «Account verified»'],
+  ['amount', '4xl', 'semibold', 'The amount on Add Money and Send To, while typed and after'],
   ['heading', '2xl', 'normal', 'Screen title in the client app (regular, as in the mockups)'],
   ['title-lg', 'xl', 'semibold', 'Page title in the back-office, dialog and sheet titles'],
   ['title', 'base', 'semibold', 'Card and section titles'],

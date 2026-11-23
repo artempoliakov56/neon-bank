@@ -32,7 +32,7 @@ The colours page adds the four gradients of the actions: `D99CFF → FFD0F2`, `C
 ```
 Verified ──► Home: the card with the balance · Add Money · Send · Card · History · Activities (5) ──► View All
                │                                                                                       │
-               ├─ Add Money: amount → Add (test top-up) → result                                       ▼
+               ├─ Add Money: the transfer details → the money arrives (024)                            ▼
                ├─ Send: [Find friends sheet, once → phone → code → linked] → Choose Recipient           History → Details
                │         → Send To (amount, comment) → Confirm (sheet) → result (sent / failed / not confirmed)
                └─ Card: the card large · Show Details (number, expiry, CVC) · Freeze / Unfreeze · Monthly limit
@@ -126,4 +126,5 @@ Three model files and their self-test, about eight kit parts, eight to ten scree
 
 - What a rejected client sees on Home: the account stays locked (021 «Open»: whether one may try again).
 - Notifications (the bell): not built.
-- Currencies other than USD, cards from other banks, requesting money: not built.
+- Currencies other than USD, cards from other banks: not built.
+- **Request money** (the mockups' Request button; Revolut, Monzo, Wise and PayPal have it): a flow of its own, left for after the card (024, the owner's look).

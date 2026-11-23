@@ -52,6 +52,20 @@ export const PRIMITIVES = {
   green: ramp(153, 0.17, 0.72, { 500: oklch(0.679, 0.173, 152.8) }), // green.500 = #0DB561
   amber: ramp(75, 0.17, 0.82),
   red: ramp(30, 0.2, 0.6),
+  // The four gradients of the mockups' round actions (colours page, «gradients»), exact (decision 023).
+  pastel: {
+    'pink': oklch(0.787, 0.15, 311.6), // #D99CFF
+    'pink-light': oklch(0.908, 0.068, 336.2), // #FFD0F2
+    'violet': oklch(0.77, 0.144, 303.2), // #C79CFF
+    'violet-blue': oklch(0.805, 0.098, 263.8), // #9FBFFF
+    'mint': oklch(0.923, 0.125, 156.3), // #9CFFC3
+    'mint-blue': oklch(0.865, 0.079, 234), // #9FDCFF
+    'butter': oklch(0.971, 0.117, 106.3), // #FFFB9C
+    'peach': oklch(0.839, 0.091, 38.2), // #FFB69F
+    // The pale shapes on the mockups' card, sampled from the frame at 1×.
+    'lime-mist': oklch(0.989, 0.044, 111.3), // #FCFFDD
+    'blue-mist': oklch(0.899, 0.032, 249.6), // #CEE0F3
+  },
   alpha: {
     'black-4': oklch(0, 0, 0, 0.04),
     'black-8': oklch(0, 0, 0, 0.08),
@@ -146,6 +160,27 @@ export const ROLES = [
   // Money: credited and debited amounts. Same values as success / error text, separate names.
   ['money.positive', 'green.700', 'green.300', 'Credited amount'],
   ['money.negative', 'red.700', 'red.400', 'Debited amount'],
+
+  // The bank (decision 023). The round actions keep the mockups' gradients in both themes, with dark ink.
+  ['tile.add-from', 'pastel.mint', 'pastel.mint', 'Add Money action, gradient start (#9CFFC3)'],
+  ['tile.add-to', 'pastel.mint-blue', 'pastel.mint-blue', 'Add Money action, gradient end (#9FDCFF)'],
+  ['tile.send-from', 'pastel.pink', 'pastel.pink', 'Send action, gradient start (#D99CFF)'],
+  ['tile.send-to', 'pastel.pink-light', 'pastel.pink-light', 'Send action, gradient end (#FFD0F2)'],
+  ['tile.card-from', 'pastel.violet', 'pastel.violet', 'Card action, gradient start (#C79CFF)'],
+  ['tile.card-to', 'pastel.violet-blue', 'pastel.violet-blue', 'Card action, gradient end (#9FBFFF)'],
+  ['tile.history-from', 'pastel.butter', 'pastel.butter', 'History action, gradient start (#FFFB9C)'],
+  ['tile.history-to', 'pastel.peach', 'pastel.peach', 'History action, gradient end (#FFB69F)'],
+  ['tile.ink', 'neutral.950', 'neutral.950', 'Icon on a round action'],
+  // The bank card is a physical object: white with dark ink in both themes, as the mockups' card.
+  ['card-face.bg', 'neutral.0', 'neutral.0', 'The bank card'],
+  ['card-face.fg', 'neutral.950', 'neutral.950', 'Text on the card: number, balance'],
+  ['card-face.muted', 'neutral.700', 'neutral.700', 'Quiet text on the card: «Balance», the expiry'],
+  ['card-face.shape-a', 'pastel.lime-mist', 'pastel.lime-mist', 'The pale lime shape on the card (decorative)'],
+  ['card-face.shape-b', 'pastel.blue-mist', 'pastel.blue-mist', 'The pale blue shape on the card (decorative)'],
+  ['card-face.chip', 'neutral.200', 'neutral.200', 'The chip on the card (decorative)'],
+  ['card-face.chip-line', 'neutral.450', 'neutral.450', 'The contacts drawn on the chip (decorative)'],
+  // A frozen card: the face turns the disabled grey, the ink stays readable.
+  ['card-face.frozen', 'neutral.300', 'neutral.300', 'The face of a frozen card'],
 ];
 
 /* ---------- Shadows (per theme; dark relies on hairlines, shadows do not read on dark) ---------- */
@@ -228,6 +263,15 @@ export const PAIRS = [
   ['tag.on-fill', 'tag.fill', 4.5, 'tag / chip'],
   ...on('money.positive', 4.5, 'credited amount', ['surface.card', 'surface.inset', 'surface.panel']),
   ...on('money.negative', 4.5, 'debited amount', ['surface.card', 'surface.inset', 'surface.panel']),
+  // The bank (decision 023)
+  ...['add', 'send', 'card', 'history'].flatMap((t) => [
+    ['tile.ink', `tile.${t}-from`, 4.5, `${t} action icon, gradient start`],
+    ['tile.ink', `tile.${t}-to`, 4.5, `${t} action icon, gradient end`],
+  ]),
+  ...['card-face.bg', 'card-face.shape-a', 'card-face.shape-b', 'card-face.frozen'].flatMap((g) => [
+    ['card-face.fg', g, 4.5, `card text on ${g.split('.')[1]}`],
+    ['card-face.muted', g, 4.5, `quiet card text on ${g.split('.')[1]}`],
+  ]),
 ];
 
 // [a, b, what, themes?, min?] — must differ by ≥ 1.06:1 by default (two fills that look the same are one fill);
@@ -268,6 +312,15 @@ export const DISTINCT = [
   ['tag.fill', 'surface.card', 'tag vs card'],
   ['action.primary', 'surface.card', 'primary fill vs card', undefined, 1.6], // the largest coloured area must not fade into the page
   ['brand.fill', 'surface.card', 'lime fill vs card'],
+  // The bank: the card and the actions stand out from the dark page; the shapes are seen on the card.
+  ['card-face.bg', 'surface.page', 'bank card vs page', ['dark'], 3],
+  ['card-face.shape-a', 'card-face.bg', 'lime shape vs card', undefined, { deltaE: 5 }],
+  ['card-face.shape-b', 'card-face.bg', 'blue shape vs card', undefined, { deltaE: 5 }],
+  ['card-face.chip', 'card-face.bg', 'chip vs card'],
+  ['card-face.chip-line', 'card-face.chip', 'chip contacts vs chip'],
+  ['card-face.frozen', 'card-face.bg', 'frozen card vs card in force', undefined, 1.4],
+  ...['add', 'send', 'card', 'history'].map((t) => [`tile.${t}-from`, 'surface.page', `${t} action vs page`, ['dark'], 3]),
+  ['action.disabled', 'surface.page', 'a locked action vs page', ['dark']],
 ];
 
 // The text ramp must run in order: contrast is symmetric and would not notice two steps swapped.
