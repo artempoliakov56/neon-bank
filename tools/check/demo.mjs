@@ -133,8 +133,9 @@ try {
   await p.until("document.querySelector('footer[data-decision]')", 8000); await settle()
   await choose("face", "Approve"); await confirm("face"); await sleep(200)
   r.ok("one approval verifies", (await status()) === "Verified", await status())
-  await p.until(`${FRAME}.querySelector('main').innerText.includes('Your account is verified')`, 5000, "the phone verified")
-  r.ok("the phone says Verified", (await phoneText()).includes("Verified"))
+  // Verified opens the client's account at once (decision 029): the card issued, Add Money and Send enabled.
+  await p.until(`${FRAME}.querySelector('[data-slot=bank-card]')?.getAttribute('aria-label').includes('ending')`, 5000, "the account opened")
+  r.ok("verified: the phone's bank opens", await p.eval(`!${FRAME}.querySelector('[data-slot=action-tile][data-tone=add]').disabled && !${FRAME}.querySelector('[data-slot=action-tile][data-tone=send]').disabled && !${FRAME}.querySelector('[aria-label="Account status"]')`))
   r.ok("the whole loop in one page load", (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
   await shot("demo-3-verified")
 

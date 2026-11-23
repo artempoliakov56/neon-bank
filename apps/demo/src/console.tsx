@@ -110,7 +110,8 @@ function Side({ name, who, label, className, children }: { name: string; who: st
   )
 }
 
-const STEPS = ["The client sends", "The operator decides", "The client sees the answer"]
+// The fourth, the bank (decision 029): verified, the client's account opens on the phone at once.
+const STEPS = ["The client sends", "The operator decides", "The client sees the answer", "Verified: the bank opens"]
 
 function Demo() {
   return (
