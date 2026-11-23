@@ -94,6 +94,27 @@ function PlusIcon(props: IconProps) {
   )
 }
 
+/** Minus: the plus without its upright (zoom out). Drawn here, not in the mockups: same weight as the plus. */
+function MinusIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M5.89 12.01H18.11" stroke="currentColor" strokeWidth={1.36} strokeLinecap="round" />
+    </Svg>
+  )
+}
+
+/** A quarter turn clockwise (rotate a picture). Drawn here, not in the mockups: Lucide's rotate-cw at the plus's weight. */
+function RotateIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <g transform="translate(12 12) scale(0.72) translate(-12 -12)" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+      </g>
+    </Svg>
+  )
+}
+
 /** Check mark (drawn on a filled circle or box) */
 function CheckIcon(props: IconProps) {
   return (
@@ -160,5 +181,5 @@ function InfoIcon(props: IconProps) {
   )
 }
 
-export { MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
+export { MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
 export type { IconProps }

@@ -31,7 +31,7 @@ neon-bank/
 │  └─ demo/          both apps side by side, one shared state; the client in an iframe (decision 014)
 ├─ tools/
 │  ├─ audit/         lint for raw values, grid, type scale, raw tags
-│  ├─ check/         headless browser: scenarios, screenshots, axe
+│  ├─ check/         headless browser: the back-office screen, the client flow, contact sheets
 │  └─ kb/            knowledge-base health and link checks
 └─ decisions/        decision records
 ```
@@ -85,6 +85,16 @@ Not caught: a look-alike component made of `div`s, text case, layout quality. Th
 - The flow inside a screen is clicked, as in the product.
 - **Each scenario declares what must be on screen** (`expect`). The check opens every scenario in a headless browser, verifies the `expect`, runs axe and saves a screenshot of each to look through before publishing.
 - Iteration loop: build → screenshot of the frame you changed. The full scenario run (minutes) only before a release, so it does not slow every change.
+
+## 5a. Browser checks (`tools/check`)
+
+`pnpm check:browser` builds, then runs each check in headless Chrome with an empty profile (Chrome from `CHROME_PATH` or its usual place), driven over the DevTools protocol with real mouse and key events; no test framework. Pictures, the profile and the Vite cache go to `tools/check/out` (ignored by git).
+
+- `backoffice.mjs`: the production build of the back-office. Every example at 1920, 1680, 1440, 1280, 768 and 375: nothing past an edge, the cards in order; the place of every card, field and button before and after each state (nothing may move); every outcome of the three checks; a resend, under 18, a double press; the viewer (paging, zoom, a quarter turn, focus back); keyboard; nothing stored or sent.
+- `client.mjs`: the client's flow from source through a harness page that exists only in the dev server, the application read through `onApplication`; every server answer; Back and cancel; then the production build alone. `node tools/check/client.mjs <words>` runs only the tests whose names have them.
+- `sheets.mjs`: contact sheets of every example at each width from the pictures above, to look at by eye before showing a change.
+
+Ports are fixed (43xx, 93xx): run one at a time. A check is proved by breaking what it guards once: a green check that never failed proves nothing.
 
 ## 6. Storybook
 

@@ -2,7 +2,7 @@
  * What the screen says about an application, as plain logic (decision 015): what to look at and why, per block.
  * Every «why» is derived from the data here and nowhere else. These are the prototype's checks, not a bank's rules.
  */
-import { countryName, formatDay, GENDERS, optionLabel, type Address, type Application, type Block, type Day, type Moment, type Personal } from "@neon/case"
+import { countryName, formatDay, GENDERS, optionLabel, yearsBetween, type Address, type Application, type Block, type Day, type Moment, type Personal } from "@neon/case"
 
 export type Finding = {
   block: Block
@@ -11,7 +11,7 @@ export type Finding = {
   /** The comparison already says it in a row marked «Differs». */
   row?: true
 }
-export type Row = { label: string; value: string; reference: string; differs: boolean }
+export type Row = { label: string; value: string; reference: string; differs: boolean; alert?: string }
 
 const DAY_MS = 24 * 60 * 60_000
 const same = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase()
@@ -19,13 +19,16 @@ const row = (label: string, value: string, reference: string): Row => ({ label, 
 
 export const fullName = (p: Personal) => [p.firstName, p.middleName, p.lastName].filter(Boolean).join(" ")
 
-export function personalRows({ personal: p, document: { read: r } }: Pick<Application, "personal" | "document">): Row[] {
+/** `today`: the day ages are counted on; without it the date of birth is shown without one. */
+export function personalRows({ personal: p, document: { read: r } }: Pick<Application, "personal" | "document">, today?: Day): Row[] {
+  const born = (day: Day) => (today ? `${formatDay(day)} (${yearsBetween(day, today)})` : formatDay(day))
+  const under = today !== undefined && yearsBetween(r.dateOfBirth, today) < 18
   return [
     row("First name", p.firstName, r.firstName),
     row("Middle name", p.middleName, r.middleName),
     row("Last name", p.lastName, r.lastName),
     row("Gender", optionLabel(GENDERS, p.gender), optionLabel(GENDERS, r.gender)),
-    row("Date of birth", formatDay(p.dateOfBirth), formatDay(r.dateOfBirth)),
+    { ...row("Date of birth", born(p.dateOfBirth), born(r.dateOfBirth)), ...(under ? { alert: "Under 18" } : {}) },
   ]
 }
 
@@ -85,6 +88,8 @@ export function findings(application: Application, now: Moment): Finding[] {
   for (const { label, differs } of personalRows(application)) {
     if (differs) problem("personal", `${label} differs from the document`, true)
   }
+  // By what the document says: the client typed its own date, and the form stops only that one under 18.
+  if (yearsBetween(document.read.dateOfBirth, today) < 18) problem("personal", "Under 18 by the document", true)
 
   for (const { label, differs } of addressRows(address)) {
     if (differs) problem("address", `${label} differs from the proof`, true)

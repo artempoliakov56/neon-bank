@@ -14,7 +14,7 @@ import { RadioList } from "@neon/ui/components/radio"
 import { Select } from "@neon/ui/components/select"
 import { StatusMark } from "@neon/ui/components/status-mark"
 import { useCase } from "./parts.tsx"
-import { canConfirm, confirmOutcome, needsNote, reasonsFor, type Answer, type Answers } from "./review.ts"
+import { canConfirm, confirmOutcome, needsNote, problemParts, reasonsFor, sendsBack, type Answer, type Answers } from "./review.ts"
 
 const CHOICES = [
   { value: "approve", label: "Approve" },
@@ -27,12 +27,16 @@ export function PartDecision({ part, answers, onChange, onConfirm }: {
   onChange: (patch: Partial<Answer>) => void
   onConfirm: () => void
 }) {
-  const { now } = useCase()
+  const { clock, operator, found } = useCase()
+  const problems = problemParts(found)
+  const problem = problems.includes(part)
   const answer = answers[part]
   const { choice, confirmed } = answer
   const title = optionLabel(PARTS, part)
-  const verifies = !confirmed && confirmOutcome(answers, part, now) !== null
+  const verifies = !confirmed && confirmOutcome(answers, part, clock(), operator, problems) !== null
+  // A Reject the client can fix is not a rejection: the card says what will happen (the owner's review, point 2).
   const approved = choice === "approve"
+  const mark = approved ? (answer.earlier ? "Approved earlier" : "Approved") : sendsBack(answer) ? "To send again" : "Rejected"
 
   function press(event: MouseEvent) {
     // Confirm and Change share their place: the second press of a double click would undo the first.
@@ -62,8 +66,8 @@ export function PartDecision({ part, answers, onChange, onConfirm }: {
       <Input
         inRow
         label={`${title}: internal comment`}
-        placeholder={needsNote(answer) ? "Comment (required for Other)" : "Internal comment (optional)"}
-        aria-required={needsNote(answer) || undefined}
+        placeholder={!needsNote(answer, problem) ? "Internal comment (optional)" : choice === "approve" ? "Why approve despite the problem (required)" : "Comment (required for Other)"}
+        aria-required={needsNote(answer, problem) || undefined}
         disabled={confirmed}
         value={answer.note}
         onChange={(event) => onChange({ note: event.target.value })}
@@ -71,13 +75,13 @@ export function PartDecision({ part, answers, onChange, onConfirm }: {
       <Button
         block
         variant={confirmed ? "secondary" : "primary"}
-        disabled={!confirmed && !canConfirm(part, answer)}
+        disabled={!confirmed && !canConfirm(part, answer, problem)}
         onClick={press}
       >
         {confirmed ? (
           <>
             <StatusMark status={approved ? "done" : "failed"} />
-            {approved ? "Approved" : "Rejected"} · Change
+            {mark} · Change
             <span className="sr-only"> {title}</span>
           </>
         ) : verifies ? (

@@ -1,25 +1,31 @@
 /*
- * What the three layouts share (decision 015): the header, what was found, the data of each block, the decision,
- * the history. The layouts differ only in where these stand, so the comparison is about the layout.
+ * The parts of the application screen (decisions 015, 016): the case in memory, the header, the notice, what was
+ * found, the history. Layouts A–C that also used them were deleted on 2026-11-23 (the owner); git keeps them.
  */
 import { createContext, useContext, useState, type ReactNode } from "react"
-import { clientReads, countryName, docTitle, formatDay, FUNDS, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment } from "@neon/case"
+import { clientReads, countryName, docTitle, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment, type Operator } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
-import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
-import { ComparisonList } from "@neon/ui/components/comparison-list"
 import { DetailList, type Detail } from "@neon/ui/components/detail-list"
-import { Dialog } from "@neon/ui/components/dialog"
 import { InfoIcon } from "@neon/ui/components/icons"
 import { StatusMark } from "@neon/ui/components/status-mark"
-import { addressRows, findings, personalRows, receivedAt, waitingSince, type Finding } from "./checks.ts"
-import { BLOCK_TITLE, duration, formatBytes, formatMoment, REVIEW, STATUS, verdict } from "./view.ts"
+import { findings, waitingSince, type Finding } from "./checks.ts"
+import { BLOCK_TITLE, duration, formatMoment, STATUS, verdict } from "./view.ts"
 
-type Case = { application: Application; now: Moment; found: Finding[]; decide: (action: Action) => void }
+type Case = {
+  application: Application
+  /** The moment the screen judges by (findings, waiting time); `clock` dates a decision when it is made. */
+  now: Moment
+  clock: () => Moment
+  /** Who is signed in: every decision names them. */
+  operator: Operator
+  found: Finding[]
+  decide: (action: Action) => void
+}
 const CaseContext = createContext<Case | null>(null)
 
 /** One case in memory: a decision goes through the model's `transition` and nowhere else. */
-export function CaseProvider({ application: initial, now, children }: { application: Application; now: Moment; children: ReactNode }) {
+export function CaseProvider({ application: initial, now, clock, operator, children }: { application: Application; now: Moment; clock: () => Moment; operator: Operator; children: ReactNode }) {
   const [application, setApplication] = useState(initial)
   function decide(action: Action) {
     const result = transition(application, action)
@@ -27,7 +33,7 @@ export function CaseProvider({ application: initial, now, children }: { applicat
     if (!result.ok) throw new Error(result.error)
     setApplication(result.application)
   }
-  return <CaseContext value={{ application, now, found: findings(application, now), decide }}>{children}</CaseContext>
+  return <CaseContext value={{ application, now, clock, operator, found: findings(application, now), decide }}>{children}</CaseContext>
 }
 
 export function useCase() {
@@ -49,7 +55,7 @@ function reasonRows(entry: HistoryEntry): [label: string, value: string][] {
 const blockList = (blocks: Block[]) => blocks.map((b) => BLOCK_TITLE[b]).join(", ")
 
 export function CaseHeader() {
-  const { application: a, now, found } = useCase()
+  const { application: a, now, found, operator } = useCase()
   const status = STATUS[a.status]
   const last = a.history.at(-1)!
   const when =
@@ -61,7 +67,10 @@ export function CaseHeader() {
   const result = verdict(found)
   return (
     <header className="flex flex-col gap-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-4">
-      <p className="text-xs font-semibold text-fg-secondary">NEON BANK Back Office</p>
+      <p className="flex flex-wrap justify-between gap-x-4 text-xs text-fg-secondary">
+        <span className="font-semibold">NEON BANK Back Office</span>
+        <span>Signed in as {operator.name} ({operator.id})</span>
+      </p>
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{[a.personal.firstName, a.personal.middleName, a.personal.lastName].filter(Boolean).join(" ")}</h1>
         <Badge variant={status.tone}>{status.label}</Badge>
@@ -87,13 +96,13 @@ export function CaseNotice({ wide }: { wide?: boolean }) {
   let rows: Detail[]
   if (request?.type === "request-info") {
     title = "Waiting for the Client"
-    rows = [["Asked to send again", blockList(request.blocks)], ...reasonRows(request)]
+    rows = [["Asked to send again", blockList(request.blocks)], ...reasonRows(request), ["Asked by", `${request.by.name} (${request.by.id})`]]
   } else if (last.type === "resend") {
     title = "The Client Sent Again"
     rows = [["Sent again", blockList(last.blocks)], ["Received", formatMoment(last.at)]]
   } else if (last.type === "reject") {
     title = "Rejected"
-    rows = reasonRows(last)
+    rows = [...reasonRows(last), ["Rejected by", `${last.by.name} (${last.by.id})`]]
   } else return null
   return (
     <Card as="section" variant="outlined" aria-label={title}>
@@ -124,27 +133,6 @@ export function Panel({ title, lede, aside, children, className }: { title: stri
   )
 }
 
-/** Only where there is something to say: five green badges in a column tell nothing apart. */
-export function BlockVerdict({ block }: { block: Block }) {
-  const { application, found } = useCase()
-  const own = found.filter((f) => f.block === block)
-  const again = receivedAt(application, block) !== application.sentAt
-  const result = verdict(own)
-  return (
-    <span className="flex flex-wrap gap-2 empty:hidden">
-      {again && <Badge variant="info">Sent again</Badge>}
-      {own.length > 0 && <Badge variant={result.tone}>{result.label}</Badge>}
-    </span>
-  )
-}
-
-/** The reasons, in the order of the page. With a block: only its own. */
-export function Findings({ block }: { block?: Block }) {
-  const { found } = useCase()
-  const list = REVIEW.flatMap((r) => found.filter((f) => f.block === r.block && (!block || block === r.block)))
-  return <FindingList list={list} named={!block} />
-}
-
 /** `named` puts the block's title before each reason; `name` another title, such as the check's. */
 export function FindingList({ list, named, name }: { list: Finding[]; named?: boolean; name?: (finding: Finding) => string }) {
   if (list.length === 0) {
@@ -171,86 +159,14 @@ export function FindingList({ list, named, name }: { list: Finding[]; named?: bo
   )
 }
 
-export function BlockData({ block }: { block: Block }) {
-  const { application: a } = useCase()
-  const details = (items: Detail[]) => <DetailList items={items} className="grid grid-cols-1 gap-3 wrap-anywhere sm:grid-cols-2" />
-  switch (block) {
-    case "document":
-      return details([
-        ["Document", `${docTitle(a.document.type)}, ${countryName(a.document.country)}`],
-        ["Number", a.document.number],
-        ["Expires", formatDay(a.document.expires)],
-        ["Photos received", formatMoment(receivedAt(a, "document"))],
-      ])
-    case "face":
-      return details([
-        ["Consent to biometric processing", formatMoment(a.face.consentAt)],
-        ["Face check done", formatMoment(a.face.checkedAt)],
-      ])
-    case "personal":
-      return <ComparisonList sources={["Typed by client", "Read from document"]} items={personalRows(a)} />
-    case "address":
-      return (
-        <>
-          <ComparisonList sources={["Typed by client", "Read from proof"]} items={addressRows(a.address)} />
-          {details([
-            ["Name on the proof", a.address.proof.read.holder],
-            ["Issued", formatDay(a.address.proof.read.issued)],
-            ["File", `${a.address.proof.name}, ${formatBytes(a.address.proof.bytes)}`],
-          ])}
-        </>
-      )
-    case "background":
-      return details([
-        ["Country of residence", countryName(a.background.residence)],
-        ["Citizenship", countryName(a.background.citizenship)],
-        ["Tax residence", countryName(a.background.taxCountry)],
-        ["Tax ID", a.background.taxId],
-        ["Main source of funds", optionLabel(FUNDS, a.background.funds)],
-        ["Politically exposed person", a.background.pep ? "Yes" : "No"],
-        ["Confirmed true and complete", formatMoment(a.confirmedAt)],
-      ])
-  }
-}
-
-/** What may be done now. In this slice the decisions are a picture: each says so instead of doing nothing. */
+/** What the bar says once the case is decided or waits for the client. */
 export function DecisionActions() {
   const { application: a } = useCase()
-  const [open, setOpen] = useState(false)
-  if (a.status !== "in-review") {
-    const last = a.history.at(-1)!
-    return (
-      <p className="text-sm text-fg-secondary">
-        {a.status === "need-info" ? "No decision until the client sends again" : `${STATUS[a.status].label} on ${formatMoment(last.at)}. The case is closed`}
-      </p>
-    )
-  }
+  const last = a.history.at(-1)!
   return (
-    <div className="flex flex-wrap gap-2 max-sm:w-full">
-      <Button className="max-sm:grow" onClick={() => setOpen(true)}>Verify</Button>
-      <Button variant="secondary" className="max-sm:grow" onClick={() => setOpen(true)}>Request Info</Button>
-      <Button variant="destructive" className="max-sm:grow" onClick={() => setOpen(true)}>Reject</Button>
-      <Dialog
-        open={open}
-        onOpenChange={setOpen}
-        title="Decisions Come Next"
-        description="This is a layout to choose from. Verify, Request Info and Reject start working on the chosen layout."
-        actions={<Button onClick={() => setOpen(false)}>Close</Button>}
-      />
-    </div>
-  )
-}
-
-export function DecisionBar() {
-  const { found } = useCase()
-  const problems = found.filter((f) => f.level === "problem").length
-  const look = found.length - problems
-  const summary = [problems && `${problems} ${problems === 1 ? "problem" : "problems"}`, look && `${look} to look into`].filter(Boolean).join(", ")
-  return (
-    <footer aria-label="Decision" data-decision className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
-      <p className="text-sm font-semibold">{summary || "Nothing found by the checks"}</p>
-      <DecisionActions />
-    </footer>
+    <p className="text-sm text-fg-secondary">
+      {a.status === "need-info" ? "No decision until the client sends again" : `${STATUS[a.status].label} on ${formatMoment(last.at)}. The case is closed`}
+    </p>
   )
 }
 
@@ -270,7 +186,13 @@ export function History() {
         {application.history.map((entry, i) => (
           <li key={i} className="flex min-w-0 flex-col gap-1 text-sm wrap-anywhere">
             <span className="font-semibold">{EVENT[entry.type]}</span>
-            <span className="text-xs text-fg-secondary tabular-nums">{formatMoment(entry.at)}</span>
+            <span className="text-xs text-fg-secondary tabular-nums">
+              {formatMoment(entry.at)}
+              {"by" in entry && ` · ${entry.by.name} (${entry.by.id})`}
+            </span>
+            {entry.type === "request-info" && entry.approved.length > 0 && (
+              <span className="text-fg-secondary">Approved: {entry.approved.map((p) => optionLabel(PARTS, p)).join(", ")}</span>
+            )}
             {"blocks" in entry && <span className="text-fg-secondary">{blockList(entry.blocks)}</span>}
             {"comments" in entry &&
               entry.comments?.map(({ part, text }) => (

@@ -1,0 +1,518 @@
+/*
+ * The client's KYC flow: real mouse and key events against the real App from source (a harness page that exists only
+ * in the dev server), the created application read through `onApplication`; then the production build alone.
+ * Build first: pnpm build. `node tools/check/client.mjs <words>` runs only the tests whose name has them.
+ */
+import { writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { isDeepStrictEqual } from "node:util"
+import { launch, serveHarness, serveStatic, sleep, report, OUT, CLIENT } from "./lib.mjs"
+
+const PAGE = `<!doctype html><html lang="en" data-theme="dark" data-density="l"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" href="data:,"></head><body><div id="root"></div><script type="module" src="/__harness.js"></script></body></html>`
+const HARNESS = `
+import { StrictMode, createElement as h } from "react"
+import { createRoot } from "react-dom/client"
+import "/src/styles.css"
+import { App } from "/src/app.tsx"
+window.__sent = []
+createRoot(document.getElementById("root")).render(h(StrictMode, null, h(App, { onApplication: (a) => window.__sent.push(structuredClone(a)) })))`
+
+const site = await serveHarness(4310, { "/harness.html": { html: PAGE }, "/__harness.js": { js: HARNESS } })
+const built = await serveStatic(`${CLIENT}/dist`, 4311)
+const chrome = await launch(9332)
+const r = report()
+const bill = join(OUT, "synthetic-statement.pdf")
+writeFileSync(bill, "%PDF-1.4 synthetic statement\n")
+const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/
+const only = process.argv[2]
+
+async function test(name, body, { url = `${site.url}harness.html`, w = 390, h = 844, reduced = true } = {}) {
+  if (only && !name.includes(only)) return
+  const p = await chrome.page()
+  p.sent = () => p.eval("window.__sent")
+  try {
+    await p.size(w, h); await p.reduced(reduced); await p.goto(url)
+    await body(p)
+    const own = new URL(url).origin
+    r.ok(`${name}: no console error`, p.errors.length === 0, p.errors.join(" | "))
+    r.ok(`${name}: no request to write or to leave`, p.requests.every((q) => q.method === "GET" && (q.url.startsWith(own) || q.url.startsWith("data:") || q.url.startsWith("ws://127.0.0.1"))), JSON.stringify(p.requests.filter((q) => q.method !== "GET" || !q.url.startsWith(own)).slice(0, 3)))
+    r.ok(`${name}: nothing stored`, await p.eval("localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''"))
+    console.log(`ran  ${name}`)
+  } catch (e) {
+    r.ok(name, false, e.message)
+  } finally {
+    await p.close()
+  }
+}
+
+const fill = (p) => p.panel("Fill This Screen")
+async function jump(p, to, title) { await p.panel(to); await p.screen(title) }
+async function confirm(p) { await p.click("I confirm that the information I have provided is true and complete"); await sleep(90) }
+async function register(p, email) {
+  await p.click("Create Account"); await p.screen("Create Your Account")
+  await p.fill("email", email); await p.fill("password", "Test-pass9!")
+  await p.click("I agree to the Terms of Use and have read the Privacy Policy")
+  await p.click("Continue"); await p.screen("Verify Your Email")
+  await fill(p); await p.click("Verify"); await p.screen("Congratulations!")
+  await p.click("Verify Identity"); await p.screen("Verify Your Identity")
+}
+async function scanned(p, back) {
+  await p.screen("Check the Photo"); await p.click("Use Photo")
+  if (back) { await p.screen("Scan Back Side"); await p.screen("Check the Photo"); await p.click("Use Photo") }
+}
+async function docAndFace(p, country, type, { camera = true, two = true } = {}) {
+  await p.click("Scan"); await p.screen("Choose Your Document")
+  await p.select("doc-country", country); await p.click(type); await p.click("Continue")
+  if (camera) { await p.screen("Camera Access"); await p.click("Camera"); await p.click("Continue") }
+  await scanned(p, two); await p.screen("Verify Your Identity")
+  await p.click("Start"); await p.screen("Before the Face Check")
+  await p.click("I agree that NEON BANK processes my biometric data to verify my identity")
+  await p.click("Start Face Check"); await p.screen("Verify Your Identity", 15000)
+  await p.click("Continue"); await p.screen("Congratulations!"); await p.click("Continue"); await p.screen("Personal Data")
+}
+async function autofillDetails(p) {
+  await p.click("Add Data"); await p.screen("Personal Information"); await fill(p); await p.click("Next")
+  await p.screen("Background Information"); await fill(p); await p.click("Done"); await p.screen("Personal Data")
+  await p.click("Add Address"); await fill(p); await sleep(80); await p.click("Done"); await p.screen("Personal Data")
+  await p.click("Continue"); await p.screen("Check Your Details")
+}
+async function send(p) { await confirm(p); await p.click("Submit"); await p.screen("Nice Job!"); await sleep(120) }
+const rows = (p) => p.eval("Object.fromEntries([...document.querySelectorAll('main dl > div')].map(d => [d.querySelector('dt').textContent, d.querySelector('dd').textContent]))")
+
+/* ---------- what the application holds ---------- */
+
+await test("every field, each unlike the fixture", async (p) => {
+  const t0 = new Date().toISOString()
+  await register(p, "casey.tester+kyc@example.com")
+  await docAndFace(p, "Latvia", "Residence Permit")
+  await p.click("Add Data"); await p.screen("Personal Information")
+  r.ok("prefilled from the scanned document", await p.eval("['firstName','middleName','lastName','dateOfBirth'].map(i => document.getElementById(i).value).join('|') === 'Alex||Morgan|14/03/1994'"))
+  await p.fill("firstName", " Casey "); await p.fill("middleName", "Lee"); await p.fill("lastName", "O'Sample-Doe")
+  await p.select("gender", "Not specified (X on the document)")
+  await p.fill("dateOfBirth", "29022000"); await p.key("Tab"); await p.click("Next")
+  await p.screen("Background Information")
+  await p.select("residence", "Poland"); await p.select("citizenship", "Georgia"); await p.select("taxCountry", "Cyprus")
+  await p.fill("taxId", "TST-0042"); await p.select("funds", "Business income")
+  await p.click("I am a politically exposed person"); await p.click("Done")
+  await p.screen("Personal Data"); await p.click("Add Address"); await p.screen("Current Residence Address")
+  await p.fill("line1", "1 Test Lane"); await p.fill("line2", "Block B"); await p.fill("city", "Krakow")
+  await p.fill("region", "Lesser Poland"); await p.fill("postcode", "00-042")
+  await p.select("address-country", "Austria"); await p.file(bill); await p.text("synthetic-statement.pdf")
+  await p.click("Done"); await p.screen("Personal Data"); await p.click("Continue"); await p.screen("Check Your Details")
+  const shown = await rows(p)
+  r.ok("nothing exists before Submit", (await p.sent()).length === 0)
+  await send(p)
+  const list = await p.sent()
+  r.ok("one application", list.length === 1)
+  const a = list[0]
+  const want = {
+    id: a.id, sentAt: a.sentAt, confirmedAt: a.confirmedAt, status: "in-review",
+    email: "casey.tester+kyc@example.com",
+    history: [{ type: "sent", at: a.sentAt }],
+    document: {
+      country: "LV", type: "residence-permit", number: "XK4093271", expires: "2031-08-31",
+      read: { firstName: "Alex", middleName: "", lastName: "Morgan", gender: "female", dateOfBirth: "1994-03-14" },
+      photos: [{ side: "front", image: "specimen" }, { side: "back", image: "specimen" }],
+    },
+    face: { consentAt: a.face.consentAt, checkedAt: a.face.checkedAt, image: "specimen", frames: ["straight", "left", "right", "smile"].map((move) => ({ move, image: "specimen" })) },
+    personal: { firstName: "Casey", middleName: "Lee", lastName: "O'Sample-Doe", gender: "unspecified", dateOfBirth: "2000-02-29" },
+    background: { residence: "PL", citizenship: "GE", taxCountry: "CY", taxId: "TST-0042", funds: "business", pep: true },
+    address: { line1: "1 Test Lane", line2: "Block B", city: "Krakow", region: "Lesser Poland", postcode: "00-042", country: "AT",
+      proof: { name: "synthetic-statement.pdf", mediaType: "application/pdf", bytes: 29, read: { holder: "Alex Morgan", address: { line1: "12 Harbour Street, flat 4", line2: "", city: "Tallinn", region: "", postcode: "10111", country: "EE" }, issued: new Date(Date.parse(a.sentAt) - 19 * 864e5).toISOString().slice(0, 10) } } },
+  }
+  for (const key of Object.keys(want)) r.ok(`application.${key}`, isDeepStrictEqual(a[key], want[key]), JSON.stringify(a[key]))
+  r.ok("no other key", isDeepStrictEqual(Object.keys(a).sort(), Object.keys(want).sort()), Object.keys(a).join())
+  r.ok("id", /^NB-[0-9A-F]{8}$/.test(a.id), a.id)
+  const times = [t0, a.face.consentAt, a.face.checkedAt, a.confirmedAt, a.sentAt, new Date().toISOString()]
+  r.ok("times are ISO and in the order they happened", times.every((t, i) => ISO.test(t) && (!i || times[i - 1] <= t)), times.join(" "))
+  r.ok("plain data", isDeepStrictEqual(JSON.parse(JSON.stringify(a)), a))
+  // The other direction: each row of Check Your Details, rebuilt from the application alone.
+  const fromApplication = {
+    Document: "Residence Permit, Latvia",
+    Number: a.document.number,
+    "Face check": a.face.checkedAt ? "Done" : "",
+    Name: `${a.personal.firstName} ${a.personal.middleName} ${a.personal.lastName}`,
+    Gender: "Not specified (X on the document)",
+    "Date of birth": a.personal.dateOfBirth.split("-").reverse().join("/"),
+    "Country of residence": "Poland",
+    Citizenship: "Georgia",
+    "Tax residence and Tax ID": `Cyprus, ${a.background.taxId}`,
+    "Main source of funds": "Business income",
+    "Politically exposed person": a.background.pep ? "Yes" : "No",
+    Address: "1 Test Lane, Block B, Krakow, Lesser Poland, 00-042, Austria",
+    "Proof of address": a.address.proof.name,
+  }
+  r.ok("13 rows on the screen", Object.keys(shown).length === 13, Object.keys(shown).join())
+  for (const [row, value] of Object.entries(fromApplication)) r.ok(`row «${row}»`, (shown[row] ?? "").replace(/\s+/g, " ").trim() === value, `${shown[row]} / ${value}`)
+  writeFileSync(join(OUT, "application.json"), JSON.stringify(a, null, 2))
+})
+
+for (const [country, type, code, two] of [["United Kingdom", "Passport", "passport", false], ["Estonia", "National ID Card", "id-card", true], ["Spain", "Driving Licence", "driving-licence", true]]) {
+  await test(`document: ${type}`, async (p) => {
+    await register(p, "doc.test@example.com"); await docAndFace(p, country, type, { two }); await autofillDetails(p); await send(p)
+    const [a] = await p.sent()
+    r.ok(`${type}: type`, a.document.type === code)
+    r.ok(`${type}: photos`, a.document.photos.map((x) => x.side).join() === (two ? "front,back" : "front"))
+  })
+}
+
+/* ---------- Edit ---------- */
+
+await test("Edit: each block cancelled, nothing changes", async (p) => {
+  await jump(p, "Summary", "Check Your Details")
+  const before = await rows(p)
+  for (const [block, title, field] of [["Personal Information", "Personal Information", "firstName"], ["Background Information", "Background Information", "taxId"], ["Residence Address", "Current Residence Address", "city"]]) {
+    await p.click(`Edit ${block}`); await p.screen(title); await p.fill(field, "Changed"); await p.click("Back"); await p.screen("Check Your Details")
+  }
+  await p.click("Edit Identity Document"); await p.screen("Choose Your Document")
+  await p.select("doc-country", "Italy"); await p.click("Passport"); await p.click("Continue")
+  await p.screen("Scan Photo Page"); await p.click("Back"); await p.screen("Choose Your Document")
+  await p.click("Back"); await p.screen("Check Your Details")
+  r.ok("cancelled edits: the rows stay", isDeepStrictEqual(before, await rows(p)))
+  await send(p)
+  const [a] = await p.sent()
+  r.ok("cancelled edits: not in the application", a.personal.firstName === "Alex" && a.background.taxId === "TX 4821 0937" && a.address.city === "Tallinn" && a.document.type === "id-card" && a.document.country === "EE")
+})
+
+await test("Edit: each block changed", async (p) => {
+  await jump(p, "Summary", "Check Your Details"); await confirm(p)
+  await p.click("Edit Personal Information"); await p.screen("Personal Information"); await p.fill("firstName", "Robin"); await p.click("Next"); await p.screen("Check Your Details")
+  r.ok("an edit asks to confirm again", await p.eval("document.querySelector('main [role=checkbox]').getAttribute('aria-checked') === 'false'"))
+  await p.click("Edit Background Information"); await p.screen("Background Information"); await p.fill("taxId", "TST-7777"); await p.click("Done"); await p.screen("Check Your Details")
+  await p.click("Edit Residence Address"); await p.screen("Current Residence Address"); await p.fill("city", "Tartu"); await p.click("Done"); await p.screen("Check Your Details")
+  await p.click("Edit Identity Document"); await p.screen("Choose Your Document")
+  await p.select("doc-country", "Italy"); await p.click("Passport"); await p.click("Continue")
+  await scanned(p, false); await p.screen("Check Your Details")
+  await send(p)
+  const list = await p.sent(), a = list[0]
+  r.ok("edits: one application", list.length === 1)
+  r.ok("edits: all four in it", a.personal.firstName === "Robin" && a.background.taxId === "TST-7777" && a.address.city === "Tartu" && a.document.type === "passport" && a.document.country === "IT" && a.document.photos.length === 1)
+})
+
+await test("face retake cancelled keeps the first consent", async (p) => {
+  await register(p, "face.test@example.com")
+  await p.click("Start"); await p.screen("Camera Access"); await p.click("Camera"); await p.click("Continue"); await p.screen("Before the Face Check")
+  await fill(p); await p.click("Start Face Check"); await p.screen("Verify Your Identity", 15000)
+  await p.click("Retake"); await p.screen("Before the Face Check"); await p.click("Start Face Check"); await p.screen("Face Check")
+  await p.click("Back"); await p.screen("Before the Face Check"); await p.click("Back"); await p.screen("Verify Your Identity")
+  await p.click("Scan"); await p.screen("Choose Your Document"); await fill(p); await p.click("Continue"); await scanned(p, true); await p.screen("Verify Your Identity")
+  await p.click("Continue"); await p.click("Continue").catch(() => {}); await p.screen("Personal Data")
+  await autofillDetails(p); await send(p)
+  const [a] = await p.sent()
+  r.ok("consent is not after the check", a.face.consentAt <= a.face.checkedAt)
+})
+
+/* ---------- Submit: answers, Back, repeats ---------- */
+
+for (const [answer, message] of [["Error", "We could not send your details"], ["No response", "We could not reach"]]) {
+  await test(`Submit: ${answer}, then again`, async (p) => {
+    await jump(p, "Summary", "Check Your Details"); await confirm(p); await p.panel(answer)
+    for (let i = 0; i < 2; i++) { await p.click("Submit"); await sleep(120); await p.text(message) }
+    r.ok(`${answer}: no application`, (await p.sent()).length === 0)
+    await p.panel("Success"); await p.click("Submit"); await p.screen("Nice Job!")
+    r.ok(`${answer}: one after trying again`, (await p.sent()).length === 1)
+  })
+}
+
+await test("Submit, then Back", async (p) => {
+  await jump(p, "Summary", "Check Your Details"); await confirm(p)
+  await p.click("Submit"); await p.click("Back"); await p.screen("Personal Data"); await sleep(1300)
+  r.ok("Back: still on Personal Data", (await p.title()) === "Personal Data")
+  r.ok("Back: no application", (await p.sent()).length === 0)
+  await p.click("Continue"); await p.screen("Check Your Details"); await send(p)
+  r.ok("Back, again: one", (await p.sent()).length === 1)
+})
+
+await test("Submit, then Edit", async (p) => {
+  await jump(p, "Summary", "Check Your Details"); await confirm(p)
+  await p.click("Submit"); await p.click("Edit Personal Information"); await p.screen("Personal Information"); await sleep(1300)
+  r.ok("Edit: stays in the form, nothing sent", (await p.title()) === "Personal Information" && (await p.sent()).length === 0)
+  await p.fill("firstName", "Robin"); await p.click("Next"); await p.screen("Check Your Details"); await send(p)
+  const list = await p.sent()
+  r.ok("Edit: one, with the edit", list.length === 1 && list[0].personal.firstName === "Robin")
+})
+
+await test("Submit, then Back, then Later", async (p) => {
+  await jump(p, "Summary", "Check Your Details"); await confirm(p)
+  await p.click("Submit"); await p.click("Back"); await p.screen("Personal Data"); await p.click("Later"); await p.screen("Hello, Alex"); await sleep(1300)
+  r.ok("Later: not verified, nothing sent", (await p.sent()).length === 0 && (await p.eval("document.body.innerText.includes('Not verified')")))
+})
+
+await test("Submit, then Jump", async (p) => {
+  await jump(p, "Summary", "Check Your Details"); await confirm(p)
+  await p.click("Submit"); await jump(p, "Personal Data", "Personal Data"); await sleep(1300)
+  r.ok("Jump: nothing sent", (await p.sent()).length === 0 && (await p.title()) === "Personal Data")
+})
+
+await test("Submit: the switch moves while sending", async (p) => {
+  await jump(p, "Summary", "Check Your Details"); await confirm(p)
+  await p.click("Submit"); await p.panel("Error"); await p.screen("Nice Job!")
+  r.ok("the answer is the one at the click", (await p.sent()).length === 1)
+})
+
+for (const how of ["double click", "five clicks", "Enter held", "Space twice", "two clicks in one task"]) {
+  await test(`Submit: ${how}`, async (p) => {
+    await jump(p, "Summary", "Check Your Details"); await confirm(p)
+    const at = await p.find("Submit"); await sleep(60)
+    if (how === "double click") { await p.mouse(at.x, at.y, 1); await p.mouse(at.x, at.y, 2) }
+    if (how === "five clicks") for (let i = 1; i <= 5; i++) await p.mouse(at.x, at.y, i)
+    const submit = "[...document.querySelectorAll('main button')].find(b => b.textContent === 'Submit')"
+    if (how === "two clicks in one task") await p.eval(`(() => { const b = ${submit}; b.click(); b.click() })()`)
+    else if (how !== "double click" && how !== "five clicks") {
+      await p.eval(`${submit}.focus(); true`)
+      if (how === "Enter held") { await p.key("Enter", { hold: true }); for (let i = 0; i < 5; i++) await p.key("Enter", { repeat: true, hold: true }) }
+      else { await p.key(" "); await p.key(" ") }
+    }
+    await p.screen("Nice Job!"); await sleep(1300)
+    r.ok(`${how}: exactly one`, (await p.sent()).length === 1, String((await p.sent()).length))
+  })
+}
+
+await test("after sending", async (p) => {
+  await jump(p, "Summary", "Check Your Details"); await send(p)
+  r.ok("no Back from Nice Job", await p.eval("!document.querySelector('main button[aria-label=Back]')"))
+  await p.click("Go to Home"); await p.screen("Hello, Alex")
+  r.ok("Home: In review, no way to send again", await p.eval("document.querySelector('main').innerText.includes('In review') && !document.querySelector('main').innerText.includes('Continue Verification')"))
+  await jump(p, "Summary", "Check Your Details")
+  r.ok("Jump alone sends nothing", (await p.sent()).length === 1)
+  await send(p)
+  const [one, two] = await p.sent()
+  r.ok("Jump starts another client: another id", one.id !== two.id)
+})
+
+/* ---------- whose e-mail ---------- */
+
+await test("e-mail: Later and Continue, twice", async (p) => {
+  await register(p, "later.test@example.com")
+  await p.click("Later"); await p.screen("Hello"); await p.click("Continue Verification"); await p.screen("Verify Your Identity")
+  await docAndFace(p, "Germany", "National ID Card")
+  await p.click("Later"); await p.screen("Hello"); await p.click("Continue Verification"); await p.screen("Personal Data")
+  await autofillDetails(p); await send(p)
+  const list = await p.sent()
+  r.ok("Later: one, the registered e-mail", list.length === 1 && list[0].email === "later.test@example.com")
+})
+
+await test("e-mail: Back from verification and in again", async (p) => {
+  await register(p, "back.test@example.com")
+  await p.click("Back"); await p.screen("Congratulations!"); await p.click("Verify Identity"); await p.screen("Verify Your Identity")
+  await docAndFace(p, "France", "Passport", { two: false }); await autofillDetails(p); await send(p)
+  r.ok("Back: the registered e-mail", (await p.sent())[0].email === "back.test@example.com")
+})
+
+await test("e-mail: changed before verifying", async (p) => {
+  await p.click("Create Account"); await p.screen("Create Your Account"); await fill(p); await p.click("Continue"); await p.screen("Verify Your Email")
+  await p.click("Back"); await p.screen("Create Your Account"); await p.click("Back"); await sleep(300)
+  await register(p, "second.address@example.com")
+  await docAndFace(p, "Poland", "Passport", { two: false }); await autofillDetails(p); await send(p)
+  r.ok("the verified e-mail, not the first", (await p.sent())[0].email === "second.address@example.com")
+})
+
+for (const how of ["password", "Face ID", "Face ID over typed text"]) {
+  await test(`log in: ${how}`, async (p) => {
+    await p.click("Already Have an Account"); await p.screen("Welcome Back!")
+    if (how !== "Face ID") { await p.fill("login-email", how === "password" ? "returning@example.com" : "half-typed"); await p.fill("login-password", "Test-pass9!") }
+    await p.click(how === "password" ? "Log In" : "Face ID"); await p.screen("Verify Your Identity")
+    await p.click("Back"); await p.screen("Hello"); await p.click("Continue Verification"); await p.screen("Verify Your Identity")
+    await docAndFace(p, "Italy", "Passport", { two: false }); await autofillDetails(p); await send(p)
+    r.ok(`${how}: the account's e-mail`, (await p.sent())[0].email === (how === "password" ? "returning@example.com" : "alex.morgan@example.com"))
+  })
+}
+
+await test("e-mail: Jump, then register another", async (p) => {
+  await jump(p, "Summary", "Check Your Details")
+  await p.panel("Welcome"); await sleep(400)
+  await register(p, "fresh.client@example.com")
+  await docAndFace(p, "Estonia", "National ID Card"); await autofillDetails(p); await send(p)
+  r.ok("after Jump: the new e-mail", (await p.sent())[0].email === "fresh.client@example.com")
+})
+
+for (const [to, title] of [["Verification", "Verify Your Identity"], ["Personal Data", "Personal Data"]]) {
+  await test(`Jump: ${to}`, async (p) => {
+    await jump(p, to, title)
+    if (to === "Verification") await docAndFace(p, "Estonia", "National ID Card")
+    await autofillDetails(p); await send(p)
+    r.ok(`${to}: Alex's e-mail`, (await p.sent())[0].email === "alex.morgan@example.com")
+  })
+}
+
+/* ---------- an answer for a screen that was left ---------- */
+
+const LEFT = {
+  "Create account": async (p) => { await p.click("Create Account"); await fill(p); await p.click("Continue") },
+  "Verify e-mail": async (p) => { await p.click("Create Account"); await fill(p); await p.click("Continue"); await p.screen("Verify Your Email"); await fill(p); await p.click("Verify") },
+  "Log in": async (p) => { await p.click("Already Have an Account"); await fill(p); await p.click("Log In") },
+  "Face ID": async (p) => { await p.click("Already Have an Account"); await p.click("Face ID") },
+}
+for (const [name, act] of Object.entries(LEFT)) {
+  await test(`left while waiting: ${name}`, async (p) => {
+    await act(p); await p.click("Back"); await sleep(120)
+    const where = await p.title()
+    await sleep(1300)
+    r.ok(`${name}: stays where Back led`, (await p.title()) === where, `${where} → ${await p.title()}`)
+  })
+}
+
+/* ---------- every place where the server answers ---------- */
+
+const PLACES = [
+  ["Create account", async (p) => { await p.click("Create Account"); await p.screen("Create Your Account"); await fill(p) }, "Continue", "already exists", "Verify Your Email"],
+  ["Verify e-mail", async (p) => { await p.click("Create Account"); await fill(p); await p.click("Continue"); await p.screen("Verify Your Email"); await fill(p) }, "Verify", "2 attempts left", "Congratulations!"],
+  ["Log in", async (p) => { await p.click("Already Have an Account"); await fill(p) }, "Log In", "Wrong email or password", "Verify Your Identity"],
+  ["Face ID", async (p) => { await p.click("Already Have an Account"); await p.screen("Welcome Back!") }, "Face ID", "did not recognise you", "Verify Your Identity"],
+]
+for (const [name, act, button, errorText, title] of PLACES) {
+  for (const answer of ["Success", "Error", "No response"]) {
+    await test(`${name}: ${answer}`, async (p) => {
+      await act(p); await p.panel(answer); await p.click(button)
+      if (answer === "Success") await p.screen(title)
+      else await p.text(answer === "Error" ? errorText : "could not reach")
+      r.ok(`${name} ${answer}: no application`, (await p.sent()).length === 0)
+      if (answer !== "Success") {
+        await p.panel("Success")
+        if (name === "Verify e-mail" && answer === "Error") await fill(p)
+        await p.click(button); await p.screen(title)
+      }
+    })
+  }
+}
+for (const answer of ["Success", "Error", "No response"]) {
+  await test(`camera: ${answer}`, async (p) => {
+    await jump(p, "Verification", "Verify Your Identity")
+    await p.click("Scan"); await fill(p); await p.click("Continue"); await p.screen("Camera Access")
+    await p.panel(answer); await p.click("Camera")
+    if (answer === "Error") { await p.text("How to Allow the Camera"); await p.key("Escape"); await p.until("!document.querySelector('[data-slot=dialog]')") }
+    else if (answer === "No response") await p.text("The camera did not answer")
+    else await p.find("Continue")
+    r.ok(`camera ${answer}: no application`, (await p.sent()).length === 0)
+  })
+  await test(`photo: ${answer}`, async (p) => {
+    await jump(p, "Summary", "Check Your Details")
+    await p.click("Edit Identity Document"); await p.select("doc-country", "Latvia"); await p.click("Passport"); await p.click("Continue")
+    await p.screen("Scan Photo Page"); await p.panel(answer).catch(async () => { await p.screen("Check the Photo") })
+    await p.screen("Check the Photo")
+    if (answer === "Success") await p.find("Use Photo")
+    else await p.text(answer === "Error" ? "not sharp enough" : "could not reach")
+    r.ok(`photo ${answer}: no application`, (await p.sent()).length === 0)
+  }, { w: 1280, h: 1060 })
+  await test(`face: ${answer}`, async (p) => {
+    await jump(p, "Verification", "Verify Your Identity")
+    await p.click("Start"); await p.click("Camera"); await p.click("Continue"); await p.screen("Before the Face Check"); await fill(p)
+    await p.panel(answer); await p.click("Start Face Check")
+    if (answer === "Success") await p.screen("Verify Your Identity", 15000)
+    else await p.text(answer === "Error" ? "Face not recognised" : "No connection", 15000)
+    r.ok(`face ${answer}: no application`, (await p.sent()).length === 0)
+  })
+}
+
+/* ---------- keyboard alone, with motion ---------- */
+
+const STOP = `(() => {
+  const e = document.activeElement
+  if (!e || e === document.body) return null
+  const by = e.getAttribute('aria-labelledby')
+  const s = getComputedStyle(e)
+  const box = e.closest('[data-slot=input],[data-slot=select-trigger],[data-slot=code-cell]') || (e.type === 'file' ? e.parentElement : null)
+  const drawn = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0
+  const r = e.getBoundingClientRect()
+  let covered = false
+  if (r.width > 2 && e.tagName !== 'H1') {
+    const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+    covered = !at || !(e === at || e.contains(at) || at.closest('label') || (box && box.contains(at)))
+  }
+  const name = [e.id, e.getAttribute('aria-label'), by && by.split(' ').map(i => document.getElementById(i)?.textContent ?? '').join(' '), e.querySelector('.font-semibold')?.textContent, e.textContent]
+  if (e.dataset.slot === 'code-cell' && e === document.querySelector('[data-slot=code-cell]')) name.push('first code cell')
+  return { names: name.filter(Boolean).map(x => x.trim()), shown: e.tagName === 'H1' || drawn || Boolean(box), covered, tag: e.tagName + (e.id ? '#' + e.id : '') }
+})()`
+
+for (const [w, h] of [[320, 568], [375, 667], [390, 844]]) {
+  await test(`keyboard alone at ${w}`, async (p) => {
+    let stops = 0, hidden = [], bare = [], wide = []
+    const to = async (name) => {
+      for (let i = 0; i < 70; i++) {
+        await p.key("Tab"); await sleep(25)
+        const s = await p.eval(STOP)
+        if (!s) continue
+        stops++
+        if (!s.shown) bare.push(s.tag + s.names[0])
+        if (s.names.includes(name)) {
+          await sleep(120)
+          const settled = await p.eval(STOP)
+          if (settled.covered) hidden.push(name)
+          return
+        }
+      }
+      throw new Error(`Tab never reached «${name}» on ${await p.title()}`)
+    }
+    const press = async (name, key = "Enter") => {
+      await p.until(`[...document.querySelectorAll('main button')].some(b => !b.disabled && (b.textContent.trim() === ${JSON.stringify(name)} || b.getAttribute('aria-label') === ${JSON.stringify(name)})) || ${key === " "}`)
+      await to(name); await p.key(key)
+    }
+    const arrive = async (title, t) => {
+      await p.screen(title, t); await sleep(500)
+      if (await p.eval("document.documentElement.scrollWidth > innerWidth")) wide.push(title)
+    }
+    const choose = async (id, option) => {
+      await to(id); await p.key("Enter"); await p.until("[...document.querySelectorAll('[data-slot=select-popup]')].some(e => e.getClientRects().length)"); await sleep(160)
+      for (let i = 0; i < 25; i++) {
+        if ((await p.eval("document.activeElement.textContent.trim()")) === option) break
+        await p.key("ArrowDown"); await sleep(40)
+      }
+      await p.key("Enter"); await p.until("![...document.querySelectorAll('[data-slot=select-popup]')].some(e => e.getClientRects().length)"); await sleep(120)
+    }
+    await sleep(700)
+    await press("Create Account"); await arrive("Create Your Account")
+    await to("email"); await p.type("keys.only@example.com")
+    await to("password"); await p.type("Test-pass9!")
+    await to("I agree to the Terms of Use and have read the Privacy Policy").catch(async () => { throw new Error("terms") })
+    await p.key(" "); await press("Continue"); await arrive("Verify Your Email")
+    await to("first code cell")
+    await p.type("123456"); await press("Verify"); await arrive("Congratulations!")
+    await press("Verify Identity"); await arrive("Verify Your Identity")
+    await press("Scan"); await arrive("Choose Your Document")
+    await choose("doc-country", "Estonia")
+    await to("Passport"); await p.key("ArrowDown"); await sleep(120)
+    await press("Continue"); await arrive("Camera Access")
+    await to("Camera"); await p.key(" "); await press("Continue"); await arrive("Scan Front Side")
+    await arrive("Check the Photo"); await press("Use Photo"); await arrive("Scan Back Side")
+    await arrive("Check the Photo"); await press("Use Photo"); await arrive("Verify Your Identity")
+    await press("Start"); await arrive("Before the Face Check")
+    await to("I agree that NEON BANK processes my biometric data to verify my identity"); await p.key(" ")
+    await press("Start Face Check"); await arrive("Face Check"); await arrive("Verify Your Identity", 15000)
+    await press("Continue"); await arrive("Congratulations!")
+    await press("Continue"); await arrive("Personal Data")
+    await press("Add Data"); await arrive("Personal Information")
+    await press("Next"); await arrive("Background Information")
+    await choose("residence", "Estonia")
+    await to("taxId"); await p.type("TST-0001")
+    await choose("funds", "Salary")
+    await press("Done"); await arrive("Personal Data")
+    await press("Add Address"); await arrive("Current Residence Address")
+    await to("line1"); await p.type("3 Key Street")
+    await to("city"); await p.type("Narva")
+    await to("postcode"); await p.type("00003")
+    await to("proof"); await p.file(bill); await p.text("synthetic-statement.pdf")
+    await press("Done"); await arrive("Personal Data")
+    await press("Continue"); await arrive("Check Your Details")
+    await to("I confirm that the information I have provided is true and complete"); await p.key(" ")
+    await press("Submit"); await arrive("Nice Job!")
+    const list = await p.sent()
+    r.ok(`${w}: keys made one application`, list.length === 1 && list[0].email === "keys.only@example.com" && list[0].address.city === "Narva")
+    r.ok(`${w}: every stop shows focus`, bare.length === 0, bare.join())
+    r.ok(`${w}: no stop is covered`, hidden.length === 0, hidden.join())
+    r.ok(`${w}: nothing past the edge`, wide.length === 0, wide.join())
+    await press("Go to Home"); await arrive("Hello, Alex")
+    console.log(`     ${w}: ${stops} focus stops`)
+  }, { w, h, reduced: false })
+}
+
+/* ---------- the app alone: the production build, no callback ---------- */
+
+await test("built app without a callback", async (p) => {
+  await register(p, "alone.test@example.com"); await docAndFace(p, "Estonia", "National ID Card"); await autofillDetails(p)
+  await send(p); await p.click("Go to Home"); await p.screen("Hello, Alex")
+  r.ok("built app: In review", await p.eval("document.body.innerText.includes('In review')"))
+}, { url: built.url, reduced: false })
+
+chrome.close(); await site.close(); built.close()
+r.done("behaviour")
+process.exit(process.exitCode ?? 0)

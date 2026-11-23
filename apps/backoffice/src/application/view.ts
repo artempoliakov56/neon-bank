@@ -11,7 +11,7 @@ export const BLOCK_TITLE: Record<Block, string> = {
   background: "Background and Risk",
 }
 
-/** The operator's questions of decision 013, in their order on the page. */
+/** The operator's questions of decision 013, in their order (layouts A–C were built on them). */
 export const REVIEW: { block: Block; question: string }[] = [
   { block: "document", question: "Is the document genuine, readable and in date?" },
   { block: "face", question: "Is it the same person?" },

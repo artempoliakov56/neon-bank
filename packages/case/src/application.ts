@@ -86,11 +86,15 @@ export type Reason<Code extends string> = { preset: Code; note: string }
 /** An internal comment on a part that was approved, e.g. why a found difference is no problem. */
 export type PartComment = { part: Part; text: string }
 
+/** Who made a decision: the operator signed in to the back-office (decision 016). Synthetic in this project. */
+export type Operator = { id: string; name: string }
+
 export type HistoryEntry =
   | { type: "sent"; at: Moment }
-  | { type: "verify"; at: Moment; comments?: PartComment[] }
-  | { type: "request-info"; at: Moment; blocks: Block[]; reasons: Reason<RequestPreset>[]; comments?: PartComment[] }
-  | { type: "reject"; at: Moment; reason: Reason<RejectPreset>; comments?: PartComment[] }
+  | { type: "verify"; at: Moment; by: Operator; comments?: PartComment[] }
+  /** `approved`: the parts already approved, so after the client sends again only the others are checked. */
+  | { type: "request-info"; at: Moment; by: Operator; blocks: Block[]; reasons: Reason<RequestPreset>[]; approved: Part[]; comments?: PartComment[] }
+  | { type: "reject"; at: Moment; by: Operator; reason: Reason<RejectPreset>; comments?: PartComment[] }
   | { type: "resend"; at: Moment; blocks: Block[] }
 
 export type Submission = Blocks & {

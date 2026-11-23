@@ -1,6 +1,6 @@
 # 015 — The application screen: layouts to choose from
 
-**Date:** 2026-11-22 · **Status:** slice 2 of [013](013-back-office-plan.md): the layouts are built; D is being shaped with the owner ([016](016-three-checks-and-reasons.md))
+**Date:** 2026-11-22 · **Status:** slice 2 of [013](013-back-office-plan.md): D chosen and shaped with the owner ([016](016-three-checks-and-reasons.md)); A–C deleted on 2026-11-23 ([017](017-review-of-layout-d.md)), kept in git at `db0f4bb`
 
 ## Question
 
@@ -19,7 +19,7 @@ What they do not answer: where things stand on the screen, and which layout work
 
 ## Options
 
-`pnpm --filter @neon/backoffice dev` (port 5175) opens them side by side with the same case and width; `?variant=a&case=NB-00000002` is one full size.
+Shown side by side at the time (`db0f4bb`); since 017 the app has only D, at `?case=NB-00000002`.
 
 | | A. Side by Side | B. Five Questions | C. Step by Step |
 |---|---|---|---|
@@ -40,7 +40,7 @@ The owner, 2026-11-22: none of the three is right. In A one has to switch to see
 **D. All Documents** answers each remark:
 
 - every document and both faces on one screen, small (at 1440 and 1280 on the first screen in all 11 examples);
-- a document grows in place, beside what it is compared with;
+- a document opens large over the page (first: grew in place; the owner asked for every file enlarged and paged, 016);
 - no switch and no step;
 - a value both sources agree on takes one line, only a difference takes two;
 - each of the five parts has Approve and Request Again. The answer follows from them: all approved → Verify; any to send again → Request Info with exactly those; Reject stays for the whole application.
@@ -65,7 +65,7 @@ The owner, 2026-11-22: none of the three is right. In A one has to switch to see
 ## Not taken and why
 
 - **Tabs per block:** they hide evidence from the data it proves.
-- **Pictures in a pop-up:** it covers what they are compared with.
+- **Pictures in a pop-up:** it covers what they are compared with. Later taken for the large view (016): the small pictures stay beside the data, so nothing is lost while it is closed.
 - **A risk score:** a number without a reason; the screen says reasons.
 
 ## Checked
@@ -81,7 +81,7 @@ Not checked: Safari, Firefox, a screen reader, the dark theme of the back-office
 
 ## Open
 
-- The choice. Then the other layouts go to the archive page.
+- ~~The choice~~: D; A–C deleted (017).
 - UX, recommended for slice 3: Verify with problems left asks why; a picture can be enlarged; «Request Info» starts with the blocks that have problems.
 - Product: may an operator verify over a failed check; who may correct what was read; are earlier attempts kept (014 replaces them).
 - Loading, error, no access and the way back to the queue come with the chosen screen and the queue (slices 3 and 4).

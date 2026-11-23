@@ -9,6 +9,7 @@
   "scripts": {
     "build": "turbo run build",
     "check": "turbo run check",
+    "check:browser": "turbo run build && node tools/check/run.mjs",
     "dev": "turbo run dev"
   },
   "devDependencies": {

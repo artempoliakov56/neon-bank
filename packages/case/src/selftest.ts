@@ -28,6 +28,7 @@ const byId = (id: string) => {
 }
 const fresh = byId("NB-00000001")
 const asked = byId("NB-00000008")
+const OP = { id: "OP-TEST", name: "Test Operator" }
 const ONLY: Record<Block, RequestPreset> = { document: "document-not-valid", face: "face-unclear", personal: "details-differ", background: "answers-unclear", address: "proof-not-valid" }
 const ask = (...blocks: Block[]) => blocks.map((b) => ({ preset: ONLY[b], note: "" }))
 const changed: Blocks = {
@@ -40,9 +41,9 @@ const changed: Blocks = {
 const pick = (blocks: Block[]): Partial<Blocks> => Object.fromEntries(blocks.map((b) => [b, changed[b]]))
 
 const ACTIONS: Action[] = [
-  { type: "verify", at: AT },
-  { type: "request-info", at: AT, reasons: ask("document") },
-  { type: "reject", at: AT, reason: { preset: "forged", note: "" } },
+  { type: "verify", at: AT, by: OP },
+  { type: "request-info", at: AT, by: OP, approved: [], reasons: ask("document") },
+  { type: "reject", at: AT, by: OP, reason: { preset: "forged", note: "" } },
   { type: "resend", at: AT, changes: pick(["face", "address"]) },
 ]
 
@@ -66,9 +67,13 @@ function checkRules(move: typeof transition) {
     }
   }
 
-  const request = (...reasons: { preset: string; note: string }[]) => ({ type: "request-info", at: AT, reasons })
-  const reject = (preset: string, note = "") => ({ type: "reject", at: AT, reason: { preset, note } })
+  const request = (...reasons: { preset: string; note: string }[]) => ({ type: "request-info", at: AT, by: OP, approved: [], reasons })
+  const reject = (preset: string, note = "") => ({ type: "reject", at: AT, by: OP, reason: { preset, note } })
   refused("a request without a reason", fresh, request())
+  refused("a decision without its operator", fresh, { type: "verify", at: AT })
+  refused("a part both approved and asked for", fresh, { type: "request-info", at: AT, by: OP, approved: ["face"], reasons: [{ preset: "face-unclear", note: "" }] })
+  const kept = move(fresh, { type: "request-info", at: AT, by: OP, approved: ["personal", "address"], reasons: [{ preset: "face-unclear", note: "" }] })
+  expect("a request keeps who and what was approved", kept.ok && same(openRequest(kept.application)?.approved, ["personal", "address"]) && same(openRequest(kept.application)?.by, OP))
   refused("a reason given twice", fresh, request({ preset: "proof-not-valid", note: "" }, { preset: "proof-not-valid", note: "" }))
   refused("a request with a reason outside the list", fresh, request({ preset: "fraud", note: "Test" }))
   refused("a request with a reason of rejection", fresh, request({ preset: "forged", note: "Test" }))
@@ -117,7 +122,7 @@ function checkRules(move: typeof transition) {
 
   for (const block of BLOCKS) {
     const before = structuredClone(fresh)
-    const toClient = move(fresh, { type: "request-info", at: AT, reasons: ask(block) })
+    const toClient = move(fresh, { type: "request-info", at: AT, by: OP, approved: [], reasons: ask(block) })
     expect(`${block}: the original is untouched`, same(fresh, before))
     if (!toClient.ok) {
       expect(`${block}: can be asked for`, false)
@@ -135,7 +140,7 @@ function checkRules(move: typeof transition) {
     expect(`${block}: history is appended to`, same(app.history.map((e) => e.type), ["sent", "request-info", "resend"]))
     expect(`${block}: who and when stay`, app.id === fresh.id && app.email === fresh.email && app.sentAt === fresh.sentAt)
     const second = BLOCKS.find((b) => b !== block)!
-    const again = move(app, { type: "request-info", at: AT, reasons: ask(second) })
+    const again = move(app, { type: "request-info", at: AT, by: OP, approved: [], reasons: ask(second) })
     expect(`${block}: a second request replaces the first`, again.ok && same(openRequest(again.application)?.blocks, [second]))
   }
 

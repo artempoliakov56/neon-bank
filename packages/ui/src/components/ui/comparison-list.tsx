@@ -8,7 +8,8 @@
 import { cn } from "cn"
 import { StatusMark } from "./status-mark"
 
-type Comparison = { label: string; value: string; reference: string; differs: boolean }
+/** `alert`: a warning the values themselves call for, e.g. «Under 18»: said in words beside a red mark (shown by `collapseSame`, the only list that uses it so far). */
+type Comparison = { label: string; value: string; reference: string; differs: boolean; alert?: string }
 
 const GRID = "grid gap-x-4 gap-y-1 @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)]"
 
@@ -23,7 +24,7 @@ function ComparisonList({ sources, items, collapseSame, className }: {
   if (collapseSame) {
     return (
       <dl data-slot="comparison-list" className={cn("flex flex-col", className)}>
-        {items.map(({ label, value, reference, differs }) => (
+        {items.map(({ label, value, reference, differs, alert }) => (
           <div key={label} data-differs={differs || undefined} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-2 border-b border-line-subtle py-1 text-sm last:border-b-0">
             <dt className="flex min-w-0 flex-wrap content-start items-center gap-x-2 text-fg-secondary">
               {label}
@@ -31,6 +32,12 @@ function ComparisonList({ sources, items, collapseSame, className }: {
                 <span className="inline-flex items-center gap-1 font-semibold text-error-text">
                   <StatusMark status="failed" />
                   Differs
+                </span>
+              )}
+              {alert && (
+                <span className="inline-flex items-center gap-1 font-semibold text-error-text">
+                  <StatusMark status="failed" />
+                  {alert}
                 </span>
               )}
             </dt>

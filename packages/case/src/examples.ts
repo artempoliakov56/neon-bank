@@ -3,13 +3,20 @@
  * invented; e-mails are on example.com. Statuses are reached through `transition`, never typed by hand.
  * Times are fixed: count waiting time from EXAMPLES_NOW, so a screenshot stays the same tomorrow.
  */
-import { createApplication, type Address, type AddressLines, type Application, type Background, type Blocks, type Personal } from "./application.ts"
+import { createApplication, type Address, type AddressLines, type Application, type Background, type Blocks, type Operator, type Personal } from "./application.ts"
 import type { Moment } from "./dates.ts"
 import type { CountryCode, DocType } from "./reference.ts"
 import { faceFrames, SPECIMEN, scanSpecimen, specimenPhotos } from "./specimen.ts"
 import { transition, type Action } from "./transitions.ts"
 
 export const EXAMPLES_NOW: Moment = "2026-11-22T12:00:00.000Z"
+
+/** Invented operators of the back-office. The first is the one signed in to the prototype. */
+export const OPERATORS: Operator[] = [
+  { id: "OP-001", name: "Kai Example" },
+  { id: "OP-002", name: "Sam Sample" },
+]
+const [, sam] = OPERATORS as [Operator, Operator]
 
 const ago = (minutes: number): Moment => new Date(Date.parse(EXAMPLES_NOW) - minutes * 60_000).toISOString()
 const HOUR = 60
@@ -156,7 +163,7 @@ const waitingForClient = after(
     country: "DE", type: "id-card", number: "SP-ID-000008",
     street: "8 Musterweg", city: "Berlin", postcode: "00008", billIssued: "2026-07-30",
   }),
-  { type: "request-info", at: ago(DAY), reasons: [{ preset: "face-unclear", note: "Face in shadow." }, { preset: "proof-not-valid", note: "" }] }
+  { type: "request-info", at: ago(DAY), by: sam, approved: ["personal"], reasons: [{ preset: "face-unclear", note: "Face in shadow." }, { preset: "proof-not-valid", note: "" }] }
 )
 
 /** Asked, sent again, waiting for the second look. */
@@ -167,7 +174,7 @@ const resent = after(
     country: "ES", type: "passport", number: "SP-PP-000009",
     street: "9 Calle Ejemplo", city: "Valencia", postcode: "00009",
   }),
-  { type: "request-info", at: ago(20 * HOUR), reasons: [{ preset: "face-unclear", note: "Sunglasses on in every frame." }] },
+  { type: "request-info", at: ago(20 * HOUR), by: sam, approved: ["personal", "address"], reasons: [{ preset: "face-unclear", note: "Sunglasses on in every frame." }] },
   { type: "resend", at: ago(15), changes: { face: { consentAt: ago(30 * HOUR + 6), checkedAt: ago(16), image: "specimen", frames: faceFrames("specimen") } } }
 )
 
@@ -179,7 +186,7 @@ const verified = after(
     background: { funds: "business" },
     street: "10 Example Street", city: "Vilnius", postcode: "00010",
   }),
-  { type: "verify", at: ago(5 * HOUR) }
+  { type: "verify", at: ago(5 * HOUR), by: sam }
 )
 
 /** Another face: the client reads the neutral reason, the suspicion stays inside. */
@@ -190,7 +197,15 @@ const rejected = after(
     country: "IT", type: "driving-licence", number: "SP-DL-000011",
     street: "11 Via Esempio", city: "Turin", postcode: "00011",
   }, (b) => ({ face: { ...b.face, image: "specimen-other-person", frames: faceFrames("specimen-other-person") } })),
-  { type: "reject", at: ago(8 * DAY), reason: { preset: "another-person", note: "The face is not the document's portrait: possible impersonation." } }
+  { type: "reject", at: ago(8 * DAY), by: sam, reason: { preset: "another-person", note: "The face is not the document's portrait: possible impersonation." } }
 )
 
-export const EXAMPLES: Application[] = [typical, differs, longest, exposed, expired, shortest, namesake, waitingForClient, resent, verified, rejected]
+/** The document says 17: under age, whatever was typed. */
+const underAge = sent({
+  id: "NB-00000012", minutesAgo: 25, email: "noa.young@example.com",
+  person: { firstName: "Noa", middleName: "", lastName: "Young", gender: "female", dateOfBirth: "2009-06-01" },
+  country: "FR", type: "id-card", number: "SP-ID-000012",
+  street: "12 Rue Exemple", city: "Lyon", postcode: "00012",
+}, (b) => ({ personal: { ...b.personal, dateOfBirth: "2007-06-01" } }))
+
+export const EXAMPLES: Application[] = [typical, differs, longest, exposed, expired, shortest, namesake, waitingForClient, resent, verified, rejected, underAge]

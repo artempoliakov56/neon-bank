@@ -4,9 +4,9 @@
  *   node src/application/selftest.ts   (part of `pnpm check`)
  */
 import { transition, type Application, type Part } from "@neon/case"
-import { EXAMPLES, EXAMPLES_NOW } from "@neon/case/examples"
+import { EXAMPLES, EXAMPLES_NOW, OPERATORS } from "@neon/case/examples"
 import { findings } from "./checks.ts"
-import { canConfirm, confirmOutcome, EMPTY_ANSWER, emptyAnswers, reasonsFor, requestedParts, sendable, willRead, type Answer, type Answers } from "./review.ts"
+import { canConfirm, confirmOutcome, EMPTY_ANSWER, emptyAnswers, reasonsFor, requestedParts, sendable, startingAnswers, willRead, type Answer, type Answers } from "./review.ts"
 
 const NOW = EXAMPLES_NOW
 const byId = (n: number) => EXAMPLES[n - 1]!
@@ -45,6 +45,7 @@ const CASES: [string, Application, string[]][] = [
   ["another holder", { ...clean, personal: clean.personal, document: { ...clean.document, read: { ...clean.document.read, lastName: "Other" } } }, ["Last name differs from the document", "The proof names another person"]],
   ["a passport of another country", { ...byId(5), background: { ...byId(5).background, citizenship: "DE" } }, ["Expired on 21/11/2026", "Citizenship differs from the document's country"]],
   ["a permit of another country", { ...byId(4), background: { ...byId(4).background, pep: false, funds: "salary", taxCountry: "PT" } }, []],
+  ["under 18 by the document, typed older", byId(12), ["Date of birth differs from the document", "Under 18 by the document"]],
   ["case and spaces are not a difference", { ...clean, personal: { ...clean.personal, lastName: "  MORGAN " } }, []],
 ]
 
@@ -60,15 +61,16 @@ console.log(`screen checks: ${CASES.length - failed} of ${CASES.length} cases sa
 
 /* ---------- the three checks add up (decision 016) ---------- */
 
+const BY = OPERATORS[0]!
 const answer = (choice: Answer["choice"], reason: string | null = null, note = "", confirmed = true): Answer => ({ choice, reason, note, confirmed })
 const OK = answer("approve")
 const all = (change: Partial<Answers> = {}): Answers => ({ face: OK, personal: OK, address: OK, ...change })
 // Confirm a part, then: what Confirm did by itself, or what the bar's button would send.
 const result = (answers: Answers, part: Part) => {
   if (!canConfirm(part, answers[part])) return "open"
-  const at = confirmOutcome(answers, part, NOW)
+  const at = confirmOutcome(answers, part, NOW, BY)
   const next = { ...answers, [part]: { ...answers[part], confirmed: true } }
-  const action = at ?? sendable(next, NOW)
+  const action = at ?? sendable(next, NOW, BY)
   if (!action) return "open"
   const moved = transition(clean, action)
   return moved.ok ? (at ? moved.application.status : `button: ${moved.application.status}`) : "refused"
@@ -133,10 +135,31 @@ for (const [what, answers, count] of READS) {
     console.log(`FAIL    ${what}`)
   }
 }
-const noted = confirmOutcome(all({ personal: answer("approve", null, " Jon is Jonathan "), address: { ...OK, confirmed: false } }), "address", NOW)
+const noted = confirmOutcome(all({ personal: answer("approve", null, " Jon is Jonathan "), address: { ...OK, confirmed: false } }), "address", NOW, BY)
 if (noted?.type !== "verify" || noted.comments?.[0]?.text !== "Jon is Jonathan") {
   wrong++
   console.log("FAIL    a comment on an approved part is sent with the decision")
+}
+// A request keeps what was approved; after the client sends again, those parts start approved, the others empty.
+const asked = sendable(all({ face: answer("reject", "face-unclear") }), NOW, BY)
+if (asked?.type !== "request-info" || asked.approved.join() !== "personal,address" || asked.by.id !== BY.id) {
+  wrong++
+  console.log("FAIL    a request names its operator and the parts approved")
+}
+const resent = EXAMPLES.find((a) => a.id === "NB-00000009")!
+const start = startingAnswers(resent)
+if (start.face.confirmed || !start.personal.confirmed || !start.address.confirmed || start.personal.earlier?.by.name !== "Sam Sample") {
+  wrong++
+  console.log("FAIL    after a resend only the parts asked for wait")
+}
+if (Object.values(startingAnswers(EXAMPLES.find((a) => a.id === "NB-00000001")!)).some((x) => x.confirmed)) {
+  wrong++
+  console.log("FAIL    a first check starts empty")
+}
+// Approving a part with a found problem needs a comment saying why (review, 4); without a problem it does not.
+if (canConfirm("personal", answer("approve", null, "", false), true) || !canConfirm("personal", answer("approve", null, "Checked by phone", false), true) || !canConfirm("personal", answer("approve", null, "", false))) {
+  wrong++
+  console.log("FAIL    approving over a problem needs a comment")
 }
 let reasonsListed = 0
 for (const part of ["face", "personal", "address"] as const) {

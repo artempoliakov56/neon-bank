@@ -4,14 +4,14 @@
  * A pure function: the time comes from the caller, the application passed in is never changed. A request and a
  * rejection always carry a preset; which blocks are asked for follows from the presets (decision 016).
  */
-import { BLOCKS, type Application, type Blocks, type HistoryEntry, type PartComment, type Reason, type Status } from "./application.ts"
+import { BLOCKS, type Application, type Blocks, type HistoryEntry, type Operator, type PartComment, type Reason, type Status } from "./application.ts"
 import type { Moment } from "./dates.ts"
-import { rejectPreset, requestedBlocks, requestPreset, type RejectPreset, type RequestPreset } from "./reasons.ts"
+import { rejectPreset, requestedBlocks, requestPreset, type Part, type RejectPreset, type RequestPreset } from "./reasons.ts"
 
 export type Action =
-  | { type: "verify"; at: Moment; comments?: PartComment[] }
-  | { type: "request-info"; at: Moment; reasons: Reason<RequestPreset>[]; comments?: PartComment[] }
-  | { type: "reject"; at: Moment; reason: Reason<RejectPreset>; comments?: PartComment[] }
+  | { type: "verify"; at: Moment; by: Operator; comments?: PartComment[] }
+  | { type: "request-info"; at: Moment; by: Operator; reasons: Reason<RequestPreset>[]; approved: Part[]; comments?: PartComment[] }
+  | { type: "reject"; at: Moment; by: Operator; reason: Reason<RejectPreset>; comments?: PartComment[] }
   | { type: "resend"; at: Moment; changes: Partial<Blocks> }
 
 /** The only list of allowed moves: status → action → the status it leads to. */
@@ -48,13 +48,14 @@ export function transition(application: Application, action: Action): Transition
   })
 
   const kept = "comments" in action && action.comments?.length ? { comments: [...action.comments] } : {}
+  if (action.type !== "resend" && !(action.by?.id && action.by.name)) return refuse("A decision names the operator who made it")
 
   switch (action.type) {
     case "verify":
-      return moved({ type: action.type, at: action.at, ...kept })
+      return moved({ type: action.type, at: action.at, by: action.by, ...kept })
     case "reject": {
       if (!rejectPreset(action.reason.preset)) return refuse("The reason is not one of the presets")
-      return moved({ type: action.type, at: action.at, reason: action.reason, ...kept })
+      return moved({ type: action.type, at: action.at, by: action.by, reason: action.reason, ...kept })
     }
     case "request-info": {
       const { reasons, at } = action
@@ -62,7 +63,11 @@ export function transition(application: Application, action: Action): Transition
       if (codes.length === 0) return refuse("A request gives at least one reason")
       if (new Set(codes).size !== codes.length) return refuse("A reason is given twice")
       const problem = reasons.map((r) => reasonProblem(requestPreset(r.preset), r.note)).find(Boolean)
-      return problem ? refuse(problem) : moved({ type: action.type, at, blocks: requestedBlocks(codes, BLOCKS), reasons: [...reasons], ...kept })
+      if (problem) return refuse(problem)
+      // A part is either approved or asked for again, never both.
+      const asked = new Set(codes.map((code) => requestPreset(code)?.part))
+      if (action.approved.some((part) => asked.has(part))) return refuse("A part is both approved and asked for again")
+      return moved({ type: action.type, at, by: action.by, blocks: requestedBlocks(codes, BLOCKS), reasons: [...reasons], approved: [...action.approved], ...kept })
     }
     case "resend": {
       const asked = openRequest(application)?.blocks

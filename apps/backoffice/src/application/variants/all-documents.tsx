@@ -9,7 +9,7 @@
  * verifies; a request or a rejection is sent by the button in the bar, with what the client will read beside it.
  */
 import { useRef, useState, type ReactNode } from "react"
-import { clientReads, countryName, docTitle, formatDay, FUNDS, openRequest, optionLabel, PARTS, type Action, type Part } from "@neon/case"
+import { clientReads, countryName, docTitle, formatDay, FUNDS, optionLabel, PARTS, type Action, type Part } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
@@ -20,7 +20,7 @@ import { addressRows, personalRows, receivedAt } from "../checks.ts"
 import { DocumentPhoto, facePictures, MOVE_SHORT, ProofPhoto } from "../evidence.tsx"
 import { CaseHeader, CaseNotice, DecisionActions, FindingList, History, Panel, useCase } from "../parts.tsx"
 import { PartDecision } from "../part-decision.tsx"
-import { confirmOutcome, emptyAnswers, requestedParts, sendable, willRead, type Answer, type Answers } from "../review.ts"
+import { askedParts, confirmOutcome, problemParts, requestedParts, sendable, startingAnswers, willRead, type Answer, type Answers } from "../review.ts"
 import { formatMoment, verdict } from "../view.ts"
 
 /* The card's areas. One column: title, pictures, data, decision. From 768 the pictures take a fixed column at the left. */
@@ -36,7 +36,7 @@ function PartCard({ part, answers, media, children, decision }: { part: Part; an
   const own = found.filter((f) => blocks.includes(f.block))
   const said = own.filter((f) => !f.row)
   const answer = answers[part]
-  const asked = openRequest(application)?.blocks.some((b) => blocks.includes(b))
+  const asked = askedParts(application).includes(part)
   const again = blocks.some((b) => receivedAt(application, b) !== application.sentAt)
   const result = verdict(own)
   const open = application.status === "in-review"
@@ -46,6 +46,7 @@ function PartCard({ part, answers, media, children, decision }: { part: Part; an
         <CardTitle as="h2">{label}</CardTitle>
         <span className="flex flex-wrap gap-2 empty:hidden">
           {!open && answer.confirmed && <Badge variant={answer.choice === "approve" ? "success" : "error"}>{answer.choice === "approve" ? "Approved" : "Not approved"}</Badge>}
+          {answer.earlier && <Badge variant="success">Approved by {answer.earlier.by.name}</Badge>}
           {asked && <Badge variant="warning">Asked again</Badge>}
           {again && <Badge variant="info">Sent again</Badge>}
           {own.length > 0 && <Badge variant={result.tone}>{result.label}</Badge>}
@@ -83,20 +84,24 @@ const sendLabel = (action: Extract<Action, { type: "request-info" | "reject" }>,
   action.type === "reject" ? "Reject Application" : parts.length === 1 ? `Request ${parts[0]!.label} Again` : `Request ${parts.length} Checks Again`
 
 export function AllDocuments() {
-  const { application: a, now, decide, found } = useCase()
-  const [answers, setAnswers] = useState(emptyAnswers)
+  const { application: a, now, clock, operator, decide, found } = useCase()
+  const [answers, setAnswers] = useState(() => startingAnswers(a))
   const status = useRef<HTMLDivElement>(null)
+  // A second press in the same moment would send twice: the model refuses it, and the screen would break (review, 1).
+  const sending = useRef(false)
 
   const change = (part: Part, patch: Partial<Answer>) => setAnswers((all) => ({ ...all, [part]: { ...all[part], ...patch } }))
 
   function act(action: Action) {
+    if (sending.current) return
+    sending.current = true
     decide(action)
     // The controls of a closed case are gone: focus goes to what happened.
     requestAnimationFrame(() => status.current?.focus())
   }
 
   function confirm(part: Part) {
-    const verify = confirmOutcome(answers, part, now)
+    const verify = confirmOutcome(answers, part, clock(), operator, problemParts(found))
     change(part, { confirmed: true })
     if (verify) act(verify)
   }
@@ -132,7 +137,7 @@ export function AllDocuments() {
         plain("Document", `${docTitle(a.document.type)}, ${countryName(a.document.country)}`),
         plain("Number", a.document.number),
         plain("Expires", formatDay(a.document.expires)),
-        ...personalRows(a),
+        ...personalRows(a, now.slice(0, 10)),
         plain("Residence", countryName(a.background.residence)),
         plain("Citizenship", countryName(a.background.citizenship)),
         plain("Tax residence", countryName(a.background.taxCountry)),
@@ -189,7 +194,8 @@ export function AllDocuments() {
   )
 
   const confirmed = PARTS.filter((p) => answers[p.value].confirmed).length
-  const ready = sendable(answers, now)
+  const ready = sendable(answers, clock(), operator)
+  const send = ready ? sendLabel(ready, requestedParts(answers)) : ""
   const reads = (ready ? clientReads(ready.type === "reject" ? { reject: ready.reason.preset } : { request: ready.reasons.map((r) => r.preset) }) : willRead(answers)).join(" ")
   // Named by the three checks, in their order: one column puts the last of them far down.
   const ordered = PARTS.flatMap((p) => found.filter((f) => p.blocks.includes(f.block)))
@@ -221,6 +227,8 @@ export function AllDocuments() {
           {a.status === "in-review" ? (
             <>
               <span className="font-semibold">{confirmed} of {PARTS.length} confirmed</span>
+              {/* Said in the live region, so a screen reader hears the button appear (review, 12). */}
+              {send && <span className="sr-only">Ready to send: {send}.</span>}
               {reads ? (
                 <span data-reads className="min-w-0 text-fg-secondary wrap-anywhere">The client will read: {reads}</span>
               ) : (
@@ -235,7 +243,7 @@ export function AllDocuments() {
         {a.status === "in-review" && ready && (
           <div data-density="m" className="max-sm:w-full">
             <Button block variant={ready.type === "reject" ? "destructive" : "primary"} onClick={() => act(ready)}>
-              {sendLabel(ready, requestedParts(answers))}
+              {send}
             </Button>
           </div>
         )}
