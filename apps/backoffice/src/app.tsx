@@ -7,6 +7,7 @@
  * The prototype's strip on top says how the server answers and what it holds (decisions 019, 020).
  * `store`: the demo's one store (decision 021); the page then moves between the queue and a case without loading.
  */
+import { useState } from "react"
 import type { Store } from "@neon/case"
 import { OPERATORS } from "@neon/case/examples"
 import { CaseProvider } from "./application/parts.tsx"
@@ -17,12 +18,16 @@ import { PrototypeStrip, ResponseProvider, useHeld, useTime } from "./prototype.
 import { QueueScreen } from "./queue/queue-screen.tsx"
 import { AlertScreen } from "./alerts/alert-screen.tsx"
 import { AlertsScreen } from "./alerts/alerts-screen.tsx"
+import { BackOfficeTour } from "./tour.tsx"
 
 export function App({ store }: { store?: Store } = {}) {
+  // Alone, a short tour from the strip's «Tour» (036); in the demo the page around has its own.
+  const [tour, setTour] = useState(0)
   return (
     <ResponseProvider store={store}>
-      <PrototypeStrip />
+      <PrototypeStrip onTour={store ? undefined : () => setTour((n) => n + 1)} />
       <Page />
+      {tour > 0 && <BackOfficeTour key={tour} onEnd={() => setTour(0)} />}
     </ResponseProvider>
   )
 }

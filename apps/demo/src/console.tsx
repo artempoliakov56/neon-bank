@@ -6,6 +6,7 @@
  * this moment, so the queue has cases to open without a crowd; the
  * phone's application joins them when it is sent.
  * Two sides, each said in words above it: the client's app, the bank's back-office in a window of its own (022).
+ * A guided tour (036, ./tour.tsx) on the first visit, again from «Tour» in the header.
  */
 import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
@@ -15,8 +16,10 @@ import { accountsFor } from "@neon/case/bank-examples"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Switch } from "@neon/ui/components/switch"
+import { markTourSeen, tourSeen } from "@neon/ui/components/coachmark"
 import type { PhoneControls } from "@/app"
 import { App as BackOffice } from "../../backoffice/src/app.tsx"
+import { DemoTour } from "./tour.tsx"
 import "./console.css"
 
 declare global {
@@ -32,6 +35,9 @@ const startedAt = new Date().toISOString()
 const startingApplications = examplesAt(startedAt, SCENE)
 const store = createStore(startingApplications, accountsFor(startingApplications, startedAt))
 window.neonStore = store
+// What the scene started with: the tour tells the phone's application from them (036).
+const SCENE_IDS = new Set(startingApplications.map((a) => a.id))
+const TOUR_KEY = "nb-demo-tour"
 
 const PHONE = { width: 390, height: 844 }
 
@@ -128,6 +134,9 @@ function Side({ name, who, label, className, children }: { name: string; who: st
 const STEPS = ["The client sends", "The operator decides", "The client sees the answer", "Verified: the bank opens"]
 
 function Demo() {
+  // Shown once, on the first visit; «Tour» in the header shows it again (036).
+  // A number, so «Tour» during a tour starts it again from its first step; 0 is no tour.
+  const [tour, setTour] = useState(() => (tourSeen(TOUR_KEY) ? 0 : 1))
   return (
     <div className="flex min-h-dvh flex-col bg-surface-panel">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
@@ -147,8 +156,11 @@ function Demo() {
             </li>
           ))}
         </ol>
-        <div data-density="s">
-          <Button variant="secondary" onClick={() => window.location.assign(window.location.pathname)}>
+        <div data-density="s" className="flex gap-2">
+          <Button variant="secondary" data-tour onClick={() => setTour((n) => n + 1)}>
+            Tour
+          </Button>
+          <Button variant="secondary" data-start-again onClick={() => window.location.assign(window.location.pathname)}>
             Start Again
           </Button>
         </div>
@@ -166,6 +178,7 @@ function Demo() {
           </div>
         </Side>
       </div>
+      {tour > 0 && <DemoTour key={tour} store={store} scene={SCENE_IDS} onEnd={(how) => { markTourSeen(TOUR_KEY, how); setTour(0) }} />}
     </div>
   )
 }

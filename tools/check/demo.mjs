@@ -55,6 +55,12 @@ try {
   await p.goto(site.url)
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
   await settle()
+  // The guided tour greets a first visit (036; walked in tour.mjs): this walk skips it and presses on its own.
+  await sleep(1200)
+  if (await p.eval("Boolean(document.querySelector('[data-slot=coachmark]'))")) {
+    await press("top", "[...document.querySelectorAll('[data-slot=coachmark] button')].find(b => b.textContent === 'Skip tour')")
+    r.ok("the tour greets the first visit and Skip ends it", await p.eval("!document.querySelector('[data-slot=coachmark]') && localStorage.getItem('nb-demo-tour') === 'skipped'"))
+  }
   r.ok("the queue starts with the scene, three in review (036)", (await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()")) === "NB-00000002,NB-00000005,NB-00000001", await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()"))
   r.ok("the examples at this moment: as in the scene, case 2 waited longest, 3 days", await p.eval("(r => r.dataset.case === 'NB-00000002' && r.innerText.includes('3 days'))([...document.querySelectorAll('[data-case]')].find(e => e.getClientRects().length))"))
   r.ok("two sides, each said", await p.eval("(t => t.includes('Client app') && t.includes('What the customer sees') && t.includes('Back-office') && t.includes('operator sees'))(document.body.innerText)"))

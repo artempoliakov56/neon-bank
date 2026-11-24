@@ -26,6 +26,17 @@
   background-image: linear-gradient(var(--nb-color-state-fill-pressed), var(--nb-color-state-fill-pressed));
 }
 
+/* The coachmark's ring breathes out and back (decision 036): motion tokens; none for reduced motion (the class
+   carries motion-reduce:animate-none). */
+@keyframes coachmark-ring {
+  50% {
+    outline-offset: calc(var(--spacing) * 2);
+  }
+}
+@utility animate-coachmark {
+  animation: coachmark-ring calc(var(--nb-motion-slow) * 3) var(--nb-ease-out) infinite;
+}
+
 /* Keyboard focus: one ring for every control (decision 003, point 11). */
 @utility focus-ring {
   outline: var(--nb-focus-width) solid var(--nb-focus-ring);

@@ -166,12 +166,13 @@ function Switch<T extends string>({ id, label, values, value, onChange }: { id: 
 }
 
 /** A thin strip above the product, in S: it is the prototype's, not the operator's. */
-export function PrototypeStrip() {
+export function PrototypeStrip({ onTour }: { onTour?: () => void } = {}) {
   const { screen, setScreen, data, setData, store } = useContext(PrototypeContext)
   return (
     <aside aria-label="Prototype" data-density="s" className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line-subtle bg-surface-panel px-(--nb-page-px) py-1.5">
       <Switch id="screen-state" label="States" values={SCREEN_STATES} value={screen} onChange={setScreen} />
       {!store && <Switch id="server-data" label="Data" values={DATA_SETS} value={data} onChange={setData} />}
+      {onTour && <Button variant="ghost" data-tour onClick={onTour}>Tour</Button>}
       <span className="text-xs text-fg-secondary lg:ml-auto">A made-up bank for a portfolio, synthetic data</span>
     </aside>
   )

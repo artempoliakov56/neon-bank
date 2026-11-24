@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process"
 import { join } from "node:path"
 
 const here = import.meta.dirname
-const ALL = ["backoffice", "queue", "demo", "client", "sheets"]
+const ALL = ["backoffice", "queue", "demo", "tour", "client", "sheets"]
 const asked = process.argv.slice(2)
 const unknown = asked.filter((name) => !ALL.includes(name))
 if (unknown.length) {

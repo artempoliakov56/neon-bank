@@ -1,6 +1,6 @@
 # 036 — Polish and a guided tour: the plan
 
-**Date:** 2026-11-24 · **Status:** items 1–10 built («Built» below), the tour (11) next; the owner's eleven remarks after looking at the whole demo. Built in one go, items 1–10 first (one batch, one commit), then the tour (11) on top of the new layout (a commit of its own).
+**Date:** 2026-11-24 · **Status:** built («Built» below); the owner's eleven remarks after looking at the whole demo. Built in one go, items 1–10 first (one batch, one commit), then the tour (11) on top of the new layout (a commit of its own).
 
 ## The owner's remarks and what is done for each
 
@@ -146,3 +146,18 @@ One run of the changed apps and the kit's sheets (`pnpm check:browser client bac
 
 - **The client, 2:** the check of a blurred photo looked for «not sharp enough», which now starts the sentence: the check reads «Not sharp enough». The keyboard walk found fields under the now sticky actions at 320 and 375: fixed in `Screen` (item 7).
 - **The application screen, 5:** Confirm and documents below the first screen at 1680 and 1920: the tabs redone (item 9).
+
+## Built: item 11, the guided tour
+
+- **Kit:** `Coachmark` and `Tour` (`coachmark.tsx`). The card is a Base UI Popover anchored to the target's rectangle, not modal, taking no focus (`initialFocus` and `finalFocus` off), so the person keeps typing and pressing; the ring is a fixed outline in `brand.strong` that lets clicks through and breathes (motion tokens; none for reduced motion). A target is an element or a function that measures a rectangle (the demo measures inside the phone's frame: the frame's place plus the control's, at the frame's scale); it is measured every frame and, for a page that gets no frames, four times a second. With nothing to point at, the card waits hidden. `Tour` takes the steps as data (`{ id, n, title, why, target, done, next }`), reads the app's state five times a second and moves through every step already done to the first that waits; `next` branches. Its card: the title, one line why, «3 of 7», Skip tour; the closing card has Done.
+- **The demo** (`apps/demo/src/tour.tsx`): 1 Send an application (Fill This Screen) → 2 It arrived: open it (the new row) → 3 Check each part (the first part not yet confirmed) → 4 Send the verdict (the bar) → 5 The bank opened: money arrives (Receive a Large Transfer) → 6 An alert: open it (the Alerts tab, then the row) → 7 Decide on the alert (what the bank knows) → That is the whole loop (Done). The state it reads: the phone's application (the store's one the scene did not start with), the address, whether the bar has a verdict, the newest review on the phone's account. Branches: a verdict that asks again goes to «The client answers» (the phone's Send Again, measured inside the frame), and back to 3 when the client sends; a rejection to «Rejected: the client is told» (Start Again). A last Confirm that verifies at once passes 4 by itself. Shown once, on the first visit (`nb-demo-tour` in localStorage, read safely: without storage it does not show by itself); «Tour» in the header starts it again from where the scene is (steps already done are passed).
+- **The back-office alone** (`apps/backoffice/src/tour.tsx`): five steps from «Open an application» to Jonas Pavyzdys's alert, started from «Tour» in the prototype's strip, never by itself (its checks and a returning operator see the page as it is). The demo's back-office has none: the demo's tour covers it.
+- **The copy:** every why is one line of at most 72 characters, two lines on the card; nothing the screen says already.
+
+**Not taken:** a dark overlay with a hole (the person must press the target, and the phone is a frame the overlay could not reach into); «Next» buttons (the tour waits for the thing itself); auto-starting in the back-office alone.
+
+## Checked, after both
+
+`pnpm check` green: tokens 530 of 530 and the self-test (two new breaks caught), the application's 308, the bank's 123, the screen checks 26 cases. The browser run after the fixes and the tour (`client backoffice queue demo tour`): the client **387 of 387** (three new: the fixed screen, glass, faces), the queue **67 of 67**, the demo **32 of 32**, the tour 6 of 9 at first (the check: it looked for an enabled Fill This Screen, which Welcome disables; it took Base UI's `data-base-ui-inert` marker, which changes nothing, for an inert page; it read a ring while the alerts list was still arriving), then **18 of 18**; the application screen 1984 of 1985 twice, each time a timing of its check: once the skeleton read before the page had loaded, once the focus after a request read before it moved (as in 035). Both now wait for what they read; then **1985 of 1985**. The tour walked by hand as well, in the demo's dev server: every step at its moment, the ring on its target to the pixel.
+
+Not checked: a real phone (the fixed screen with the keyboard, the blur's cost on a phone's GPU), Safari and Firefox, a screen reader on the tour.
