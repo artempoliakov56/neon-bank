@@ -9,7 +9,7 @@
  * `resend` with exactly the blocks asked for, through the model. `embedded`: in the demo's phone frame, without the
  * panel and the drawn phone (the demo draws both).
  */
-import { useCallback, useEffect, useState } from "react"
+import { Suspense, useCallback, useEffect, useState } from "react"
 import { FAVOURITES, move, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
 import { exampleAccount } from "@neon/case/bank-examples"
 import { PhoneScreenContext } from "@/phone"
@@ -17,14 +17,9 @@ import { BottomNav } from "@neon/ui/components/bottom-nav"
 import { CardIcon, HomeFilledIcon, ReceiptIcon } from "@neon/ui/components/icons"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
-import { AddMoney } from "@/bank/add-money"
-import { CardScreen } from "@/bank/card"
-import { SendFlow } from "@/bank/send"
-import { History } from "@/bank/history"
-import { BankHome } from "@/bank/home"
-import { TransactionDetails } from "@/bank/transactions"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
-import { KycFlow, type KycStart } from "@/kyc/flow"
+import type { KycStart } from "@/kyc/flow"
+import { AddMoney, BankHome, CardScreen, History, KycFlow, preload, SendFlow, TransactionDetails } from "@/parts"
 import type { Kyc } from "@/kyc/state"
 import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
@@ -109,6 +104,8 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
     return () => setFill((now) => (now === fn ? null : now))
   }, [])
 
+  // The verification flow and the bank load right after the first paint (decision 031).
+  useEffect(() => { preload() }, [])
   useEffect(() => {
     document.documentElement.dataset.motion = motion ? "on" : "off"
   }, [motion])
@@ -210,6 +207,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
           <BackgroundLines />
           <img src={statusBar} alt="" aria-hidden className="pointer-events-none relative z-10 hidden h-11 w-full shrink-0 sm:block" />
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-[env(safe-area-inset-top)] [scrollbar-width:none]">
+            <Suspense fallback={null}>
             {step.at === "welcome" && <Welcome onStart={() => setStep({ at: "create" })} onLogIn={() => setStep({ at: "login" })} />}
             {step.at === "login" && <LogIn onBack={() => setStep({ at: "welcome" })} onLoggedIn={(who) => { setEmail(who); setLoggedIn(true); setStep({ at: "kyc" }) }} />}
             {step.at === "create" && (
@@ -286,6 +284,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 onHome={(k) => setStep({ at: "home", name: firstName(k) })}
               />
             )}
+            </Suspense>
           </div>
           {(step.at === "home" || step.at === "history" || step.at === "card") && account.status === "open" && (
             <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: id === "card" ? "card" : "history" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />

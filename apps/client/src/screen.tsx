@@ -12,7 +12,7 @@ import { ArrowBackIcon } from "@neon/ui/components/icons"
 import { RoundButton } from "@neon/ui/components/round-button"
 import { markBack, useEnterDirection, useScreenStart } from "@/screen-start"
 
-export function Screen({ onBack, lead, tight = false, aside, title, lede, children, actions, className }: {
+export function Screen({ onBack, lead, tight = false, aside, title, barTitle, lede, children, actions, className }: {
   onBack?: () => void
   /** What stands at the left of the top bar instead of Back: the greeting on the bank's Home (decision 023). */
   lead?: ReactNode
@@ -21,6 +21,8 @@ export function Screen({ onBack, lead, tight = false, aside, title, lede, childr
   /** Action at the right of the top bar, e.g. «Skip». */
   aside?: ReactNode
   title?: string
+  /** The title small and centred in the top bar, as the mockups' P2P screens draw it (3.6, 3.7; decision 031). */
+  barTitle?: string
   lede?: ReactNode
   children?: ReactNode
   actions?: ReactNode
@@ -30,7 +32,10 @@ export function Screen({ onBack, lead, tight = false, aside, title, lede, childr
   const enter = useEnterDirection()
   return (
     <div ref={root} data-enter={enter} className="relative isolate flex flex-1 flex-col">
-      <div className="flex h-18 shrink-0 items-center justify-between px-(--nb-page-px)">
+      <div className="relative flex h-18 shrink-0 items-center justify-between px-(--nb-page-px)">
+        {barTitle && (
+          <h1 tabIndex={-1} className="pointer-events-none absolute inset-x-16 truncate text-center text-base font-semibold outline-none">{barTitle}</h1>
+        )}
         {onBack ? (
           <RoundButton label="Back" onClick={() => { markBack(); onBack() }}>
             <ArrowBackIcon />
@@ -40,7 +45,7 @@ export function Screen({ onBack, lead, tight = false, aside, title, lede, childr
         )}
         {aside}
       </div>
-      <div data-content className={`flex flex-1 flex-col gap-4 px-(--nb-page-px) ${tight ? "pt-3" : "pt-8"} pb-4 ${className ?? ""}`}>
+      <div data-content className={`flex flex-1 flex-col gap-4 px-(--nb-page-px) ${tight || barTitle ? "pt-3" : "pt-8"} pb-4 ${className ?? ""}`}>
         {(title || lede) && (
           <header className="flex flex-col gap-4">
             {title && <h1 tabIndex={-1} className="text-2xl font-normal outline-none">{title}</h1>}

@@ -128,7 +128,7 @@ function ChooseRecipient({ account, phone, offered, onOffered, favourites, onFav
   const close = () => { setSheet(false); onOffered() }
 
   return (
-    <Screen onBack={onBack} title="Choose Recipient">
+    <Screen onBack={onBack} barTitle="Choose Recipient">
       <Field data-invalid={problem ? true : undefined}>
         <FieldLabel htmlFor="recipient" className="sr-only">Name, phone or card&apos;s last 4</FieldLabel>
         <Input
@@ -294,7 +294,7 @@ function SendMoney({ account, to, favourites, onFavourite, onBack, onSent, onAdd
   return (
     <Screen
       onBack={onBack}
-      title="Send Money"
+      barTitle="Send Money"
       actions={<Button block disabled={!ready} onClick={() => { setError(""); setConfirming(true) }}>Send</Button>}
     >
       <Card as="section" aria-label="Recipient">

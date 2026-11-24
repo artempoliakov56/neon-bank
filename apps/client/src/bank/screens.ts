@@ -1,0 +1,7 @@
+/* The bank's screens, one chunk loaded apart from the first screens (decision 031, `parts.ts`). */
+export { AddMoney } from "@/bank/add-money"
+export { CardScreen } from "@/bank/card"
+export { History } from "@/bank/history"
+export { BankHome } from "@/bank/home"
+export { SendFlow } from "@/bank/send"
+export { TransactionDetails } from "@/bank/transactions"
