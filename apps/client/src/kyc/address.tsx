@@ -89,7 +89,7 @@ export function AddressForm({ initial, onBack, onDone }: { initial: AddressInput
           {fileError || (shown.proof && !a.proof) ? (
             <FieldError id="proof-hint">{fileError || "Attach a utility bill or a bank statement"}</FieldError>
           ) : (
-            <FieldDescription id="proof-hint">A utility bill or bank statement from the last 3 months, with your name and this address. PDF, JPG or PNG, up to 10 MB</FieldDescription>
+            <FieldDescription id="proof-hint">A bill or bank statement under 3 months old, with your name and this address</FieldDescription>
           )}
         </Field>
       </FieldGroup>

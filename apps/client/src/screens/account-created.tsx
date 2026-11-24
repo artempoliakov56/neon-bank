@@ -11,7 +11,7 @@ export function AccountCreated({ onContinue }: { onContinue: () => void }) {
     <SuccessScreen
       title="Congratulations!"
       message="Your account is created"
-      note="Next, verify your identity to use all features: you will need an ID document, a selfie and your address. It takes about 5 minutes."
+      note="Next, verify your identity: an ID, a selfie and your address. About 5 minutes."
       actions={<Button block onClick={onContinue}>Verify Identity</Button>}
     />
   )

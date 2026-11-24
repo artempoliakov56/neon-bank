@@ -9,10 +9,10 @@ import { Button } from "@neon/ui/components/button"
 import { Card, CardContent } from "@neon/ui/components/card"
 import { DetailList } from "@neon/ui/components/detail-list"
 import { List, ListRow } from "@neon/ui/components/list-row"
-import { AMOUNT_CLASS, dayInSentence, dayLabel, DETAILS_TITLE, markFor, nameFor, rowAmount, rowDetail, whenLong } from "@/bank/words"
+import { AMOUNT_CLASS, dayInSentence, dayLabel, DETAILS_TITLE, markOf, nameFor, rowAmount, rowDetail, whenLong } from "@/bank/words"
 import { Screen } from "@/screen"
 
-/** `dated`: a short date under each amount, where rows of different days stand together (Home's Activity). */
+/** `dated`: a short date under each amount, where rows of different days stand together (Home's History). */
 /** `hidden`: amounts as dots, when the client hid the balance (032). */
 export function TransactionList({ items, onOpen, dated = false, hidden = false }: { items: Transaction[]; onOpen: (t: Transaction) => void; dated?: boolean; hidden?: boolean }) {
   return (
@@ -22,7 +22,7 @@ export function TransactionList({ items, onOpen, dated = false, hidden = false }
         return (
           <ListRow
             key={t.id}
-            lead={<Avatar initials={markFor(t)} />}
+            lead={<Avatar {...markOf(t.party)} />}
             title={nameFor(t)}
             detail={rowDetail(t)}
             end={
@@ -48,12 +48,12 @@ export function TransactionDetails({ transaction: t, request, onBack, onSendTo }
   return (
     <Screen onBack={onBack} title={DETAILS_TITLE[t.kind]} actions={person && onSendTo ? <Button block variant="secondary" onClick={() => onSendTo(person.id)}>Send Money to {nameFor(t)}</Button> : undefined}>
       <div className="flex flex-col items-center gap-3 py-4">
-        <Avatar size="lg" initials={markFor(t)} />
+        <Avatar size="lg" {...markOf(t.party)} />
         {/* Large, a failed amount is grey, not struck in red: the badge under it says it failed. */}
         <p className={`text-4xl font-semibold tabular-nums ${amount.tone === "failed" ? "text-fg-secondary" : AMOUNT_CLASS[amount.tone]}`}>{amount.text}</p>
         {t.status === "completed" ? <Badge variant="success">Completed</Badge> : <Badge variant="error">Failed</Badge>}
       </div>
-      <Card variant="outlined">
+      <Card variant="glass">
         <CardContent>
           <DetailList
             items={[

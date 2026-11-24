@@ -22,7 +22,7 @@ import { Timeline, TimelineItem } from "@neon/ui/components/timeline"
 import { formatMoment } from "../application/view.ts"
 import { follow } from "../navigation.ts"
 import { NO_CONNECTION, useAccounts, useHeld, useRespond, useTime } from "../prototype.tsx"
-import { AppBar } from "../shell.tsx"
+import { AppBar, SectionTabs } from "../shell.tsx"
 import { alertRows, REVIEW_STATUS, whatHappened } from "./alerts.ts"
 
 const STEP: Record<ReviewEntry["type"], { title: string; tone: "neutral" | "info" | "success" | "warning" | "error" }> = {
@@ -48,8 +48,9 @@ export function AlertScreen({ id }: { id: string }) {
   if (!row) {
     return (
       <div className="flex min-h-dvh flex-col bg-surface-page">
-        <AppBar section="alerts" />
-        <main className="p-(--nb-page-px)">
+        <AppBar />
+        <SectionTabs section="alerts" className="px-(--nb-page-px) pt-2" />
+        <main className="border-t border-line-subtle bg-surface-card p-(--nb-page-px)">
           <EmptyState title={`There is no alert ${id}`} actions={<a href="?alerts" onClick={follow} className="text-sm font-semibold text-(color:--nb-link-fg) outline-none hover:underline focus-visible:focus-ring">All Alerts</a>}>It may have been opened from an old link.</EmptyState>
         </main>
       </div>
@@ -77,14 +78,12 @@ export function AlertScreen({ id }: { id: string }) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface-page">
-      <AppBar section="alerts" />
-      <header className="mx-auto flex w-full max-w-400 flex-col gap-2 px-(--nb-page-px) pt-4">
-        <a href="?alerts" onClick={follow} className="self-start text-sm font-semibold text-(color:--nb-link-fg) outline-none hover:underline focus-visible:focus-ring">← All Alerts</a>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-          <h1 className="text-xl font-semibold wrap-anywhere">{RULES[r.rule].label}: {whatHappened(t)}</h1>
-          <Badge variant={REVIEW_STATUS[r.status].tone}>{REVIEW_STATUS[r.status].label}</Badge>
-        </div>
-        <p className="text-sm text-fg-secondary tabular-nums">{name} · {r.id} · opened {formatMoment(r.at)}</p>
+      <AppBar />
+      {/* As a case's (036): the Alerts tab is the way back, the facts at the right of the tabs, the title one row. */}
+      <SectionTabs section="alerts" className="px-(--nb-page-px) pt-2" aside={`${name} · ${r.id} · opened ${formatMoment(r.at)}`} />
+      <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
+        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{RULES[r.rule].label}: {whatHappened(t)}</h1>
+        <Badge variant={REVIEW_STATUS[r.status].tone}>{REVIEW_STATUS[r.status].label}</Badge>
       </header>
 
       <main className="mx-auto grid w-full max-w-400 flex-1 grid-cols-1 gap-(--nb-section-gap) p-(--nb-page-px) xl:grid-cols-2 xl:items-start">

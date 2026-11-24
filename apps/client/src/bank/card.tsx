@@ -1,7 +1,7 @@
 /*
  * The card (decision 028, slice 4 of 023): not in the mockups, drawn in their style from Home's card (3.1.1).
  * A tab: the title in the top bar (026). The card large; Show Details shows the number on the card and lists the
- * expiry and the CVC, hidden
+ * expiry and the CVV, hidden
  * again after 30 seconds; Freeze with a switch; the monthly limit with what is spent, changed in a sheet; the card's
  * payments. Freeze, the limit and the details go through the prototype's server; every change through the model.
  */
@@ -102,7 +102,7 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
       <BankCard number={card.number} shown={shown} balance={formatMoney(balance(account))} expires={card.expires} frozen={card.frozen} balanceHidden={hidden} onToggleBalance={onToggleHidden} />
       {error && <Alert tone="error" role="alert">{error}</Alert>}
 
-      <Card as="section" aria-labelledby="details-title">
+      <Card variant="glass" as="section" aria-labelledby="details-title">
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="details-title">Card details</CardTitle>
           <span data-density="s">
@@ -114,28 +114,28 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
             <DetailList
               items={[
                 ["Expires", card.expires],
-                ["CVC", <span key="c" className="tabular-nums">{card.cvc}</span>],
+                ["CVV", <span key="c" className="tabular-nums">{card.cvv}</span>],
               ]}
             />
           ) : (
-            <p className="text-sm text-fg-secondary">The full number, the expiry date and the CVC stay hidden until you ask. They hide again after {HIDE_AFTER} seconds.</p>
+            <p className="text-sm text-fg-secondary">Hidden until you ask, then again after {HIDE_AFTER} seconds.</p>
           )}
         </CardContent>
       </Card>
 
-      <Card as="section" aria-label="Freeze card">
+      <Card variant="glass" as="section" aria-label="Freeze card">
         <CardContent className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <span id="freeze-label" className="text-base font-semibold">Freeze card</span>
             <span className="text-sm text-fg-secondary">
-              {card.frozen ? "Frozen: every payment is declined. Unfreeze it any time." : "Lost it, or not sure? A frozen card declines every payment until you unfreeze it."}
+              {card.frozen ? "Frozen: every payment is declined. Unfreeze it any time." : "A frozen card declines every payment until you unfreeze it."}
             </span>
           </div>
           <Switch aria-labelledby="freeze-label" checked={card.frozen} disabled={busy === "freeze"} onCheckedChange={(v) => void toggleFreeze(v)} />
         </CardContent>
       </Card>
 
-      <Card as="section" aria-labelledby="limit-title">
+      <Card variant="glass" as="section" aria-labelledby="limit-title">
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="limit-title">Monthly limit</CardTitle>
           <span data-density="s">
@@ -148,7 +148,7 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
         </CardContent>
       </Card>
 
-      <Card as="section" aria-labelledby="payments-title" className="gap-2">
+      <Card variant="glass" as="section" aria-labelledby="payments-title" className="gap-2">
         <CardContent>
           <CardTitle as="h2" id="payments-title">Card payments</CardTitle>
         </CardContent>

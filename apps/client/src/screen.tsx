@@ -5,9 +5,11 @@
  *     24/36 heading;
  *   - the actions pinned to the bottom over a fade into the page, 16 px apart, 24 px from the bottom edge.
  *   - the bank (decision 023): `lead` in place of Back (the greeting on Home) and a `tight` top for Home.
+ *   - a fixed screen (decision 036): the actions stick to the bottom of the scroll container, so it keeps their
+ *     height as scroll padding, and a field reached by Tab scrolls above them, not under them.
  * Layout only; every control inside comes from the kit.
  */
-import type { ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { ArrowBackIcon } from "@neon/ui/components/icons"
 import { RoundButton } from "@neon/ui/components/round-button"
 import { markBack, useEnterDirection, useScreenStart } from "@/screen-start"
@@ -30,6 +32,17 @@ export function Screen({ onBack, lead, tight = false, aside, title, barTitle, le
 }) {
   const root = useScreenStart<HTMLDivElement>()
   const enter = useEnterDirection()
+  const footer = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const scroller = root.current?.parentElement
+    const actions = footer.current
+    if (!scroller || !actions) return
+    const keep = () => { scroller.style.scrollPaddingBottom = `${actions.offsetHeight}px` }
+    keep()
+    const watch = new ResizeObserver(keep)
+    watch.observe(actions)
+    return () => { watch.disconnect(); scroller.style.scrollPaddingBottom = "" }
+  }, [Boolean(actions)])
   return (
     <div ref={root} data-enter={enter} className="relative isolate flex flex-1 flex-col">
       <div className="relative flex h-18 shrink-0 items-center justify-between px-(--nb-page-px)">
@@ -55,7 +68,7 @@ export function Screen({ onBack, lead, tight = false, aside, title, barTitle, le
         {children}
       </div>
       {actions && (
-        <footer className="sticky bottom-0 flex flex-col gap-4 bg-linear-to-b from-transparent to-surface-page to-75% px-(--nb-page-px) pt-4 pb-6">
+        <footer ref={footer} className="sticky bottom-0 flex flex-col gap-4 bg-linear-to-b from-transparent to-surface-page to-75% px-(--nb-page-px) pt-4 pb-6">
           {actions}
         </footer>
       )}

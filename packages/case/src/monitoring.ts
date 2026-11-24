@@ -69,8 +69,8 @@ export const needsDecision = (r: Review) => r.status === "open" || r.status === 
 
 /** What the client reads about a review: never the rule's name, never the note. Empty when there is nothing to say. */
 export function clientReadsReview(r: Review, t: Transaction | undefined, amount: string) {
-  if (r.status === "asked") return `Tell us where the ${amount}${t?.kind === "sent" ? " you sent" : ""} came from. We check large payments to keep your account safe.`
+  if (r.status === "asked") return `Tell us where the ${amount}${t?.kind === "sent" ? " you sent" : ""} came from: we check large payments.`
   if (r.status === "answered") return "Thank you. We are checking your answer, usually within a working day."
-  if (r.status === "restricted") return "Your account is restricted while we review recent activity. You can still receive and add money; sending, requests and card payments are paused. Contact our support."
+  if (r.status === "restricted") return "While we review your account, you can receive money but not send, request or pay."
   return ""
 }

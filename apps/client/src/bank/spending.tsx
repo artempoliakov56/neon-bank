@@ -41,7 +41,7 @@ export function Spending({ account, hidden, onOpen }: { account: Account; hidden
             <EmptyState title="Nothing spent this month">Card payments and transfers to people count here.</EmptyState>
           ) : (
             <>
-              <Card as="section" aria-labelledby="by-kind">
+              <Card variant="glass" as="section" aria-labelledby="by-kind">
                 <CardContent><CardTitle as="h2" id="by-kind">By kind</CardTitle></CardContent>
                 <CardContent>
                   <ul className="flex flex-col gap-4">
@@ -61,7 +61,7 @@ export function Spending({ account, hidden, onOpen }: { account: Account; hidden
                   </ul>
                 </CardContent>
               </Card>
-              <Card as="section" aria-labelledby="biggest" className="gap-2">
+              <Card variant="glass" as="section" aria-labelledby="biggest" className="gap-2">
                 <CardContent><CardTitle as="h2" id="biggest">Biggest payments</CardTitle></CardContent>
                 <CardContent><TransactionList items={biggest} onOpen={onOpen} dated hidden={hidden} /></CardContent>
               </Card>

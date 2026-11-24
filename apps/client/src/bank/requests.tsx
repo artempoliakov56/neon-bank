@@ -7,7 +7,7 @@
  * Every change through the model; news as a toast. Paying asks the prototype's server, as Send does.
  */
 import { useRef, useState } from "react"
-import { balance, findPerson, formatMoney, initials, move, partyName, TRANSFER_FEE, type Account, type MoneyRequest } from "@neon/case"
+import { balance, findPerson, formatMoney, move, partyName, TRANSFER_FEE, type Account, type MoneyRequest } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { Avatar } from "@neon/ui/components/avatar"
 import { Button } from "@neon/ui/components/button"
@@ -16,6 +16,7 @@ import { DetailList } from "@neon/ui/components/detail-list"
 import { List, ListRow } from "@neon/ui/components/list-row"
 import { Sheet } from "@neon/ui/components/sheet"
 import { useToast } from "@neon/ui/components/toast"
+import { markOf } from "@/bank/words"
 import { usePhoneScreen } from "@/phone"
 import { useRespond } from "@/prototype"
 
@@ -120,7 +121,7 @@ export function Requests({ account, hidden, onAccount }: { account: Account; hid
           return (
             <ListRow
               key={r.id}
-              lead={<Avatar initials={initials(who)} />}
+              lead={<Avatar {...markOf(who)} />}
               title={name}
               detail={`${incoming ? "Asks you" : "Requested"}${r.note ? ` · ${r.note}` : ""}`}
               end={<span className={`text-base font-semibold tabular-nums ${incoming ? "text-fg-primary" : "text-fg-secondary"}`}>{hidden ? "•••" : formatMoney(r.amount)}</span>}

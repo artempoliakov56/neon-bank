@@ -62,7 +62,7 @@ export function PersonalHub({ kyc, onLater, onPersonal, onAddress, onContinue }:
     <Screen
       aside={<Later onLater={onLater} />}
       title="Personal Data"
-      lede="Last step: your details and where you live. We need them to open your account and to send you a card."
+      lede="Last step: your details and where you live, to open your account."
       actions={<Button block disabled={!personalDone || !kyc.address} onClick={onContinue}>Continue</Button>}
     >
       <TaskCard

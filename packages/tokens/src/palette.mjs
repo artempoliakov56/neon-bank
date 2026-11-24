@@ -73,6 +73,12 @@ export const PRIMITIVES = {
     'black-64': oklch(0, 0, 0, 0.64),
     'white-6': oklch(1, 0, 0, 0.06),
     'white-10': oklch(1, 0, 0, 0.1),
+    // The background lines of the mockups: the text colour at 40 % (decision 008).
+    'black-40': oklch(NEUTRAL_L[950], 0, 0, 0.4),
+    'white-40': oklch(1, 0, 0, 0.4),
+    // The card fill of each theme at 80 %: the client's frosted blocks (decision 036).
+    'white-80': oklch(1, 0, 0, 0.8),
+    'neutral-900-80': oklch(NEUTRAL_L[900], 0, 0, 0.8),
   },
 };
 
@@ -88,6 +94,9 @@ export const ROLES = [
   ['surface.field', 'neutral.0', 'neutral.875', 'Input fill, the same on every layer (dark: #262626)'],
   ['surface.skeleton', 'neutral.100', 'neutral.800', 'Loading placeholder'],
   ['surface.overlay', 'alpha.black-48', 'alpha.black-64', 'Dims the page under a dialog or sheet'],
+  // The client's blocks (decision 036): the card fill at 80 % over a blur (`blur.glass`), so the lines show faintly.
+  ['surface.glass', 'alpha.white-80', 'alpha.neutral-900-80', 'Frosted block of the client app: the card fill at 80 %'],
+  ['decor.line', 'alpha.black-40', 'alpha.white-40', 'The background lines of the client app (decorative)'],
 
   // Borders. In dark a field at rest has a quiet 1 px edge, #4D4D4D, as in the mockups (owner, 2026-11-22).
   ['border.subtle', 'neutral.100', 'neutral.850', 'Dividers and card hairlines; decorative, not checked'],
@@ -155,9 +164,10 @@ export const ROLES = [
   ['error.fill', 'red.100', 'red.900', 'Error badge and alert fill'],
   ['error.on-fill', 'red.800', 'red.200', 'Text on the error fill'],
 
-  // Money: credited and debited amounts. Same values as success / error text, separate names.
-  ['money.positive', 'green.700', 'green.300', 'Credited amount'],
-  ['money.negative', 'red.700', 'red.400', 'Debited amount'],
+  // Money: credited and debited amounts. Were the success / error text's values; one step further from the ground
+  // since the client's rows sit on glass over the lines and the lime spark (decision 036).
+  ['money.positive', 'green.800', 'green.300', 'Credited amount'],
+  ['money.negative', 'red.800', 'red.300', 'Debited amount'],
 
   // The bank (decision 023). The round actions keep the mockups' gradients in both themes, with dark ink.
   ['tile.add-from', 'pastel.mint', 'pastel.mint', 'Add Money action, gradient start (#9CFFC3)'],
@@ -259,6 +269,10 @@ export const PAIRS = [
   ['tag.on-fill', 'tag.fill', 4.5, 'tag / chip'],
   ...on('money.positive', 4.5, 'credited amount', ['surface.card', 'surface.inset', 'surface.panel']),
   ...on('money.negative', 4.5, 'debited amount', ['surface.card', 'surface.inset', 'surface.panel']),
+  // Text on glass (036), as if the blur did nothing: over the page, over a line, over the full lime of the spark
+  // that runs along it. The blur only makes the ground quieter than these.
+  ...['text.primary', 'text.secondary', 'brand.strong', 'money.positive', 'money.negative'].flatMap((fg) =>
+    ['surface.glass@surface.page', 'surface.glass@decor.line@surface.page', 'surface.glass@brand.strong@surface.page'].map((g) => [fg, g, 4.5, `${fg.split('.')[1]} on glass ${g.includes('decor') ? 'over a line' : g.includes('brand') ? 'over the spark' : 'over the page'}`])),
   // The bank (decision 023)
   ...['add', 'send', 'request'].flatMap((t) => [
     ['tile.ink', `tile.${t}-from`, 4.5, `${t} action icon, gradient start`],
@@ -306,6 +320,8 @@ export const DISTINCT = [
   ['surface.popover', 'surface.overlay@surface.page', 'dialog vs dimmed page'],
   ...STATUS.map((s) => [`${s}.fill`, 'surface.card', `${s} fill vs card`]),
   ['tag.fill', 'surface.card', 'tag vs card'],
+  // Light: white on near-white, as the card on the page; the card shadow carries it.
+  ['surface.glass@surface.page', 'surface.page', 'glass block vs page (036)', ['dark']],
   ['action.primary', 'surface.card', 'primary fill vs card', undefined, 1.6], // the largest coloured area must not fade into the page
   ['brand.fill', 'surface.card', 'lime fill vs card'],
   // The bank: the card and the actions stand out from the dark page; the shapes are seen on the card.

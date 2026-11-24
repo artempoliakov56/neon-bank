@@ -6,7 +6,7 @@
  */
 import { createChecks } from './lib/checks.mjs';
 import { ROLES, checkPalette } from './palette.mjs';
-import { DENSITY, FIELD_FLOAT, checkShape } from './shape.mjs';
+import { BLUR, DENSITY, FIELD_FLOAT, checkShape } from './shape.mjs';
 import { STEPS, checkType } from './type.mjs';
 import { checkCss } from './css-check.mjs';
 
@@ -14,6 +14,9 @@ const cases = [
   ['secondary text too light in light theme', () => swap(ROLES, 'text.secondary', 1, 'neutral.400'), checkPalette, 'contrast · light'],
   ['placeholder as light as disabled in dark theme', () => swap(ROLES, 'text.placeholder', 2, 'neutral.650'), checkPalette, 'order · dark'],
   ['card the same fill as the panel', () => swap(ROLES, 'surface.card', 1, 'neutral.75'), checkPalette, 'distinct · light'],
+  // Glass made too thin (036): the lime under a dark block shows through the text.
+  ['glass at 6 % in dark', () => swap(ROLES, 'surface.glass', 2, 'alpha.white-6'), checkPalette, 'contrast · dark'],
+  ['blur of the glass off the grid', () => { BLUR.glass = 15; return () => (BLUR.glass = 16); }, checkShape, 'shape'],
   ['density s copied from m', () => swap(DENSITY, 'control-h', 2, 40), checkShape, 'shape'],
   // The complaint of 2026-11-22: label and value too tight in a 48 px field.
   ['touch field too low for a floating label', () => swap(DENSITY, 'field-h', 4, 48), checkShape, 'shape'],

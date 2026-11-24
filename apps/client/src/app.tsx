@@ -260,7 +260,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
         <main
           ref={setPhoneEl}
           key={run}
-          className="group/app relative isolate flex min-h-dvh w-full flex-col overflow-hidden bg-surface-page has-[[data-camera]]:bg-surface-panel sm:h-211 sm:min-h-0 sm:w-97.5 sm:rounded-(--nb-radius-block) sm:shadow-card"
+          className="group/app relative isolate flex h-dvh w-full flex-col overflow-hidden bg-surface-page has-[[data-camera]]:bg-surface-panel sm:h-211 sm:w-97.5 sm:rounded-(--nb-radius-block) sm:shadow-card"
         >
           <BackgroundLines />
           <img src={statusBar} alt="" aria-hidden className="pointer-events-none relative z-10 hidden h-11 w-full shrink-0 sm:block" />
@@ -292,6 +292,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
             {step.at === "home" && (
               <BankHome
                 name={step.name}
+                seed={email}
                 account={account}
                 application={current}
                 onContinue={() => setStep({ at: "kyc" })}
@@ -373,7 +374,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
             </Suspense>
           </div>
           {(TABS as readonly string[]).includes(step.at) && (
-            <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: id as "card" | "spending" | "profile" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />
+            <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: id as "card" | "spending" | "profile" }))} className="relative z-10 shrink-0 pb-[env(safe-area-inset-bottom)]" />
           )}
           <Toaster container={phoneEl} />
           <RequestPayer account={account} autoPay={autoPay} onAccount={setAccount} />

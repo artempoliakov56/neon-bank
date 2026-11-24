@@ -35,7 +35,7 @@ export type Card = {
   /** 16 invented digits that fail the Luhn check, so they can never be a real card's. */
   number: string
   expires: string
-  cvc: string
+  cvv: string
   frozen: boolean
   /** How much the card may spend in a calendar month. */
   monthlyLimit: Cents
@@ -158,7 +158,7 @@ export function issueCard(accountId: string, at: Moment): Card {
   const good = luhnDigit(body)
   const number = body + String((good + 5) % 10)
   const year = Number(at.slice(2, 4)) + 4
-  return { number, expires: `${at.slice(5, 7)}/${String(year).padStart(2, "0")}`, cvc: digit() + digit() + digit(), frozen: false, monthlyLimit: CARD_LIMIT.start }
+  return { number, expires: `${at.slice(5, 7)}/${String(year).padStart(2, "0")}`, cvv: digit() + digit() + digit(), frozen: false, monthlyLimit: CARD_LIMIT.start }
 }
 
 /** The check digit that would make `body` pass the Luhn check. */

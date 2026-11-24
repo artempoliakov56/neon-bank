@@ -1,6 +1,6 @@
 /*
  * BankCard — ours, not a shadcn file (decision 023): the mockups' white card on Home (3.1.1), 342 × 176 at 390,
- * radius 8, 24 px inside. The issuer at the top left, the chip at the right, two pale shapes behind; the number,
+ * 24 px inside, the radius of every block (decision 036; the mockups draw 8). The issuer at the top left, the chip at the right, two pale shapes behind; the number,
  * «Balance», the balance and the expiry. The card network's logo of the mockups (VISA) is a real brand: the bank's
  * name stands there instead.
  * The number is masked to its last four unless `shown`; a card not yet issued shows four groups of dots and says so.
@@ -37,7 +37,7 @@ function BankCard({ number, shown = false, balance, expires, frozen = false, not
       data-frozen={frozen || undefined}
       aria-label={`NEON BANK card${number ? ` ending ${number.slice(-4)}` : ", not issued yet"}${frozen ? ", frozen" : ""}`}
       className={cn(
-        "relative isolate flex flex-col gap-1 overflow-hidden rounded-control p-6 text-card-face-fg",
+        "relative isolate flex flex-col gap-1 overflow-hidden rounded-block p-6 text-card-face-fg",
         frozen ? "bg-card-face-frozen" : "bg-card-face-bg",
         // With onOpen the card is one button: the text lets clicks through to it, the eye keeps its own.
         onOpen && "[&_*]:pointer-events-none",
@@ -64,7 +64,7 @@ function BankCard({ number, shown = false, balance, expires, frozen = false, not
         {shown && number ? groups(number) : <span aria-label={number ? `Ending ${number.slice(-4)}` : "No card yet"}>{masked}</span>}
       </p>
       {onOpen && (
-        <ButtonPrimitive aria-label="Open your card" onClick={onOpen} className="pointer-events-auto! absolute inset-0 z-0 rounded-control outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring" />
+        <ButtonPrimitive aria-label="Open your card" onClick={onOpen} className="pointer-events-auto! absolute inset-0 z-0 rounded-block outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring" />
       )}
       <div className="mt-1 flex items-center gap-1">
         <p className="text-sm text-card-face-muted">Balance</p>

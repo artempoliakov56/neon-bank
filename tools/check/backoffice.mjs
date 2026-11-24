@@ -66,7 +66,15 @@ const body = () => p.eval("document.body.innerText")
 const SEND = "document.querySelector('footer[data-decision] button[data-slot=button]')"
 const send = () => p.eval(`(() => { const b = ${SEND}; return b ? { label: b.textContent, variant: b.dataset.variant } : null })()`)
 const status = () => p.eval("document.querySelector('header [data-slot=badge]')?.textContent ?? document.querySelector('header').innerText")
-const focusOnResult = () => p.eval("document.activeElement.getAttribute('role') === 'status'")
+// Waited for (up to 2 s): the focus moves after the answer is drawn; read at once it failed one run in three (035, 036).
+const focusOnResult = async () => {
+  try {
+    await p.until("document.activeElement.getAttribute('role') === 'status'", 2000)
+    return true
+  } catch {
+    return false
+  }
+}
 
 try {
   for (const [w, h] of [[1920, 1080], [1680, 1050], [1440, 900], [1280, 800], [768, 1024], [375, 812]]) {
@@ -202,7 +210,8 @@ try {
   r.ok("to look into: expiring today is amber in its row", JSON.stringify(await marks()) === JSON.stringify(["Expires:warning Today"]), JSON.stringify(await marks()))
   r.ok("to look into: not said again above the list", (await above()).length === 0, JSON.stringify(await above()))
   await open(4)
-  r.ok("to look into: three amber rows", JSON.stringify(await marks()) === JSON.stringify(["Tax residence:warning Not the residence", "Source of funds:warning To look into", "Politically exposed:warning To look into"]), JSON.stringify(await marks()))
+  // Tax residence and Tax ID left the card (036): nobody checks them against a document.
+  r.ok("to look into: two amber rows, no tax row", JSON.stringify(await marks()) === JSON.stringify(["Source of funds:warning To look into", "Politically exposed:warning To look into"]) && !(await p.eval("[...document.querySelectorAll('dt')].some(d => d.textContent.startsWith('Tax'))")), JSON.stringify(await marks()))
   await open(5)
   r.ok("expired: red in its row", JSON.stringify(await marks()) === JSON.stringify(["Expires:error Expired"]), JSON.stringify(await marks()))
   await open(3)
@@ -465,7 +474,9 @@ try {
   r.ok("the strip has one switch, States", await p.eval("document.querySelectorAll('aside[aria-label=Prototype] [role=group]').length === 2 && !document.querySelector('aside[aria-label=Prototype]').innerText.includes('Sending')"))
   await screen("Loading")
   // Not p.goto: it waits for a heading, and the skeleton has none.
-  await p.eval(`location.href = "${site.url}index.html?case=NB-00000006"; true`); await sleep(1200)
+  // The page loads first (a slow start failed this once, 036), then it must still be the skeleton 1.2 s later.
+  await p.eval(`location.href = "${site.url}index.html?case=NB-00000006"; true`)
+  await p.until("document.querySelector('[role=status]')?.textContent === 'Loading the application…'", 6000, "the skeleton"); await sleep(1200)
   r.ok("opening, Loading: the skeleton stays while chosen, said once to a screen reader", await p.eval("document.querySelectorAll('[data-slot=skeleton]').length > 5 && document.querySelector('[role=status]')?.textContent === 'Loading the application…'"))
   await screen("Error"); await p.until("document.querySelector('[data-slot=empty-state]')", 4000, "the opening error")
   r.ok("opening, Error: at once, an alert with Try Again", await p.eval("(a => a.textContent.includes('did not open') && a.textContent.includes('answered with an error') && a.querySelector('button').textContent === 'Try Again')(document.querySelector('[data-slot=empty-state]'))"))

@@ -263,7 +263,7 @@ await test("bank: Add Money by bank transfer, its answers, once", async (p) => {
   r.ok("add: it arrives once per visit", (await p.eval("document.querySelectorAll('main [data-slot=alert]').length")) === 1)
   await p.click("Done"); await p.screen("Hello, Alex")
   r.ok("add: the balance grew by exactly $500.00, once", cents(await balanceOnCard(p)) === before + 500_00, `${before} → ${await balanceOnCard(p)}`)
-  r.ok("add: the newest row is the transfer from the other bank", await p.eval("document.querySelector('section[aria-labelledby=activity-title] ul:not([aria-label]) [data-slot=list-row]').innerText.includes('Example Bank') && document.querySelector('section[aria-labelledby=activity-title] ul:not([aria-label]) [data-slot=list-row]').innerText.includes('+$500.00')"))
+  r.ok("add: the newest row is the transfer from the other bank", await p.eval("document.querySelector('section[aria-labelledby=history-title] ul:not([aria-label]) [data-slot=list-row]').innerText.includes('Example Bank') && document.querySelector('section[aria-labelledby=history-title] ul:not([aria-label]) [data-slot=list-row]').innerText.includes('+$500.00')"))
 })
 
 await test("bank: History, its answers, a failed payment", async (p) => {
@@ -284,6 +284,34 @@ await test("bank: History, its answers, a failed payment", async (p) => {
   r.ok("details: why it failed", await p.eval("document.querySelector('main').innerText.includes('Your card is frozen.') && document.querySelector('main [data-slot=badge]').textContent === 'Failed'"))
   await p.click("Back"); await p.screen("History")
   await p.click("Back"); await p.screen("Hello, Alex")
+})
+
+// Decision 036: a fixed screen (only the content scrolls, the bar always at the bottom), one radius and glass for
+// every block, generated faces for people and letters for shops.
+await test("bank: a fixed screen, glass blocks, faces", async (p) => {
+  await jump(p, "Bank", "Hello, Alex")
+  const pageStill = () => p.eval("document.scrollingElement.scrollHeight <= innerHeight + 1")
+  const barAtBottom = () => p.eval("Math.abs(document.querySelector('nav[aria-label=Main]').getBoundingClientRect().bottom - innerHeight) <= 1")
+  r.ok("fixed: the page itself does not scroll", await pageStill())
+  r.ok("fixed: the bar at the bottom of the screen", await barAtBottom())
+  await p.click("Profile"); await p.screen("Profile")
+  const scroller = "document.querySelector('main > [class*=overflow-y-auto]')"
+  r.ok("fixed: Profile is longer than the screen, its content scrolls", await p.eval(`${scroller}.scrollHeight > ${scroller}.clientHeight`))
+  await p.eval(`${scroller}.scrollTo(0, 1e6)`); await sleep(50)
+  r.ok("fixed: scrolled to its end, the bar still at the bottom, the page still", (await barAtBottom()) && (await pageStill()))
+  r.ok("fixed: Log Out above the bar, not under it", await p.eval("[...document.querySelectorAll('main button')].find(b => b.textContent === 'Log Out').getBoundingClientRect().bottom <= document.querySelector('nav[aria-label=Main]').getBoundingClientRect().top"))
+  await p.click("Home"); await p.screen("Hello, Alex")
+  const looks = await p.eval(`(() => {
+    const blocks = [...document.querySelectorAll('main section[aria-labelledby=history-title], main [data-slot=bank-card]')].map(e => getComputedStyle(e))
+    const history = getComputedStyle(document.querySelector('section[aria-labelledby=history-title]'))
+    return { radii: blocks.map(s => s.borderTopLeftRadius).join(), blur: history.backdropFilter, fill: history.backgroundColor }
+  })()`)
+  r.ok("glass: the bank card and the blocks share one radius", looks.radii === "16px,16px", looks.radii)
+  r.ok("glass: the block blurs what is behind it", looks.blur === "blur(16px)", looks.blur)
+  r.ok("glass: its fill lets the lines through (not opaque)", /\/ 0\.8\)|, 0\.8\)/.test(looks.fill), looks.fill)
+  const marks = await p.eval("[...document.querySelectorAll('section[aria-labelledby=history-title] [data-slot=list-row]')].map(r => r.querySelector('.truncate.text-base').textContent + ':' + (r.querySelector('[data-slot=avatar]').hasAttribute('data-face') ? 'face' : r.querySelector('[data-slot=avatar]').textContent))")
+  r.ok("faces: people have a face, a shop its letters", marks.some((m) => m === "Sam Okafor:face") && marks.some((m) => m === "Nightjar Coffee:NC"), marks.join())
+  r.ok("faces: two people, two faces", await p.eval("(s => s.size >= 2)(new Set([...document.querySelectorAll('[data-slot=avatar][data-face] svg')].map(s => s.innerHTML.replace(/face[^\"#)]*/g, ''))))"))
 })
 
 await test("bank: Request, paid by the contact once, cancel", async (p) => {
@@ -323,11 +351,11 @@ await test("bank: Spending, by kind, by month", async (p) => {
 await test("bank: Profile, the card on Home, the eye, log out", async (p) => {
   await jump(p, "Bank", "Hello, Alex")
   await p.click("Hide balance"); await sleep(100)
-  r.ok("eye: the balance and the amounts hidden", await p.eval("document.querySelector('[data-slot=bank-card]').innerText.includes('••••••') && !/\\$\\d/.test(document.querySelector('section[aria-labelledby=activity-title]').innerText)"))
+  r.ok("eye: the balance and the amounts hidden", await p.eval("document.querySelector('[data-slot=bank-card]').innerText.includes('••••••') && !/\\$\\d/.test(document.querySelector('section[aria-labelledby=history-title]').innerText)"))
   await p.click("Show balance"); await p.click("Open your card"); await p.screen("Card")
   await p.click("Profile"); await p.screen("Profile")
   const text = await p.eval("document.querySelector('main').innerText")
-  r.ok("profile: verified, the details, the limits", text.includes("Verified") && /Account number\n90\d\d/.test(text) && text.includes("One transfer") && text.includes("$5,000.00"), text)
+  r.ok("profile: verified, the details, the limits", text.includes("Verified") && /Account number\n90\d\d/.test(text) && text.includes("Per transfer\n$5,000.00") && text.includes("Left to send today"), text)
   await p.click("Link Phone"); await p.screen("Link Your Phone")
   await fill(p); await p.click("Continue"); await p.screen("Enter the Code")
   await fill(p); await p.click("Verify"); await p.screen("Phone Number Linked")
@@ -361,7 +389,7 @@ await test("bank: Send, phone linking, every answer, once", async (p) => {
   await p.panel("Success"); await p.click("Try Again"); await p.screen("Transfer Successful")
   await p.click("Done"); await p.screen("Hello, Alex")
   r.ok("send: the balance fell by exactly $200.00, once", cents(await balanceOnCard(p)) === before - 200_00, `${before} → ${await balanceOnCard(p)}`)
-  r.ok("send: the newest row is the transfer with its comment", await p.eval("document.querySelector('section[aria-labelledby=activity-title] ul:not([aria-label]) [data-slot=list-row]').innerText.includes('Jordan Rivers') && document.querySelector('section[aria-labelledby=activity-title] ul:not([aria-label]) [data-slot=list-row]').innerText.includes('Thanks!')"))
+  r.ok("send: the newest row is the transfer with its comment", await p.eval("document.querySelector('section[aria-labelledby=history-title] ul:not([aria-label]) [data-slot=list-row]').innerText.includes('Jordan Rivers') && document.querySelector('section[aria-labelledby=history-title] ul:not([aria-label]) [data-slot=list-row]').innerText.includes('Thanks!')"))
 })
 
 await test("bank: the card, details, freeze, limit", async (p) => {
@@ -370,7 +398,7 @@ await test("bank: the card, details, freeze, limit", async (p) => {
   r.ok("card: the number masked", await p.eval("/•••• •••• •••• \\d{4}/.test(document.querySelector('[data-slot=bank-card]').innerText)"))
   await p.panel("Error"); await p.click("Show Details"); await p.text("Nothing has changed")
   await p.panel("Success"); await p.click("Show Details"); await p.until("document.querySelector('main dl')", 4000, "the details")
-  r.ok("card: the number on the card, never a real card's (9…); the expiry and CVC listed", await p.eval("/9\\d{3}( \\d{4}){3}/.test(document.querySelector('[data-slot=bank-card]').innerText) && /Expires\\n\\d\\d\\/\\d\\d\\nCVC\\n\\d{3}/.test(document.querySelector('main dl').innerText)"))
+  r.ok("card: the number on the card, never a real card's (9…); the expiry and CVV listed", await p.eval("/9\\d{3}( \\d{4}){3}/.test(document.querySelector('[data-slot=bank-card]').innerText) && /Expires\\n\\d\\d\\/\\d\\d\\nCVV\\n\\d{3}/.test(document.querySelector('main dl').innerText)"))
   await p.click("Freeze card"); await sleep(1300)
   r.ok("card: frozen, said in words", (await p.eval("document.querySelector('[data-slot=bank-card]').getAttribute('aria-label')")).endsWith("frozen") && await p.eval("document.querySelector('[data-slot=bank-card]').innerText.includes('Frozen')"))
   await p.click("Change"); await p.text("Monthly Limit")
@@ -569,7 +597,7 @@ for (const answer of ["Success", "Error", "No response"]) {
     await p.screen("Scan Photo Page"); await p.panel(answer).catch(async () => { await p.screen("Check the Photo") })
     await p.screen("Check the Photo")
     if (answer === "Success") await p.find("Use Photo")
-    else await p.text(answer === "Error" ? "not sharp enough" : "could not reach")
+    else await p.text(answer === "Error" ? "Not sharp enough" : "could not reach")
     r.ok(`photo ${answer}: no application`, (await p.sent()).length === 0)
   }, { w: 1280, h: 1060 })
   await test(`face: ${answer}`, async (p) => {

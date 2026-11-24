@@ -2,7 +2,7 @@
  * How the client app says a transaction (decision 023): who, what, how much, which way, when. The amounts and the
  * balance come from @neon/case; only the words and the dates are the screen's.
  */
-import { effect, formatMoney, initials, partyName, type Transaction } from "@neon/case"
+import { effect, formatMoney, initials, partyName, type Party, type Transaction } from "@neon/case"
 
 export const KIND_WORDS: Record<Transaction["kind"], string> = {
   "top-up": "Bank transfer in",
@@ -36,7 +36,12 @@ export function rowAmount(t: Transaction) {
 
 export const AMOUNT_CLASS = { credit: "text-money-positive", debit: "text-fg-primary", failed: "text-money-negative line-through" } as const
 
-export const markFor = (t: Transaction) => initials(t.party)
+/**
+ * The round mark of a party (036): a named person gets their generated face (the kit's Avatar, seeded by their id);
+ * a customer known only by a card ending «•», a shop its letters, a top-up «+».
+ */
+export const markOf = (party: Party) =>
+  party.kind === "person" && party.name !== "" ? { seed: party.id } : { initials: initials(party) }
 export const nameFor = (t: Transaction) => partyName(t.party)
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })

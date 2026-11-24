@@ -102,7 +102,6 @@ export function findings(application: Application, now: Moment): Finding[] {
 
   // The row's own label already names a PEP or «Other»: the mark only says it is to look into.
   if (background.pep) attention("background", "Politically exposed person", "Politically exposed", "To look into")
-  if (background.taxCountry !== background.residence) attention("background", "Pays tax outside the country of residence", "Tax residence", "Not the residence")
   if (background.funds === "other") attention("background", "Source of funds is «Other»", "Source of funds", "To look into")
   if ((document.type === "passport" || document.type === "id-card") && background.citizenship !== document.country) {
     attention("background", "Citizenship differs from the document's country", "Citizenship", "Not the document's")

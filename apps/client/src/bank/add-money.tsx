@@ -80,7 +80,7 @@ export function AddMoney({ account, holder, onBack, onAdded, onDone }: {
       )}
       {state === "ready" && (
         <>
-          <Card variant="outlined" aria-label="Your account details">
+          <Card variant="glass" aria-label="Your account details">
             <CardContent>
               <AccountDetails accountId={account.id} holder={holder} />
             </CardContent>

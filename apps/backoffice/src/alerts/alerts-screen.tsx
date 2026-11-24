@@ -15,7 +15,7 @@ import { Skeleton } from "@neon/ui/components/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowLink } from "@neon/ui/components/table"
 import { formatMoment } from "../application/view.ts"
 import { follow } from "../navigation.ts"
-import { AppBar } from "../shell.tsx"
+import { AppBar, SectionTabs } from "../shell.tsx"
 import { alertLink, alertRows, REVIEW_STATUS, ruleLabel, whatHappened } from "./alerts.ts"
 
 type Show = "needs" | "all"
@@ -31,19 +31,15 @@ export function AlertsScreen() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface-page">
-      <AppBar section="alerts" />
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-(--nb-page-px) pt-5">
-        <h1 className="text-xl font-semibold">Alerts</h1>
-        {state === "ready" && <p className="text-sm text-fg-secondary tabular-nums">{waiting} {waiting === 1 ? "needs" : "need"} a decision · {all.length} in all</p>}
-      </header>
-      <main className="flex flex-1 p-(--nb-page-px)">
-        <div className="mx-auto flex w-full max-w-400 min-w-0 flex-col gap-(--nb-section-gap)">
-          <p className="max-w-180 text-sm text-fg-secondary">
-            The bank&apos;s monitoring opens an alert when a payment trips a rule: $10,000.00 or more from another customer, or $2,000.00 or more to someone the client never paid before.
-          </p>
+      <AppBar />
+      <main className="flex flex-1 px-(--nb-page-px) pt-2 pb-(--nb-page-px)">
+        <div className="mx-auto flex w-full max-w-400 min-w-0 flex-col">
+          <h1 className="sr-only">Alerts</h1>
+          <SectionTabs section="alerts" aside={state === "ready" ? `${waiting} ${waiting === 1 ? "needs" : "need"} a decision · ${all.length} in all` : undefined} />
           <Card as="section" aria-label="Alerts" className="gap-0 py-0">
-            <div data-density="s" className="flex flex-wrap items-center gap-2 border-b border-line-subtle p-3">
+            <div data-density="s" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line-subtle p-3">
               <Segmented label="Show" items={[{ value: "needs", label: "Needs a Decision" }, { value: "all", label: "All" }]} value={show} onValueChange={setShow} />
+              <p className="min-w-0 text-sm text-fg-secondary">An alert opens on $10,000.00 or more from another customer, or $2,000.00 or more to a new payee.</p>
             </div>
             {state === "loading" ? (
               <div className="flex flex-col gap-3 p-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>

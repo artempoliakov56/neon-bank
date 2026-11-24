@@ -75,7 +75,7 @@ export function History({ account, hidden, onBack, onOpen, onAddMoney }: { accou
         ) : (
           byDay(shown).map((group) => (
             // Each day on the raised surface of Home's Activity: the background's lines never cross the text (026).
-            <Card key={group.day} as="section" aria-label={group.day} className="gap-1">
+            <Card variant="glass" key={group.day} as="section" aria-label={group.day} className="gap-1">
               <CardContent className="flex flex-col gap-1">
                 <h2 className="text-sm text-fg-secondary">{group.day}</h2>
                 <TransactionList items={group.items} onOpen={onOpen} hidden={hidden} />

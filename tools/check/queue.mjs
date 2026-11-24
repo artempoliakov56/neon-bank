@@ -129,9 +129,22 @@ try {
   await p.eval("history.back(); true"); await sleep(400); await settle(); await sleep(150)
   r.ok("Back: the same page of the queue", (await count()) === "26–50 of 90" && (await ids())[0] === second, await count())
   await p.goto(`${QUEUE}?case=${second}`); await p.until("document.querySelector('footer[data-decision]')", 8000)
-  await press("[...document.querySelectorAll('header a')].find(a => a.textContent.includes('Applications'))")
+  await press("[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Applications'))")
   await p.until("document.getElementById('queue-count')", 8000, "the queue after the link"); await sleep(150)
-  r.ok("«Applications» in the case: back to the view it was opened from", (await count()) === "26–50 of 90", await count())
+  r.ok("the Applications tab in the case: back to the view it was opened from (036)", (await count()) === "26–50 of 90", await count())
+  // The sections as folder tabs in the page (036): out of the app bar, the chosen one joined to its card, the same
+  // tabs on a case with Applications marked, Alerts one click away.
+  const tabs = () => p.eval("(n => n && { inMain: Boolean(n.closest('main')), current: n.querySelector('[aria-current=page]')?.textContent ?? '', labels: [...n.querySelectorAll('a')].map(a => a.firstChild.textContent).join() })(document.querySelector('nav[aria-label=Sections]'))")
+  await open()
+  const onList = await tabs()
+  r.ok("tabs: Applications and Alerts, in the page, not in the bar", onList?.labels === "Applications,Alerts" && onList.inMain, JSON.stringify(onList))
+  r.ok("tabs: the chosen one joins its card", await p.eval("(t => Math.abs(t.getBoundingClientRect().bottom - document.querySelector('main section[aria-label=Applications]').getBoundingClientRect().top) <= 1 && getComputedStyle(t).backgroundColor === getComputedStyle(document.querySelector('main section[aria-label=Applications]')).backgroundColor)(document.querySelector('nav[aria-label=Sections] [aria-current=page]'))"))
+  await open(`?case=${second}`); await p.until("document.querySelector('footer[data-decision]')", 8000)
+  r.ok("tabs: on a case, the same tabs, Applications marked", (await tabs())?.current === "Applications", JSON.stringify(await tabs()))
+  await press("[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))")
+  await p.until("document.querySelector('main section[aria-label=Alerts]')", 8000, "the alerts")
+  r.ok("tabs: Alerts opens in the page, marked", (await tabs())?.current.startsWith("Alerts") && (await p.eval("location.search")) === "?alerts", JSON.stringify(await tabs()))
+
   await open("?case=NB-99999999")
   r.ok("an unknown case: said, and the queue under it", (await text()).includes("There is no application NB-99999999") && (await ids()).length > 0)
 

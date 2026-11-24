@@ -2,14 +2,15 @@
  * The demo (decisions 021, 022, slice 5 of 013): the client's phone beside the back-office, over one store in memory.
  * The phone is a frame of its own document (014): its motion, breakpoints and focus are its own. The store lives on
  * this window, where the phone's page reaches it; nothing is stored and nothing leaves the page, so a reload starts
- * the scene again. It starts with the 12 examples moved to this moment, so the queue has hard cases to open; the
+ * the scene again. It starts with five of the examples (036: three in review, one for the client, one verified) moved to
+ * this moment, so the queue has cases to open without a crowd; the
  * phone's application joins them when it is sent.
  * Two sides, each said in words above it: the client's app, the bank's back-office in a window of its own (022).
  */
 import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { createStore, type Store } from "@neon/case"
-import { examplesAt } from "@neon/case/examples"
+import { examplesAt, SCENE } from "@neon/case/examples"
 import { accountsFor } from "@neon/case/bank-examples"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
@@ -26,9 +27,9 @@ declare global {
   }
 }
 
-// The examples moved to this moment, and the accounts their verified clients opened (035).
+// The scene's five examples (036) moved to this moment, and the account their verified client opened (035).
 const startedAt = new Date().toISOString()
-const startingApplications = examplesAt(startedAt)
+const startingApplications = examplesAt(startedAt, SCENE)
 const store = createStore(startingApplications, accountsFor(startingApplications, startedAt))
 window.neonStore = store
 

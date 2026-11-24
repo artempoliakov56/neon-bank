@@ -5,14 +5,12 @@
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react"
 import { clientReads, countryName, docTitle, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment, type Operator } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
-import { buttonVariants } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { DetailList, type Detail } from "@neon/ui/components/detail-list"
-import { ArrowBackIcon, InfoIcon } from "@neon/ui/components/icons"
+import { InfoIcon } from "@neon/ui/components/icons"
 import { StatusMark } from "@neon/ui/components/status-mark"
 import { Timeline, TimelineItem, type TimelineTone } from "@neon/ui/components/timeline"
-import { follow } from "../navigation.ts"
-import { AppBar, queueLink } from "../shell.tsx"
+import { AppBar, SectionTabs } from "../shell.tsx"
 import { useStore } from "../prototype.tsx"
 import { findings, waitingSince, type Finding } from "./checks.ts"
 import { BLOCK_TITLE, duration, formatMoment, STATUS, verdict } from "./view.ts"
@@ -82,26 +80,26 @@ export function CaseHeader() {
   return (
     <>
     <AppBar />
-    <header className="flex flex-col gap-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        {/* Back to the queue as it was left (020); a button on the name's row, not a small link above it (022). */}
-        <span data-density="s" className="flex">
-          <a href={queueLink()} onClick={follow} className={buttonVariants({ variant: "secondary", className: "gap-1.5 focus-visible:focus-ring" })}>
-            <ArrowBackIcon aria-hidden className="size-5" />
-            All Applications
-          </a>
-        </span>
-        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{[a.personal.firstName, a.personal.middleName, a.personal.lastName].filter(Boolean).join(" ")}</h1>
-        <Badge variant={status.tone}>{status.label}</Badge>
-        {/* Nothing found is said in the list, not a second green badge beside Verified. */}
-        {found.length > 0 && <Badge variant={result.tone}>{result.label}</Badge>}
-      </div>
-      <p className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-sm text-fg-secondary">
-        <span className="tabular-nums">{a.id}</span>
-        <span>{when}</span>
-        <span>{`${docTitle(a.document.type)}, ${countryName(a.document.country)}`}</span>
-        <span className="min-w-0 wrap-anywhere">{a.email}</span>
-      </p>
+    {/* The tabs (036) are the way back to the queue as it was left, so the button beside the name went; the case's
+        facts stand at the right of the tabs, as the queue's counts do; the header is the name's one row. Together
+        they cost the page no height: every document and Confirm stays on the first screen (015, 017). */}
+    <SectionTabs
+      section="applications"
+      className="px-(--nb-page-px) pt-2"
+      aside={
+        <p className="flex min-w-0 flex-wrap gap-x-4 gap-y-1">
+          <span>{a.id}</span>
+          <span>{when}</span>
+          <span>{`${docTitle(a.document.type)}, ${countryName(a.document.country)}`}</span>
+          <span className="min-w-0 wrap-anywhere">{a.email}</span>
+        </p>
+      }
+    />
+    <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
+      <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{[a.personal.firstName, a.personal.middleName, a.personal.lastName].filter(Boolean).join(" ")}</h1>
+      <Badge variant={status.tone}>{status.label}</Badge>
+      {/* Nothing found is said in the list, not a second green badge beside Verified. */}
+      {found.length > 0 && <Badge variant={result.tone}>{result.label}</Badge>}
     </header>
     </>
   )

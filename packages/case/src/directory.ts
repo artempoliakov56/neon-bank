@@ -60,7 +60,7 @@ export const findPerson = (id: string) => PEOPLE.find((p) => p.id === id)
 
 /** What a recipient search may hold: letters, digits, spaces and the signs of names and phone numbers. */
 export const searchProblem = (query: string) =>
-  /^[\p{L}\d\s+\-'().]*$/u.test(query) ? "" : "Use letters, digits and spaces: a name, a phone number or the card's last 4 digits."
+  /^[\p{L}\d\s+\-'().]*$/u.test(query) ? "" : "Use letters, digits and spaces only."
 
 /** NEON BANK customers matching a name, a phone number (digits anywhere) or the card's last digits. */
 export function findPeople(query: string, among: Person[] = PEOPLE) {

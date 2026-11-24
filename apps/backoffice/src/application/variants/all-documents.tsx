@@ -186,8 +186,6 @@ export function AllDocuments() {
         ...personalRows(a, now.slice(0, 10)),
         plain("Residence", countryName(a.background.residence)),
         plain("Citizenship", countryName(a.background.citizenship)),
-        plain("Tax residence", countryName(a.background.taxCountry)),
-        plain("Tax ID", a.background.taxId),
         plain("Source of funds", optionLabel(FUNDS, a.background.funds)),
         plain("Politically exposed", a.background.pep ? "Yes" : "No"),
       ])}

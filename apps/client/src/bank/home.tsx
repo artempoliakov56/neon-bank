@@ -2,7 +2,7 @@
  * The bank's Home (decisions 023, 032; mockup 3.1.1): the greeting, the card (it opens the Card tab; an eye hides
  * the balance), three verbs (Add Money, Send, Request), the requests still waiting and the last transactions, See All.
  * The same screen before and after verification: until the application is verified the account is locked, the card is not issued, the actions are disabled and the row says why, and the
- * status of the application (decision 021) stands above the activity with its button.
+ * status of the application (decision 021) stands above the history with its button.
  */
 import { balance, clientReads, formatMoney, openRequest, type Account, type Application, type Review, type Transaction } from "@neon/case"
 import { ActionTile } from "@neon/ui/components/action-tile"
@@ -21,7 +21,7 @@ import { ASKED_WORDS } from "@/kyc/summary"
 import { Screen } from "@/screen"
 
 const STATUS = {
-  "not-started": { badge: "Not verified", tone: "warning", text: "Verify your identity to add money, get a card and make payments. It takes about 5 minutes." },
+  "not-started": { badge: "Not verified", tone: "warning", text: "About 5 minutes: an ID, a selfie and your address." },
   "in-review": { badge: "In review", tone: "info", text: "We are checking your details. Your account opens once you are verified." },
   "need-info": { badge: "Action needed", tone: "warning", text: "" },
   rejected: { badge: "Not verified", tone: "error", text: "" },
@@ -42,7 +42,7 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
         ? clientReads({ reject: last.reason.preset })
         : []
   return (
-    <Card as="section" variant="outlined" aria-label="Account status">
+    <Card as="section" variant="glass" aria-label="Account status">
       <CardContent className="flex items-center justify-between gap-2">
         <CardTitle as="h2">Account status</CardTitle>
         <Badge variant={answer.tone}>{answer.badge}</Badge>
@@ -65,7 +65,7 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
             </ul>
           </div>
         )}
-        {status === "rejected" && <p>We cannot open an account for you now. If you think this is a mistake, contact our support.</p>}
+        {status === "rejected" && <p>If you think this is a mistake, contact our support.</p>}
       </CardContent>
       {status === "not-started" && (
         <CardContent>
@@ -81,8 +81,10 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
   )
 }
 
-export function BankHome({ name, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onAccount, onAnswerReview, onHistory, onCard, onOpen }: {
+export function BankHome({ name, seed, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onAccount, onAnswerReview, onHistory, onCard, onOpen }: {
   name: string
+  /** Whose face the greeting shows (036): the client's e-mail; empty before it is known, then the initial. */
+  seed?: string
   account: Account
   application: Application | null
   /** The balance and the amounts as dots (the eye on the card, decision 032). */
@@ -112,7 +114,7 @@ export function BankHome({ name, account, application, hidden, onToggleHidden, o
       tight
       lead={
         <div className="flex items-center gap-3">
-          <Avatar size="lg" initials={(name[0] ?? "").toUpperCase() || "•"} />
+          <Avatar size="lg" seed={seed || undefined} initials={(name[0] ?? "").toUpperCase() || "•"} />
           <div className="flex flex-col">
             {/* The greeting is the screen's title; the mockups' larger line under it is a line, not the title. */}
             <h1 tabIndex={-1} className="text-base text-fg-secondary outline-none">{name ? `Hello, ${name}` : "Hello"}</h1>
@@ -143,9 +145,9 @@ export function BankHome({ name, account, application, hidden, onToggleHidden, o
       </div>
       <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} />
       <ReviewNotices account={account} onAnswer={onAnswerReview} />
-      <Card as="section" aria-labelledby="activity-title" className="gap-2">
+      <Card variant="glass" as="section" aria-labelledby="history-title" className="gap-2">
         <CardContent className="flex items-center justify-between gap-2">
-          <CardTitle as="h2" id="activity-title" className="text-lg">Activity</CardTitle>
+          <CardTitle as="h2" id="history-title" className="text-lg">History</CardTitle>
           {open && account.ledger.length > 0 && (
             <span data-density="s">
               <Button variant="tonal" onClick={onHistory}>See All<ChevronRightIcon /></Button>

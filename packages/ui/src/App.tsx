@@ -6,6 +6,7 @@ import { useState } from "react"
 import { SearchIcon } from "lucide-react"
 
 import { Alert } from "@/components/ui/alert"
+import { Avatar } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CameraFrame, CameraView, ShutterButton } from "@/components/ui/camera"
@@ -18,6 +19,7 @@ import { Dialog } from "@/components/ui/dialog"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { FileInput } from "@/components/ui/file-input"
+import { FolderTabs } from "@/components/ui/folder-tabs"
 import { ArrowBackIcon, IdCardIcon, KeyIcon, MailIcon, PersonIcon } from "@/components/ui/icons"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
@@ -232,6 +234,21 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
             ))}
           </TableBody>
         </Table>
+      </Card>
+
+      {/* Decision 036: folder tabs on the card they switch, faces from a seed, a glass block. */}
+      <div className="flex flex-col">
+        <FolderTabs label={`Sections, ${theme} ${density}`} onNavigate={(e) => e.preventDefault()} items={[{ href: "#a", label: "Applications", current: true }, { href: "#b", label: "Alerts", current: false, count: 2, countLabel: "2 need a decision" }]} />
+        <Card className="gap-2">
+          <CardContent className="flex flex-wrap gap-2">
+            {["P-001", "P-002", "P-003", "P-004", "P-005", "P-007"].map((seed) => <Avatar key={seed} seed={seed} />)}
+            <Avatar initials="NC" />
+            <Avatar initials="•" />
+          </CardContent>
+        </Card>
+      </div>
+      <Card variant="glass">
+        <CardContent className="text-fg-secondary">A glass block: the card fill at 80 % over a blur.</CardContent>
       </Card>
 
       <Card as="section" aria-label="Empty states" className="gap-0 py-0">

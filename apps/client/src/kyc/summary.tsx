@@ -27,7 +27,7 @@ type Ask = "none" | "asked" | "redone"
 function Block({ title, rows, onEdit, ask, edits }: { title: string; rows: Detail[]; onEdit: () => void; ask?: Ask; edits?: [label: string, onPress: () => void][] }) {
   const buttons = edits ?? [["Edit", onEdit] as [string, () => void]]
   return (
-    <Card as="section" variant="outlined" aria-label={title} className="gap-2">
+    <Card as="section" variant="glass" aria-label={title} className="gap-2">
       <CardContent className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex flex-wrap items-center gap-2">
           <CardTitle as="h2">{title}</CardTitle>

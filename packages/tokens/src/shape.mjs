@@ -64,6 +64,10 @@ export const BORDER = { field: 1, button: 2 };
 // a fixed gap between them; what is left of the field height is split evenly above and below.
 export const FIELD_FLOAT = { label: 16, gap: 4, value: 20 };
 
+// Backdrop blur (decision 036): behind the client's glass blocks, so a 1 px background line spreads to a faint
+// shimmer. On the 4 px grid like every size.
+export const BLUR = { glass: 16 };
+
 // Keyboard focus: a 3 px ring 2 px off the control, so it reads on any fill and never merges with a border.
 export const FOCUS = { width: 3, offset: 2 };
 
@@ -95,6 +99,7 @@ export function checkShape(checks) {
   SPACE.forEach((v, i) => checks.expect(g, `space ${v} whole step of 4, in order`, v % 4 === 0 && (i === 0 || v > SPACE[i - 1]), `${v}`));
   RADIUS.forEach(([k, v]) => checks.expect(g, `radius-${k} on the 4 px grid`, v % 4 === 0 || v === 9999, `${v}`));
   ICON.forEach((v) => checks.expect(g, `icon ${v} on the 4 px grid`, v % 4 === 0, `${v}`));
+  Object.entries(BLUR).forEach(([k, v]) => checks.expect(g, `blur-${k} on the 4 px grid`, v % 4 === 0 && v > 0, `${v}`));
   Object.entries(BORDER).forEach(([k, v]) => checks.expect(g, `border-${k} is a whole pixel from 1 to 2`, Number.isInteger(v) && v >= 1 && v <= 2, `${v}`));
   checks.expect(g, 'focus ring thicker than any edge (it must not read as one more border)', FOCUS.width > Math.max(...Object.values(BORDER)), `${FOCUS.width} > ${Math.max(...Object.values(BORDER))}`);
   checks.expect(g, 'focus ring ≥ 2 px thick with a gap (WCAG 2.4.13 focus appearance)', FOCUS.width >= 2 && FOCUS.offset >= 1, `${FOCUS.width} px, offset ${FOCUS.offset} px`);

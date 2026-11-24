@@ -25,7 +25,7 @@ const CASES: [string, Application, string[]][] = [
   ["the ordinary case", clean, []],
   ["typed differs, another house", byId(2), ["First name differs from the document", "Middle name differs from the document", "Date of birth differs from the document", "Address line 1 differs from the proof"]],
   ["the longest case", byId(3), ["The front photo is too blurred to read"]],
-  ["politically exposed", byId(4), ["Politically exposed person", "Pays tax outside the country of residence", "Source of funds is «Other»"]],
+  ["politically exposed", byId(4), ["Politically exposed person", "Source of funds is «Other»"]],
   ["expired yesterday", byId(5), ["Expired on 21/11/2026"]],
   ["the document's last day", byId(6), ["Expires today"]],
   ["the namesake", byId(7), []],
@@ -45,6 +45,8 @@ const CASES: [string, Application, string[]][] = [
   ["another holder", { ...clean, personal: clean.personal, document: { ...clean.document, read: { ...clean.document.read, lastName: "Other" } } }, ["Last name differs from the document", "The proof names another person"]],
   ["a passport of another country", { ...byId(5), background: { ...byId(5).background, citizenship: "DE" } }, ["Expired on 21/11/2026", "Citizenship differs from the document's country"]],
   ["a permit of another country", { ...byId(4), background: { ...byId(4).background, pep: false, funds: "salary", taxCountry: "PT" } }, []],
+  // Tax is for reporting, not identity (036): paying it elsewhere is no finding.
+  ["tax paid in another country", { ...byId(4), background: { ...byId(4).background, pep: false, funds: "salary", taxCountry: "CY" } }, []],
   ["under 18 by the document, typed older", byId(12), ["Date of birth differs from the document", "Under 18 by the document"]],
   ["case and spaces are not a difference", { ...clean, personal: { ...clean.personal, lastName: "  MORGAN " } }, []],
 ]

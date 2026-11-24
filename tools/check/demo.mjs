@@ -1,5 +1,5 @@
 /*
- * The demo (decisions 021, 022) in its production build: the 12 examples in the queue at the start; Auto-fill off,
+ * The demo (decisions 021, 022, 036) in its production build: the scene's five examples at the start, three in review; Auto-fill off,
  * then on and filling the registration; then the whole loop in one page, without a reload, with real mouse and
  * key events: the phone sends → the queue shows it → the operator asks for the face again → the phone says so, in
  * the preset's words and without the operator's note → the phone redoes only the face and sends again → the queue
@@ -55,7 +55,7 @@ try {
   await p.goto(site.url)
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
   await settle()
-  r.ok("the queue starts with the examples, nine in review", (await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).length")) === 9)
+  r.ok("the queue starts with the scene, three in review (036)", (await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()")) === "NB-00000002,NB-00000005,NB-00000001", await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()"))
   r.ok("the examples at this moment: as in the scene, case 2 waited longest, 3 days", await p.eval("(r => r.dataset.case === 'NB-00000002' && r.innerText.includes('3 days'))([...document.querySelectorAll('[data-case]')].find(e => e.getClientRects().length))"))
   r.ok("two sides, each said", await p.eval("(t => t.includes('Client app') && t.includes('What the customer sees') && t.includes('Back-office') && t.includes('operator sees'))(document.body.innerText)"))
   // Auto-fill is off at the start (the owner, 022); on, the registration fills itself.
@@ -81,11 +81,11 @@ try {
   await phoneScreen("Nice Job!")
   await press("phone", button("phone", "Go to Home"))
   await phoneScreen("Hello, Alex")
-  // The phone's application is the last one put into the store, after the 12 examples.
-  await p.until("window.neonStore.all().length === 13", 5000, "the phone's application in the store")
+  // The phone's application is the last one put into the store, after the scene's five.
+  await p.until("window.neonStore.all().length === 6", 5000, "the phone's application in the store")
   const id = await p.eval("window.neonStore.all().at(-1).id")
   await p.until(`document.querySelector('[data-case="${id}"]')`, 5000, "the phone's application in the queue")
-  r.ok("sent: in the queue at once, without a reload", (await p.eval("document.getElementById('queue-count').textContent")) === "10 applications" && (await p.eval("performance.getEntriesByType('navigation').length")) === 1, await p.eval("document.getElementById('queue-count').textContent"))
+  r.ok("sent: in the queue at once, without a reload", (await p.eval("document.getElementById('queue-count').textContent")) === "4 applications" && (await p.eval("performance.getEntriesByType('navigation').length")) === 1, await p.eval("document.getElementById('queue-count').textContent"))
   r.ok("sent: the phone says In review", (await phoneText()).includes("In review"))
 
   // The operator asks for the face again, with a note the client must never read.
@@ -126,7 +126,7 @@ try {
   // Back in the console: the resend, only the face waits, one approval verifies.
   r.ok("sent again: the case is in review again", (await status()) === "In review", await status())
   r.ok("sent again: only the face waits", await p.eval(`${BOX("personal")}.querySelector('button[data-slot=button]').textContent.startsWith('Approved earlier') && ${BOX("address")}.querySelector('button[data-slot=button]').textContent.startsWith('Approved earlier')`))
-  await press("top", "[...document.querySelectorAll('header a')].find(a => a.textContent.includes('Applications'))")
+  await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Applications'))")
   await p.until("document.getElementById('queue-count')", 8000, "the queue"); await settle()
   r.ok("the queue: sent again", (await p.eval(`document.querySelector('[data-case="${id}"]').innerText`)).includes("Sent again"))
   await press("top", `document.querySelector('[data-case="${id}"] [data-slot=table-row-link]')`)

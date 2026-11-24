@@ -210,6 +210,13 @@ const underAge = sent({
 
 export const EXAMPLES: Application[] = [typical, differs, longest, exposed, expired, shortest, namesake, waitingForClient, resent, verified, rejected, underAge]
 
+/**
+ * The demo's opening scene (decision 036): a few to open, not twelve. Three in review (one clean, one where what was
+ * typed differs, one with an expired document), one waiting for the client, and Jonas Pavyzdys, verified, whose
+ * account carries the two example alerts (035). The back-office alone keeps all twelve.
+ */
+export const SCENE: Application[] = [typical, differs, expired, waitingForClient, verified]
+
 /* ---------- a long queue (decision 020): the same builder, many people ---------- */
 
 const FIRST = ["Ada", "Ben", "Cleo", "Dan", "Eli", "Fay", "Gus", "Hana", "Ivo", "Jade", "Kit", "Lior", "Mila", "Nils", "Oona", "Pia", "Quin", "Rui", "Sora", "Teo"]
@@ -231,7 +238,7 @@ export const CROWD: Application[] = Array.from({ length: 108 }, (_, k) => {
     id, minutesAgo, email: `${first}.${last}.${n}@example.com`.toLowerCase().replace("ł", "l"),
     person: { firstName: first, middleName: n % 6 === 0 ? "Example" : "", lastName: last, gender: (["female", "male", "unspecified"] as const)[n % 3], dateOfBirth: `${1950 + (n % 50)}-0${1 + (n % 9)}-1${n % 9}` },
     country, type, number: `SP-${String(n).padStart(6, "0")}`,
-    // A few that expire soon, are politically exposed or pay tax elsewhere: the queue's flags.
+    // A few that expire soon or are politically exposed: the queue's flags; tax elsewhere is data, no flag (036).
     expires: n % 13 === 0 ? "2026-12-10" : undefined,
     background: { pep: n % 23 === 0, taxCountry: n % 19 === 0 ? "CY" : country, funds: n % 29 === 0 ? "other" : "salary" },
     street: `${n} Example Street`, city, postcode: String(10000 + n),

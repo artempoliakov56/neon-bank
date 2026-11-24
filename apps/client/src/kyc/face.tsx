@@ -20,8 +20,8 @@ import { Screen } from "@/screen"
 
 const POINTS: [string, string][] = [
   ["What we take", "A short video of your face while you follow a few moves."],
-  ["Why", "To check it is really you, live, and that you match the photo on your document."],
-  ["How long we keep it", "As long as the law requires for identity checks, then it is deleted. It is never used for anything else."],
+  ["Why", "To check it is you, live, and matches your document's photo."],
+  ["How long we keep it", "As long as the law requires, then it is deleted. Never used for anything else."],
 ]
 
 export function FaceConsent({ agreed, onBack, onStart }: { agreed: boolean; onBack: () => void; onStart: () => void }) {

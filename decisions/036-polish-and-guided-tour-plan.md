@@ -1,6 +1,6 @@
 # 036 — Polish and a guided tour: the plan
 
-**Date:** 2026-11-24 · **Status:** plan; the owner's eleven remarks after looking at the whole demo. To be built in one session, items 1–10 first (one batch, one commit), then the tour (11) on top of the new layout.
+**Date:** 2026-11-24 · **Status:** items 1–10 built («Built» below), the tour (11) next; the owner's eleven remarks after looking at the whole demo. Built in one go, items 1–10 first (one batch, one commit), then the tour (11) on top of the new layout (a commit of its own).
 
 ## The owner's remarks and what is done for each
 
@@ -58,3 +58,91 @@ For someone who opens the demo for the first time: what to press, when, and why,
 ## Order and checks
 
 Items 1–10, `pnpm check` and a look in the preview after each, one browser run (client, back-office, queue, demo) when the batch is done, one commit and a decision of what was done (this file's «Built»). Then 11, its check, a commit. Update CONTEXT. Nothing pushed.
+
+## Built: items 1–10 (2026-11-24)
+
+### 1. Texts
+
+Found by a scan of every quoted string and JSX text of 55 characters or more in the three apps and `@neon/case`, then read in place: at 390 a line of 14 px text in a block holds about 44 characters, of 16 px about 43; at 1440 the back-office's texts sit on one line, so only one of them changed (its place moved, item 9). Every change, before → after:
+
+| Where | Before | After |
+|---|---|---|
+| Account created | Next, verify your identity to use all features: you will need an ID document, a selfie and your address. It takes about 5 minutes. | Next, verify your identity: an ID, a selfie and your address. About 5 minutes. |
+| Home, status «Not verified» | Verify your identity to add money, get a card and make payments. It takes about 5 minutes. | About 5 minutes: an ID, a selfie and your address. (What it unlocks is said once, under the three verbs.) |
+| Home, rejected | We cannot open an account for you now. If you think this is a mistake, contact our support. | If you think this is a mistake, contact our support. (The reason's own line above already says it.) |
+| Card, details hidden | The full number, the expiry date and the CVV stay hidden until you ask. They hide again after 30 seconds. | Hidden until you ask, then again after 30 seconds. |
+| Card, Freeze | Lost it, or not sure? A frozen card declines every payment until you unfreeze it. | A frozen card declines every payment until you unfreeze it. |
+| Where Did the Money Come From? | About the $X from Y. Banks are required to check large payments; your answer stays with the bank. | About the $X from Y. Your answer stays with the bank. |
+| Home, the bank asks (model, `clientReadsReview`) | Tell us where the $X came from. We check large payments to keep your account safe. | Tell us where the $X came from: we check large payments. |
+| Home, restricted (model) | Your account is restricted while we review recent activity. You can still receive and add money; sending, requests and card payments are paused. Contact our support. | While we review your account, you can receive money but not send, request or pay. |
+| Recipient search error (model) | Use letters, digits and spaces: a name, a phone number or the card's last 4 digits. | Use letters, digits and spaces only. (The field's placeholder names what to type.) |
+| Request, confirm sheet | Y gets the request and can pay it in one tap. You can cancel it until then. | Y can pay it in one tap. You can cancel it until then. |
+| Request Sent | It waits in your activity until they pay. You can cancel it there. | It waits on Home until they pay. You can cancel it there. |
+| Camera Access, the switch's line | Used only while you scan your document and take a selfie. Nothing is recorded outside these steps. | Used only for these two steps. Nothing else is recorded. (The lede names the steps.) |
+| How to Allow the Camera | Camera access is turned off for NEON BANK. Open the settings, allow the camera for this app, then come back. | Camera access is off. Allow it in the settings, then come back. |
+| Check the Photo, blurred | The photo is not sharp enough to read. Retake it: hold the phone still, in good light, without flash. | Not sharp enough to read. Retake it: hold still, in good light, no flash. |
+| Face check consent, Why | To check it is really you, live, and that you match the photo on your document. | To check it is you, live, and matches your document's photo. |
+| Face check consent, How long | As long as the law requires for identity checks, then it is deleted. It is never used for anything else. | As long as the law requires, then it is deleted. Never used for anything else. |
+| Personal Data hub | Last step: your details and where you live. We need them to open your account and to send you a card. | Last step: your details and where you live, to open your account. |
+| Personal Information, prefilled | We filled this in from your document. Check it and correct anything that is wrong. | Filled in from your document. Correct anything that is wrong. |
+| Background Information | The law asks banks to know where their clients live, pay tax, and where their money comes from. | By law, a bank must know where you live, pay tax and get your money. |
+| Proof of address, hint | A utility bill or bank statement from the last 3 months, with your name and this address. PDF, JPG or PNG, up to 10 MB | A bill or bank statement under 3 months old, with your name and this address. (The picker offers only PDF, JPG and PNG; a file over 10 MB is refused with its own error.) |
+| Back-office, Alerts | The bank's monitoring opens an alert when a payment trips a rule: $10,000.00 or more from another customer, or $2,000.00 or more to someone the client never paid before. (a paragraph above the list) | An alert opens on $10,000.00 or more from another customer, or $2,000.00 or more to a new payee. (one line in the list's toolbar) |
+
+Kept, though long: the consent and confirmation checkboxes' sentences (they are what is agreed to) and the demo's one-line note on synthetic data (one line at its width).
+
+### 2. CVC → CVV
+
+The Card screen's row and line, the model's `Card.cvc` → `cvv` (its maker, the self-test through it) and the client's browser check. Nothing else said CVC.
+
+### 3. Personal Information: fewer rows
+
+Asked of each row: does the operator compare it with a document, or use it to decide?
+
+- **Removed: Tax residence and Tax ID.** Neither is on the identity document or the proof of address; tax data is for reporting (CRS/FATCA), not identity. They stay in the application, the client's Check Your Details and the model.
+- **Removed with them: the finding «Pays tax outside the country of residence».** Its row is gone, and paying tax elsewhere is not a reason to doubt an identity. The screen's self-test has a new case, «tax paid in another country» → no finding (26 cases); the browser check of Nino Sample now expects two amber rows and no Tax row.
+- **Kept:** Document, Number, Expires (on the document; Expires decides), the names, gender and date of birth (compared with the document), Residence and Citizenship (against the proof and the document's country), Source of funds and Politically exposed (findings, and the alerts read them, 035).
+
+### 4. Activity → History
+
+Home's block is «History», as the screen behind See All (its heading id `history-title`; the browser checks follow).
+
+### 5. Fewer applications in the demo
+
+`SCENE` in `@neon/case/examples`, five of the twelve: NB-00000001 (clean), NB-00000002 (typed differs from the document), NB-00000005 (expired document), NB-00000008 (waiting for the client), NB-00000010 (Jonas Pavyzdys, verified, his account with the two alerts). The queue opens with three in review, waited longest first: 2, 5, 1. The back-office alone keeps «Data» with all twelve. The demo's check reads the three and counts six after the phone sends.
+
+### 6. Limits as rows
+
+Profile: «Per transfer $5,000.00», «Per day $10,000.00», «Left to send today …», «Card, per month $2,000.00».
+
+### 7. A fixed screen
+
+The client's `main` is the screen's height (`h-dvh`, 844 in the frame) and clips; only the content area scrolls; the bottom bar and the home indicator sit outside it, so the bar is always at the bottom, on a phone, in the frame and in the demo's iframe. Screens' own sticky actions stick inside the content area, as before. Found by the browser run: on a phone they had never stuck (the page scrolled, not the area), and now that they do they covered the field Tab moved to (the consent at 320, Tax ID, the postcode, a hub's Start at 375). `Screen` keeps the actions' height as the area's `scroll-padding-bottom` (a ResizeObserver, so an error line above the button counts), and a focused field scrolls above them. New browser checks: the page does not scroll, the bar's bottom is the screen's, Profile (longer than the screen) scrolls inside and its Log Out ends above the bar. Not checked: a real phone's keyboard (iOS keeps the layout viewport, so `dvh` does not jump when it opens).
+
+### 8. One radius; glass
+
+- **Tokens:** `surface.glass` (the card fill at 80 %: white in light, `neutral.900` in dark), `decor.line` (the background lines' 40 %, which were an inline opacity) and `blur.glass` 16 px (`--nb-blur-glass`, Tailwind `backdrop-blur-glass`; Tailwind's own blur sizes removed like its palette).
+- **Checks:** text, secondary text, lime text and both money colours on glass over the page, over a line and over the full lime of the spark, all as if the blur did nothing (the worst case: a browser without `backdrop-filter`): 15 pairs × 2 themes. Three failed at first, all money: light credits 4.35 over a line and 3.77 over the spark, debits 4.44 and 4.31 over the spark. Fixed in the values, not the check: `money.positive` light `green.700` → `green.800`, `money.negative` light `red.700` → `red.800`, dark `red.400` → `red.300` (debits in red are only failed payments). «Glass vs page» is checked in dark; in light, white on near-white, the card shadow carries it, as for the card. Self-test: glass at 6 % and a blur off the grid are caught. 530 of 530.
+- **Kit:** `Card variant="glass"`; the bank card takes `radius-block` (16 in L; the mockups' 3.1.1 draws 8, the owner's call).
+- **Client:** every block on a screen is glass: the bank's cards, Home's status and alerts, History's days, the transaction's details, Add Money's details, Check Your Details' blocks and the camera switch (the last two were `outlined` and `filled`, now glass: one kind of block on the page). Blocks inside a sheet keep `outlined`: they sit on the sheet, not on the lines, and are smaller than it.
+- New browser checks: the bank card and History share one radius, History blurs (`blur(16px)`) and its fill is not opaque.
+- Watch: `backdrop-filter` over the moving lines re-blurs every frame; smooth in Chrome here, not measured on a phone.
+
+### 9. Folder tabs
+
+`FolderTabs` in the kit: links in a `nav` with `aria-current="page"` (each is a page with its own address), the chosen one on the card's fill joining the block below (a strip of the card's fill covers the hairline), the other on the panel fill behind; they start at the block's padding, so its corner stays round; a count beside a label with its words for a screen reader. The back-office's `SectionTabs` (shell) places them on every page at the same spot, 8 px under the bar, in S: on the queue and Alerts joined to the list's card; on a case and an alert joined to its header, now on the card's fill on both. At the right of the tabs stand the page's facts (above them when narrow): the queue's and Alerts' counts, a case's number, waiting time, document and e-mail, an alert's client, number and opening. The app bar keeps the product and the operator. The pages' headings stay for screen readers (`sr-only`) on the lists: the chosen tab names the page.
+
+**My call, after the browser run:** the first version put the tabs in M with the page's padding above them and kept the case header as it was (the way back a button beside the name, the facts on a second row). The run found the cost: every Confirm of cases 3 and 9 and the documents of case 8 below the first screen at 1680 and 1920 (up to 58 px), against the promise of 015/017. So the tabs are the way back now (the Applications tab returns to the queue as it was left, as the button did; the Alerts tab to the list), the buttons «All Applications» and «All Alerts» beside the titles went, the facts moved to the tabs' row and the header is the title's one row. The page under the bar is 1 px taller than before 036, and case 3 at 1680 ends 5 px above the fold (it was 2). Not taken: the tabs inside the app bar's row (no height at all, but the owner asked for them out of the bar).
+
+New browser checks (queue): the tabs in the page, not the bar; the chosen one touching its card with its fill; the same tabs on a case with Applications marked; Alerts opened from them; the Applications tab back to the queue as it was left (the demo's walk uses it too).
+
+### 10. Generated faces
+
+`Avatar seed` in the kit draws a face from the seed: FNV-1a of the id picks the background gradient and its direction, a head of four shapes and its colours (another of the three gradients than the background), seven kinds of hair, four of eyes, four mouths, glasses one time in four. Only the round actions' tokens (`tile.*`) and their ink (`tile.ink`, 4.5:1 on every pastel by the token checks). The client's `markOf(party)`: a named person their face; the nameless customer «•», shops their letters, a top-up «+». Used by every contact, recent and request row, the transaction rows and details, the Send and Request headers, Find Friends' row of faces, and the client's own face on Home and in Profile (seeded by the e-mail; before it is known, the initial). New browser checks: Sam Okafor has a face, Nightjar Coffee its letters, two people two faces. The playground shows the faces, the tabs and a glass block in all six panels.
+
+### The browser run of items 1–10
+
+One run of the changed apps and the kit's sheets (`pnpm check:browser client backoffice queue demo sheets`): the client 381 of 384, the application screen 1980 of 1985, the queue 67 of 67, the demo 31 of 31, the sheets written. What it found and what was done:
+
+- **The client, 2:** the check of a blurred photo looked for «not sharp enough», which now starts the sentence: the check reads «Not sharp enough». The keyboard walk found fields under the now sticky actions at 320 and 375: fixed in `Screen` (item 7).
+- **The application screen, 5:** Confirm and documents below the first screen at 1680 and 1920: the tabs redone (item 9).

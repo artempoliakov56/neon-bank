@@ -18,7 +18,7 @@ import { Skeleton } from "@neon/ui/components/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowLink, TableSort } from "@neon/ui/components/table"
 import { duration, STATUS, verdict } from "../application/view.ts"
 import { follow } from "../navigation.ts"
-import { AppBar } from "../shell.tsx"
+import { AppBar, SectionTabs } from "../shell.tsx"
 import { useHeld, useScreenLoad, useStore, useTime } from "../prototype.tsx"
 import { DEFAULT_QUERY, FOUND_FILTERS, PAGE_SIZE, readQuery, select, STATUS_FILTERS, toRow, writeQuery, type Query, type Row, type Sort } from "./queue.ts"
 
@@ -90,21 +90,20 @@ export function QueueScreen({ missing }: { missing?: string }) {
   return (
     <div className="flex min-h-dvh flex-col bg-surface-page">
       <AppBar />
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-(--nb-page-px) pt-5">
-        <h1 className="text-xl font-semibold">Applications</h1>
-        {state === "ready" && held.length > 0 && (
-          <p className="text-sm text-fg-secondary tabular-nums">
-            {shown.counts["in-review"]} in review · {shown.counts["need-info"]} waiting for the client
-          </p>
-        )}
-      </header>
-      <main className="flex flex-1 p-(--nb-page-px)">
+      <main className="flex flex-1 px-(--nb-page-px) pt-2 pb-(--nb-page-px)">
         <div className="mx-auto flex w-full max-w-400 min-w-0 flex-col gap-(--nb-section-gap)">
+          {/* The chosen tab names the page (036); the heading stays for a screen reader. */}
+          <h1 className="sr-only">Applications</h1>
           {missing && (
             <Alert tone="info" title={`There is no application ${missing}`}>
               It may have been opened from an old link. Choose one below.
             </Alert>
           )}
+          <div className="flex min-w-0 flex-col">
+          <SectionTabs
+            section="applications"
+            aside={state === "ready" && held.length > 0 ? `${shown.counts["in-review"]} in review · ${shown.counts["need-info"]} waiting for the client` : undefined}
+          />
           <Card as="section" aria-label="Applications" className="gap-0 py-0">
             <div data-density="s" className="flex flex-wrap items-center gap-2 border-b border-line-subtle p-3">
               <div className="min-w-0 basis-full lg:flex-[0_1_26rem]">
@@ -132,6 +131,7 @@ export function QueueScreen({ missing }: { missing?: string }) {
             </div>
             <Body now={now} state={state} retry={again} held={held.length} shown={shown} query={query} filtered={filtered} change={change} sortBy={sortBy} direction={direction} />
           </Card>
+          </div>
         </div>
       </main>
     </div>

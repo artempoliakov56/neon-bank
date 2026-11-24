@@ -1,11 +1,15 @@
 /*
- * The back-office's bar on every page (decisions 022, 035): the product, its sections, who is signed in. Before it,
- * a line of small grey text said the same. A one-item navigation was taken out at the owner's word (022); with
- * Alerts (035) there are two places, so the bar holds them again: Applications and Alerts, the current one marked,
- * Alerts with how many wait for a decision.
+ * The back-office's frame (decisions 022, 035, 036). The bar on every page holds the product and who is signed in.
+ * The two sections, Applications and Alerts, moved out of it into the page (036): folder tabs (the kit's FolderTabs)
+ * standing on the block they switch, at the same place on every page: on the lists they join the list's card, on a
+ * case or an alert its header, the current section marked, Alerts with how many wait for a decision. In S, 8 px under
+ * the bar: a case keeps every document and Confirm on the first screen (015, 017), so the tabs cost it no height;
+ * the Applications and Alerts tabs are also the way back, in place of the buttons beside the title.
  */
+import type { ReactNode } from "react"
 import { needsDecision } from "@neon/case"
 import { OPERATORS } from "@neon/case/examples"
+import { FolderTabs } from "@neon/ui/components/folder-tabs"
 import { follow } from "./navigation.ts"
 import { useAccounts } from "./prototype.tsx"
 
@@ -20,28 +24,16 @@ export function queueLink() {
 
 const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2)
 
-export function AppBar({ section = "applications" }: { section?: "applications" | "alerts" }) {
+export type Section = "applications" | "alerts"
+
+export function AppBar() {
   const operator = OPERATORS[0]!
-  const { accounts } = useAccounts()
-  const waiting = accounts.flatMap((a) => a.reviews).filter(needsDecision).length
-  const link = (current: boolean) =>
-    "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold outline-none focus-visible:focus-ring hover:wash-hover " +
-    (current ? "bg-action-selected text-fg-primary" : "text-fg-secondary")
   return (
     <div data-density="s" className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-1.5">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-        <p className="flex items-baseline gap-2 whitespace-nowrap">
-          <span className="text-sm font-bold tracking-[0.2em]">NEON BANK</span>
-          <span className="text-xs text-fg-secondary">Back Office</span>
-        </p>
-        <nav aria-label="Sections" className="flex gap-1">
-          <a href={queueLink()} onClick={follow} aria-current={section === "applications" ? "page" : undefined} className={link(section === "applications")}>Applications</a>
-          <a href="?alerts" onClick={follow} aria-current={section === "alerts" ? "page" : undefined} className={link(section === "alerts")}>
-            Alerts
-            {waiting > 0 && <span aria-label={`${waiting} need a decision`} className="rounded-full bg-warning-fill px-1.5 text-xs text-warning-on-fill tabular-nums">{waiting}</span>}
-          </a>
-        </nav>
-      </div>
+      <p className="flex items-baseline gap-2 whitespace-nowrap">
+        <span className="text-sm font-bold tracking-[0.2em]">NEON BANK</span>
+        <span className="text-xs text-fg-secondary">Back Office</span>
+      </p>
       <p className="flex items-center gap-2 text-sm">
         <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-tag-fill text-xs font-semibold text-tag-on-fill">
           {initials(operator.name)}
@@ -52,6 +44,28 @@ export function AppBar({ section = "applications" }: { section?: "applications" 
           <span className="text-xs text-fg-secondary tabular-nums">{operator.id}</span>
         </span>
       </p>
+    </div>
+  )
+}
+
+/**
+ * The sections as folder tabs, right above the block they stand on (no gap between). `aside`: a line at the right
+ * of the tabs (the list's counts); on a narrow screen it goes above them, so the tabs keep touching their block.
+ */
+export function SectionTabs({ section, aside, className }: { section: Section; aside?: ReactNode; className?: string }) {
+  const { accounts } = useAccounts()
+  const waiting = accounts.flatMap((a) => a.reviews).filter(needsDecision).length
+  return (
+    <div data-density="s" className={`flex flex-wrap-reverse items-end justify-between gap-x-4 gap-y-1 ${className ?? ""}`}>
+      <FolderTabs
+        label="Sections"
+        onNavigate={follow}
+        items={[
+          { href: queueLink(), label: "Applications", current: section === "applications" },
+          { href: "?alerts", label: "Alerts", current: section === "alerts", count: waiting, countLabel: `${waiting} need a decision` },
+        ]}
+      />
+      {aside && <div className="pb-2 text-sm text-fg-secondary tabular-nums">{aside}</div>}
     </div>
   )
 }

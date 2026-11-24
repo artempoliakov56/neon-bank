@@ -7,10 +7,9 @@ import type { ReactNode } from "react"
 import { Button, buttonVariants } from "@neon/ui/components/button"
 import { Card, CardContent } from "@neon/ui/components/card"
 import { EmptyState } from "@neon/ui/components/empty-state"
-import { ArrowBackIcon } from "@neon/ui/components/icons"
 import { Skeleton } from "@neon/ui/components/skeleton"
 import { follow } from "../navigation.ts"
-import { AppBar, queueLink } from "../shell.tsx"
+import { AppBar, queueLink, SectionTabs } from "../shell.tsx"
 import { useScreenLoad } from "../prototype.tsx"
 
 export function Opening({ id, children }: { id: string; children: ReactNode }) {
@@ -21,6 +20,7 @@ export function Opening({ id, children }: { id: string; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-surface-page">
       <AppBar />
+      <SectionTabs section="applications" className="px-(--nb-page-px) pt-2" />
       <BackRow id={id} />
       <main className="flex flex-1 p-(--nb-page-px)">
         <Card as="section" aria-label="The application did not open" className="mx-auto w-full max-w-180 self-start">
@@ -45,16 +45,10 @@ export function Opening({ id, children }: { id: string; children: ReactNode }) {
   )
 }
 
-/** The case header's first row before the case is there: the way back and the number, as it will stand. */
+/** The case header before the case is there: the number, as it will stand; the Applications tab is the way back (036). */
 function BackRow({ id }: { id: string }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
-      <span data-density="s" className="flex">
-        <a href={queueLink()} onClick={follow} className={buttonVariants({ variant: "secondary", className: "gap-1.5 focus-visible:focus-ring" })}>
-          <ArrowBackIcon aria-hidden className="size-5" />
-          All Applications
-        </a>
-      </span>
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
       <h1 className="text-xl font-semibold tabular-nums">{id}</h1>
     </header>
   )
@@ -79,12 +73,13 @@ function CaseSkeleton() {
     <div className="flex min-h-dvh flex-col bg-surface-page">
       {/* The bar and the way back are there at once: only the case is coming (022). */}
       <AppBar />
+      <SectionTabs section="applications" className="px-(--nb-page-px) pt-2" />
       <div aria-busy="true" className="flex flex-1 flex-col">
       <p role="status" className="sr-only">
         Loading the application…
       </p>
-      <header className="flex flex-col gap-2 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
-        <Skeleton className="h-8 w-80 max-w-full" />
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
+        <Skeleton className="h-7 w-80 max-w-full" />
         <Skeleton className="h-5 w-96 max-w-full" />
       </header>
       <main className="flex flex-1 p-(--nb-page-px)">

@@ -79,7 +79,7 @@ export function PersonalInfo({ initial, fromDocument, onBack, onNext }: {
     <Screen
       onBack={onBack}
       title="Personal Information"
-      lede={fromDocument ? "We filled this in from your document. Check it and correct anything that is wrong." : "Enter your details as on your document."}
+      lede={fromDocument ? "Filled in from your document. Correct anything that is wrong." : "Enter your details as on your document."}
       actions={<Button block onClick={() => { if (ok) return onNext(p); setShown({ firstName: true, middleName: true, lastName: true, gender: true, dateOfBirth: true }); focusFirstError() }}>Next</Button>}
     >
       <FieldGroup>
@@ -146,7 +146,7 @@ export function BackgroundInfo({ initial, onBack, onDone }: { initial: Backgroun
     <Screen
       onBack={onBack}
       title="Background Information"
-      lede="The law asks banks to know where their clients live, pay tax, and where their money comes from."
+      lede="By law, a bank must know where you live, pay tax and get your money."
       actions={<Button block onClick={() => { if (ok) return onDone(b); setTried(true); focusFirstError() }}>Done</Button>}
     >
       <FieldGroup>

@@ -18,7 +18,7 @@ export function BackgroundLines() {
     >
       {LINES.map((d, i) => (
         <g key={d} data-line={i + 1} className="lines-drift">
-          <path d={d} pathLength={1000} className="lines-base stroke-fg-primary" strokeOpacity={0.4} strokeLinejoin="round" />
+          <path d={d} pathLength={1000} className="lines-base stroke-decor-line" strokeLinejoin="round" />
           <path d={d} pathLength={1000} className="lines-spark stroke-brand-strong" strokeOpacity={0.14} strokeWidth={7} strokeLinecap="round" />
           <path d={d} pathLength={1000} className="lines-spark stroke-brand-strong" strokeOpacity={0.9} strokeWidth={1.4} strokeLinecap="round" />
         </g>

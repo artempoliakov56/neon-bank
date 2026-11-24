@@ -30,9 +30,9 @@ export function Profile({ name, email, phone, account, application, onContinue, 
   const now = new Date().toISOString()
   return (
     <Screen tight lead={<h1 tabIndex={-1} className="text-2xl font-normal outline-none">Profile</h1>}>
-      <Card as="section" aria-label="You">
+      <Card variant="glass" as="section" aria-label="You">
         <CardContent className="flex items-center gap-3">
-          <Avatar size="lg" initials={name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "•"} />
+          <Avatar size="lg" seed={email || undefined} initials={name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "•"} />
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-base font-semibold">{name || "Your name comes with verification"}</span>
             <span className="truncate text-sm text-fg-secondary">{email || "—"}</span>
@@ -41,7 +41,7 @@ export function Profile({ name, email, phone, account, application, onContinue, 
       </Card>
 
       {open ? (
-        <Card as="section" aria-labelledby="verification-title">
+        <Card variant="glass" as="section" aria-labelledby="verification-title">
           <CardContent className="flex items-center justify-between gap-2">
             <CardTitle as="h2" id="verification-title">Identity</CardTitle>
             <Badge variant="success">Verified</Badge>
@@ -52,14 +52,14 @@ export function Profile({ name, email, phone, account, application, onContinue, 
         <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} />
       )}
 
-      <Card as="section" aria-labelledby="details-title">
+      <Card variant="glass" as="section" aria-labelledby="details-title">
         <CardContent><CardTitle as="h2" id="details-title">Account details</CardTitle></CardContent>
         <CardContent>
           {open ? <AccountDetails accountId={account.id} holder={name} /> : <p className="text-sm text-fg-secondary">Your account number comes with verification.</p>}
         </CardContent>
       </Card>
 
-      <Card as="section" aria-labelledby="phone-title">
+      <Card variant="glass" as="section" aria-labelledby="phone-title">
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="phone-title">Phone</CardTitle>
           {!phone && open && <span data-density="s"><Button variant="tonal" onClick={onLinkPhone}>Link Phone</Button></span>}
@@ -70,14 +70,16 @@ export function Profile({ name, email, phone, account, application, onContinue, 
       </Card>
 
       {open && (
-        <Card as="section" aria-labelledby="limits-title">
+        <Card variant="glass" as="section" aria-labelledby="limits-title">
           <CardContent><CardTitle as="h2" id="limits-title">Limits</CardTitle></CardContent>
           <CardContent>
             <DetailList
               items={[
-                ["One transfer", formatMoney(account.limits.perTransfer)],
-                ["Each day", `${formatMoney(account.limits.perDay)}, ${formatMoney(Math.max(0, account.limits.perDay - sentOn(account, now)))} left today`],
-                ["Card, each month", account.card ? formatMoney(account.card.monthlyLimit) : "—"],
+                // One figure a row (036): «Each day $10,000.00, $7,083.12 left today» read as one muddle.
+                ["Per transfer", formatMoney(account.limits.perTransfer)],
+                ["Per day", formatMoney(account.limits.perDay)],
+                ["Left to send today", formatMoney(Math.max(0, account.limits.perDay - sentOn(account, now)))],
+                ["Card, per month", account.card ? formatMoney(account.card.monthlyLimit) : "—"],
               ]}
             />
           </CardContent>

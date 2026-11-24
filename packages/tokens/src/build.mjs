@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { createChecks } from './lib/checks.mjs';
 import { css, hex, inGamut } from './lib/color.mjs';
 import { PRIMITIVES, ROLES, SHADOWS, THEMES, checkPalette, primitive } from './palette.mjs';
-import { DENSITY, DENSITIES, DENSITY_USE, RADIUS, SPACE, ICON, FOCUS, BORDER, FIELD_FLOAT, MOTION, EASE, checkShape } from './shape.mjs';
+import { DENSITY, DENSITIES, DENSITY_USE, RADIUS, SPACE, ICON, FOCUS, BORDER, BLUR, FIELD_FLOAT, MOTION, EASE, checkShape } from './shape.mjs';
 import { FONT, STEPS, WEIGHTS, ROLES as TYPE_ROLES, FIELD_TEXT, BUTTON_TEXT, HINT_TEXT, checkType } from './type.mjs';
 import { COMPONENT_COLOR, COMPONENT_SHAPE } from './component.mjs';
 import { renderStylesPage } from './styles-page.mjs';
@@ -161,6 +161,7 @@ for (const d of DENSITIES) {
 block(':root', [
   ...RADIUS.map(([k, v]) => `--nb-radius-${k}: ${v}px;`),
   ...Object.entries(BORDER).map(([k, v]) => `--nb-border-${k}: ${v}px;`),
+  ...Object.entries(BLUR).map(([k, v]) => `--nb-blur-${k}: ${v}px;`),
   `--nb-field-float-label: ${FIELD_FLOAT.label}px;`,
   `--nb-field-float-gap: ${FIELD_FLOAT.gap}px;`,
   `--nb-field-float-value: ${FIELD_FLOAT.value}px;`,
@@ -190,6 +191,9 @@ const tw = [
   ...RADIUS.map(([k]) => `  --radius-${k}: var(--nb-radius-${k});`),
   '  --radius-control: var(--nb-radius-control);',
   '  --radius-block: var(--nb-radius-block);',
+  '',
+  '  --blur-*: initial;',
+  ...Object.keys(BLUR).map((k) => `  --blur-${k}: var(--nb-blur-${k});`),
   '',
   '  --shadow-*: initial;',
   ...Object.keys(SHADOWS).map((k) => `  --shadow-${k}: var(--nb-shadow-${k});`),

@@ -40,7 +40,7 @@ export function ReviewNotices({ account, onAnswer }: { account: Account; onAnswe
       {asked.map((r) => {
         const { t, text } = amountOf(account, r)
         return (
-          <Card key={r.id} as="section" variant="outlined" aria-label="Action needed">
+          <Card key={r.id} as="section" variant="glass" aria-label="Action needed">
             <CardContent className="flex items-center justify-between gap-2">
               <CardTitle as="h2">A question about a payment</CardTitle>
               <Badge variant="warning">Action needed</Badge>
@@ -100,7 +100,7 @@ export function SourceOfFunds({ account, review, onAccount, onBack, onDone }: { 
     <Screen
       onBack={onBack}
       title="Where Did the Money Come From?"
-      lede={`${t ? `About the ${text} ${t.kind === "received" ? "from" : "to"} ${partyName(t.party)}. ` : ""}Banks are required to check large payments; your answer stays with the bank.`}
+      lede={`${t ? `About the ${text} ${t.kind === "received" ? "from" : "to"} ${partyName(t.party)}. ` : ""}Your answer stays with the bank.`}
       actions={<>{error && <FieldError>{error}</FieldError>}<Button block disabled={!source || !file} loading={sending} onClick={send}>Send Answer</Button></>}
     >
       <Select id="source" label="Where it came from" items={FUNDS} value={source} valid={Boolean(source)} invalid={tried && !source} onValueChange={(v) => setSource(v as Funds)} />

@@ -88,14 +88,14 @@ export function CameraAccess({ onBack, onGranted }: { onBack: () => void; onGran
       lede="To scan your document and take a selfie, allow NEON BANK to use the camera."
       actions={<Button block disabled={!on} onClick={onGranted}>Continue</Button>}
     >
-      <Card as="section" variant="filled">
+      <Card as="section" variant="glass">
         <CardContent className="flex items-center gap-2">
           <img src={camera} alt="" className="size-8 shrink-0" />
           <span className="flex-1 text-base font-semibold" id="camera-label">Camera</span>
           <Switch aria-labelledby="camera-label" aria-describedby="camera-why" checked={on} disabled={asking} onCheckedChange={ask} />
         </CardContent>
         <CardContent>
-          <p id="camera-why" className="text-sm">Used only while you scan your document and take a selfie. Nothing is recorded outside these steps.</p>
+          <p id="camera-why" className="text-sm">Used only for these two steps. Nothing else is recorded.</p>
         </CardContent>
       </Card>
       {error && <FieldError>{error}</FieldError>}
@@ -104,7 +104,7 @@ export function CameraAccess({ onBack, onGranted }: { onBack: () => void; onGran
         open={refused}
         onOpenChange={setRefused}
         title="How to Allow the Camera"
-        description="Camera access is turned off for NEON BANK. Open the settings, allow the camera for this app, then come back."
+        description="Camera access is off. Allow it in the settings, then come back."
         actions={
           <>
             <Button variant="secondary" onClick={() => setRefused(false)}>Cancel</Button>
@@ -192,7 +192,7 @@ export function CheckPhoto({ side, type, onRetake, onUse }: {
     <Screen
       onBack={onRetake}
       title="Check the Photo"
-      lede={state === "blurry" ? "The photo is not sharp enough to read. Retake it: hold the phone still, in good light, without flash." : "Make sure everything on the document can be read."}
+      lede={state === "blurry" ? "Not sharp enough to read. Retake it: hold still, in good light, no flash." : "Make sure everything on the document can be read."}
       actions={
         <>
           {state === "offline" && <FieldError>{NO_CONNECTION}</FieldError>}

@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState } from "react"
 import {
   balance, canSend, COMMENT_MAX, findPeople, findPerson, formatMoney, lastWith, move, parseAmount, partyName, PEOPLE, recentPeople,
-  searchProblem, TRANSFER_FEE, initials, type Account, type MoneyRequest, type Person, type Transaction,
+  searchProblem, TRANSFER_FEE, type Account, type MoneyRequest, type Person, type Transaction,
 } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { AmountInput } from "@neon/ui/components/amount-input"
@@ -31,7 +31,7 @@ import { List, ListRow } from "@neon/ui/components/list-row"
 import { RoundButton } from "@neon/ui/components/round-button"
 import { Select } from "@neon/ui/components/select"
 import { Sheet } from "@neon/ui/components/sheet"
-import { AMOUNT_CLASS, dayLabel, rowAmount } from "@/bank/words"
+import { AMOUNT_CLASS, dayLabel, markOf, rowAmount } from "@/bank/words"
 import { usePhoneScreen } from "@/phone"
 import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
@@ -91,14 +91,14 @@ function Recipients({ title, people, detail, favourites, onFavourite, onChoose, 
 }) {
   if (people.length === 0) return null
   return (
-    <Card as="section" aria-label={title} className="gap-1">
+    <Card variant="glass" as="section" aria-label={title} className="gap-1">
       <CardContent className="flex flex-col gap-1">
         <h2 className="text-sm text-fg-secondary">{title}</h2>
         <List>
           {people.map((p) => (
             <ListRow
               key={p.id}
-              lead={<Avatar initials={initials(p)} />}
+              lead={<Avatar {...markOf(p)} />}
               title={partyName(p)}
               detail={detail(p)}
               onClick={() => onChoose(p)}
@@ -303,9 +303,9 @@ function SendMoney({ account, to, favourites, onFavourite, onBack, onSent, onAdd
       barTitle="Send Money"
       actions={<Button block disabled={!ready} onClick={() => { setError(""); setConfirming(true) }}>Send</Button>}
     >
-      <Card as="section" aria-label="Recipient">
+      <Card variant="glass" as="section" aria-label="Recipient">
         <CardContent className="flex items-center gap-3">
-          <Avatar size="lg" initials={initials(to)} />
+          <Avatar size="lg" {...markOf(to)} />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-base font-semibold">{partyName(to)}</span>
             <span className="truncate text-sm text-fg-secondary">{to.name ? to.email : `Card ending ${to.cardEnd}`}</span>
@@ -416,9 +416,9 @@ function RequestMoney({ account, from, favourites, onFavourite, onBack, onReques
 
   return (
     <Screen onBack={onBack} barTitle="Request Money" actions={<Button block disabled={!ready} onClick={() => { setError(""); setConfirming(true) }}>Request</Button>}>
-      <Card as="section" aria-label="From">
+      <Card variant="glass" as="section" aria-label="From">
         <CardContent className="flex items-center gap-3">
-          <Avatar size="lg" initials={initials(from)} />
+          <Avatar size="lg" {...markOf(from)} />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-base font-semibold">{name}</span>
             <span className="truncate text-sm text-fg-secondary">{from.name ? from.email : `Card ending ${from.cardEnd}`}</span>
@@ -438,7 +438,7 @@ function RequestMoney({ account, from, favourites, onFavourite, onBack, onReques
         onOpenChange={(open) => { if (!open && !sending) setConfirming(false) }}
         container={container}
         title={`Request ${formatMoney(amount)} from ${name}?`}
-        description={`${name} gets the request and can pay it in one tap. You can cancel it until then.`}
+        description={`${name} can pay it in one tap. You can cancel it until then.`}
         actions={
           <>
             <Button block loading={sending} onClick={ask}>{error ? "Try Again" : `Request ${formatMoney(amount)}`}</Button>
@@ -477,7 +477,7 @@ export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onReques
         actions={<Button block onClick={() => setStep({ at: "recipient" })}>See My Contacts</Button>}
       >
         <div aria-hidden className="mt-6 flex justify-center -space-x-3">
-          {PEOPLE.filter((p) => p.name !== "").slice(0, 5).map((p) => <Avatar key={p.id} initials={initials(p)} className="ring-2 ring-surface-page" />)}
+          {PEOPLE.filter((p) => p.name !== "").slice(0, 5).map((p) => <Avatar key={p.id} {...markOf(p)} className="ring-2 ring-surface-page" />)}
         </div>
       </SuccessScreen>
     )
@@ -494,7 +494,7 @@ export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onReques
       <SuccessScreen
         title="Request Sent"
         message={`You asked ${partyName(findPerson(r.from)!)} for ${formatMoney(r.amount)}`}
-        note="It waits in your activity until they pay. You can cancel it there."
+        note="It waits on Home until they pay. You can cancel it there."
         actions={<Button block onClick={onExit}>Done</Button>}
       />
     )
