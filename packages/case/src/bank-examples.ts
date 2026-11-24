@@ -29,6 +29,8 @@ const STEPS: Step[] = [
   [8, 16, { type: "receive", amount: 65_00, from: "P-002", comment: "For the taxi on Friday, thank you again for sorting it all out at the last minute when the trains stopped and nobody knew what to do next!" }],
   [5, 11, { type: "send", amount: 514_00, to: "P-003", comment: "Rent share, December" }],
   [2, 13, { type: "card-payment", amount: 5_20, merchant: M("M-001") }],
+  // A request still waiting (032): Sam owes half of a dinner.
+  [1, 20, { type: "request", amount: 18_50, from: "P-002", note: "Half of the dinner" }],
   [0, 0, { type: "send", amount: 25_00, to: "P-004", comment: "Lunch" }],
 ]
 

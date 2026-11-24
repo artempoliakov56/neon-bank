@@ -7,12 +7,13 @@
  * Frozen: the face turns grey with a snowflake and the word, never only a colour (rules 3).
  */
 import type { ReactNode } from "react"
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cn } from "cn"
-import { SnowflakeIcon } from "./icons"
+import { EyeClosedIcon, EyeIcon, SnowflakeIcon } from "./icons"
 
 const groups = (digits: string) => digits.replace(/(\d{4})(?=\d)/g, "$1 ")
 
-function BankCard({ number, shown = false, balance, expires, frozen = false, note, className }: {
+function BankCard({ number, shown = false, balance, expires, frozen = false, note, onOpen, balanceHidden = false, onToggleBalance, className }: {
   /** 16 digits, or null when the card is not issued yet. */
   number: string | null
   shown?: boolean
@@ -22,6 +23,11 @@ function BankCard({ number, shown = false, balance, expires, frozen = false, not
   frozen?: boolean
   /** A line in place of the expiry, e.g. why there is no card yet. */
   note?: ReactNode
+  /** The whole card opens the card's screen (Home, decision 032): one button stretched over it, not a nested one. */
+  onOpen?: () => void
+  /** The balance as dots, with an eye beside «Balance» that shows or hides it (Revolut, N26). */
+  balanceHidden?: boolean
+  onToggleBalance?: () => void
   className?: string
 }) {
   const masked = number ? `•••• •••• •••• ${number.slice(-4)}` : "•••• •••• •••• ••••"
@@ -33,6 +39,8 @@ function BankCard({ number, shown = false, balance, expires, frozen = false, not
       className={cn(
         "relative isolate flex flex-col gap-1 overflow-hidden rounded-control p-6 text-card-face-fg",
         frozen ? "bg-card-face-frozen" : "bg-card-face-bg",
+        // With onOpen the card is one button: the text lets clicks through to it, the eye keeps its own.
+        onOpen && "[&_*]:pointer-events-none",
         className
       )}
     >
@@ -55,9 +63,25 @@ function BankCard({ number, shown = false, balance, expires, frozen = false, not
       <p className="mt-3 text-xl leading-7 font-semibold tracking-wide tabular-nums">
         {shown && number ? groups(number) : <span aria-label={number ? `Ending ${number.slice(-4)}` : "No card yet"}>{masked}</span>}
       </p>
-      <p className="mt-1 text-sm text-card-face-muted">Balance</p>
+      {onOpen && (
+        <ButtonPrimitive aria-label="Open your card" onClick={onOpen} className="pointer-events-auto! absolute inset-0 z-0 rounded-control outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring" />
+      )}
+      <div className="mt-1 flex items-center gap-1">
+        <p className="text-sm text-card-face-muted">Balance</p>
+        {onToggleBalance && (
+          // Above the card's own button, so the eye is its own target.
+          <ButtonPrimitive
+            aria-label={balanceHidden ? "Show balance" : "Hide balance"}
+            aria-pressed={balanceHidden}
+            onClick={onToggleBalance}
+            className="pointer-events-auto! relative z-10 -my-2 flex size-8 items-center justify-center rounded-full text-card-face-muted outline-none hover:wash-hover focus-visible:focus-ring [&_svg]:size-5"
+          >
+            {balanceHidden ? <EyeClosedIcon /> : <EyeIcon />}
+          </ButtonPrimitive>
+        )}
+      </div>
       <div className="flex items-end justify-between gap-4">
-        <p className="text-2xl leading-8 tabular-nums">{balance}</p>
+        <p className="text-2xl leading-8 tabular-nums">{balanceHidden ? <span aria-label="Balance hidden">••••••</span> : balance}</p>
         <p className="text-sm text-card-face-muted tabular-nums">{note ?? (expires ? `EX ${expires}` : "")}</p>
       </div>
     </section>

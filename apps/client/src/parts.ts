@@ -15,6 +15,7 @@ export const AddMoney = lazy(() => bank().then((m) => ({ default: m.AddMoney }))
 export const CardScreen = lazy(() => bank().then((m) => ({ default: m.CardScreen })))
 export const SendFlow = lazy(() => bank().then((m) => ({ default: m.SendFlow })))
 export const History = lazy(() => bank().then((m) => ({ default: m.History })))
+export const Profile = lazy(() => bank().then((m) => ({ default: m.Profile })))
 export const TransactionDetails = lazy(() => bank().then((m) => ({ default: m.TransactionDetails })))
 
 export function preload() {

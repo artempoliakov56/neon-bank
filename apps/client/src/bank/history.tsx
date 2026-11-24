@@ -1,22 +1,39 @@
 /*
- * History (decision 023, the mockups' «View all»): every transaction, newest first, grouped by day. It loads through
- * the prototype's server: skeleton rows while it loads, an error with Try Again, the list, or nothing yet. Each day is
- * a raised block, and the title sits in the top bar, as a tab's (decision 026).
+ * History (decisions 023, 026, 032): every transaction, newest first, grouped by day, each day on a raised block.
+ * A screen reached from Home's «See All», with Back, not a tab (032: the bar holds places, the history belongs to
+ * Home). Filters as other banks have them: All · Money In · Money Out · Card. It loads through the prototype's
+ * server: skeleton rows, an error with Try Again, the list, nothing yet, or nothing for this filter.
  */
 import { useCallback, useEffect, useState } from "react"
 import type { Account, Transaction } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent } from "@neon/ui/components/card"
 import { EmptyState } from "@neon/ui/components/empty-state"
+import { Segmented } from "@neon/ui/components/segmented"
 import { Skeleton } from "@neon/ui/components/skeleton"
 import { TransactionList } from "@/bank/transactions"
 import { byDay } from "@/bank/words"
 import { useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
-export function History({ account, onOpen, onAddMoney }: { account: Account; onOpen: (t: Transaction) => void; onAddMoney: () => void }) {
+type Filter = "all" | "in" | "out" | "card"
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "in", label: "Money In" },
+  { value: "out", label: "Money Out" },
+  { value: "card", label: "Card" },
+]
+const PASSES: Record<Filter, (t: Transaction) => boolean> = {
+  all: () => true,
+  in: (t) => t.kind === "top-up" || t.kind === "received",
+  out: (t) => t.kind === "sent",
+  card: (t) => t.kind === "card",
+}
+
+export function History({ account, hidden, onBack, onOpen, onAddMoney }: { account: Account; hidden: boolean; onBack: () => void; onOpen: (t: Transaction) => void; onAddMoney: () => void }) {
   const respond = useRespond()
   const [state, setState] = useState<"loading" | "error" | "ready">("loading")
+  const [filter, setFilter] = useState<Filter>("all")
   const load = useCallback(async () => {
     setState("loading")
     const answer = await respond()
@@ -25,10 +42,11 @@ export function History({ account, onOpen, onAddMoney }: { account: Account; onO
   // Once, as the screen opens; Try Again asks again. The switch changes the next answer only (decision 009).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void load() }, [])
+  const shown = account.ledger.filter(PASSES[filter])
 
   return (
-    // A tab, not a step: its title stands where Home's greeting does, in the top bar (the owner, 2026-11-24).
-    <Screen tight lead={<h1 tabIndex={-1} className="text-2xl font-normal outline-none">History</h1>}>
+    <Screen onBack={onBack} barTitle="History">
+      {state === "ready" && account.ledger.length > 0 && <Segmented label="Show" items={FILTERS} value={filter} onValueChange={setFilter} />}
       {state === "loading" && (
         <div aria-busy="true" aria-label="Loading your transactions" className="flex flex-col gap-4">
           {Array.from({ length: 6 }, (_, i) => (
@@ -52,13 +70,15 @@ export function History({ account, onOpen, onAddMoney }: { account: Account; onO
           <EmptyState title="No activity yet" actions={<Button onClick={onAddMoney}>Add Money</Button>}>
             Money you add, send or receive will show here.
           </EmptyState>
+        ) : shown.length === 0 ? (
+          <EmptyState tone="search" title="Nothing here">No transactions of this kind yet.</EmptyState>
         ) : (
-          byDay(account.ledger).map((group) => (
-            // Each day on the raised surface of Home's Activity: the background's lines never cross the text.
+          byDay(shown).map((group) => (
+            // Each day on the raised surface of Home's Activity: the background's lines never cross the text (026).
             <Card key={group.day} as="section" aria-label={group.day} className="gap-1">
               <CardContent className="flex flex-col gap-1">
                 <h2 className="text-sm text-fg-secondary">{group.day}</h2>
-                <TransactionList items={group.items} onOpen={onOpen} />
+                <TransactionList items={group.items} onOpen={onOpen} hidden={hidden} />
               </CardContent>
             </Card>
           ))

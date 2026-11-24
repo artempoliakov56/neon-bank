@@ -147,6 +147,24 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
   expect("search: signs that are no name or number say so", searchProblem("#$%^&*") !== "" && searchProblem("O'Neil-Smith +1 (202)") === "")
   const ledger = exampleAccount(OWNER, NOW)
   expect("recent people: newest first, each once", recentPeople(ledger).map((t) => (t.party as { id: string }).id).join() === "P-004,P-003,P-002,P-006,P-005,P-001")
+
+  // Requests (032): not money until paid; paid once; cancelled stays cancelled.
+  const asked = mv(funded, { type: "request", id: "R-1", at: NOW, amount: 25_00, from: "P-002", note: "Dinner" })
+  expect("request: kept apart, the balance unchanged", asked.ok && asked.account.requests.length === 1 && balance(asked.account) === balance(funded))
+  refusedAs("request: from oneself", mv(jordans, { type: "request", id: "R-2", at: NOW, amount: 1_00, from: "P-001", note: "" }), "self")
+  refusedAs("request: from nobody", mv(funded, { type: "request", id: "R-3", at: NOW, amount: 1_00, from: "P-404", note: "" }), "unknown-recipient")
+  refusedAs("request: zero", mv(funded, { type: "request", id: "R-4", at: NOW, amount: 0, from: "P-002", note: "" }), "amount")
+  refusedAs("request: while locked", mv(locked, { type: "request", id: "R-5", at: NOW, amount: 1_00, from: "P-002", note: "" }), "locked")
+  if (asked.ok) {
+    const paid = mv(asked.account, { type: "request-paid", id: "T-PAY", request: "R-1", at: LATER })
+    expect("request paid: the money arrives once, as received", paid.ok && balance(paid.account) === balance(funded) + 25_00 && paid.account.ledger.at(-1)?.kind === "received" && paid.account.ledger.at(-1)?.comment === "Dinner")
+    expect("request paid: marked paid", paid.ok && paid.account.requests[0]?.status === "paid")
+    if (paid.ok) refusedAs("request: paid twice", mv(paid.account, { type: "request-paid", id: "T-PAY2", request: "R-1", at: LATER }), "settled")
+    const cancelled = mv(asked.account, { type: "request-cancel", request: "R-1", at: LATER })
+    expect("request cancelled: no money", cancelled.ok && balance(cancelled.account) === balance(funded) && cancelled.account.requests[0]?.status === "cancelled")
+    if (cancelled.ok) refusedAs("request: paid after cancel", mv(cancelled.account, { type: "request-paid", id: "T-PAY3", request: "R-1", at: LATER }), "settled")
+  }
+  expect("examples: a request waiting", ledger.requests.some((q) => q.status === "waiting"))
   return { failed, count }
 }
 

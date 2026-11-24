@@ -12,8 +12,7 @@ import { cn } from "cn"
 const TONES = {
   add: "from-tile-add-from to-tile-add-to",
   send: "from-tile-send-from to-tile-send-to",
-  card: "from-tile-card-from to-tile-card-to",
-  history: "from-tile-history-from to-tile-history-to",
+  request: "from-tile-request-from to-tile-request-to",
 } as const
 
 function ActionTile({ tone, label, icon, disabled, onClick, className }: {

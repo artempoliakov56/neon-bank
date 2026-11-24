@@ -13,7 +13,8 @@ import { AMOUNT_CLASS, dayLabel, DETAILS_TITLE, markFor, nameFor, rowAmount, row
 import { Screen } from "@/screen"
 
 /** `dated`: a short date under each amount, where rows of different days stand together (Home's Activity). */
-export function TransactionList({ items, onOpen, dated = false }: { items: Transaction[]; onOpen: (t: Transaction) => void; dated?: boolean }) {
+/** `hidden`: amounts as dots, when the client hid the balance (032). */
+export function TransactionList({ items, onOpen, dated = false, hidden = false }: { items: Transaction[]; onOpen: (t: Transaction) => void; dated?: boolean; hidden?: boolean }) {
   return (
     <List>
       {items.map((t) => {
@@ -26,11 +27,11 @@ export function TransactionList({ items, onOpen, dated = false }: { items: Trans
             detail={rowDetail(t)}
             end={
               <span className="flex flex-col items-end">
-                <span className={`text-base font-semibold tabular-nums ${AMOUNT_CLASS[amount.tone]}`}>{amount.text}</span>
+                <span className={`text-base font-semibold tabular-nums ${hidden ? "text-fg-secondary" : AMOUNT_CLASS[amount.tone]}`}>{hidden ? "•••" : amount.text}</span>
                 {dated && <span className="text-sm text-fg-secondary">{dayLabel(t.at)}</span>}
               </span>
             }
-            label={`${nameFor(t)}, ${rowDetail(t)}, ${amount.text}${t.status === "failed" ? ", failed" : ""}`}
+            label={`${nameFor(t)}, ${rowDetail(t)}, ${hidden ? "amount hidden" : amount.text}${t.status === "failed" ? ", failed" : ""}`}
             onClick={() => onOpen(t)}
           />
         )

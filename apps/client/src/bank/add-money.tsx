@@ -7,38 +7,18 @@
  * The details load through the prototype's server: a skeleton, an error with Try Again, or the details.
  */
 import { useCallback, useEffect, useRef, useState } from "react"
-import { accountDetails, balance, formatMoney, move, OWN_BANK, PROTOTYPE_TRANSFER, type Account } from "@neon/case"
+import { balance, formatMoney, move, OWN_BANK, PROTOTYPE_TRANSFER, type Account } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent } from "@neon/ui/components/card"
-import { DetailList } from "@neon/ui/components/detail-list"
 import { EmptyState } from "@neon/ui/components/empty-state"
 import { Skeleton } from "@neon/ui/components/skeleton"
 import { Spinner } from "@neon/ui/components/spinner"
+import { AccountDetails } from "@/bank/account-details"
 import { useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
 const newId = () => `T-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
-const groups = (digits: string) => digits.replace(/(\d{4})(?=\d)/g, "$1 ")
-
-/** A value with its Copy action, which says «Copied» for two seconds. */
-function Copyable({ text, label, grouped = true }: { text: string; label: string; grouped?: boolean }) {
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const t = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(t)
-  }, [copied])
-  return (
-    <span className="flex items-center justify-between gap-2">
-      <span className="tabular-nums">{grouped ? groups(text) : text}</span>
-      <Button variant="action" aria-label={copied ? `${label} copied` : `Copy ${label}`} onClick={() => { void navigator.clipboard?.writeText(text).catch(() => {}); setCopied(true) }}>
-        {copied ? "Copied" : "Copy"}
-      </Button>
-    </span>
-  )
-}
-
 export function AddMoney({ account, holder, onBack, onAdded, onDone }: {
   account: Account
   /** The client's full name, as another bank asks for it. */
@@ -53,7 +33,6 @@ export function AddMoney({ account, holder, onBack, onAdded, onDone }: {
   const id = useRef(newId())
   const latest = useRef(account)
   useEffect(() => { latest.current = account })
-  const details = accountDetails(account.id)
 
   const load = useCallback(async () => {
     setState("loading")
@@ -103,14 +82,7 @@ export function AddMoney({ account, holder, onBack, onAdded, onDone }: {
         <>
           <Card variant="outlined" aria-label="Your account details">
             <CardContent>
-              <DetailList
-                items={[
-                  ["Name", holder || "—"],
-                  ["Account number", <Copyable key="a" text={details.accountNumber} label="account number" />],
-                  ["Routing number", <Copyable key="r" text={details.routingNumber} label="routing number" grouped={false} />],
-                  ["Bank", details.bank],
-                ]}
-              />
+              <AccountDetails accountId={account.id} holder={holder} />
             </CardContent>
             {!arrived && (
               // On the card, not on the bare background, whose lines would cross it (decision 026).

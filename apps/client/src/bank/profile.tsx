@@ -1,0 +1,89 @@
+/*
+ * Profile (decision 032; the mockups' last tab): who the client is, the state of the verification, the account's
+ * details for a bank transfer, the linked phone, the limits, and Log Out, which every bank has and ours did not.
+ * A tab: its title in the top bar (026). Shown before verification too, so a client who waits can still log out.
+ */
+import { formatMoney, sentOn, type Account, type Application } from "@neon/case"
+import { Avatar } from "@neon/ui/components/avatar"
+import { Badge } from "@neon/ui/components/badge"
+import { Button } from "@neon/ui/components/button"
+import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
+import { DetailList } from "@neon/ui/components/detail-list"
+import { AccountDetails } from "@/bank/account-details"
+import { StatusCard } from "@/bank/home"
+import { dayLabel } from "@/bank/words"
+import { Screen } from "@/screen"
+
+export function Profile({ name, email, phone, account, application, onContinue, onSendAgain, onLogOut }: {
+  name: string
+  email: string
+  phone: string | null
+  account: Account
+  application: Application | null
+  onContinue: () => void
+  onSendAgain: () => void
+  onLogOut: () => void
+}) {
+  const open = account.status === "open"
+  const verifiedAt = application?.history.findLast((e) => e.type === "verify")?.at
+  const now = new Date().toISOString()
+  return (
+    <Screen tight lead={<h1 tabIndex={-1} className="text-2xl font-normal outline-none">Profile</h1>}>
+      <Card as="section" aria-label="You">
+        <CardContent className="flex items-center gap-3">
+          <Avatar size="lg" initials={name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "•"} />
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-base font-semibold">{name || "Your name comes with verification"}</span>
+            <span className="truncate text-sm text-fg-secondary">{email || "—"}</span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {open ? (
+        <Card as="section" aria-labelledby="verification-title">
+          <CardContent className="flex items-center justify-between gap-2">
+            <CardTitle as="h2" id="verification-title">Identity</CardTitle>
+            <Badge variant="success">Verified</Badge>
+          </CardContent>
+          {verifiedAt && <CardContent className="text-sm text-fg-secondary">Verified {dayLabel(verifiedAt) === "Today" ? "today" : `on ${dayLabel(verifiedAt)}`}.</CardContent>}
+        </Card>
+      ) : (
+        <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} />
+      )}
+
+      <Card as="section" aria-labelledby="details-title">
+        <CardContent><CardTitle as="h2" id="details-title">Account details</CardTitle></CardContent>
+        <CardContent>
+          {open ? <AccountDetails accountId={account.id} holder={name} /> : <p className="text-sm text-fg-secondary">Your account number comes with verification.</p>}
+        </CardContent>
+      </Card>
+
+      <Card as="section" aria-labelledby="phone-title">
+        <CardContent className="flex flex-col gap-1">
+          <CardTitle as="h2" id="phone-title">Phone</CardTitle>
+          <p className="text-sm text-fg-secondary">{phone ? `${phone}, linked: your contacts on NEON BANK show when you send money.` : "Not linked. Link it from Send to see which contacts use NEON BANK."}</p>
+        </CardContent>
+      </Card>
+
+      {open && (
+        <Card as="section" aria-labelledby="limits-title">
+          <CardContent><CardTitle as="h2" id="limits-title">Limits</CardTitle></CardContent>
+          <CardContent>
+            <DetailList
+              items={[
+                ["One transfer", formatMoney(account.limits.perTransfer)],
+                ["Each day", `${formatMoney(account.limits.perDay)}, ${formatMoney(Math.max(0, account.limits.perDay - sentOn(account, now)))} left today`],
+                ["Card, each month", account.card ? formatMoney(account.card.monthlyLimit) : "—"],
+              ]}
+            />
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="flex flex-col gap-2 pt-2">
+        <Button block variant="secondary" onClick={onLogOut}>Log Out</Button>
+        <p className="text-center text-sm text-fg-secondary">This prototype keeps nothing: logging out starts it again.</p>
+      </div>
+    </Screen>
+  )
+}

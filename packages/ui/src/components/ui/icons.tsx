@@ -217,6 +217,15 @@ function WalletIcon(props: IconProps) {
   )
 }
 
+/** A tray with an arrow down, filled (Request; the mockups' request_icon) */
+function RequestIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M17.63 7.5H12.75V14.69L15.22 12.22C15.36 12.09 15.55 12.01 15.75 12.01C15.94 12.02 16.13 12.09 16.27 12.23C16.41 12.37 16.48 12.56 16.49 12.75C16.49 12.95 16.41 13.14 16.28 13.28L12.53 17.03C12.39 17.17 12.2 17.25 12 17.25C11.8 17.25 11.61 17.17 11.47 17.03L7.72 13.28C7.59 13.14 7.51 12.95 7.51 12.75C7.52 12.56 7.59 12.37 7.73 12.23C7.87 12.09 8.06 12.02 8.25 12.01C8.45 12.01 8.64 12.09 8.78 12.22L11.25 14.69V7.5H6.38C5.68 7.5 5.01 7.78 4.52 8.27C4.03 8.76 3.75 9.43 3.75 10.13V19.88C3.75 20.57 4.03 21.24 4.52 21.73C5.01 22.22 5.68 22.5 6.38 22.5H17.63C18.32 22.5 18.99 22.22 19.48 21.73C19.97 21.24 20.25 20.57 20.25 19.88V10.13C20.25 9.43 19.97 8.76 19.48 8.27C18.99 7.78 18.32 7.5 17.63 7.5V7.5ZM12.75 2.25C12.75 2.05 12.67 1.86 12.53 1.72C12.39 1.58 12.2 1.5 12 1.5C11.8 1.5 11.61 1.58 11.47 1.72C11.33 1.86 11.25 2.05 11.25 2.25V7.5H12.75V2.25Z" fill="currentColor"/>
+    </Svg>
+  )
+}
+
 /** Home, filled (the bottom bar; the mockups' fluent home) */
 function HomeFilledIcon(props: IconProps) {
   return (
@@ -280,5 +289,5 @@ function SnowflakeIcon(props: IconProps) {
   )
 }
 
-export { SendIcon, WalletIcon, HomeFilledIcon, StarIcon, CommentIcon, CardIcon, ReceiptIcon, ChevronRightIcon, SnowflakeIcon, SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
+export { RequestIcon, SendIcon, WalletIcon, HomeFilledIcon, StarIcon, CommentIcon, CardIcon, ReceiptIcon, ChevronRightIcon, SnowflakeIcon, SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
 export type { IconProps }

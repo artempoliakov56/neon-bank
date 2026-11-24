@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState } from "react"
 import {
   balance, canSend, COMMENT_MAX, findPeople, findPerson, formatMoney, lastWith, move, parseAmount, partyName, PEOPLE, recentPeople,
-  searchProblem, TRANSFER_FEE, initials, type Account, type Person, type Transaction,
+  searchProblem, TRANSFER_FEE, initials, type Account, type MoneyRequest, type Person, type Transaction,
 } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { AmountInput } from "@neon/ui/components/amount-input"
@@ -49,7 +49,10 @@ const CODES = [
 // The prototype's own number: 555-0177, in the range kept for fiction.
 const TEST_PHONE = { code: "+1", number: "2025550177" }
 
-type Step = { at: "recipient" } | { at: "phone" } | { at: "code"; phone: string } | { at: "linked" } | { at: "amount"; to: string } | { at: "done"; transaction: Transaction }
+/** Send money, or ask for it (decision 032): the same people, the same steps, different words and model actions. */
+export type Mode = "send" | "request"
+
+type Step = { at: "requested"; request: MoneyRequest } | { at: "recipient" } | { at: "phone" } | { at: "code"; phone: string } | { at: "linked" } | { at: "amount"; to: string } | { at: "done"; transaction: Transaction }
 
 export type SendProps = {
   account: Account
@@ -76,13 +79,15 @@ function Star({ person, on, onToggle }: { person: Person; on: boolean; onToggle:
   )
 }
 
-function Recipients({ title, people, detail, favourites, onFavourite, onChoose }: {
+function Recipients({ title, people, detail, favourites, onFavourite, onChoose, verb }: {
   title: string
   people: Person[]
   detail: (p: Person) => React.ReactNode
   favourites: string[]
   onFavourite: (id: string) => void
   onChoose: (p: Person) => void
+  /** What choosing does, for a screen reader: «Send to», «Request from». */
+  verb: string
 }) {
   if (people.length === 0) return null
   return (
@@ -97,7 +102,7 @@ function Recipients({ title, people, detail, favourites, onFavourite, onChoose }
               title={partyName(p)}
               detail={detail(p)}
               onClick={() => onChoose(p)}
-              label={`Send to ${partyName(p)}`}
+              label={`${verb} ${partyName(p)}`}
               action={<Star person={p} on={favourites.includes(p.id)} onToggle={() => onFavourite(p.id)} />}
             />
           ))}
@@ -107,7 +112,8 @@ function Recipients({ title, people, detail, favourites, onFavourite, onChoose }
   )
 }
 
-function ChooseRecipient({ account, phone, offered, onOffered, favourites, onFavourite, onBack, onChoose, onLink }: SendProps & { onBack: () => void; onChoose: (p: Person) => void; onLink: () => void }) {
+function ChooseRecipient({ account, phone, offered, onOffered, favourites, onFavourite, onBack, onChoose, onLink, mode }: SendProps & { onBack: () => void; onChoose: (p: Person) => void; onLink: () => void; mode: Mode }) {
+  const verb = mode === "send" ? "Send to" : "Request from"
   const [query, setQuery] = useState("")
   const container = usePhoneScreen()
   const [sheet, setSheet] = useState(!offered && !phone)
@@ -128,7 +134,7 @@ function ChooseRecipient({ account, phone, offered, onOffered, favourites, onFav
   const close = () => { setSheet(false); onOffered() }
 
   return (
-    <Screen onBack={onBack} barTitle="Choose Recipient">
+    <Screen onBack={onBack} barTitle={mode === "send" ? "Choose Recipient" : "Request From"}>
       <Field data-invalid={problem ? true : undefined}>
         <FieldLabel htmlFor="recipient" className="sr-only">Name, phone or card&apos;s last 4</FieldLabel>
         <Input
@@ -144,9 +150,9 @@ function ChooseRecipient({ account, phone, offered, onOffered, favourites, onFav
         />
         {problem && <FieldError>{problem}</FieldError>}
       </Field>
-      <Recipients title="Favorites" people={fav} detail={(p) => p.phone} favourites={favourites} onFavourite={onFavourite} onChoose={onChoose} />
-      <Recipients title="Recents" people={rec} detail={last} favourites={favourites} onFavourite={onFavourite} onChoose={onChoose} />
-      <Recipients title="Contacts on NEON BANK" people={contacts} detail={(p) => p.phone} favourites={favourites} onFavourite={onFavourite} onChoose={onChoose} />
+      <Recipients title="Favorites" people={fav} detail={(p) => p.phone} favourites={favourites} onFavourite={onFavourite} onChoose={onChoose} verb={verb} />
+      <Recipients title="Recents" people={rec} detail={last} favourites={favourites} onFavourite={onFavourite} onChoose={onChoose} verb={verb} />
+      <Recipients title="Contacts on NEON BANK" people={contacts} detail={(p) => p.phone} favourites={favourites} onFavourite={onFavourite} onChoose={onChoose} verb={verb} />
       {nobody && (
         <EmptyState tone="search" title="Nobody found">
           No NEON BANK customer has this name, phone number or card ending.{!phone && " Link your phone to see your contacts."}
@@ -363,12 +369,101 @@ function SendMoney({ account, to, favourites, onFavourite, onBack, onSent, onAdd
   )
 }
 
+/**
+ * Request Money (decision 032): the amount and a note, the model's own words when the amount cannot be asked, a
+ * confirm sheet that says what the other side gets, and the server's answers. The id is made once, kept through Try
+ * Again, so a request is never asked twice.
+ */
+function RequestMoney({ account, from, favourites, onFavourite, onBack, onRequested }: { account: Account; from: Person; favourites: string[]; onFavourite: (id: string) => void; onBack: () => void; onRequested: (account: Account, request: MoneyRequest) => void }) {
+  const respond = useRespond()
+  const container = usePhoneScreen()
+  const [typed, setTyped] = useState("")
+  const [note, setNote] = useState("")
+  const [confirming, setConfirming] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState("")
+  const id = useRef<string | null>(null)
+  const waiting = useRef(false)
+  useEffect(() => { id.current = null }, [typed, note])
+  useAutofill(() => { setTyped("25.00"); setNote("Concert tickets") })
+
+  const now = new Date().toISOString()
+  const parsed = parseAmount(typed)
+  const trial = parsed.ok ? move(account, { type: "request", id: "TRIAL", at: now, amount: parsed.cents, from: from.id, note: "" }) : null
+  const amountError = !parsed.ok ? ("empty" in parsed ? "" : parsed.error) : trial && !trial.ok ? trial.error : ""
+  const ready = parsed.ok && parsed.cents > 0 && !amountError
+  const amount = parsed.ok ? parsed.cents : 0
+  const name = partyName(from)
+
+  async function ask() {
+    if (!ready || waiting.current) return
+    waiting.current = true
+    id.current ??= newId()
+    setSending(true)
+    setError("")
+    const answer = await respond()
+    waiting.current = false
+    setSending(false)
+    if (answer !== "success") {
+      setError(answer === "error" ? "We could not send the request. Try again." : "We could not confirm the request. Try again: it will not be sent twice.")
+      return
+    }
+    const result = move(account, { type: "request", id: id.current, at: new Date().toISOString(), amount, from: from.id, note })
+    if (!result.ok) return setError(result.error)
+    setConfirming(false)
+    onRequested(result.account, result.account.requests.at(-1)!)
+  }
+
+  return (
+    <Screen onBack={onBack} barTitle="Request Money" actions={<Button block disabled={!ready} onClick={() => { setError(""); setConfirming(true) }}>Request</Button>}>
+      <Card as="section" aria-label="From">
+        <CardContent className="flex items-center gap-3">
+          <Avatar size="lg" initials={initials(from)} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-base font-semibold">{name}</span>
+            <span className="truncate text-sm text-fg-secondary">{from.name ? from.email : `Card ending ${from.cardEnd}`}</span>
+          </div>
+          <Star person={from} on={favourites.includes(from.id)} onToggle={() => onFavourite(from.id)} />
+        </CardContent>
+      </Card>
+      <div className="flex flex-col items-center gap-2 py-6">
+        <AmountInput id="amount" label={`Amount to ask ${name} for, in dollars`} value={typed} onChange={setTyped} error={amountError} hint={`Up to ${formatMoney(account.limits.perTransfer)}`} autoFocus onEnter={() => ready && setConfirming(true)} />
+      </div>
+      <Field>
+        <Input id="comment" icon={<CommentIcon />} placeholder="What is it for?" value={note} maxLength={COMMENT_MAX} autoComplete="off" onChange={(e) => setNote(e.target.value)} />
+        {note.length > COMMENT_MAX - 20 && <FieldDescription>{COMMENT_MAX - note.length} characters left</FieldDescription>}
+      </Field>
+      <Sheet
+        open={confirming}
+        onOpenChange={(open) => { if (!open && !sending) setConfirming(false) }}
+        container={container}
+        title={`Request ${formatMoney(amount)} from ${name}?`}
+        description={`${name} gets the request and can pay it in one tap. You can cancel it until then.`}
+        actions={
+          <>
+            <Button block loading={sending} onClick={ask}>{error ? "Try Again" : `Request ${formatMoney(amount)}`}</Button>
+            <Button block variant="secondary" disabled={sending} onClick={() => setConfirming(false)}>Cancel</Button>
+          </>
+        }
+      >
+        <Card variant="outlined">
+          <CardContent>
+            <DetailList items={[["From", name], ["Amount", formatMoney(amount)], ...(note.trim() ? [["Note", note.trim()] as [string, string]] : [])]} />
+          </CardContent>
+        </Card>
+        {error && <Alert tone="error" role="alert">{error}</Alert>}
+      </Sheet>
+    </Screen>
+  )
+}
+
 /** `to`: start at the amount for this person (Send Money from a transfer's details, decision 030). */
-export function SendFlow(props: SendProps & { to?: string }) {
+export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onRequested?: (account: Account, request: MoneyRequest) => void }) {
+  const mode = props.mode ?? "send"
   const [step, setStep] = useState<Step>(props.to ? { at: "amount", to: props.to } : { at: "recipient" })
   const { account, onAccount, onPhone, onExit, onReceipt, onAddMoney, favourites, onFavourite } = props
   if (step.at === "recipient")
-    return <ChooseRecipient {...props} onBack={onExit} onChoose={(p) => setStep({ at: "amount", to: p.id })} onLink={() => setStep({ at: "phone" })} />
+    return <ChooseRecipient {...props} mode={mode} onBack={onExit} onChoose={(p) => setStep({ at: "amount", to: p.id })} onLink={() => setStep({ at: "phone" })} />
   if (step.at === "phone") return <LinkPhone onBack={() => setStep({ at: "recipient" })} onSent={(phone) => setStep({ at: "code", phone })} />
   if (step.at === "code") return <PhoneCode phone={step.phone} onBack={() => setStep({ at: "phone" })} onVerified={() => { onPhone(step.phone); setStep({ at: "linked" }) }} />
   if (step.at === "linked") {
@@ -378,7 +473,7 @@ export function SendFlow(props: SendProps & { to?: string }) {
       <SuccessScreen
         title="Phone Number Linked"
         message={`${found} of your contacts use NEON BANK`}
-        note="They are in your list now: send them money instantly."
+        note="They are in your list now, under Favorites, Recents or Contacts."
         actions={<Button block onClick={() => setStep({ at: "recipient" })}>See My Contacts</Button>}
       >
         <div aria-hidden className="mt-6 flex justify-center -space-x-3">
@@ -389,7 +484,20 @@ export function SendFlow(props: SendProps & { to?: string }) {
   }
   if (step.at === "amount") {
     const to = findPerson(step.to)!
+    if (mode === "request")
+      return <RequestMoney account={account} from={to} favourites={favourites} onFavourite={onFavourite} onBack={() => (props.to ? onExit() : setStep({ at: "recipient" }))} onRequested={(a, r) => { props.onRequested?.(a, r); setStep({ at: "requested", request: r }) }} />
     return <SendMoney account={account} to={to} favourites={favourites} onFavourite={onFavourite} onBack={() => (props.to ? onExit() : setStep({ at: "recipient" }))} onSent={(a, t) => { onAccount(a); setStep({ at: "done", transaction: t }) }} onAddMoney={onAddMoney} />
+  }
+  if (step.at === "requested") {
+    const r = step.request
+    return (
+      <SuccessScreen
+        title="Request Sent"
+        message={`You asked ${partyName(findPerson(r.from)!)} for ${formatMoney(r.amount)}`}
+        note="It waits in your activity until they pay. You can cancel it there."
+        actions={<Button block onClick={onExit}>Done</Button>}
+      />
+    )
   }
   const t = step.transaction
   return (

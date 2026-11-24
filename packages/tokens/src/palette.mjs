@@ -60,8 +60,6 @@ export const PRIMITIVES = {
     'violet-blue': oklch(0.805, 0.098, 263.8), // #9FBFFF
     'mint': oklch(0.923, 0.125, 156.3), // #9CFFC3
     'mint-blue': oklch(0.865, 0.079, 234), // #9FDCFF
-    'butter': oklch(0.971, 0.117, 106.3), // #FFFB9C
-    'peach': oklch(0.839, 0.091, 38.2), // #FFB69F
     // The pale shapes on the mockups' card, sampled from the frame at 1×.
     'lime-mist': oklch(0.989, 0.044, 111.3), // #FCFFDD
     'blue-mist': oklch(0.899, 0.032, 249.6), // #CEE0F3
@@ -166,10 +164,8 @@ export const ROLES = [
   ['tile.add-to', 'pastel.mint-blue', 'pastel.mint-blue', 'Add Money action, gradient end (#9FDCFF)'],
   ['tile.send-from', 'pastel.pink', 'pastel.pink', 'Send action, gradient start (#D99CFF)'],
   ['tile.send-to', 'pastel.pink-light', 'pastel.pink-light', 'Send action, gradient end (#FFD0F2)'],
-  ['tile.card-from', 'pastel.violet', 'pastel.violet', 'Card action, gradient start (#C79CFF)'],
-  ['tile.card-to', 'pastel.violet-blue', 'pastel.violet-blue', 'Card action, gradient end (#9FBFFF)'],
-  ['tile.history-from', 'pastel.butter', 'pastel.butter', 'History action, gradient start (#FFFB9C)'],
-  ['tile.history-to', 'pastel.peach', 'pastel.peach', 'History action, gradient end (#FFB69F)'],
+  ['tile.request-from', 'pastel.violet', 'pastel.violet', 'Request action, gradient start (#C79CFF, as the mockups draw Request)'],
+  ['tile.request-to', 'pastel.violet-blue', 'pastel.violet-blue', 'Request action, gradient end (#9FBFFF)'],
   ['tile.ink', 'neutral.950', 'neutral.950', 'Icon on a round action'],
   // The bank card is a physical object: white with dark ink in both themes, as the mockups' card.
   ['card-face.bg', 'neutral.0', 'neutral.0', 'The bank card'],
@@ -264,7 +260,7 @@ export const PAIRS = [
   ...on('money.positive', 4.5, 'credited amount', ['surface.card', 'surface.inset', 'surface.panel']),
   ...on('money.negative', 4.5, 'debited amount', ['surface.card', 'surface.inset', 'surface.panel']),
   // The bank (decision 023)
-  ...['add', 'send', 'card', 'history'].flatMap((t) => [
+  ...['add', 'send', 'request'].flatMap((t) => [
     ['tile.ink', `tile.${t}-from`, 4.5, `${t} action icon, gradient start`],
     ['tile.ink', `tile.${t}-to`, 4.5, `${t} action icon, gradient end`],
   ]),
@@ -319,7 +315,7 @@ export const DISTINCT = [
   ['card-face.chip', 'card-face.bg', 'chip vs card'],
   ['card-face.chip-line', 'card-face.chip', 'chip contacts vs chip'],
   ['card-face.frozen', 'card-face.bg', 'frozen card vs card in force', undefined, 1.4],
-  ...['add', 'send', 'card', 'history'].map((t) => [`tile.${t}-from`, 'surface.page', `${t} action vs page`, ['dark'], 3]),
+  ...['add', 'send', 'request'].map((t) => [`tile.${t}-from`, 'surface.page', `${t} action vs page`, ['dark'], 3]),
   ['action.disabled', 'surface.page', 'a locked action vs page', ['dark']],
 ];
 

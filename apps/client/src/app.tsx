@@ -14,12 +14,12 @@ import { FAVOURITES, move, newAccount, openRequest, transition, type Account, ty
 import { exampleAccount } from "@neon/case/bank-examples"
 import { PhoneScreenContext } from "@/phone"
 import { BottomNav } from "@neon/ui/components/bottom-nav"
-import { CardIcon, HomeFilledIcon, ReceiptIcon } from "@neon/ui/components/icons"
+import { CardIcon, HomeFilledIcon, PersonIcon } from "@neon/ui/components/icons"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import type { KycStart } from "@/kyc/flow"
-import { AddMoney, BankHome, CardScreen, History, KycFlow, preload, SendFlow, TransactionDetails } from "@/parts"
+import { AddMoney, BankHome, CardScreen, History, KycFlow, preload, Profile, SendFlow, TransactionDetails } from "@/parts"
 import type { Kyc } from "@/kyc/state"
 import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
@@ -43,16 +43,22 @@ type Step =
   | { at: "history" }
   | { at: "details"; id: string; from: "home" | "history" | "card" }
   | { at: "send"; to?: string }
+  | { at: "request" }
   | { at: "card" }
+  | { at: "profile" }
 
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
 export type JumpTarget = "welcome" | KycStart | "bank"
 
+// The bar holds places, Home's buttons verbs (decision 032): the mockups' home, wallet and profile.
 const NAV = [
   { id: "home", label: "Home", icon: <HomeFilledIcon /> },
   { id: "card", label: "Card", icon: <CardIcon /> },
-  { id: "history", label: "History", icon: <ReceiptIcon /> },
+  { id: "profile", label: "Profile", icon: <PersonIcon /> },
 ]
+const TABS = ["home", "card", "profile"] as const
+/** In the prototype a contact pays a request this many seconds after it is made (032, as Add Money's transfer). */
+const REQUEST_PAID_AFTER = 5
 
 // The prototype's operator, invented, as the back-office's first (decision 017); not imported from the examples, so
 // the client's bundle does not carry them (014).
@@ -94,6 +100,9 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   const [phone, setPhone] = useState<string | null>(null)
   const [offered, setOffered] = useState(false)
   const [favourites, setFavourites] = useState<string[]>(FAVOURITES)
+  // The eye on the card (032), and the requests this client made, which the prototype has paid a few seconds later.
+  const [hidden, setHidden] = useState(false)
+  const [autoPay, setAutoPay] = useState<string[]>([])
   const [phoneEl, setPhoneEl] = useState<HTMLElement | null>(null)
 
   const [motion, setMotion] = useState(true)
@@ -132,6 +141,19 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   }, [verified, email])
   const name = kyc?.personal?.firstName ?? ""
   const goHome = () => setStep({ at: "home", name })
+  const fullName = [kyc?.personal?.firstName, kyc?.personal?.lastName].filter(Boolean).join(" ")
+
+  // The prototype's contact pays what was asked (032): through the model, once; a cancelled request is never paid.
+  useEffect(() => {
+    const due = account.requests.filter((r) => r.status === "waiting" && autoPay.includes(r.id))
+    if (due.length === 0) return
+    const timers = due.map((r) =>
+      setTimeout(() => setAccount((a) => {
+        const paid = move(a, { type: "request-paid", id: `T-${r.id}`, request: r.id, at: new Date().toISOString() })
+        return paid.ok ? paid.account : a
+      }), REQUEST_PAID_AFTER * 1000))
+    return () => timers.forEach(clearTimeout)
+  }, [account.requests, autoPay])
 
   function send(given: Kyc, confirmedAt: string) {
     const sent = toApplication(given, email, confirmedAt)
@@ -169,6 +191,8 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
     setPhone(null)
     setOffered(false)
     setFavourites(FAVOURITES)
+    setHidden(false)
+    setAutoPay([])
     if (to === "bank") {
       // A verified client with a month of history (decision 023): the application verified through the model, the
       // account built by the model's own moves.
@@ -239,17 +263,23 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 onContinue={() => setStep({ at: "kyc" })}
                 onSendAgain={() => setStep({ at: "resend" })}
                 onAddMoney={() => setStep({ at: "add-money" })}
+                hidden={hidden}
+                onToggleHidden={() => setHidden(!hidden)}
                 onHistory={() => setStep({ at: "history" })}
                 onSend={() => setStep({ at: "send" })}
+                onRequest={() => setStep({ at: "request" })}
+                onCancelRequest={(r) => setAccount((a) => { const c = move(a, { type: "request-cancel", request: r.id, at: new Date().toISOString() }); return c.ok ? c.account : a })}
                 onCard={() => setStep({ at: "card" })}
                 onOpen={(t) => setStep({ at: "details", id: t.id, from: "home" })}
               />
             )}
             {step.at === "card" && <CardScreen account={account} onAccount={setAccount} onOpen={(t) => setStep({ at: "details", id: t.id, from: "card" })} />}
-            {step.at === "send" && (
+            {(step.at === "send" || step.at === "request") && (
               <SendFlow
-                key={step.to ?? ""}
-                to={step.to}
+                key={step.at === "send" ? `send-${step.to ?? ""}` : "request"}
+                mode={step.at}
+                to={step.at === "send" ? step.to : undefined}
+                onRequested={(a, r) => { setAccount(a); setAutoPay((ids) => [...ids, r.id]) }}
                 account={account}
                 onAccount={setAccount}
                 phone={phone}
@@ -264,10 +294,22 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
               />
             )}
             {step.at === "add-money" && (
-              <AddMoney account={account} holder={[kyc?.personal?.firstName, kyc?.personal?.lastName].filter(Boolean).join(" ")} onBack={goHome} onAdded={setAccount} onDone={goHome} />
+              <AddMoney account={account} holder={fullName} onBack={goHome} onAdded={setAccount} onDone={goHome} />
             )}
             {step.at === "history" && (
-              <History account={account} onOpen={(t) => setStep({ at: "details", id: t.id, from: "history" })} onAddMoney={() => setStep({ at: "add-money" })} />
+              <History account={account} hidden={hidden} onBack={goHome} onOpen={(t) => setStep({ at: "details", id: t.id, from: "history" })} onAddMoney={() => setStep({ at: "add-money" })} />
+            )}
+            {step.at === "profile" && (
+              <Profile
+                name={fullName}
+                email={email}
+                phone={phone}
+                account={account}
+                application={current}
+                onContinue={() => setStep({ at: "kyc" })}
+                onSendAgain={() => setStep({ at: "resend" })}
+                onLogOut={() => jump("welcome")}
+              />
             )}
             {step.at === "details" && (() => {
               const t = account.ledger.find((x) => x.id === step.id)
@@ -286,8 +328,8 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             )}
             </Suspense>
           </div>
-          {(step.at === "home" || step.at === "history" || step.at === "card") && account.status === "open" && (
-            <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: id === "card" ? "card" : "history" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />
+          {(TABS as readonly string[]).includes(step.at) && (
+            <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: id === "card" ? "card" : "profile" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />
           )}
           <div aria-hidden className="pointer-events-none relative z-10 hidden h-8.5 shrink-0 items-center justify-center bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:flex">
             <span className="h-1.25 w-33.5 rounded-full bg-fg-primary" />

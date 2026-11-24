@@ -39,6 +39,20 @@ export type Card = {
   monthlyLimit: Cents
 }
 
+/**
+ * Money asked of another customer (decision 032). Not money until paid: kept apart from the ledger, so the balance
+ * never counts it. Waiting → paid (the money arrives as a received transfer) or cancelled.
+ */
+export type MoneyRequest = {
+  id: string
+  at: Moment
+  from: string
+  amount: Cents
+  note: string
+  status: "waiting" | "paid" | "cancelled"
+  settledAt: Moment | null
+}
+
 export type Account = {
   id: string
   /** The e-mail the application was sent with: the account belongs to that client. */
@@ -48,6 +62,7 @@ export type Account = {
   limits: { perTransfer: Cents; perDay: Cents; topUp: Cents }
   card: Card | null
   ledger: Transaction[]
+  requests: MoneyRequest[]
 }
 
 export const LIMITS = { perTransfer: 5_000_00, perDay: 10_000_00, topUp: 10_000_00 }
@@ -65,18 +80,22 @@ export type MoneyAction =
   | { type: "card-payment"; id: string; at: Moment; amount: Cents; merchant: Merchant }
   | { type: "freeze" | "unfreeze"; at: Moment }
   | { type: "set-limit"; at: Moment; monthlyLimit: Cents }
+  | { type: "request"; id: string; at: Moment; amount: Cents; from: string; note: string }
+  /** The other customer paid: `id` is the payment's, `request` the request's. */
+  | { type: "request-paid"; id: string; request: string; at: Moment }
+  | { type: "request-cancel"; request: string; at: Moment }
 
 /** Why a move was refused: a code for the screen to place the message, and the message. */
 export type Refusal =
   | "locked" | "open" | "no-card" | "duplicate" | "amount" | "balance" | "per-transfer" | "per-day" | "top-up-limit"
-  | "self" | "unknown-recipient" | "comment" | "frozen" | "not-frozen" | "card-limit"
+  | "self" | "unknown-recipient" | "comment" | "frozen" | "not-frozen" | "card-limit" | "no-request" | "settled"
 
 export type MoveResult =
   | { ok: true; account: Account; transaction?: Transaction }
   | { ok: false; refusal: Refusal; error: string }
 
 export const newAccount = (id: string, owner: string): Account => ({
-  id, owner, status: "locked", openedAt: null, limits: { ...LIMITS }, card: null, ledger: [],
+  id, owner, status: "locked", openedAt: null, limits: { ...LIMITS }, card: null, ledger: [], requests: [],
 })
 
 /** What a transaction did to the balance: credits in, debits with their fee out, failed ones nothing. */
@@ -167,7 +186,8 @@ export function move(account: Account, action: MoneyAction): MoveResult {
   }
   if (account.status !== "open") return refuse("locked", "Verify your identity to use your account.")
 
-  if ("id" in action && account.ledger.some((t) => t.id === action.id)) return refuse("duplicate", "This was already done.")
+  if ("id" in action && (account.ledger.some((t) => t.id === action.id) || account.requests.some((r) => r.id === action.id)))
+    return refuse("duplicate", "This was already done.")
 
   const record = (t: Omit<Transaction, "fee" | "comment" | "failure"> & Partial<Transaction>): MoveResult => {
     const transaction: Transaction = { fee: 0, comment: "", failure: "", ...t }
@@ -229,6 +249,28 @@ export function move(account: Account, action: MoneyAction): MoveResult {
       if (!Number.isInteger(l) || l % 100 !== 0 || l < CARD_LIMIT.min || l > CARD_LIMIT.max)
         return refuse("card-limit", `Choose whole dollars from ${formatMoney(CARD_LIMIT.min)} to ${formatMoney(CARD_LIMIT.max)}.`)
       return withCard({ monthlyLimit: l })
+    }
+    case "request": {
+      const problem = amountProblem(action.amount)
+      if (problem) return refuse("amount", problem)
+      const from = findPerson(action.from)
+      if (!from) return refuse("unknown-recipient", "There is no NEON BANK customer with these details.")
+      if (from.email === account.owner) return refuse("self", "You cannot ask yourself for money.")
+      if (action.note.length > COMMENT_MAX) return refuse("comment", `A note is at most ${COMMENT_MAX} characters.`)
+      if (action.amount > account.limits.perTransfer) return refuse("per-transfer", `One request is at most ${formatMoney(account.limits.perTransfer)}.`)
+      const request: MoneyRequest = { id: action.id, at: action.at, from: from.id, amount: action.amount, note: action.note.trim(), status: "waiting", settledAt: null }
+      return { ok: true, account: { ...account, requests: [...account.requests, request] } }
+    }
+    case "request-paid":
+    case "request-cancel": {
+      const asked = account.requests.find((r) => r.id === action.request)
+      if (!asked) return refuse("no-request", "There is no such request.")
+      if (asked.status !== "waiting") return refuse("settled", asked.status === "paid" ? "This request is already paid." : "This request was cancelled.")
+      const settled = { ...asked, status: action.type === "request-paid" ? ("paid" as const) : ("cancelled" as const), settledAt: action.at }
+      const requests = account.requests.map((r) => (r.id === asked.id ? settled : r))
+      if (action.type === "request-cancel") return { ok: true, account: { ...account, requests } }
+      const paid = move({ ...account, requests }, { type: "receive", id: action.id, at: action.at, amount: asked.amount, from: asked.from, comment: asked.note })
+      return paid
     }
   }
 }

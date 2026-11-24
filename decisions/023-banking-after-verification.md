@@ -1,5 +1,7 @@
 # 023 — The bank after verification: plan
 
+*Amended by [032](032-bank-verbs-and-places.md): Home's buttons are verbs (Add Money, Send, Request), the bar holds places (Home, Card, Profile), History is a screen from See All.*
+
 **Date:** 2026-11-23 · **Status:** accepted on 2026-11-23: the owner took all four recommendations («принимаю все четыре»); slice 1 of the bank
 
 ## Question
