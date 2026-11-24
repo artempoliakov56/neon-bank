@@ -21,4 +21,4 @@ The final browser run of the bank, before these fixes: the demo 26 of 26; the cl
 
 ## Open
 
-- Requesting money; a swipe down on a sheet; notifications; hiding the balance.
+- Requesting money; notifications; hiding the balance. (A swipe down on a sheet: built, 031.)
