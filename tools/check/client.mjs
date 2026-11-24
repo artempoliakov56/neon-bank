@@ -290,7 +290,7 @@ await test("bank: Request, paid by the contact once, cancel", async (p) => {
   await jump(p, "Bank", "Hello, Alex")
   const before = cents(await balanceOnCard(p))
   r.ok("home: the verbs are Add Money, Send, Request (032)", await p.eval("[...document.querySelectorAll('[data-slot=action-tile]')].map(b => b.textContent).join() === 'Add Money,Send,Request'"))
-  r.ok("home: the bar holds Home, Card, Profile", await p.eval("[...document.querySelectorAll('nav[aria-label=Main] button')].map(b => b.getAttribute('aria-label')).join() === 'Home,Card,Profile'"))
+  r.ok("home: the bar holds Home, Card, Spending, Profile", await p.eval("[...document.querySelectorAll('nav[aria-label=Main] button')].map(b => b.getAttribute('aria-label')).join() === 'Home,Card,Spending,Profile'"))
   r.ok("home: a request waiting from the examples", await p.eval("document.querySelector('[aria-label=\"Requests waiting\"]').innerText.includes('Sam Okafor')"))
   await p.click("Request"); await p.screen("Request From")
   await p.click("Skip for Now"); await p.click("Request from Jordan Rivers"); await p.screen("Request Money")
@@ -308,6 +308,16 @@ await test("bank: Request, paid by the contact once, cancel", async (p) => {
   await p.click("Pay Priya Raman"); await p.text("Pay $12.40 to Priya Raman?")
   await p.click("Pay $12.40"); await p.until("!document.querySelector('[data-slot=sheet]')", 5000, "paid")
   r.ok("asked to pay: paid once, gone from the requests", cents(await balanceOnCard(p)) === before + 25_00 - 12_40 && !(await p.eval("Boolean(document.querySelector('[aria-label=\"Requests waiting\"]'))")))
+})
+
+await test("bank: Spending, by kind, by month", async (p) => {
+  await jump(p, "Bank", "Hello, Alex")
+  await p.click("Spending"); await p.screen("Spending")
+  const sums = await p.eval("(() => { const money = (t) => Math.round(Number(t.replace(/[^\\d.]/g, '')) * 100); const total = money(document.querySelector('main .text-3xl').textContent); const lines = [...document.querySelectorAll('section[aria-labelledby=by-kind] li')].map(li => money(li.querySelector('.tabular-nums').textContent)); return { total, sum: lines.reduce((a, b) => a + b, 0), n: lines.length } })()")
+  r.ok("spending: the total is the kinds' sum", sums.n > 0 && sums.total === sums.sum, JSON.stringify(sums))
+  const before = await p.eval("document.querySelector('main .text-3xl').textContent")
+  await p.click("October"); await sleep(150)
+  r.ok("spending: another month, another total", (await p.eval("document.querySelector('main').innerText.includes('Spent in October')")) && (await p.eval("document.querySelector('main .text-3xl').textContent")) !== before)
 })
 
 await test("bank: Profile, the card on Home, the eye, log out", async (p) => {

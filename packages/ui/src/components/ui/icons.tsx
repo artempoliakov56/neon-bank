@@ -226,6 +226,16 @@ function RequestIcon(props: IconProps) {
   )
 }
 
+/** A pie chart, filled (Spending; the mockups' chart-pie of the bottom bar) */
+function ChartPieIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <path d="M2.4 12C2.4 6.7 6.7 2.4 12 2.4V12H21.6C21.6 17.3 17.3 21.6 12 21.6C6.7 21.6 2.4 17.3 2.4 12Z" fill="currentColor"/>
+      <path d="M14.4 2.7C17.77 3.57 20.43 6.23 21.3 9.6H14.4V2.7Z" fill="currentColor"/>
+    </Svg>
+  )
+}
+
 /** Home, filled (the bottom bar; the mockups' fluent home) */
 function HomeFilledIcon(props: IconProps) {
   return (
@@ -289,5 +299,5 @@ function SnowflakeIcon(props: IconProps) {
   )
 }
 
-export { RequestIcon, SendIcon, WalletIcon, HomeFilledIcon, StarIcon, CommentIcon, CardIcon, ReceiptIcon, ChevronRightIcon, SnowflakeIcon, SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
+export { ChartPieIcon, RequestIcon, SendIcon, WalletIcon, HomeFilledIcon, StarIcon, CommentIcon, CardIcon, ReceiptIcon, ChevronRightIcon, SnowflakeIcon, SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
 export type { IconProps }

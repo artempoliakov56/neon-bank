@@ -16,6 +16,7 @@ export const CardScreen = lazy(() => bank().then((m) => ({ default: m.CardScreen
 export const SendFlow = lazy(() => bank().then((m) => ({ default: m.SendFlow })))
 export const History = lazy(() => bank().then((m) => ({ default: m.History })))
 export const PhoneLinking = lazy(() => bank().then((m) => ({ default: m.PhoneLinking })))
+export const Spending = lazy(() => bank().then((m) => ({ default: m.Spending })))
 export const Profile = lazy(() => bank().then((m) => ({ default: m.Profile })))
 export const TransactionDetails = lazy(() => bank().then((m) => ({ default: m.TransactionDetails })))
 

@@ -35,7 +35,7 @@ What every one of them has and we did not: **Request** money (the mockups' secon
 
 ## Not taken, and why
 
-- **Analytics** (the mockups' fourth tab: spending by category): a place of its own with charts; worth a slice later, not a patch now.
+- **Analytics** (the mockups' fourth tab: spending by category): built afterwards as Spending ([034](034-bank-spending.md)).
 - **Scan to pay** (the mockups' third tab): a camera flow with nothing to scan in a prototype.
 - **Notifications** (the bell): not built.
 

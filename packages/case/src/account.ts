@@ -306,3 +306,29 @@ export function recentPeople(account: Account) {
 /** The last completed transfer to or from one person, or undefined. */
 export const lastWith = (account: Account, personId: string) =>
   [...account.ledger].reverse().find((t) => t.party.kind === "person" && t.party.id === personId && t.status === "completed")
+
+/** What was spent in a calendar month (UTC, as the limits count it), by what it went on (decision 034). */
+export type SpendingLine = { category: string; amount: Cents; count: number }
+
+/** The month of a moment: «2026-11». */
+export const monthOf = (at: Moment) => at.slice(0, 7)
+
+/**
+ * Money out in a month, completed only: card payments by the shop's trade, transfers to people as one line. Failed
+ * payments and money in do not count. Largest first.
+ */
+export function spendingIn(account: Account, month: string) {
+  const lines = new Map<string, SpendingLine>()
+  for (const t of account.ledger) {
+    if (t.status !== "completed" || monthOf(t.at) !== month) continue
+    if (t.kind !== "card" && t.kind !== "sent") continue
+    const category = t.kind === "sent" ? "Transfers to people" : t.party.kind === "merchant" ? t.party.category : "Other"
+    const line = lines.get(category) ?? { category, amount: 0, count: 0 }
+    lines.set(category, { category, amount: line.amount + t.amount + t.fee, count: line.count + 1 })
+  }
+  const list = [...lines.values()].sort((a, b) => b.amount - a.amount)
+  return { lines: list, total: list.reduce((s, l) => s + l.amount, 0) }
+}
+
+/** The months with any transaction, newest first. */
+export const monthsWithActivity = (account: Account) => [...new Set(account.ledger.map((t) => monthOf(t.at)))].sort().reverse()

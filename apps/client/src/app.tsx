@@ -16,12 +16,12 @@ import { PhoneScreenContext } from "@/phone"
 import { BottomNav } from "@neon/ui/components/bottom-nav"
 import { Toaster, ToastProvider } from "@neon/ui/components/toast"
 import { RequestPayer } from "@/bank/request-payer"
-import { CardIcon, HomeFilledIcon, PersonIcon } from "@neon/ui/components/icons"
+import { CardIcon, ChartPieIcon, HomeFilledIcon, PersonIcon } from "@neon/ui/components/icons"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import type { KycStart } from "@/kyc/flow"
-import { AddMoney, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, TransactionDetails } from "@/parts"
+import { AddMoney, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, Spending, TransactionDetails } from "@/parts"
 import type { Kyc } from "@/kyc/state"
 import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
@@ -43,23 +43,25 @@ type Step =
   | { at: "resend" }
   | { at: "add-money" }
   | { at: "history" }
-  | { at: "details"; id: string; from: "home" | "history" | "card" }
+  | { at: "details"; id: string; from: "home" | "history" | "card" | "spending" }
   | { at: "send"; to?: string }
   | { at: "request" }
   | { at: "card" }
   | { at: "profile" }
+  | { at: "spending" }
   | { at: "link-phone" }
 
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
 export type JumpTarget = "welcome" | KycStart | "bank"
 
-// The bar holds places, Home's buttons verbs (decision 032): the mockups' home, wallet and profile.
+// The bar holds places, Home's buttons verbs (decision 032): the mockups' home, wallet, chart (034) and profile.
 const NAV = [
   { id: "home", label: "Home", icon: <HomeFilledIcon /> },
   { id: "card", label: "Card", icon: <CardIcon /> },
+  { id: "spending", label: "Spending", icon: <ChartPieIcon /> },
   { id: "profile", label: "Profile", icon: <PersonIcon /> },
 ]
-const TABS = ["home", "card", "profile"] as const
+const TABS = ["home", "card", "spending", "profile"] as const
 
 // The prototype's operator, invented, as the back-office's first (decision 017); not imported from the examples, so
 // the client's bundle does not carry them (014).
@@ -290,6 +292,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             {step.at === "history" && (
               <History account={account} hidden={hidden} onBack={goHome} onOpen={(t) => setStep({ at: "details", id: t.id, from: "history" })} onAddMoney={() => setStep({ at: "add-money" })} />
             )}
+            {step.at === "spending" && <Spending account={account} hidden={hidden} onOpen={(t) => setStep({ at: "details", id: t.id, from: "spending" })} />}
             {step.at === "link-phone" && (
               <PhoneLinking onBack={() => setStep({ at: "profile" })} onLinked={(p) => { setPhone(p); setOffered(true) }} onDone={() => setStep({ at: "profile" })} />
             )}
@@ -324,7 +327,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             </Suspense>
           </div>
           {(TABS as readonly string[]).includes(step.at) && (
-            <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: id === "card" ? "card" : "profile" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />
+            <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: id as "card" | "spending" | "profile" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />
           )}
           <Toaster container={phoneEl} />
           <RequestPayer account={account} autoPay={autoPay} onAccount={setAccount} />

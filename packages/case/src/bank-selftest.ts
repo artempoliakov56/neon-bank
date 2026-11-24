@@ -5,7 +5,7 @@
  *   node src/bank-selftest.ts   (part of `pnpm check`)
  */
 import { isDeepStrictEqual as same } from "node:util"
-import { abaDigit, accountDetails, balance, canSend, CARD_LIMIT, COMMENT_MAX, effect, LIMITS, move, newAccount, passesAba, passesLuhn, recentPeople, type Account, type MoneyAction, type MoveResult } from "./account.ts"
+import { abaDigit, accountDetails, balance, canSend, CARD_LIMIT, COMMENT_MAX, effect, LIMITS, move, monthOf, newAccount, passesAba, passesLuhn, recentPeople, spendingIn, type Account, type MoneyAction, type MoveResult } from "./account.ts"
 import { exampleAccount } from "./bank-examples.ts"
 import { findPeople, initials, MERCHANTS, partyName, PEOPLE, searchProblem } from "./directory.ts"
 import { formatMoney, parseAmount, typedAmount } from "./money.ts"
@@ -165,6 +165,17 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
     if (cancelled.ok) refusedAs("request: paid after cancel", mv(cancelled.account, { type: "request-paid", id: "T-PAY3", request: "R-1", at: LATER }), "settled")
   }
   expect("examples: a request waiting each way", ledger.requests.some((q) => q.status === "waiting" && q.direction === "out") && ledger.requests.some((q) => q.status === "waiting" && q.direction === "in"))
+
+  // Spending (034): money out by what it went on; failed payments and money in do not count.
+  const spentOne = coffee(funded, "SP-1")
+  const spentTwo = spentOne.ok ? send(spentOne.account, 30_00, "SP-2") : spentOne
+  const spentFail = spentTwo.ok ? coffee(ok(mv(spentTwo.account, { type: "freeze", at: NOW })), "SP-3", 9_99) : spentTwo
+  if (spentFail.ok) {
+    const s = spendingIn(spentFail.account, monthOf(NOW))
+    expect("spending: by trade and transfers, largest first", s.lines.map((l) => l.category).join() === "Transfers to people,Café")
+    expect("spending: the total is the lines' sum, the failed one left out", s.total === 30_00 + 4_80 && s.lines.reduce((t, l) => t + l.amount, 0) === s.total)
+    expect("spending: another month is empty", spendingIn(spentFail.account, "2001-01").total === 0)
+  } else expect("spending: the setup moves", false)
 
   // Asked to pay (033): paid through every check of a transfer, once; or declined. Each side settles only its own kind.
   const owed = mv(funded, { type: "request-in", id: "RI-1", at: NOW, amount: 40_00, from: "P-003", note: "Taxi" })
