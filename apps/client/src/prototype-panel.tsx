@@ -3,6 +3,7 @@
  * server's answer, motion, and «Jump to». Under the phone frame on a wide screen; on a narrow one behind a
  * «Prototype» button, which also names the server's answer when it is not Success: hidden but in force, «No response»
  * read as a broken app (the owner, 2026-11-22).
+ * «Bank» (decision 035): a large transfer in, and the back-office's decisions on a review, for the client alone.
  * «Operator answers» (decision 021): with an application in review, what the back-office could decide, so the
  * client's answers can be seen without the demo.
  */
@@ -32,7 +33,20 @@ type PanelProps = {
   onJump: (to: JumpTarget) => void
   /** Shown while an application is in review: verify it, ask for the face and the address again, or reject it. */
   onAnswer: ((answer: OperatorAnswer) => void) | null
+  /** With the account open: $12,000 from another customer, for the bank's monitoring (035). */
+  onLargeIn: (() => void) | null
+  /** With a review the bank decides on: what the back-office could do with it (035), for the client alone. */
+  onReview: ((decision: ReviewAnswerKind) => void) | null
+  /** Lift a restriction, for the client alone. */
+  onLift: (() => void) | null
 }
+
+export type ReviewAnswerKind = "clear" | "ask" | "restrict"
+const REVIEW_ANSWERS: [ReviewAnswerKind, string][] = [
+  ["clear", "Clear"],
+  ["ask", "Ask Source of Funds"],
+  ["restrict", "Restrict"],
+]
 
 export type OperatorAnswer = "verify" | "ask" | "reject"
 const ANSWERS: [OperatorAnswer, string][] = [
@@ -41,7 +55,7 @@ const ANSWERS: [OperatorAnswer, string][] = [
   ["reject", "Reject"],
 ]
 
-function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onAnswer, onDone }: PanelProps & { onDone?: () => void }) {
+function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onAnswer, onLargeIn, onReview, onLift, onDone }: PanelProps & { onDone?: () => void }) {
   const id = useId()
   const row = "flex flex-wrap items-center justify-center gap-2"
   return (
@@ -67,6 +81,16 @@ function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, 
           {ANSWERS.map(([a, label]) => (
             <Button key={a} variant="secondary" onClick={() => { onAnswer(a); onDone?.() }}>{label}</Button>
           ))}
+        </div>
+      )}
+      {(onLargeIn || onReview || onLift) && (
+        <div className={row}>
+          <span className="text-sm text-fg-secondary">Bank</span>
+          {onLargeIn && <Button variant="secondary" onClick={() => { onLargeIn(); onDone?.() }}>Receive a Large Transfer</Button>}
+          {onReview && REVIEW_ANSWERS.map(([d, label]) => (
+            <Button key={d} variant="secondary" onClick={() => { onReview(d); onDone?.() }}>{label}</Button>
+          ))}
+          {onLift && <Button variant="secondary" onClick={() => { onLift(); onDone?.() }}>Lift Restriction</Button>}
         </div>
       )}
       <div className={row}>

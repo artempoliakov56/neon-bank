@@ -16,7 +16,7 @@ function Phone() {
   const [, setVersion] = useState(0)
   useEffect(() => store.subscribe(() => setVersion((v) => v + 1)), [])
   // The page around shows «Fill This Screen» and «Jump to» under the phone.
-  return <App embedded onApplication={store.upsert} latest={store.get} onControls={parent?.neonPhone} />
+  return <App embedded onApplication={store.upsert} latest={store.get} accountOf={store.account} onAccount={store.putAccount} onControls={parent?.neonPhone} />
 }
 
 createRoot(document.getElementById("root")!).render(

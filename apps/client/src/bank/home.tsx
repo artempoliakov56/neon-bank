@@ -4,7 +4,7 @@
  * The same screen before and after verification: until the application is verified the account is locked, the card is not issued, the actions are disabled and the row says why, and the
  * status of the application (decision 021) stands above the activity with its button.
  */
-import { balance, clientReads, formatMoney, openRequest, type Account, type Application, type Transaction } from "@neon/case"
+import { balance, clientReads, formatMoney, openRequest, type Account, type Application, type Review, type Transaction } from "@neon/case"
 import { ActionTile } from "@neon/ui/components/action-tile"
 import { Avatar } from "@neon/ui/components/avatar"
 import { Badge } from "@neon/ui/components/badge"
@@ -15,6 +15,7 @@ import { EmptyState } from "@neon/ui/components/empty-state"
 import { ChevronRightIcon, RequestIcon, SendIcon, WalletIcon } from "@neon/ui/components/icons"
 import { StatusMark } from "@neon/ui/components/status-mark"
 import { Requests } from "@/bank/requests"
+import { ReviewNotices } from "@/bank/reviews"
 import { TransactionList } from "@/bank/transactions"
 import { ASKED_WORDS } from "@/kyc/summary"
 import { Screen } from "@/screen"
@@ -80,7 +81,7 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
   )
 }
 
-export function BankHome({ name, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onAccount, onHistory, onCard, onOpen }: {
+export function BankHome({ name, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onAccount, onAnswerReview, onHistory, onCard, onOpen }: {
   name: string
   account: Account
   application: Application | null
@@ -94,11 +95,15 @@ export function BankHome({ name, account, application, hidden, onToggleHidden, o
   onRequest: () => void
   /** Requests are paid, declined and cancelled on Home, through the model (033). */
   onAccount: (a: Account) => void
+  /** The bank asks where money came from (035): the answer's screen. */
+  onAnswerReview: (r: Review) => void
   onHistory: () => void
   onCard: () => void
   onOpen: (t: Transaction) => void
 }) {
   const open = account.status === "open"
+  // The bank restricted the account from a review (035): money still comes in, nothing goes out.
+  const restricted = Boolean(account.restriction)
   const waiting = account.requests.filter((r) => r.status === "waiting").reverse()
   // Four rows at most, requests first: the last ends above the bottom bar on a 844 high screen (026).
   const recent = account.ledger.slice(-Math.max(1, 4 - waiting.length))
@@ -130,12 +135,14 @@ export function BankHome({ name, account, application, hidden, onToggleHidden, o
       <div className="flex flex-col gap-2">
         <div className="flex justify-around">
           <ActionTile tone="add" label="Add Money" icon={<WalletIcon />} disabled={!open} onClick={onAddMoney} />
-          <ActionTile tone="send" label="Send" icon={<SendIcon />} disabled={!open} onClick={onSend} />
-          <ActionTile tone="request" label="Request" icon={<RequestIcon />} disabled={!open} onClick={onRequest} />
+          <ActionTile tone="send" label="Send" icon={<SendIcon />} disabled={!open || restricted} onClick={onSend} />
+          <ActionTile tone="request" label="Request" icon={<RequestIcon />} disabled={!open || restricted} onClick={onRequest} />
         </div>
         {!open && <p className="text-center text-sm text-fg-secondary">Verify your identity to add, send and request money</p>}
+        {restricted && <p className="text-center text-sm text-fg-secondary">Sending and requests are paused while we review your account</p>}
       </div>
       <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} />
+      <ReviewNotices account={account} onAnswer={onAnswerReview} />
       <Card as="section" aria-labelledby="activity-title" className="gap-2">
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="activity-title" className="text-lg">Activity</CardTitle>

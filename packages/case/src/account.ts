@@ -11,6 +11,8 @@
 import type { Moment } from "./dates.ts"
 import { findPerson, type Merchant, type Party, type Person, OWN_BANK } from "./directory.ts"
 import { formatMoney, type Cents } from "./money.ts"
+import { openReview, rulesHit, type Review, type ReviewAnswer, type ReviewStatus } from "./monitoring.ts"
+import type { Operator } from "./application.ts"
 
 export type TransactionKind = "top-up" | "sent" | "received" | "card"
 
@@ -69,6 +71,10 @@ export type Account = {
   card: Card | null
   ledger: Transaction[]
   requests: MoneyRequest[]
+  /** The bank's reviews of transactions (decision 035), opened by the rules when a transaction is recorded. */
+  reviews: Review[]
+  /** Set by an operator from a review: sending, requests and card payments stop; money still comes in. */
+  restriction: { at: Moment; review: string } | null
 }
 
 export const LIMITS = { perTransfer: 5_000_00, perDay: 10_000_00, topUp: 10_000_00 }
@@ -94,18 +100,23 @@ export type MoneyAction =
   | { type: "request-in"; id: string; at: Moment; amount: Cents; from: string; note: string }
   | { type: "request-pay"; id: string; request: string; at: Moment }
   | { type: "request-decline"; request: string; at: Moment }
+  /** The bank on a review (035): every step names its operator and keeps an internal note. */
+  | { type: "review-clear" | "review-ask" | "review-restrict" | "review-lift"; review: string; at: Moment; by: Operator; note: string }
+  /** The client answers «where did the money come from». */
+  | { type: "review-answer"; review: string; at: Moment; answer: ReviewAnswer }
 
 /** Why a move was refused: a code for the screen to place the message, and the message. */
 export type Refusal =
   | "locked" | "open" | "no-card" | "duplicate" | "amount" | "balance" | "per-transfer" | "per-day" | "top-up-limit"
   | "self" | "unknown-recipient" | "comment" | "frozen" | "not-frozen" | "card-limit" | "no-request" | "settled"
+  | "restricted" | "no-review" | "review-state" | "note" | "answer"
 
 export type MoveResult =
   | { ok: true; account: Account; transaction?: Transaction }
   | { ok: false; refusal: Refusal; error: string }
 
 export const newAccount = (id: string, owner: string): Account => ({
-  id, owner, status: "locked", openedAt: null, limits: { ...LIMITS }, card: null, ledger: [], requests: [],
+  id, owner, status: "locked", openedAt: null, limits: { ...LIMITS }, card: null, ledger: [], requests: [], reviews: [], restriction: null,
 })
 
 /** What a transaction did to the balance: credits in, debits with their fee out, failed ones nothing. */
@@ -201,10 +212,16 @@ export function move(account: Account, action: MoneyAction): MoveResult {
 
   const record = (t: Omit<Transaction, "fee" | "comment" | "failure"> & Partial<Transaction>): MoveResult => {
     const transaction: Transaction = { fee: 0, comment: "", failure: "", ...t }
-    return { ok: true, account: { ...account, ledger: [...account.ledger, transaction] }, transaction }
+    // Monitoring (035): the rules judge it against the account before it, and may open reviews.
+    const opened = rulesHit(account, transaction).map((rule) => openReview(transaction, rule))
+    return { ok: true, account: { ...account, ledger: [...account.ledger, transaction], reviews: [...account.reviews, ...opened] }, transaction }
   }
   const withCard = (change: Partial<Card>): MoveResult =>
     account.card ? { ok: true, account: { ...account, card: { ...account.card, ...change } } } : refuse("no-card", "There is no card on this account.")
+
+  // A restricted account (035) still receives and adds money; it does not send, ask or pay by card.
+  const RESTRICTED = "Your account is restricted while we review recent activity."
+  if (account.restriction && (action.type === "send" || action.type === "request" || action.type === "request-pay")) return refuse("restricted", RESTRICTED)
 
   switch (action.type) {
     case "top-up": {
@@ -239,7 +256,9 @@ export function move(account: Account, action: MoneyAction): MoveResult {
       const problem = amountProblem(action.amount)
       if (problem) return refuse("amount", problem)
       // A card payment is the shop's request: a refused one is kept as failed, so the client sees the attempt.
-      const failure = card.frozen
+      const failure = account.restriction
+        ? "Your account is restricted."
+        : card.frozen
         ? "Your card is frozen."
         : cardSpentIn(account, action.at) + action.amount > card.monthlyLimit
           ? "Over your card's monthly limit."
@@ -290,6 +309,42 @@ export function move(account: Account, action: MoneyAction): MoveResult {
       return action.type === "request-pay"
         ? move({ ...account, requests }, { type: "send", id: action.id, at: action.at, amount: asked.amount, to: asked.from, comment: asked.note })
         : move({ ...account, requests }, { type: "receive", id: action.id, at: action.at, amount: asked.amount, from: asked.from, comment: asked.note })
+    }
+    case "review-clear":
+    case "review-ask":
+    case "review-restrict":
+    case "review-lift":
+    case "review-answer": {
+      const r = account.reviews.find((x) => x.id === action.review)
+      if (!r) return refuse("no-review", "There is no such review.")
+      // Which step may follow which: the bank decides on an open or answered review; the client answers an asked one;
+      // only a restriction is lifted.
+      const allowed: Record<typeof action.type, ReviewStatus[]> = {
+        "review-clear": ["open", "answered"],
+        "review-ask": ["open", "answered"],
+        "review-restrict": ["open", "answered"],
+        "review-lift": ["restricted"],
+        "review-answer": ["asked"],
+      }
+      if (!allowed[action.type].includes(r.status)) return refuse("review-state", `This review is ${r.status}: it cannot be ${action.type.replace("review-", "")}ed now.`)
+      if (action.type === "review-answer") {
+        const { answer } = action
+        if (!answer.proof.name || answer.proof.bytes <= 0) return refuse("answer", "Attach a document that shows where the money came from.")
+        if (answer.note.length > COMMENT_MAX) return refuse("comment", `A note is at most ${COMMENT_MAX} characters.`)
+        const answered: Review = { ...r, status: "answered", answer: { ...answer, note: answer.note.trim() }, history: [...r.history, { type: "answer", at: action.at }] }
+        return { ok: true, account: { ...account, reviews: account.reviews.map((x) => (x.id === r.id ? answered : x)) } }
+      }
+      if (!(action.by?.id && action.by.name)) return refuse("note", "A decision names the operator who made it.")
+      // Restricting and lifting change what the client may do: they say why, for the next operator.
+      if ((action.type === "review-restrict" || action.type === "review-lift") && action.note.trim() === "") return refuse("note", "Say why in the internal note.")
+      const status: ReviewStatus = { "review-clear": "cleared", "review-ask": "asked", "review-restrict": "restricted", "review-lift": "cleared" }[action.type] as ReviewStatus
+      const step = { type: action.type.replace("review-", "") as "clear" | "ask" | "restrict" | "lift", at: action.at, by: action.by, note: action.note.trim() }
+      const reviews = account.reviews.map((x) => (x.id === r.id ? { ...x, status, history: [...x.history, step] } : x))
+      const restriction =
+        action.type === "review-restrict" ? { at: action.at, review: r.id }
+        : action.type === "review-lift" && reviews.every((x) => x.status !== "restricted") ? null
+        : account.restriction
+      return { ok: true, account: { ...account, reviews, restriction } }
     }
   }
 }

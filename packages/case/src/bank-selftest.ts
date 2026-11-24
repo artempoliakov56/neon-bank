@@ -177,6 +177,49 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
     expect("spending: another month is empty", spendingIn(spentFail.account, "2001-01").total === 0)
   } else expect("spending: the setup moves", false)
 
+  // Monitoring (035): the rules open reviews; the bank clears, asks or restricts; the client answers.
+  const OPR = { id: "OP-T", name: "Test Operator" }
+  const big = mv(funded, { type: "receive", id: "T-BIG", at: NOW, amount: 12_000_00, from: "P-005", comment: "" })
+  const review = big.ok ? big.account.reviews.find((x) => x.transaction === "T-BIG") : undefined
+  expect("monitoring: a large credit opens a review", review?.rule === "large-in" && review.status === "open")
+  expect("monitoring: a small credit opens none", (() => { const r = mv(funded, { type: "receive", id: "T-SM", at: NOW, amount: 9_999_99, from: "P-005", comment: "" }); return r.ok && r.account.reviews.length === 0 })())
+  const firstPay = send(rich, 2_500_00, "T-NP1", { to: "P-007" })
+  expect("monitoring: a large transfer to a new payee opens a review", firstPay.ok && firstPay.account.reviews.some((x) => x.rule === "new-payee-large"))
+  const againPay = firstPay.ok ? send(firstPay.account, 2_500_00, "T-NP2", { to: "P-007" }) : firstPay
+  expect("monitoring: the same payee again opens none", againPay.ok && againPay.account.reviews.length === 1)
+  if (big.ok && review) {
+    const rv = (type: "review-clear" | "review-ask" | "review-restrict" | "review-lift", a: Account, note = "") => mv(a, { type, review: review.id, at: LATER, by: OPR, note })
+    const cleared = rv("review-clear", big.account)
+    expect("review: cleared", cleared.ok && cleared.account.reviews[0]?.status === "cleared" && cleared.account.restriction === null)
+    if (cleared.ok) refusedAs("review: nothing after cleared", rv("review-ask", cleared.account), "review-state")
+    refusedAs("review: a decision names its operator", mv(big.account, { type: "review-clear", review: review.id, at: LATER, by: { id: "", name: "" }, note: "" }), "note")
+    refusedAs("review: lifting what is not restricted", rv("review-lift", big.account, "x"), "review-state")
+    refusedAs("review: the client answers only when asked", mv(big.account, { type: "review-answer", review: review.id, at: LATER, answer: { source: "savings", note: "", proof: { name: "a.pdf", type: "application/pdf", bytes: 10 } } }), "review-state")
+    const asked = rv("review-ask", big.account)
+    expect("review: asked", asked.ok && asked.account.reviews[0]?.status === "asked")
+    if (asked.ok) {
+      refusedAs("answer: without a document", mv(asked.account, { type: "review-answer", review: review.id, at: LATER, answer: { source: "savings", note: "", proof: { name: "", type: "", bytes: 0 } } }), "answer")
+      const answered = mv(asked.account, { type: "review-answer", review: review.id, at: LATER, answer: { source: "savings", note: " Sold my car ", proof: { name: "sale.pdf", type: "application/pdf", bytes: 2048 } } })
+      expect("answer: kept, the review waits for the bank again", answered.ok && answered.account.reviews[0]?.status === "answered" && answered.account.reviews[0]?.answer?.note === "Sold my car")
+      if (answered.ok) {
+        refusedAs("restrict: says why", rv("review-restrict", answered.account, "  "), "note")
+        const restricted = rv("review-restrict", answered.account, "The document does not match the amount")
+        expect("restrict: the account is restricted", restricted.ok && restricted.account.restriction?.review === review.id)
+        if (restricted.ok) {
+          refusedAs("restricted: no sending", send(restricted.account, 1_00, "T-R1"), "restricted")
+          refusedAs("restricted: no requests", mv(restricted.account, { type: "request", id: "R-R1", at: LATER, amount: 1_00, from: "P-002", note: "" }), "restricted")
+          expect("restricted: money still comes in", mv(restricted.account, { type: "top-up", id: "T-R2", at: LATER, amount: 1_00 }).ok)
+          const cardTry = coffee(restricted.account, "T-R3")
+          expect("restricted: a card payment is kept as failed", cardTry.ok && cardTry.transaction?.status === "failed" && cardTry.transaction.failure === "Your account is restricted.")
+          const lifted = rv("review-lift", restricted.account, "Checked with the client by phone")
+          expect("lift: cleared, the restriction gone", lifted.ok && lifted.account.restriction === null && lifted.account.reviews[0]?.status === "cleared")
+          expect("review: the history in order, with operators", lifted.ok && lifted.account.reviews[0]?.history.map((h) => h.type).join() === "opened,ask,answer,restrict,lift")
+        }
+      }
+    }
+  }
+  expect("examples: the large credit is under review", ledger.reviews.some((x) => x.rule === "large-in" && x.status === "open"))
+
   // Asked to pay (033): paid through every check of a transfer, once; or declined. Each side settles only its own kind.
   const owed = mv(funded, { type: "request-in", id: "RI-1", at: NOW, amount: 40_00, from: "P-003", note: "Taxi" })
   if (owed.ok) {
@@ -199,6 +242,8 @@ for (const what of results.failed) console.log(`FAIL    ${what}`)
 // The model broken on purpose: [what, the broken pair, a failure that must appear].
 const fakeCredit = { id: "FAKE", at: NOW, kind: "top-up" as const, amount: 100_000_00, fee: 0, status: "completed" as const, party: { kind: "top-up" as const, id: "own-bank" as const, name: "x" }, comment: "", failure: "" }
 const BROKEN: [string, Move, Parse, string, Details?][] = [
+  ["the monitoring rule switched off", (a, x) => { const r = move(a, x); return r.ok ? { ...r, account: { ...r.account, reviews: a.reviews } } : r }, parseAmount, "monitoring: a large credit opens a review"],
+  ["a restriction ignored", (a, x) => move({ ...a, restriction: null }, x), parseAmount, "restricted: no sending"],
   ["a real routing number", move, parseAmount, "the routing number fails the ABA check, so it is no real bank's", (id) => ({ ...accountDetails(id), routingNumber: "991234560".slice(0, 8) + String(abaDigit("99123456")) })],
   ["the gate left open", (a, x) => move(x.type === "open" ? a : { ...a, status: "open" }, x), parseAmount, "locked: send refused"],
   ["ids not remembered", (a, x) => move({ ...a, ledger: a.ledger.map((t) => ({ ...t, id: `${t.id}-old` })) }, x), parseAmount, "the same transfer id twice (Try Again)"],

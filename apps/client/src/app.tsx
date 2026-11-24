@@ -9,8 +9,8 @@
  * `resend` with exactly the blocks asked for, through the model. `embedded`: in the demo's phone frame, without the
  * panel and the drawn phone (the demo draws both).
  */
-import { Suspense, useCallback, useEffect, useState } from "react"
-import { FAVOURITES, move, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
+import { Suspense, useCallback, useEffect, useRef, useState } from "react"
+import { FAVOURITES, move, needsDecision, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
 import { exampleAccount } from "@neon/case/bank-examples"
 import { PhoneScreenContext } from "@/phone"
 import { BottomNav } from "@neon/ui/components/bottom-nav"
@@ -21,7 +21,7 @@ import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import type { KycStart } from "@/kyc/flow"
-import { AddMoney, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, Spending, TransactionDetails } from "@/parts"
+import { AddMoney, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, SourceOfFunds, Spending, TransactionDetails } from "@/parts"
 import type { Kyc } from "@/kyc/state"
 import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
@@ -49,6 +49,7 @@ type Step =
   | { at: "card" }
   | { at: "profile" }
   | { at: "spending" }
+  | { at: "source-of-funds"; review: string }
   | { at: "link-phone" }
 
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
@@ -76,9 +77,16 @@ function operatorAnswer(answer: OperatorAnswer): Action {
 }
 
 /** The prototype's controls a page around the phone can show, since the embedded phone has no panel (014, 021). */
-export type PhoneControls = { fill: (() => void) | null; jump: (to: JumpTarget) => void; auto: boolean; setAuto: (on: boolean) => void }
+export type PhoneControls = {
+  fill: (() => void) | null
+  jump: (to: JumpTarget) => void
+  auto: boolean
+  setAuto: (on: boolean) => void
+  /** With the account open: $12,000 arrives from another customer, so the bank's monitoring opens a review (035). */
+  largeIn: (() => void) | null
+}
 
-export function App({ onApplication, latest, embedded = false, onControls, autoFill = false }: {
+export function App({ onApplication, latest, accountOf, onAccount, embedded = false, onControls, autoFill = false }: {
   onApplication?: (application: Application) => void
   /** The newest version of an application, from the demo's store: the client shows it when it is its own. */
   latest?: (id: string) => Application | undefined
@@ -86,6 +94,10 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   onControls?: (controls: PhoneControls) => void
   /** Auto-fill on from the start: the demo, where nobody should have to type (decision 022). */
   autoFill?: boolean
+  /** The demo's store (035): the client's account as the bank holds it, the operator's decisions in it. */
+  accountOf?: (owner: string) => Account | undefined
+  /** Every change of the client's account, for the store. */
+  onAccount?: (account: Account) => void
 }) {
   const [step, setStep] = useState<Step>({ at: "welcome" })
   const [response, setResponse] = useState<Response>("success")
@@ -98,7 +110,18 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   const [email, setEmail] = useState("")
   const [application, setApplication] = useState<Application | null>(null)
   // The account exists from the start and stays locked until the application is verified (decision 023).
-  const [account, setAccount] = useState<Account>(() => newAccount("A-0001", ""))
+  const [ownAccount, setOwnAccount] = useState<Account>(() => newAccount("A-0001", ""))
+  // The store's version wins, as for the application: it holds the operator's decisions on reviews (035).
+  const account = (ownAccount.owner && accountOf?.(ownAccount.owner)) || ownAccount
+  const accountNow = useRef(account)
+  accountNow.current = account
+  /** Every change of the account: here, and in the store when there is one. A function gets the newest account. */
+  const setAccount = useCallback((next: Account | ((a: Account) => Account)) => {
+    const value = typeof next === "function" ? next(accountNow.current) : next
+    accountNow.current = value
+    setOwnAccount(value)
+    onAccount?.(value)
+  }, [onAccount])
   // Send (decision 027): the linked phone, whether Find friends was offered, the stars; kept between visits.
   const [phone, setPhone] = useState<string | null>(null)
   const [offered, setOffered] = useState(false)
@@ -208,7 +231,25 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   }
 
   // Every render: «Fill This Screen» follows the screen, and «Jump to» starts the next run.
-  useEffect(() => onControls?.({ fill, jump, auto, setAuto }))
+  /** Prototype: a large transfer from another customer, for the bank's monitoring to see (035). */
+  const largeIn = account.status === "open" && !account.restriction
+    ? () => setAccount((a) => {
+        const got = move(a, { type: "receive", id: `T-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, at: new Date().toISOString(), amount: 12_000_00, from: "P-005", comment: "" })
+        return got.ok ? got.account : a
+      })
+    : null
+  useEffect(() => onControls?.({ fill, jump, auto, setAuto, largeIn }))
+
+  // For the client alone (035): the newest review the bank decides on, and its decisions from the panel.
+  const deciding = [...account.reviews].reverse().find(needsDecision)
+  function decideReview(type: "review-clear" | "review-ask" | "review-restrict" | "review-lift") {
+    const target = type === "review-lift" ? account.reviews.find((r) => r.id === account.restriction?.review) : deciding
+    if (!target) return
+    setAccount((a) => {
+      const done = move(a, { type, review: target.id, at: new Date().toISOString(), by: OPERATOR, note: "Decided from the prototype panel" })
+      return done.ok ? done.account : a
+    })
+  }
 
   return (
     <ResponseContext.Provider value={response}>
@@ -262,6 +303,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 onSend={() => setStep({ at: "send" })}
                 onRequest={() => setStep({ at: "request" })}
                 onAccount={setAccount}
+                onAnswerReview={(r) => setStep({ at: "source-of-funds", review: r.id })}
                 onCard={() => setStep({ at: "card" })}
                 onOpen={(t) => setStep({ at: "details", id: t.id, from: "home" })}
               />
@@ -292,6 +334,10 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             {step.at === "history" && (
               <History account={account} hidden={hidden} onBack={goHome} onOpen={(t) => setStep({ at: "details", id: t.id, from: "history" })} onAddMoney={() => setStep({ at: "add-money" })} />
             )}
+            {step.at === "source-of-funds" && (() => {
+              const r = account.reviews.find((x) => x.id === step.review)
+              return r ? <SourceOfFunds account={account} review={r} onAccount={setAccount} onBack={goHome} onDone={goHome} /> : null
+            })()}
             {step.at === "spending" && <Spending account={account} hidden={hidden} onOpen={(t) => setStep({ at: "details", id: t.id, from: "spending" })} />}
             {step.at === "link-phone" && (
               <PhoneLinking onBack={() => setStep({ at: "profile" })} onLinked={(p) => { setPhone(p); setOffered(true) }} onDone={() => setStep({ at: "profile" })} />
@@ -349,6 +395,9 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             onResponse={setResponse}
             onJump={jump}
             onAnswer={current?.status === "in-review" ? (a) => answer(operatorAnswer(a)) : null}
+            onLargeIn={largeIn}
+            onReview={deciding ? (d) => decideReview(d === "clear" ? "review-clear" : d === "ask" ? "review-ask" : "review-restrict") : null}
+            onLift={account.restriction ? () => decideReview("review-lift") : null}
           />
         )}
       </div>
