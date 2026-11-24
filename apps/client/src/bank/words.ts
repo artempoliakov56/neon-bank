@@ -51,6 +51,12 @@ export function dayLabel(at: string, now = new Date()) {
   return DAY.format(d)
 }
 
+/** «today», «yesterday» or «on 14 Nov 2026», for the middle of a sentence. */
+export function dayInSentence(at: string) {
+  const d = dayLabel(at)
+  return d === "Today" || d === "Yesterday" ? d.toLowerCase() : `on ${d}`
+}
+
 export const whenLong = (at: string) => `${DAY.format(new Date(at))}, ${TIME.format(new Date(at))}`
 
 /** Newest first, grouped by the day they happened. */

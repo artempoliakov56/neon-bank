@@ -4,7 +4,7 @@
  * The same screen before and after verification: until the application is verified the account is locked, the card is not issued, the actions are disabled and the row says why, and the
  * status of the application (decision 021) stands above the activity with its button.
  */
-import { balance, clientReads, findPerson, formatMoney, initials, openRequest, partyName, type Account, type Application, type MoneyRequest, type Transaction } from "@neon/case"
+import { balance, clientReads, formatMoney, openRequest, type Account, type Application, type Transaction } from "@neon/case"
 import { ActionTile } from "@neon/ui/components/action-tile"
 import { Avatar } from "@neon/ui/components/avatar"
 import { Badge } from "@neon/ui/components/badge"
@@ -13,8 +13,8 @@ import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { EmptyState } from "@neon/ui/components/empty-state"
 import { ChevronRightIcon, RequestIcon, SendIcon, WalletIcon } from "@neon/ui/components/icons"
-import { List, ListRow } from "@neon/ui/components/list-row"
 import { StatusMark } from "@neon/ui/components/status-mark"
+import { Requests } from "@/bank/requests"
 import { TransactionList } from "@/bank/transactions"
 import { ASKED_WORDS } from "@/kyc/summary"
 import { Screen } from "@/screen"
@@ -80,7 +80,7 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
   )
 }
 
-export function BankHome({ name, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onCancelRequest, onHistory, onCard, onOpen }: {
+export function BankHome({ name, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onAccount, onHistory, onCard, onOpen }: {
   name: string
   account: Account
   application: Application | null
@@ -92,7 +92,8 @@ export function BankHome({ name, account, application, hidden, onToggleHidden, o
   onAddMoney: () => void
   onSend: () => void
   onRequest: () => void
-  onCancelRequest: (r: MoneyRequest) => void
+  /** Requests are paid, declined and cancelled on Home, through the model (033). */
+  onAccount: (a: Account) => void
   onHistory: () => void
   onCard: () => void
   onOpen: (t: Transaction) => void
@@ -145,27 +146,7 @@ export function BankHome({ name, account, application, hidden, onToggleHidden, o
           )}
         </CardContent>
         <CardContent className="flex flex-col">
-          {waiting.length > 0 && (
-            <List aria-label="Requests waiting">
-              {waiting.map((r) => {
-                const who = findPerson(r.from)!
-                return (
-                  <ListRow
-                    key={r.id}
-                    lead={<Avatar initials={initials(who)} />}
-                    title={partyName(who)}
-                    detail={r.note ? `Requested · ${r.note}` : "Requested · waiting to be paid"}
-                    end={<span className="text-base font-semibold text-fg-secondary tabular-nums">{hidden ? "•••" : formatMoney(r.amount)}</span>}
-                    action={
-                      <span data-density="s">
-                        <Button variant="tonal" aria-label={`Cancel the request to ${partyName(who)}`} onClick={() => onCancelRequest(r)}>Cancel</Button>
-                      </span>
-                    }
-                  />
-                )
-              })}
-            </List>
-          )}
+          <Requests account={account} hidden={hidden} onAccount={onAccount} />
           {recent.length > 0 ? (
             <TransactionList items={[...recent].reverse()} onOpen={onOpen} dated hidden={hidden} />
           ) : (

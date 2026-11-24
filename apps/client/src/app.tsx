@@ -14,12 +14,14 @@ import { FAVOURITES, move, newAccount, openRequest, transition, type Account, ty
 import { exampleAccount } from "@neon/case/bank-examples"
 import { PhoneScreenContext } from "@/phone"
 import { BottomNav } from "@neon/ui/components/bottom-nav"
+import { Toaster, ToastProvider } from "@neon/ui/components/toast"
+import { RequestPayer } from "@/bank/request-payer"
 import { CardIcon, HomeFilledIcon, PersonIcon } from "@neon/ui/components/icons"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import type { KycStart } from "@/kyc/flow"
-import { AddMoney, BankHome, CardScreen, History, KycFlow, preload, Profile, SendFlow, TransactionDetails } from "@/parts"
+import { AddMoney, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, TransactionDetails } from "@/parts"
 import type { Kyc } from "@/kyc/state"
 import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
@@ -46,6 +48,7 @@ type Step =
   | { at: "request" }
   | { at: "card" }
   | { at: "profile" }
+  | { at: "link-phone" }
 
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
 export type JumpTarget = "welcome" | KycStart | "bank"
@@ -57,8 +60,6 @@ const NAV = [
   { id: "profile", label: "Profile", icon: <PersonIcon /> },
 ]
 const TABS = ["home", "card", "profile"] as const
-/** In the prototype a contact pays a request this many seconds after it is made (032, as Add Money's transfer). */
-const REQUEST_PAID_AFTER = 5
 
 // The prototype's operator, invented, as the back-office's first (decision 017); not imported from the examples, so
 // the client's bundle does not carry them (014).
@@ -143,17 +144,6 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
   const goHome = () => setStep({ at: "home", name })
   const fullName = [kyc?.personal?.firstName, kyc?.personal?.lastName].filter(Boolean).join(" ")
 
-  // The prototype's contact pays what was asked (032): through the model, once; a cancelled request is never paid.
-  useEffect(() => {
-    const due = account.requests.filter((r) => r.status === "waiting" && autoPay.includes(r.id))
-    if (due.length === 0) return
-    const timers = due.map((r) =>
-      setTimeout(() => setAccount((a) => {
-        const paid = move(a, { type: "request-paid", id: `T-${r.id}`, request: r.id, at: new Date().toISOString() })
-        return paid.ok ? paid.account : a
-      }), REQUEST_PAID_AFTER * 1000))
-    return () => timers.forEach(clearTimeout)
-  }, [account.requests, autoPay])
 
   function send(given: Kyc, confirmedAt: string) {
     const sent = toApplication(given, email, confirmedAt)
@@ -223,6 +213,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
       <AutofillContext.Provider value={register}>
       <div className="flex min-h-dvh flex-col items-center sm:gap-(--nb-section-gap) sm:bg-surface-panel sm:p-(--nb-block-p)">
         <PhoneScreenContext.Provider value={phoneEl}>
+        <ToastProvider>
         <main
           ref={setPhoneEl}
           key={run}
@@ -268,7 +259,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 onHistory={() => setStep({ at: "history" })}
                 onSend={() => setStep({ at: "send" })}
                 onRequest={() => setStep({ at: "request" })}
-                onCancelRequest={(r) => setAccount((a) => { const c = move(a, { type: "request-cancel", request: r.id, at: new Date().toISOString() }); return c.ok ? c.account : a })}
+                onAccount={setAccount}
                 onCard={() => setStep({ at: "card" })}
                 onOpen={(t) => setStep({ at: "details", id: t.id, from: "home" })}
               />
@@ -299,6 +290,9 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             {step.at === "history" && (
               <History account={account} hidden={hidden} onBack={goHome} onOpen={(t) => setStep({ at: "details", id: t.id, from: "history" })} onAddMoney={() => setStep({ at: "add-money" })} />
             )}
+            {step.at === "link-phone" && (
+              <PhoneLinking onBack={() => setStep({ at: "profile" })} onLinked={(p) => { setPhone(p); setOffered(true) }} onDone={() => setStep({ at: "profile" })} />
+            )}
             {step.at === "profile" && (
               <Profile
                 name={fullName}
@@ -308,13 +302,14 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 application={current}
                 onContinue={() => setStep({ at: "kyc" })}
                 onSendAgain={() => setStep({ at: "resend" })}
+                onLinkPhone={() => setStep({ at: "link-phone" })}
                 onLogOut={() => jump("welcome")}
               />
             )}
             {step.at === "details" && (() => {
               const t = account.ledger.find((x) => x.id === step.id)
               const back = () => (step.from === "home" ? goHome() : setStep({ at: step.from }))
-              return t ? <TransactionDetails transaction={t} onBack={back} onSendTo={account.status === "open" ? (to) => setStep({ at: "send", to }) : undefined} /> : null
+              return t ? <TransactionDetails transaction={t} request={account.requests.find((r) => r.paidBy === t.id)} onBack={back} onSendTo={account.status === "open" ? (to) => setStep({ at: "send", to }) : undefined} /> : null
             })()}
             {step.at === "resend" && current && kyc && (
               <KycFlow
@@ -331,10 +326,13 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
           {(TABS as readonly string[]).includes(step.at) && (
             <BottomNav items={NAV} current={step.at} onSelect={(id) => (id === "home" ? goHome() : setStep({ at: id === "card" ? "card" : "profile" }))} className="sticky bottom-0 z-10 pb-[env(safe-area-inset-bottom)]" />
           )}
+          <Toaster container={phoneEl} />
+          <RequestPayer account={account} autoPay={autoPay} onAccount={setAccount} />
           <div aria-hidden className="pointer-events-none relative z-10 hidden h-8.5 shrink-0 items-center justify-center bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:flex">
             <span className="h-1.25 w-33.5 rounded-full bg-fg-primary" />
           </div>
         </main>
+        </ToastProvider>
         </PhoneScreenContext.Provider>
 
         {!embedded && (

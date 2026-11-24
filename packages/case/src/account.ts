@@ -40,17 +40,23 @@ export type Card = {
 }
 
 /**
- * Money asked of another customer (decision 032). Not money until paid: kept apart from the ledger, so the balance
- * never counts it. Waiting → paid (the money arrives as a received transfer) or cancelled.
+ * Money asked between customers (decisions 032, 033). Not money until paid: kept apart from the ledger, so the
+ * balance never counts it. `out`: the client asked `from` to pay them (waiting → paid, the money arriving as a
+ * received transfer, or cancelled). `in`: `from` asks the client to pay (waiting → paid, sent through the same
+ * checks as any transfer, or declined).
  */
 export type MoneyRequest = {
   id: string
   at: Moment
+  direction: "out" | "in"
+  /** The other customer. */
   from: string
   amount: Cents
   note: string
-  status: "waiting" | "paid" | "cancelled"
+  status: "waiting" | "paid" | "cancelled" | "declined"
   settledAt: Moment | null
+  /** The transaction that paid it. */
+  paidBy: string | null
 }
 
 export type Account = {
@@ -84,6 +90,10 @@ export type MoneyAction =
   /** The other customer paid: `id` is the payment's, `request` the request's. */
   | { type: "request-paid"; id: string; request: string; at: Moment }
   | { type: "request-cancel"; request: string; at: Moment }
+  /** Another customer asks the client for money (the prototype and the examples make these). */
+  | { type: "request-in"; id: string; at: Moment; amount: Cents; from: string; note: string }
+  | { type: "request-pay"; id: string; request: string; at: Moment }
+  | { type: "request-decline"; request: string; at: Moment }
 
 /** Why a move was refused: a code for the screen to place the message, and the message. */
 export type Refusal =
@@ -250,27 +260,36 @@ export function move(account: Account, action: MoneyAction): MoveResult {
         return refuse("card-limit", `Choose whole dollars from ${formatMoney(CARD_LIMIT.min)} to ${formatMoney(CARD_LIMIT.max)}.`)
       return withCard({ monthlyLimit: l })
     }
-    case "request": {
+    case "request":
+    case "request-in": {
       const problem = amountProblem(action.amount)
       if (problem) return refuse("amount", problem)
       const from = findPerson(action.from)
       if (!from) return refuse("unknown-recipient", "There is no NEON BANK customer with these details.")
-      if (from.email === account.owner) return refuse("self", "You cannot ask yourself for money.")
+      if (from.email === account.owner) return refuse("self", action.type === "request" ? "You cannot ask yourself for money." : "You cannot be asked by yourself.")
       if (action.note.length > COMMENT_MAX) return refuse("comment", `A note is at most ${COMMENT_MAX} characters.`)
       if (action.amount > account.limits.perTransfer) return refuse("per-transfer", `One request is at most ${formatMoney(account.limits.perTransfer)}.`)
-      const request: MoneyRequest = { id: action.id, at: action.at, from: from.id, amount: action.amount, note: action.note.trim(), status: "waiting", settledAt: null }
+      const request: MoneyRequest = { id: action.id, at: action.at, direction: action.type === "request" ? "out" : "in", from: from.id, amount: action.amount, note: action.note.trim(), status: "waiting", settledAt: null, paidBy: null }
       return { ok: true, account: { ...account, requests: [...account.requests, request] } }
     }
     case "request-paid":
-    case "request-cancel": {
+    case "request-cancel":
+    case "request-pay":
+    case "request-decline": {
       const asked = account.requests.find((r) => r.id === action.request)
       if (!asked) return refuse("no-request", "There is no such request.")
-      if (asked.status !== "waiting") return refuse("settled", asked.status === "paid" ? "This request is already paid." : "This request was cancelled.")
-      const settled = { ...asked, status: action.type === "request-paid" ? ("paid" as const) : ("cancelled" as const), settledAt: action.at }
-      const requests = account.requests.map((r) => (r.id === asked.id ? settled : r))
-      if (action.type === "request-cancel") return { ok: true, account: { ...account, requests } }
-      const paid = move({ ...account, requests }, { type: "receive", id: action.id, at: action.at, amount: asked.amount, from: asked.from, comment: asked.note })
-      return paid
+      // Each side settles only its own kind: the client pays or declines what they are asked, cancels what they asked.
+      const mine = action.type === "request-paid" || action.type === "request-cancel"
+      if ((asked.direction === "out") !== mine) return refuse("no-request", "There is no such request.")
+      if (asked.status !== "waiting") return refuse("settled", `This request is already ${asked.status}.`)
+      const status = { "request-paid": "paid", "request-pay": "paid", "request-cancel": "cancelled", "request-decline": "declined" }[action.type] as MoneyRequest["status"]
+      const paidBy = "id" in action ? action.id : null
+      const requests = account.requests.map((r) => (r.id === asked.id ? { ...r, status, settledAt: action.at, paidBy } : r))
+      if (action.type === "request-cancel" || action.type === "request-decline") return { ok: true, account: { ...account, requests } }
+      // Paying goes through `send` with every check a transfer has; being paid through `receive`.
+      return action.type === "request-pay"
+        ? move({ ...account, requests }, { type: "send", id: action.id, at: action.at, amount: asked.amount, to: asked.from, comment: asked.note })
+        : move({ ...account, requests }, { type: "receive", id: action.id, at: action.at, amount: asked.amount, from: asked.from, comment: asked.note })
     }
   }
 }

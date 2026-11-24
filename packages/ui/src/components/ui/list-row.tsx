@@ -35,14 +35,15 @@ function ListRow({ lead, title, detail, end, action, onClick, label, className }
       {end && <span className="shrink-0 text-right">{end}</span>}
     </>
   )
-  const row = "flex w-full items-center gap-3 py-2"
+  // With an action beside it the row takes what is left (flex-1), never the whole width, or the action is pushed out.
+  const row = cn("flex items-center gap-3 py-2", action ? "min-w-0 flex-1" : "w-full")
   return (
     <li data-slot="list-row" className={cn(action && "flex items-center gap-2", className)}>
       {onClick ? (
         <ButtonPrimitive
           onClick={onClick}
           aria-label={label}
-          className={cn(row, action ? "-ml-2 min-w-0 flex-1" : "-mx-2 w-[calc(100%+1rem)]", "rounded-(--nb-radius-control) px-2 outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring")}
+          className={cn(row, action ? "-ml-2" : "-mx-2 w-[calc(100%+1rem)]", "rounded-(--nb-radius-control) px-2 outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring")}
         >
           {inner}
         </ButtonPrimitive>

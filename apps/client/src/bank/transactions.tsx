@@ -2,14 +2,14 @@
  * Transactions as a list and as one (decision 023): rows for Home and History, and the details screen.
  * Built from the kit's List, ListRow, Avatar and DetailList.
  */
-import { formatMoney, type Transaction } from "@neon/case"
+import { formatMoney, type MoneyRequest, type Transaction } from "@neon/case"
 import { Avatar } from "@neon/ui/components/avatar"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent } from "@neon/ui/components/card"
 import { DetailList } from "@neon/ui/components/detail-list"
 import { List, ListRow } from "@neon/ui/components/list-row"
-import { AMOUNT_CLASS, dayLabel, DETAILS_TITLE, markFor, nameFor, rowAmount, rowDetail, whenLong } from "@/bank/words"
+import { AMOUNT_CLASS, dayInSentence, dayLabel, DETAILS_TITLE, markFor, nameFor, rowAmount, rowDetail, whenLong } from "@/bank/words"
 import { Screen } from "@/screen"
 
 /** `dated`: a short date under each amount, where rows of different days stand together (Home's Activity). */
@@ -41,7 +41,7 @@ export function TransactionList({ items, onOpen, dated = false, hidden = false }
 }
 
 /** `onSendTo`: a transfer with a person offers to send them money again (decision 030). */
-export function TransactionDetails({ transaction: t, onBack, onSendTo }: { transaction: Transaction; onBack: () => void; onSendTo?: (personId: string) => void }) {
+export function TransactionDetails({ transaction: t, request, onBack, onSendTo }: { transaction: Transaction; request?: MoneyRequest; onBack: () => void; onSendTo?: (personId: string) => void }) {
   const person = t.party.kind === "person" ? t.party : null
   const amount = rowAmount(t)
   const party = t.kind === "sent" ? "To" : t.kind === "card" ? "Shop" : "From"
@@ -59,6 +59,8 @@ export function TransactionDetails({ transaction: t, onBack, onSendTo }: { trans
             items={[
               [party, nameFor(t)],
               ["When", whenLong(t.at)],
+              // A payment that settled a request says whose request it was (033).
+              ...(request ? [["Request", request.direction === "out" ? `You asked for it ${dayInSentence(request.at)}` : `${nameFor(t)} asked for it ${dayInSentence(request.at)}`] as [string, string]] : []),
               ...(t.failure ? [["Why it failed", t.failure] as [string, string]] : []),
               ...(t.comment ? [["Comment", t.comment] as [string, string]] : []),
               ...(t.kind === "sent" ? [["Fee", formatMoney(t.fee)] as [string, string]] : []),

@@ -514,3 +514,22 @@ export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onReques
     />
   )
 }
+
+/**
+ * Linking the phone on its own, from the profile (decision 033): the same three screens as inside Send, ending back
+ * where it started with Done instead of the contacts.
+ */
+export function PhoneLinking({ onBack, onLinked, onDone }: { onBack: () => void; onLinked: (phone: string) => void; onDone: () => void }) {
+  const [step, setStep] = useState<{ at: "phone" } | { at: "code"; phone: string } | { at: "linked" }>({ at: "phone" })
+  if (step.at === "phone") return <LinkPhone onBack={onBack} onSent={(phone) => setStep({ at: "code", phone })} />
+  if (step.at === "code") return <PhoneCode phone={step.phone} onBack={() => setStep({ at: "phone" })} onVerified={() => { onLinked(step.phone); setStep({ at: "linked" }) }} />
+  const found = PEOPLE.filter((p) => p.name !== "").length
+  return (
+    <SuccessScreen
+      title="Phone Number Linked"
+      message={`${found} of your contacts use NEON BANK`}
+      note="They show when you send or request money."
+      actions={<Button block onClick={onDone}>Done</Button>}
+    />
+  )
+}

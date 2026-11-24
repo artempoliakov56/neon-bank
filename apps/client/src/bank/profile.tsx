@@ -11,10 +11,10 @@ import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { DetailList } from "@neon/ui/components/detail-list"
 import { AccountDetails } from "@/bank/account-details"
 import { StatusCard } from "@/bank/home"
-import { dayLabel } from "@/bank/words"
+import { dayInSentence } from "@/bank/words"
 import { Screen } from "@/screen"
 
-export function Profile({ name, email, phone, account, application, onContinue, onSendAgain, onLogOut }: {
+export function Profile({ name, email, phone, account, application, onContinue, onSendAgain, onLinkPhone, onLogOut }: {
   name: string
   email: string
   phone: string | null
@@ -22,6 +22,7 @@ export function Profile({ name, email, phone, account, application, onContinue, 
   application: Application | null
   onContinue: () => void
   onSendAgain: () => void
+  onLinkPhone: () => void
   onLogOut: () => void
 }) {
   const open = account.status === "open"
@@ -45,7 +46,7 @@ export function Profile({ name, email, phone, account, application, onContinue, 
             <CardTitle as="h2" id="verification-title">Identity</CardTitle>
             <Badge variant="success">Verified</Badge>
           </CardContent>
-          {verifiedAt && <CardContent className="text-sm text-fg-secondary">Verified {dayLabel(verifiedAt) === "Today" ? "today" : `on ${dayLabel(verifiedAt)}`}.</CardContent>}
+          {verifiedAt && <CardContent className="text-sm text-fg-secondary">Verified {dayInSentence(verifiedAt)}.</CardContent>}
         </Card>
       ) : (
         <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} />
@@ -59,9 +60,12 @@ export function Profile({ name, email, phone, account, application, onContinue, 
       </Card>
 
       <Card as="section" aria-labelledby="phone-title">
-        <CardContent className="flex flex-col gap-1">
+        <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="phone-title">Phone</CardTitle>
-          <p className="text-sm text-fg-secondary">{phone ? `${phone}, linked: your contacts on NEON BANK show when you send money.` : "Not linked. Link it from Send to see which contacts use NEON BANK."}</p>
+          {!phone && open && <span data-density="s"><Button variant="tonal" onClick={onLinkPhone}>Link Phone</Button></span>}
+        </CardContent>
+        <CardContent className="text-sm text-fg-secondary">
+          {phone ? `${phone}. Your contacts on NEON BANK show when you send or request money.` : "Not linked. Link it to see which of your contacts use NEON BANK."}
         </CardContent>
       </Card>
 

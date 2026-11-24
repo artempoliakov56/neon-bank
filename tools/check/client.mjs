@@ -301,8 +301,13 @@ await test("bank: Request, paid by the contact once, cancel", async (p) => {
   r.ok("request: waits, the balance unchanged", (await p.eval("document.querySelector('[aria-label=\"Requests waiting\"]').innerText.includes('Jordan Rivers')")) && cents(await balanceOnCard(p)) === before)
   await p.click("Cancel the request to Sam Okafor"); await sleep(150)
   r.ok("request: cancelled, gone", !(await p.eval("document.querySelector('[aria-label=\"Requests waiting\"]')?.innerText.includes('Sam Okafor') ?? false")))
-  await p.until("!document.querySelector('[aria-label=\"Requests waiting\"]')", 8000, "Jordan pays")
+  await p.until("!document.querySelector('[aria-label=\"Requests waiting\"]')?.innerText.includes('Jordan')", 8000, "Jordan pays")
   r.ok("request: paid once, the money arrived", cents(await balanceOnCard(p)) === before + 25_00, `${before} → ${await balanceOnCard(p)}`)
+  r.ok("request: the client is told", await p.eval("[...document.querySelectorAll('[data-slot=toast]')].some(t => t.innerText.includes('Jordan Rivers paid your request'))"))
+  // Asked to pay (033): Priya's request from the examples.
+  await p.click("Pay Priya Raman"); await p.text("Pay $12.40 to Priya Raman?")
+  await p.click("Pay $12.40"); await p.until("!document.querySelector('[data-slot=sheet]')", 5000, "paid")
+  r.ok("asked to pay: paid once, gone from the requests", cents(await balanceOnCard(p)) === before + 25_00 - 12_40 && !(await p.eval("Boolean(document.querySelector('[aria-label=\"Requests waiting\"]'))")))
 })
 
 await test("bank: Profile, the card on Home, the eye, log out", async (p) => {
@@ -313,6 +318,11 @@ await test("bank: Profile, the card on Home, the eye, log out", async (p) => {
   await p.click("Profile"); await p.screen("Profile")
   const text = await p.eval("document.querySelector('main').innerText")
   r.ok("profile: verified, the details, the limits", text.includes("Verified") && /Account number\n90\d\d/.test(text) && text.includes("One transfer") && text.includes("$5,000.00"), text)
+  await p.click("Link Phone"); await p.screen("Link Your Phone")
+  await fill(p); await p.click("Continue"); await p.screen("Enter the Code")
+  await fill(p); await p.click("Verify"); await p.screen("Phone Number Linked")
+  await p.click("Done"); await p.screen("Profile")
+  r.ok("profile: the phone linked from here", await p.eval("document.querySelector('main').innerText.includes('+1 202 555 0177.')"))
   await p.click("Log Out"); await p.until("document.body.innerText.includes('Create Account')", 4000, "Welcome")
 })
 

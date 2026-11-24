@@ -17,6 +17,7 @@ import { EmptyState } from "@neon/ui/components/empty-state"
 import { Progress } from "@neon/ui/components/progress"
 import { Sheet } from "@neon/ui/components/sheet"
 import { Switch } from "@neon/ui/components/switch"
+import { useToast } from "@neon/ui/components/toast"
 import { TransactionList } from "@/bank/transactions"
 import { usePhoneScreen } from "@/phone"
 import { NO_CONNECTION, useRespond } from "@/prototype"
@@ -26,6 +27,7 @@ const HIDE_AFTER = 30
 
 export function CardScreen({ account, onAccount, onOpen }: { account: Account; onAccount: (a: Account) => void; onOpen: (t: Transaction) => void }) {
   const respond = useRespond()
+  const toast = useToast()
   const container = usePhoneScreen()
   const card = account.card
   const [shown, setShown] = useState(false)
@@ -73,7 +75,10 @@ export function CardScreen({ account, onAccount, onOpen }: { account: Account; o
   }
   async function toggleFreeze(frozen: boolean) {
     if (busy) return
-    if (await ask("freeze")) setError(apply({ type: frozen ? "freeze" : "unfreeze", at: new Date().toISOString() }))
+    if (!(await ask("freeze"))) return
+    const problem = apply({ type: frozen ? "freeze" : "unfreeze", at: new Date().toISOString() })
+    setError(problem)
+    if (!problem) toast.add({ type: "success", title: frozen ? "Card frozen" : "Card unfrozen", description: frozen ? "Every payment is declined until you unfreeze it." : "Payments go through again." })
   }
   const parsed = parseAmount(typed)
   const limitTyped = parsed.ok ? parsed.cents : null
@@ -89,6 +94,7 @@ export function CardScreen({ account, onAccount, onOpen }: { account: Account; o
     const problem = apply({ type: "set-limit", at: new Date().toISOString(), monthlyLimit: limitTyped })
     if (problem) return setLimitError(problem)
     setLimitOpen(false)
+    toast.add({ type: "success", title: "Monthly limit changed", description: `The card may spend ${formatMoney(limitTyped)} a month.` })
   }
 
   return (

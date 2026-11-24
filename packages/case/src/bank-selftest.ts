@@ -164,7 +164,21 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
     expect("request cancelled: no money", cancelled.ok && balance(cancelled.account) === balance(funded) && cancelled.account.requests[0]?.status === "cancelled")
     if (cancelled.ok) refusedAs("request: paid after cancel", mv(cancelled.account, { type: "request-paid", id: "T-PAY3", request: "R-1", at: LATER }), "settled")
   }
-  expect("examples: a request waiting", ledger.requests.some((q) => q.status === "waiting"))
+  expect("examples: a request waiting each way", ledger.requests.some((q) => q.status === "waiting" && q.direction === "out") && ledger.requests.some((q) => q.status === "waiting" && q.direction === "in"))
+
+  // Asked to pay (033): paid through every check of a transfer, once; or declined. Each side settles only its own kind.
+  const owed = mv(funded, { type: "request-in", id: "RI-1", at: NOW, amount: 40_00, from: "P-003", note: "Taxi" })
+  if (owed.ok) {
+    expect("asked to pay: nothing moves yet", balance(owed.account) === balance(funded))
+    const payIt = mv(owed.account, { type: "request-pay", id: "T-RI", request: "RI-1", at: LATER })
+    expect("asked to pay: paid once, sent with its note, linked", payIt.ok && balance(payIt.account) === balance(funded) - 40_00 && payIt.account.ledger.at(-1)?.kind === "sent" && payIt.account.requests[0]?.paidBy === "T-RI")
+    if (payIt.ok) refusedAs("asked to pay: paid twice", mv(payIt.account, { type: "request-pay", id: "T-RI2", request: "RI-1", at: LATER }), "settled")
+    refusedAs("asked to pay: not the client's to cancel", mv(owed.account, { type: "request-cancel", request: "RI-1", at: LATER }), "no-request")
+    const declined = mv(owed.account, { type: "request-decline", request: "RI-1", at: LATER })
+    expect("asked to pay: declined, no money", declined.ok && declined.account.requests[0]?.status === "declined" && balance(declined.account) === balance(funded))
+    const owedEmpty = mv(open, { type: "request-in", id: "RI-2", at: NOW, amount: 40_00, from: "P-003", note: "" })
+    if (owedEmpty.ok) refusedAs("asked to pay: more than the balance", mv(owedEmpty.account, { type: "request-pay", id: "T-RI3", request: "RI-2", at: LATER }), "balance")
+  }
   return { failed, count }
 }
 
