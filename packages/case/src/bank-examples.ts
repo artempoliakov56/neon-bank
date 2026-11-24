@@ -5,6 +5,7 @@
  * failed card payment, a comment of the longest kind, a person known only by a card ending, a long name.
  */
 import { move, newAccount, type Account, type MoneyAction } from "./account.ts"
+import type { Application } from "./application.ts"
 import type { Moment } from "./dates.ts"
 import { MERCHANTS } from "./directory.ts"
 
@@ -28,6 +29,8 @@ const STEPS: Step[] = [
   [11, 10, { type: "unfreeze" }],
   [8, 16, { type: "receive", amount: 65_00, from: "P-002", comment: "For the taxi on Friday, thank you again for sorting it all out at the last minute when the trains stopped and nobody knew what to do next!" }],
   [5, 11, { type: "send", amount: 514_00, to: "P-003", comment: "Rent share, December" }],
+  // A large transfer to someone never paid before (035): the bank's second rule opens a review.
+  [3, 15, { type: "send", amount: 2_600_00, to: "P-007", comment: "Deposit for the flat" }],
   [2, 13, { type: "card-payment", amount: 5_20, merchant: M("M-001") }],
   // A request still waiting (032): Sam owes half of a dinner.
   [1, 20, { type: "request", amount: 18_50, from: "P-002", note: "Half of the dinner" }],
@@ -36,7 +39,7 @@ const STEPS: Step[] = [
   [0, 0, { type: "send", amount: 25_00, to: "P-004", comment: "Lunch" }],
 ]
 
-export function exampleAccount(owner: string, now: Moment): Account {
+export function exampleAccount(owner: string, now: Moment, id = "A-EXAMPLE"): Account {
   const end = Date.parse(now)
   const at = (daysAgo: number, hour: number) => {
     const day = new Date(end - daysAgo * DAY)
@@ -44,7 +47,7 @@ export function exampleAccount(owner: string, now: Moment): Account {
     // Today's step lies a minute before now, so nothing is in the future.
     return new Date(daysAgo === 0 ? end - 60_000 : day.getTime() + hour * 3_600_000).toISOString()
   }
-  let account = newAccount("A-EXAMPLE", owner)
+  let account = newAccount(id, owner)
   const step = (action: MoneyAction) => {
     const result = move(account, action)
     if (!result.ok) throw new Error(`The example breaks a rule: ${action.type}: ${result.error}`)
@@ -54,3 +57,7 @@ export function exampleAccount(owner: string, now: Moment): Account {
   STEPS.forEach(([daysAgo, hour, a], i) => step({ ...a, id: `T-EX-${String(i + 1).padStart(2, "0")}`, at: at(daysAgo, hour) } as MoneyAction))
   return account
 }
+
+/** The accounts the verified applications opened (035), for the back-office alone and the demo's start. */
+export const accountsFor = (applications: Application[], now: Moment): Account[] =>
+  applications.filter((a) => a.status === "verified").map((a) => exampleAccount(a.email, now, `A-${a.id}`))

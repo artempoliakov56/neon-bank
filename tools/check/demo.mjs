@@ -139,6 +139,28 @@ try {
   r.ok("the whole loop in one page load", (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
   await shot("demo-3-verified")
 
+  // The second loop (decision 035): a large transfer in, the bank's alert, the source of funds asked and answered.
+  const alertsBadge = () => p.eval("document.querySelector('nav[aria-label=Sections] a[href=\"?alerts\"]').innerText.replace(/\\D/g, '')")
+  const before = Number(await alertsBadge() || 0)
+  await press("top", button("DOC", "Receive a Large Transfer"))
+  await p.until(`Number(document.querySelector('nav[aria-label=Sections] a[href="?alerts"]').innerText.replace(/\\D/g, '')) === ${before + 1}`, 5000, "the alert counted")
+  r.ok("monitoring: the large transfer opens an alert at once", true)
+  await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))")
+  await press("top", "[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('12,000.00'))?.querySelector('a')")
+  await p.until("document.querySelector('footer[aria-label=Decision]')", 8000, "the alert's screen")
+  r.ok("alert: what the bank knows from the verification", await p.eval("document.querySelector('section[aria-labelledby=known]').innerText.includes('Declared main source of funds')"))
+  await press("top", button("DOC", "Ask for Source of Funds")); await sleep(1300)
+  await p.until(`${FRAME}.querySelector('[aria-label="Action needed"]')`, 5000, "the phone asked")
+  r.ok("asked: the phone says it in the client's words, not the rule's", !(await phoneText()).includes("Large money in"))
+  await press("phone", button("DOC", "Answer")); await phoneScreen("Where Did the Money Come From?")
+  await press("top", button("DOC", "Fill This Screen")); await sleep(200)
+  await press("phone", button("DOC", "Send Answer"))
+  await p.until("document.querySelector('section[aria-labelledby=answer]')", 6000, "the answer in the back-office")
+  r.ok("answered: the document reaches the operator", await p.eval("document.querySelector('section[aria-labelledby=answer]').innerText.includes('car-sale-contract.pdf')"))
+  await press("top", button("DOC", "Clear")); await sleep(1300)
+  r.ok("cleared: the phone has nothing to answer", !(await p.eval(`Boolean(${FRAME}.querySelector('[aria-label="Action needed"]'))`)))
+  await shot("demo-4-alert-cleared")
+
   r.ok("no console error", p.errors.length === 0, p.errors.slice(0, 3).join())
 } catch (e) {
   r.ok("stopped", false, e.message)

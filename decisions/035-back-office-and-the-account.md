@@ -21,6 +21,18 @@ The back-office ended at the verdict on an application; the bank lived in the ph
 5. **The client:** «Action needed: tell us where $12,345.67 came from» on Home → a screen with the source (the same list as the background question), a document and a note → sent; then «We are checking your answer». Restricted: a banner on Home, Send and Request off with the reason.
 6. **The demo:** its scene gains the second loop; a prototype control under the phone, «Receive a Large Transfer», brings $12,000 from a customer the client never dealt with, so the alert appears in the back-office at once.
 
+## Built
+
+- **Model** (`monitoring.ts`, `account.ts`): `Review` with its history (opened, ask, answer, clear, restrict, lift), `rulesHit` called by `move` when it records a transaction; the operator's steps name their operator, restricting and lifting need a note; the client answers only an asked review, with a document. Top-ups from the client's own bank do not trip «large money in»: found by the self-test, the rule now counts money from another customer only. 123 checks, nine breaks caught (two new: the rule switched off, a restriction ignored).
+- **Store:** `accounts`, `account(owner)`, `putAccount`, `applyAccount`; the demo starts with the accounts its verified examples opened (`accountsFor`), the back-office alone keeps the same in a store of its own. Jonas Pavyzdys (NB-00000010) has two alerts: $12,345.67 from Alexandria, $2,600.00 to Lena, a payee never paid before.
+- **Back-office:** the app bar holds Applications and Alerts with the count that needs a decision; Alerts (Needs a Decision · All, a table, a list on a phone); the alert's screen; the Account panel on a verified application.
+- **Client:** «A question about a payment · Action needed» on Home, Where Did the Money Come From? (the source from the background list, a document, a note), «We are checking your answer»; restricted, a banner and Send and Request off; for the client alone, the panel's «Bank» row (a large transfer, Clear, Ask Source of Funds, Restrict, Lift Restriction).
+- **Demo:** «Receive a Large Transfer» under the phone once its account is open.
+
+## Checked
+
+`pnpm check`; in the demo, by script with the page's own store for the first verdict: the phone verified, a large transfer, the alert counted in the bar at once, Ask, the phone's question in the client's words, the answer with its document in the back-office, Clear, the phone with nothing to answer; Restrict without a note refused, with one the phone's banner and Send and Request off, the note never on the phone, Lift. Browser checks: the demo 31 of 31 (five new: the second loop with real events), the client's bank checks 65 of 65, the queue 63 of 63, the application screen 1984 of 1985 on the first run (the focus after a request read before it moved; the account panel is not drawn on a request) and **1985 of 1985** on the second, with no change between: a timing of the check, recorded here to watch.
+
 ## Why this and not more
 
 - **Freezing a card from the back-office:** the client freezes their own card; the bank restricts the account. One lever each.

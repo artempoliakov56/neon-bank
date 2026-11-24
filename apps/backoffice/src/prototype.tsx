@@ -12,7 +12,8 @@
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { CROWD, EXAMPLES, EXAMPLES_NOW } from "@neon/case/examples"
-import type { Application, Moment, Store } from "@neon/case"
+import { accountsFor } from "@neon/case/bank-examples"
+import { createStore, type Application, type Moment, type Store } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
 
 export type Response = "success" | "error" | "no-response"
@@ -61,8 +62,12 @@ type Prototype = {
   data: DataSet
   setData: (d: DataSet) => void
   store?: Store
+  /** Where the accounts are (035): the demo's store, or, alone, one of the back-office's own over the examples. */
+  accounts: Store
 }
-const PrototypeContext = createContext<Prototype>({ screen: "ready", setScreen: () => {}, data: "typical", setData: () => {} })
+// Alone, the verified examples' accounts, built by the model at the scene's moment, in a store of the page's own.
+const ALONE = createStore([], accountsFor(EXAMPLES, EXAMPLES_NOW))
+const PrototypeContext = createContext<Prototype>({ screen: "ready", setScreen: () => {}, data: "typical", setData: () => {}, accounts: ALONE })
 
 const never = () => () => {}
 const none = () => undefined
@@ -76,6 +81,7 @@ export function ResponseProvider({ store, children }: { store?: Store; children:
     data,
     setData: (d) => (setD(d), keep("nb-backoffice-data", d)),
     store,
+    accounts: store ?? ALONE,
   }
   return <PrototypeContext value={value}>{children}</PrototypeContext>
 }
@@ -85,6 +91,12 @@ export function useHeld() {
   const { data, store } = useContext(PrototypeContext)
   const live = useSyncExternalStore(store?.subscribe ?? never, store?.all ?? none)
   return live ?? HELD[data]
+}
+
+/** The clients' accounts (035), kept current, and the store their decisions go to. */
+export function useAccounts() {
+  const { accounts } = useContext(PrototypeContext)
+  return { accounts: useSyncExternalStore(accounts.subscribe, accounts.accounts), apply: accounts.applyAccount }
 }
 
 /** The demo's store, or none when the back-office runs alone. */

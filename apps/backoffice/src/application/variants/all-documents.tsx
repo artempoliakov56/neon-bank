@@ -23,6 +23,7 @@ import { addressRows, personalRows, receivedAt, type Finding } from "../checks.t
 import { DocumentPhoto, facePictures, MOVE_SHORT, ProofPhoto } from "../evidence.tsx"
 import { CaseHeader, CaseNotice, DecisionActions, FindingList, History, Panel, useCase } from "../parts.tsx"
 import { PartDecision } from "../part-decision.tsx"
+import { AccountPanel } from "../account-panel.tsx"
 import { askedParts, confirmOutcome, problemParts, requestedParts, sendable, startingAnswers, willRead, type Answer, type Answers } from "../review.ts"
 import { formatMoment, verdict } from "../view.ts"
 import { NO_CONNECTION, useRespond, type Response } from "../../prototype.tsx"
@@ -269,6 +270,8 @@ export function AllDocuments() {
               {address}
             </div>
           </div>
+          {/* What the verdict opened (035): the account, its alerts. */}
+          <AccountPanel application={a} />
           <History />
         </div>
       </main>

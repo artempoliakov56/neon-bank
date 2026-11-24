@@ -146,7 +146,7 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
   expect("search: nobody", findPeople("Zebedee").length === 0)
   expect("search: signs that are no name or number say so", searchProblem("#$%^&*") !== "" && searchProblem("O'Neil-Smith +1 (202)") === "")
   const ledger = exampleAccount(OWNER, NOW)
-  expect("recent people: newest first, each once", recentPeople(ledger).map((t) => (t.party as { id: string }).id).join() === "P-004,P-003,P-002,P-006,P-005,P-001")
+  expect("recent people: newest first, each once", recentPeople(ledger).map((t) => (t.party as { id: string }).id).join() === "P-004,P-007,P-003,P-002,P-006,P-005,P-001")
 
   // Requests (032): not money until paid; paid once; cancelled stays cancelled.
   const asked = mv(funded, { type: "request", id: "R-1", at: NOW, amount: 25_00, from: "P-002", note: "Dinner" })

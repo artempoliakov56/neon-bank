@@ -10,6 +10,7 @@ import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { createStore, type Store } from "@neon/case"
 import { examplesAt } from "@neon/case/examples"
+import { accountsFor } from "@neon/case/bank-examples"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Switch } from "@neon/ui/components/switch"
@@ -25,7 +26,10 @@ declare global {
   }
 }
 
-const store = createStore(examplesAt(new Date().toISOString()))
+// The examples moved to this moment, and the accounts their verified clients opened (035).
+const startedAt = new Date().toISOString()
+const startingApplications = examplesAt(startedAt)
+const store = createStore(startingApplications, accountsFor(startingApplications, startedAt))
 window.neonStore = store
 
 const PHONE = { width: 390, height: 844 }
