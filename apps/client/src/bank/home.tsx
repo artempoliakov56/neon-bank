@@ -138,7 +138,7 @@ export function BankHome({ name, account, application, onContinue, onSendAgain, 
           {recent.length > 0 ? (
             <TransactionList items={[...recent].reverse()} onOpen={onOpen} dated />
           ) : (
-            <EmptyState title="No activity yet" className="py-4">
+            <EmptyState title="No activity yet" className="py-4" actions={open ? <Button onClick={onAddMoney}>Add Money</Button> : undefined}>
               {open ? "Add money from your account at another bank to get started." : "Your payments will show here once you are verified."}
             </EmptyState>
           )}

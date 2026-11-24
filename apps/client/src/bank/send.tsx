@@ -64,6 +64,8 @@ export type SendProps = {
   onFavourite: (id: string) => void
   onExit: () => void
   onReceipt: (t: Transaction) => void
+  /** With nothing on the account, Send says so and offers Add Money. */
+  onAddMoney: () => void
 }
 
 function Star({ person, on, onToggle }: { person: Person; on: boolean; onToggle: () => void }) {
@@ -244,7 +246,7 @@ function PhoneCode({ phone, onBack, onVerified }: { phone: string; onBack: () =>
   )
 }
 
-function SendMoney({ account, to, favourites, onFavourite, onBack, onSent }: { account: Account; to: Person; favourites: string[]; onFavourite: (id: string) => void; onBack: () => void; onSent: (account: Account, t: Transaction) => void }) {
+function SendMoney({ account, to, favourites, onFavourite, onBack, onSent, onAddMoney }: { account: Account; to: Person; favourites: string[]; onFavourite: (id: string) => void; onBack: () => void; onSent: (account: Account, t: Transaction) => void; onAddMoney: () => void }) {
   const respond = useRespond()
   const container = usePhoneScreen()
   const [typed, setTyped] = useState("")
@@ -300,12 +302,18 @@ function SendMoney({ account, to, favourites, onFavourite, onBack, onSent }: { a
           <Avatar size="lg" initials={initials(to)} />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-base font-semibold">{partyName(to)}</span>
-            <span className="truncate text-sm text-fg-secondary">{to.email}</span>
+            <span className="truncate text-sm text-fg-secondary">{to.name ? to.email : `Card ending ${to.cardEnd}`}</span>
             <span className="text-sm text-fg-secondary">{last ? `Last transfer: ${dayLabel(last.at)}` : "No transfers yet"}</span>
           </div>
           <Star person={to} on={favourites.includes(to.id)} onToggle={() => onFavourite(to.id)} />
         </CardContent>
       </Card>
+      {balance(account) === 0 && (
+        // Nothing to send yet: said before any typing, with the way to fix it (decision 030).
+        <Alert tone="info" title="Your balance is $0.00" action={<Button variant="action" onClick={onAddMoney}>Add Money</Button>}>
+          Add money to your account first.
+        </Alert>
+      )}
       <div className="flex flex-col items-center gap-2 py-6">
         <AmountInput
           id="amount"
@@ -313,7 +321,7 @@ function SendMoney({ account, to, favourites, onFavourite, onBack, onSent }: { a
           value={typed}
           onChange={setTyped}
           error={amountError}
-          hint={`You can send up to ${formatMoney(canSend(account, now))}`}
+          hint={canSend(account, now) > 0 ? `You can send up to ${formatMoney(canSend(account, now))}` : undefined}
           autoFocus
           onEnter={() => ready && setConfirming(true)}
         />
@@ -355,20 +363,22 @@ function SendMoney({ account, to, favourites, onFavourite, onBack, onSent }: { a
   )
 }
 
-export function SendFlow(props: SendProps) {
-  const [step, setStep] = useState<Step>({ at: "recipient" })
-  const { account, onAccount, onPhone, onExit, onReceipt, favourites, onFavourite } = props
+/** `to`: start at the amount for this person (Send Money from a transfer's details, decision 030). */
+export function SendFlow(props: SendProps & { to?: string }) {
+  const [step, setStep] = useState<Step>(props.to ? { at: "amount", to: props.to } : { at: "recipient" })
+  const { account, onAccount, onPhone, onExit, onReceipt, onAddMoney, favourites, onFavourite } = props
   if (step.at === "recipient")
     return <ChooseRecipient {...props} onBack={onExit} onChoose={(p) => setStep({ at: "amount", to: p.id })} onLink={() => setStep({ at: "phone" })} />
   if (step.at === "phone") return <LinkPhone onBack={() => setStep({ at: "recipient" })} onSent={(phone) => setStep({ at: "code", phone })} />
   if (step.at === "code") return <PhoneCode phone={step.phone} onBack={() => setStep({ at: "phone" })} onVerified={() => { onPhone(step.phone); setStep({ at: "linked" }) }} />
   if (step.at === "linked") {
+    // Everyone named in the phone's contacts who banks here; they show under Favorites, Recents or Contacts (030).
     const found = PEOPLE.filter((p) => p.name !== "").length
     return (
       <SuccessScreen
         title="Phone Number Linked"
-        message={`We found ${found} friends already using NEON BANK`}
-        note="You can send them money instantly."
+        message={`${found} of your contacts use NEON BANK`}
+        note="They are in your list now: send them money instantly."
         actions={<Button block onClick={() => setStep({ at: "recipient" })}>See My Contacts</Button>}
       >
         <div aria-hidden className="mt-6 flex justify-center -space-x-3">
@@ -379,7 +389,7 @@ export function SendFlow(props: SendProps) {
   }
   if (step.at === "amount") {
     const to = findPerson(step.to)!
-    return <SendMoney account={account} to={to} favourites={favourites} onFavourite={onFavourite} onBack={() => setStep({ at: "recipient" })} onSent={(a, t) => { onAccount(a); setStep({ at: "done", transaction: t }) }} />
+    return <SendMoney account={account} to={to} favourites={favourites} onFavourite={onFavourite} onBack={() => (props.to ? onExit() : setStep({ at: "recipient" }))} onSent={(a, t) => { onAccount(a); setStep({ at: "done", transaction: t }) }} onAddMoney={onAddMoney} />
   }
   const t = step.transaction
   return (

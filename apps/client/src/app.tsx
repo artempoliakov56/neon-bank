@@ -47,7 +47,7 @@ type Step =
   | { at: "add-money" }
   | { at: "history" }
   | { at: "details"; id: string; from: "home" | "history" | "card" }
-  | { at: "send" }
+  | { at: "send"; to?: string }
   | { at: "card" }
 
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
@@ -250,6 +250,8 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             {step.at === "card" && <CardScreen account={account} onAccount={setAccount} onOpen={(t) => setStep({ at: "details", id: t.id, from: "card" })} />}
             {step.at === "send" && (
               <SendFlow
+                key={step.to ?? ""}
+                to={step.to}
                 account={account}
                 onAccount={setAccount}
                 phone={phone}
@@ -260,6 +262,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 onFavourite={(id) => setFavourites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))}
                 onExit={goHome}
                 onReceipt={(t) => setStep({ at: "details", id: t.id, from: "home" })}
+                onAddMoney={() => setStep({ at: "add-money" })}
               />
             )}
             {step.at === "add-money" && (
@@ -271,7 +274,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
             {step.at === "details" && (() => {
               const t = account.ledger.find((x) => x.id === step.id)
               const back = () => (step.from === "home" ? goHome() : setStep({ at: step.from }))
-              return t ? <TransactionDetails transaction={t} onBack={back} /> : null
+              return t ? <TransactionDetails transaction={t} onBack={back} onSendTo={account.status === "open" ? (to) => setStep({ at: "send", to }) : undefined} /> : null
             })()}
             {step.at === "resend" && current && kyc && (
               <KycFlow

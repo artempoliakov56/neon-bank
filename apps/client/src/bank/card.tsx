@@ -1,6 +1,7 @@
 /*
  * The card (decision 028, slice 4 of 023): not in the mockups, drawn in their style from Home's card (3.1.1).
- * A tab: the title in the top bar (026). The card large; Show Details with the number, the expiry and the CVC, hidden
+ * A tab: the title in the top bar (026). The card large; Show Details shows the number on the card and lists the
+ * expiry and the CVC, hidden
  * again after 30 seconds; Freeze with a switch; the monthly limit with what is spent, changed in a sheet; the card's
  * payments. Freeze, the limit and the details go through the prototype's server; every change through the model.
  */
@@ -22,7 +23,6 @@ import { NO_CONNECTION, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
 const HIDE_AFTER = 30
-const groups = (digits: string) => digits.replace(/(\d{4})(?=\d)/g, "$1 ")
 
 export function CardScreen({ account, onAccount, onOpen }: { account: Account; onAccount: (a: Account) => void; onOpen: (t: Transaction) => void }) {
   const respond = useRespond()
@@ -107,13 +107,12 @@ export function CardScreen({ account, onAccount, onOpen }: { account: Account; o
           {shown ? (
             <DetailList
               items={[
-                ["Card number", <span key="n" className="tabular-nums">{groups(card.number)}</span>],
                 ["Expires", card.expires],
                 ["CVC", <span key="c" className="tabular-nums">{card.cvc}</span>],
               ]}
             />
           ) : (
-            <p className="text-sm text-fg-secondary">The number, expiry date and CVC stay hidden until you ask. They hide again after {HIDE_AFTER} seconds.</p>
+            <p className="text-sm text-fg-secondary">The full number, the expiry date and the CVC stay hidden until you ask. They hide again after {HIDE_AFTER} seconds.</p>
           )}
         </CardContent>
       </Card>

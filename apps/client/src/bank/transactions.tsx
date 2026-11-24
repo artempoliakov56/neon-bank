@@ -5,6 +5,7 @@
 import { formatMoney, type Transaction } from "@neon/case"
 import { Avatar } from "@neon/ui/components/avatar"
 import { Badge } from "@neon/ui/components/badge"
+import { Button } from "@neon/ui/components/button"
 import { Card, CardContent } from "@neon/ui/components/card"
 import { DetailList } from "@neon/ui/components/detail-list"
 import { List, ListRow } from "@neon/ui/components/list-row"
@@ -38,11 +39,13 @@ export function TransactionList({ items, onOpen, dated = false }: { items: Trans
   )
 }
 
-export function TransactionDetails({ transaction: t, onBack }: { transaction: Transaction; onBack: () => void }) {
+/** `onSendTo`: a transfer with a person offers to send them money again (decision 030). */
+export function TransactionDetails({ transaction: t, onBack, onSendTo }: { transaction: Transaction; onBack: () => void; onSendTo?: (personId: string) => void }) {
+  const person = t.party.kind === "person" ? t.party : null
   const amount = rowAmount(t)
   const party = t.kind === "sent" ? "To" : t.kind === "card" ? "Shop" : "From"
   return (
-    <Screen onBack={onBack} title={DETAILS_TITLE[t.kind]}>
+    <Screen onBack={onBack} title={DETAILS_TITLE[t.kind]} actions={person && onSendTo ? <Button block variant="secondary" onClick={() => onSendTo(person.id)}>Send Money to {nameFor(t)}</Button> : undefined}>
       <div className="flex flex-col items-center gap-3 py-4">
         <Avatar size="lg" initials={markFor(t)} />
         {/* Large, a failed amount is grey, not struck in red: the badge under it says it failed. */}
