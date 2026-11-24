@@ -25,7 +25,7 @@ import { Screen } from "@/screen"
 
 const HIDE_AFTER = 30
 
-export function CardScreen({ account, onAccount, onOpen }: { account: Account; onAccount: (a: Account) => void; onOpen: (t: Transaction) => void }) {
+export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen }: { account: Account; hidden: boolean; onToggleHidden: () => void; onAccount: (a: Account) => void; onOpen: (t: Transaction) => void }) {
   const respond = useRespond()
   const toast = useToast()
   const container = usePhoneScreen()
@@ -99,7 +99,7 @@ export function CardScreen({ account, onAccount, onOpen }: { account: Account; o
 
   return (
     <Screen tight lead={<h1 tabIndex={-1} className="text-2xl font-normal outline-none">Card</h1>}>
-      <BankCard number={card.number} shown={shown} balance={formatMoney(balance(account))} expires={card.expires} frozen={card.frozen} />
+      <BankCard number={card.number} shown={shown} balance={formatMoney(balance(account))} expires={card.expires} frozen={card.frozen} balanceHidden={hidden} onToggleBalance={onToggleHidden} />
       {error && <Alert tone="error" role="alert">{error}</Alert>}
 
       <Card as="section" aria-labelledby="details-title">
@@ -153,7 +153,7 @@ export function CardScreen({ account, onAccount, onOpen }: { account: Account; o
           <CardTitle as="h2" id="payments-title">Card payments</CardTitle>
         </CardContent>
         <CardContent>
-          {payments.length > 0 ? <TransactionList items={payments} onOpen={onOpen} dated /> : <p className="text-sm text-fg-secondary">No card payments yet.</p>}
+          {payments.length > 0 ? <TransactionList items={payments} onOpen={onOpen} dated hidden={hidden} /> : <p className="text-sm text-fg-secondary">No card payments yet.</p>}
         </CardContent>
       </Card>
 

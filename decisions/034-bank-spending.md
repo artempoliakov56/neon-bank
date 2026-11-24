@@ -23,3 +23,7 @@ The mockups' bar has four places besides scan: home, wallet, a pie chart, profil
 ## Checked
 
 `pnpm check` (the bank's 102 checks: kinds, the total as the lines' sum, the failed one left out, another month empty); in the preview: November $985.64 over four kinds, October another total. The client's bank checks: 64 of 65, the miss my test's old expectation of three places; fixed, its test 11 of 11.
+
+## The whole bank, checked once more
+
+After 032–034 and the eye reaching the card's screen, the full browser run (`pnpm check:browser client demo`): the client **374 of 374**, the demo **26 of 26**.

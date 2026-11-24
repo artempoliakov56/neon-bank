@@ -266,7 +266,7 @@ export function App({ onApplication, latest, embedded = false, onControls, autoF
                 onOpen={(t) => setStep({ at: "details", id: t.id, from: "home" })}
               />
             )}
-            {step.at === "card" && <CardScreen account={account} onAccount={setAccount} onOpen={(t) => setStep({ at: "details", id: t.id, from: "card" })} />}
+            {step.at === "card" && <CardScreen account={account} hidden={hidden} onToggleHidden={() => setHidden(!hidden)} onAccount={setAccount} onOpen={(t) => setStep({ at: "details", id: t.id, from: "card" })} />}
             {(step.at === "send" || step.at === "request") && (
               <SendFlow
                 key={step.at === "send" ? `send-${step.to ?? ""}` : "request"}
