@@ -15,7 +15,6 @@ import { examplesAt, SCENE } from "@neon/case/examples"
 import { accountsFor } from "@neon/case/bank-examples"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
-import { Dialog } from "@neon/ui/components/dialog"
 import { Switch } from "@neon/ui/components/switch"
 import type { PhoneControls } from "@/app"
 import { App as BackOffice } from "../../backoffice/src/app.tsx"
@@ -66,22 +65,28 @@ function Phone({ controls }: { controls: PhoneControls | null }) {
   const [scale, setScale] = useState(1)
   const box = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const column = useRef<HTMLDivElement>(null)
+  const [stickTop, setStickTop] = useState(16)
   useEffect(() => {
     const fit = () => {
       const top = box.current?.getBoundingClientRect().top ?? 0
-      const below = (panel.current?.offsetHeight ?? 40) + 12 + 16 // the controls, the gap, the page's padding
+      // Only the first row, Fill This Screen, must be in sight (the owner, 2026-11-25); Auto-fill and Jump to lie under it.
+      const below = (panel.current?.querySelector<HTMLElement>("[data-fill-row]")?.offsetHeight ?? 56) + 12 + 16
       const byHeight = (window.innerHeight - Math.max(top + window.scrollY, 16) - below) / PHONE.height
       const byWidth = (document.documentElement.clientWidth - 32) / PHONE.width // a narrow window: never past its edge
       setScale(Math.min(1.25, byWidth, Math.max(0.5, byHeight)))
+      // Sticky by its bottom when taller than the window, so the controls under Fill This Screen can be scrolled to.
+      setStickTop(Math.min(16, window.innerHeight - (column.current?.offsetHeight ?? 0) - 16))
     }
     fit()
     const watch = new ResizeObserver(fit)
     if (panel.current) watch.observe(panel.current)
+    if (column.current) watch.observe(column.current)
     window.addEventListener("resize", fit)
     return () => { watch.disconnect(); window.removeEventListener("resize", fit) }
   }, [])
   return (
-    <div className="flex flex-col gap-3" style={{ width: PHONE.width * scale }}>
+    <div ref={column} className="flex flex-col gap-3 xl:sticky" style={{ width: PHONE.width * scale, top: stickTop }}>
       <PhoneFrame box={box} scale={scale} />
       <div ref={panel}><PhoneControlsPanel controls={controls} /></div>
     </div>
@@ -103,42 +108,35 @@ function PhoneFrame({ box, scale }: { box: RefObject<HTMLDivElement | null>; sca
   )
 }
 
-/** Under the phone: only Fill This Screen (the owner, 2026-11-25: the rest took the phone's height). */
+/** Under the phone: the client's prototype controls, so nobody has to type every field (022). */
 function PhoneControlsPanel({ controls }: { controls: PhoneControls | null }) {
+  // Three rows, each one thing (the owner: Jump to beside Auto-fill, wrapping, looked strange); Fill This Screen first.
   return (
-    <div role="group" aria-label="The phone's prototype controls" data-density="s">
-      <Button block variant="secondary" disabled={!controls?.fill} onClick={() => controls?.fill?.()}>
-        Fill This Screen
-      </Button>
-    </div>
-  )
-}
-
-/** In the header: the rest of the phone's prototype controls, Auto-fill and Jump to, in a dialog (2026-11-25). */
-function PrototypeMenu({ controls }: { controls: PhoneControls | null }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Button variant="secondary" data-prototype disabled={!controls} onClick={() => setOpen(true)}>Prototype</Button>
-      <Dialog open={open} onOpenChange={setOpen} title="Prototype" description="Shortcuts for the client's phone, for a quicker look.">
-        <div className="flex flex-col divide-y divide-line-subtle">
-          <div className="flex items-center justify-between gap-3 py-2.5">
-            <label htmlFor="auto-fill" className="flex min-w-0 flex-col text-sm">
-              <span className="font-semibold">Auto-fill</span>
-              <span className="text-xs text-fg-secondary">Every screen fills itself with synthetic data</span>
-            </label>
-            <Switch id="auto-fill" checked={controls?.auto ?? false} disabled={!controls} onCheckedChange={(on) => controls?.setAuto(on)} />
-          </div>
-          <div className="flex flex-col gap-1.5 py-2.5">
-            <span id="jump-to" className="text-xs font-semibold text-fg-secondary">Jump to</span>
-            <div role="group" aria-labelledby="jump-to" className="grid grid-cols-2 gap-2">
-              <Button block variant="secondary" disabled={!controls} onClick={() => { controls?.jump("welcome"); setOpen(false) }}>Welcome</Button>
-              <Button block variant="secondary" disabled={!controls} onClick={() => { controls?.jump("summary"); setOpen(false) }}>Check Your Details</Button>
-            </div>
-          </div>
+    <div role="group" aria-label="The phone's prototype controls" data-density="s" className="flex w-full flex-col divide-y divide-line-subtle rounded-(--nb-radius-block) bg-surface-card shadow-card">
+      <div data-fill-row className="px-3 py-2.5">
+        <Button block variant="secondary" disabled={!controls?.fill} onClick={() => controls?.fill?.()}>
+          Fill This Screen
+        </Button>
+      </div>
+      <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+        <label htmlFor="auto-fill" className="flex min-w-0 flex-col text-sm">
+          <span className="font-semibold">Auto-fill</span>
+          <span className="text-xs text-fg-secondary">Every screen fills itself with synthetic data</span>
+        </label>
+        <Switch id="auto-fill" checked={controls?.auto ?? false} disabled={!controls} onCheckedChange={(on) => controls?.setAuto(on)} />
+      </div>
+      <div className="flex flex-col gap-1.5 px-3 py-2.5">
+        <span id="jump-to" className="text-xs font-semibold text-fg-secondary">Jump to</span>
+        <div role="group" aria-labelledby="jump-to" className="grid grid-cols-2 gap-2">
+          <Button block variant="secondary" disabled={!controls} onClick={() => controls?.jump("welcome")}>
+            Welcome
+          </Button>
+          <Button block variant="secondary" disabled={!controls} onClick={() => controls?.jump("summary")}>
+            Check Your Details
+          </Button>
         </div>
-      </Dialog>
-    </>
+      </div>
+    </div>
   )
 }
 
@@ -188,7 +186,6 @@ function Demo() {
           ))}
         </ol>
         <div data-density="s" className="flex gap-2">
-          <PrototypeMenu controls={controls} />
           <Button variant="secondary" data-tips aria-pressed={!tips} onClick={() => { keepTips(!tips); setTips(!tips) }}>
             {tips ? "Hide Tips" : "Show Tips"}
           </Button>
@@ -198,7 +195,7 @@ function Demo() {
         </div>
       </header>
       <div className="flex flex-1 flex-col items-center gap-(--nb-section-gap) p-(--nb-page-px) xl:flex-row xl:items-start">
-        <Side name="Client app" who="What the customer sees on the phone" label="The client" className="flex max-w-full flex-col gap-3 xl:sticky xl:top-4">
+        <Side name="Client app" who="What the customer sees on the phone" label="The client" className="flex max-w-full flex-col gap-3 xl:self-stretch">
           <Phone controls={controls} />
         </Side>
         <Side name="Back-office" who="What the bank's operator sees" label="The back-office" className="flex w-full min-w-0 flex-1 flex-col gap-3">

@@ -80,7 +80,6 @@ try {
   r.ok("the start: tips on, «Hide Tips» in the header", (await p.eval("document.querySelector('header button[data-tips]').textContent")) === "Hide Tips")
 
   // 1. Sent on the phone: the hint is at the back-office's new row.
-  await press("top", "document.querySelector('header button[data-prototype]')")
   await press("top", button("Check Your Details"))
   await phoneScreen("Check Your Details")
   await press("phone", "DOC.querySelector('main [role=checkbox]')")
@@ -189,7 +188,6 @@ try {
   r.ok("Hide Tips: «Show Tips» now, remembered", (await p.eval("document.querySelector('header button[data-tips]').textContent")) === "Show Tips" && (await p.eval("localStorage.getItem('nb-demo-tips')")) === "off")
   await p.goto(demo.url)
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
-  await press("top", "document.querySelector('header button[data-prototype]')")
   await press("top", button("Check Your Details"))
   await phoneScreen("Check Your Details")
   await press("phone", "DOC.querySelector('main [role=checkbox]')")
