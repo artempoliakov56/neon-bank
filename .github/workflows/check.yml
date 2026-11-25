@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+          # v5 caches by `packageManager` on its own and calls pnpm before Corepack is enabled: ours is below.
+          package-manager-cache: false
       - run: corepack enable
       - id: store
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
@@ -53,6 +55,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+          # v5 caches by `packageManager` on its own and calls pnpm before Corepack is enabled: ours is below.
+          package-manager-cache: false
       - run: corepack enable
       - id: store
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
