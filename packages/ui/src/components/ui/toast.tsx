@@ -22,7 +22,7 @@ function Toaster({ container }: { container?: HTMLElement | null }) {
   const { toasts } = Toast.useToastManager()
   return (
     <Toast.Portal container={container ?? undefined}>
-      <Toast.Viewport className={cn(container ? "absolute" : "fixed", "inset-x-0 top-14 z-50 flex flex-col items-center gap-2 px-(--nb-page-px) outline-none")}>
+      <Toast.Viewport data-slot="toast-viewport" className={cn(container ? "absolute" : "fixed", "inset-x-0 top-14 z-50 flex flex-col items-center gap-2 px-(--nb-page-px) outline-none")}>
         {toasts.map((toast) => {
           const tone = (toast.type as Tone | undefined) ?? "info"
           return (
@@ -52,12 +52,29 @@ function Toaster({ container }: { container?: HTMLElement | null }) {
   )
 }
 
-/** Adds a toast; an error has no timeout, so it stays until closed. */
+const SHOWN_FOR = 5000
+
+/**
+ * Adds a toast; an error has no timeout, so it stays until closed. The others close after five seconds by a timer of
+ * our own (2026-11-25): Base UI pauses its timers while the window has no focus, and the demo's phone is a frame that
+ * rarely has it, so «… paid your request» stayed until closed and covered the list. Ours waits only while the pointer
+ * is over the toasts or the focus is in them.
+ */
 function useToast() {
   const manager = Toast.useToastManager()
   return {
-    add: ({ title, description, type = "info" }: { title: string; description?: string; type?: Tone }) =>
-      manager.add({ title, description, type, timeout: type === "error" ? 0 : 5000, priority: type === "error" ? "high" : "low" }),
+    add: ({ title, description, type = "info" }: { title: string; description?: string; type?: Tone }) => {
+      const id = manager.add({ title, description, type, timeout: 0, priority: type === "error" ? "high" : "low" })
+      if (type !== "error") {
+        const close = () => {
+          const viewport = document.querySelector("[data-slot=toast-viewport]")
+          if (viewport && (viewport.matches(":hover") || viewport.contains(document.activeElement))) window.setTimeout(close, 1000)
+          else manager.close(id)
+        }
+        window.setTimeout(close, SHOWN_FOR)
+      }
+      return id
+    },
   }
 }
 

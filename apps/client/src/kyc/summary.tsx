@@ -196,6 +196,7 @@ export function InReview({ verdict = { status: "in-review", asked: [] }, onHome 
   const v = after(verdict)
   return (
     <SuccessScreen
+      tone={verdict.status === "rejected" ? "failed" : verdict.status === "need-info" ? "attention" : "success"}
       title={v.title}
       message={v.message}
       note={v.note}
