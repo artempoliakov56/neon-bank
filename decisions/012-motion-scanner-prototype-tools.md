@@ -34,7 +34,7 @@ The owner asked for: task cards that work as a whole, like option cards; autofil
 
 ## Open
 
-- Where the table photo and the camera picture come from and their licences: to confirm before the site or repository is public.
+- Where the table photo and the camera picture come from and their licences: settled on 2026-11-25. The owner: the pictures in the repository were made here, with the mockups only as a reference; they do not look like the Figma ones, so there is no licence to clear.
 - A pause control inside the product for endless motion (WCAG 2.2.2): today the system setting and the prototype's switch stop it.
 - Speed on a real phone, Safari and Firefox: not measured.
 - The client bundle passed 500 kB (174 kB gzip): split the verification flow when the back-office arrives.

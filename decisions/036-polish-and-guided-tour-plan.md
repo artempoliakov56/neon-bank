@@ -276,4 +276,8 @@ The owner: the screen after sending («Nice Job!») kept its steps as they were 
 
 Checks: `pnpm check`; the demo 45 of 45; the hints **26 of 26** (the screen changes on each decision, each hint first at Go to Home, then at its move).
 
+### The full browser run at the end of the day (2026-11-25)
+
+`pnpm check:browser`, everything, before a push: the application screen **2057 of 2057**, the queue **68 of 68**, the demo **45 of 45**, the hints **26 of 26**, the client **392 of 392** (run on its own after the full run printed no line for it; it passed first time).
+
 `pnpm check` green; looked at in the dev server at 1680 × 1050. The browser checks were not run again.
