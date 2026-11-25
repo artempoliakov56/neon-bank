@@ -189,21 +189,31 @@
     transform: scale(0.3) rotate(-24deg);
   }
 }
-.success-ripple {
-  opacity: 0;
-  animation: success-ripple 1.8s var(--nb-ease-out) 500ms 2;
+/* The result mark's waves (2026-11-25): each swells and settles, the outer a beat later, like a wave leaving the
+   centre. Success breathes; asked again pulses slower; rejected stands still. */
+[data-slot="result-mark"] [data-wave] {
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.success-ripple[data-late] {
-  animation-delay: 900ms;
+[data-slot="result-mark"][data-tone="success"] [data-wave] {
+  animation: result-wave 2.4s ease-in-out 900ms infinite;
 }
-@keyframes success-ripple {
-  from {
-    opacity: 0.8;
-    transform: scale(0.8);
+[data-slot="result-mark"][data-tone="attention"] [data-wave] {
+  animation: result-wave 3.6s ease-in-out infinite;
+}
+[data-slot="result-mark"][data-tone] [data-wave="far"] {
+  animation-delay: 1.2s;
+}
+[data-slot="result-mark"][data-tone="attention"] [data-wave="far"] {
+  animation-delay: 300ms;
+}
+@keyframes result-wave {
+  0%,
+  100% {
+    transform: scale(1);
   }
-  to {
-    opacity: 0;
-    transform: scale(2.3);
+  50% {
+    transform: scale(1.07);
   }
 }
 /* More specific than a screen child, which it also is. */
@@ -274,7 +284,6 @@
     transition-delay: 0ms !important;
   }
   .lines-spark,
-  .success-ripple,
   .scan-flash,
   .scan-beam,
   .scan [data-glint] {
@@ -290,6 +299,6 @@
   transition-duration: 1ms !important;
   transition-delay: 0ms !important;
 }
-[data-motion="off"] :is(.lines-spark, .success-ripple, .scan-flash, .scan-beam, .scan [data-glint]) {
+[data-motion="off"] :is(.lines-spark, .scan-flash, .scan-beam, .scan [data-glint]) {
   display: none;
 }

@@ -82,6 +82,11 @@ export const PRIMITIVES = {
   },
 };
 
+// The result mark's two waves (2026-11-25): the centre's own colour at 24 % and 10 %, as the mockups' grey rings
+// (#4D4D4D, #262626 on #111111) read as white at about those strengths; tinted so a wave follows the outcome.
+for (const [name, color] of [['lime-100', PRIMITIVES.lime[100]], ['lavender-200', PRIMITIVES.lavender[200]], ['lavender-400', PRIMITIVES.lavender[400]], ['red-400', PRIMITIVES.red[400]], ['red-700', PRIMITIVES.red[700]]])
+  for (const a of [24, 10]) PRIMITIVES.alpha[`${name}-${a}`] = { ...color, alpha: a / 100 };
+
 /* ---------- Roles: [role, light, dark, what it is for] ---------- */
 
 export const ROLES = [
@@ -137,6 +142,13 @@ export const ROLES = [
   ['focus.ring', 'neutral.950', 'neutral.0', 'Active field edge and keyboard focus ring'],
 
   // States: washes laid over whatever fill is there. (The mockups have no hover; the back-office needs it.)
+  // The result mark (2026-11-25): a filled centre and two waves in its colour, each fainter (decorative, not checked).
+  ['result.success-wave-near', 'alpha.lime-100-24', 'alpha.lime-100-24', 'Success mark, first wave (decorative)'],
+  ['result.success-wave-far', 'alpha.lime-100-10', 'alpha.lime-100-10', 'Success mark, second wave (decorative)'],
+  ['result.attention-wave-near', 'alpha.lavender-400-24', 'alpha.lavender-200-24', 'Asked-again mark, first wave (decorative)'],
+  ['result.attention-wave-far', 'alpha.lavender-400-10', 'alpha.lavender-200-10', 'Asked-again mark, second wave (decorative)'],
+  ['result.failed-wave-near', 'alpha.red-700-24', 'alpha.red-400-24', 'Rejected mark, first wave (decorative)'],
+  ['result.failed-wave-far', 'alpha.red-700-10', 'alpha.red-400-10', 'Rejected mark, second wave (decorative)'],
   ['state.hover', 'alpha.black-4', 'alpha.white-6', 'Hover over a neutral surface'],
   ['state.pressed', 'alpha.black-8', 'alpha.white-10', 'Pressed over a neutral surface'],
   ['state.fill-hover', 'alpha.black-12', 'alpha.black-12', 'Hover over a coloured fill (buttons)'],
