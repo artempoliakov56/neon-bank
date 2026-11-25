@@ -40,8 +40,12 @@ export function History({ account, hidden, onBack, onOpen, onAddMoney }: { accou
     setState(answer === "success" ? "ready" : "error")
   }, [respond])
   // Once, as the screen opens; Try Again asks again. The switch changes the next answer only (decision 009).
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { void load() }, [])
+  useEffect(() => {
+    let gone = false
+    void respond().then((answer) => { if (!gone) setState(answer === "success" ? "ready" : "error") })
+    return () => { gone = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const shown = account.ledger.filter(PASSES[filter])
 
   return (

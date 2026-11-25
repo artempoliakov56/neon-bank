@@ -33,16 +33,17 @@ export function Screen({ onBack, lead, tight = false, aside, title, barTitle, le
   const root = useScreenStart<HTMLDivElement>()
   const enter = useEnterDirection()
   const footer = useRef<HTMLElement>(null)
+  const hasActions = Boolean(actions)
   useEffect(() => {
     const scroller = root.current?.parentElement
     const actions = footer.current
     if (!scroller || !actions) return
-    const keep = () => { scroller.style.scrollPaddingBottom = `${actions.offsetHeight}px` }
+    const keep = () => scroller.style.setProperty("scroll-padding-bottom", `${actions.offsetHeight}px`)
     keep()
     const watch = new ResizeObserver(keep)
     watch.observe(actions)
-    return () => { watch.disconnect(); scroller.style.scrollPaddingBottom = "" }
-  }, [Boolean(actions)])
+    return () => { watch.disconnect(); scroller.style.removeProperty("scroll-padding-bottom") }
+  }, [hasActions, root])
   return (
     <div ref={root} data-enter={enter} className="relative isolate flex flex-1 flex-col">
       <div className="relative flex h-18 shrink-0 items-center justify-between px-(--nb-page-px)">

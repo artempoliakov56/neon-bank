@@ -9,7 +9,7 @@
  * `resend` with exactly the blocks asked for, through the model. `embedded`: in the demo's phone frame, without the
  * panel and the drawn phone (the demo draws both).
  */
-import { Suspense, useCallback, useEffect, useRef, useState } from "react"
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { FAVOURITES, move, needsDecision, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
 import { exampleAccount } from "@neon/case/bank-examples"
 import { PhoneScreenContext } from "@/phone"
@@ -122,7 +122,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
   // The store's version wins, as for the application: it holds the operator's decisions on reviews (035).
   const account = (ownAccount.owner && accountOf?.(ownAccount.owner)) || ownAccount
   const accountNow = useRef(account)
-  accountNow.current = account
+  useLayoutEffect(() => { accountNow.current = account })
   /** Every change of the account: here, and in the store when there is one. A function gets the newest account. */
   const setAccount = useCallback((next: Account | ((a: Account) => Account)) => {
     const value = typeof next === "function" ? next(accountNow.current) : next

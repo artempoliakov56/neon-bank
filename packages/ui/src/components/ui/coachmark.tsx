@@ -18,7 +18,7 @@
  * each instance is a hint of its own. No count, no Next, no sequence to follow: a screen that explains itself has no
  * hint.
  */
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Popover } from "@base-ui/react/popover"
 import { Button } from "./button"
 
@@ -39,7 +39,7 @@ const same = (a: Rect | null, b: Rect | null) =>
 function useRect(target: Target) {
   const [rect, setRect] = useState<Rect | null>(() => measure(target))
   const latest = useRef(target)
-  latest.current = target
+  useLayoutEffect(() => { latest.current = target })
   useEffect(() => {
     let frame = 0
     const read = () => {
@@ -132,7 +132,7 @@ function Hints<S>({ hints, read, every = 200 }: {
 }) {
   const [state, setState] = useState(read)
   const reader = useRef(read)
-  reader.current = read
+  useLayoutEffect(() => { reader.current = read })
   useEffect(() => {
     const t = setInterval(() => setState(reader.current()), every)
     return () => clearInterval(t)

@@ -2,7 +2,7 @@
 
 [![check](https://github.com/artempoliakov56/neon-bank/actions/workflows/check.yml/badge.svg)](https://github.com/artempoliakov56/neon-bank/actions/workflows/check.yml)
 
-A made-up digital bank, built code-first as a design portfolio case: the identity check (KYC) a customer goes through on the phone, and the back-office where an operator reviews it. Both apps stand on one design system and share one model of the application.
+A made-up digital bank, built code-first as a design portfolio case: the identity check (KYC) a customer goes through on the phone, the bank that opens once they are verified, and the back-office where an operator reviews applications and the bank's alerts. Both apps stand on one design system and share one model of the application and the account.
 
 > **Everything here is synthetic.** NEON BANK is not a real bank. Every person, document, address, e-mail and number in the apps, fixtures and pictures is invented (`example.com` addresses, documents marked SPECIMEN). Nothing is sent anywhere: the apps keep their data in the page's memory.
 
@@ -12,9 +12,9 @@ A made-up digital bank, built code-first as a design portfolio case: the identit
 
 | App | What it shows | Run | Port |
 |---|---|---|---|
-| **Demo** (`apps/demo`) | The whole loop in one page: the client sends an application on the phone, the operator asks for a part again, the client sends it again, the operator verifies. | `pnpm --filter @neon/demo dev` | 5176 |
-| **Back-office** (`apps/backoffice`) | The operator's queue (filters, search, pages) and the application screen: every document in sight, three checks with reasons, history, the decision bar. Twelve hard cases and a crowd of 120; the server's errors on a switch. | `pnpm --filter @neon/backoffice dev` | 5175 |
-| **Client** (`apps/client`) | Registration and identity verification on the phone: document scan, face check, personal details, tax and AML questions, address with proof, review, the bank's answer. | `pnpm --filter @neon/client dev` | 5174 |
+| **Demo** (`apps/demo`) | The whole story in one page: the client sends an application on the phone, the operator asks for a part again, the client sends it again, the operator verifies and the bank opens; then a large payment from a contact trips the bank's monitoring, the operator asks where the money came from, the client answers, the operator decides. Hints at the moments where the story crosses sides. | `pnpm --filter @neon/demo dev` | 5176 |
+| **Back-office** (`apps/backoffice`) | The operator's queue (filters, search, pages) and the application screen: every document in sight, three checks with reasons, history, the decision bar. Alerts: one case per account and rule, what the bank knows from the verification, ask for the source of funds, restrict or lift. Twelve hard cases and a crowd of 120; the server's errors on a switch. | `pnpm --filter @neon/backoffice dev` | 5175 |
+| **Client** (`apps/client`) | Registration and identity verification on the phone: document scan, face check, personal details, AML questions, address with proof, review, the bank's answer. Then the bank: Home, Add Money, Send, Request, the card (details, freeze, a limit), Spending, History, Profile; the bank's questions and a restriction, with Contact Support. | `pnpm --filter @neon/client dev` | 5174 |
 | **Kit playground** (`packages/ui`) | Every component in both themes and three densities. | `pnpm --filter @neon/ui dev` | 5173 |
 
 Each app has a prototype strip or panel to reach any state without clicking through: Fill This Screen, Auto-fill, Jump to, the server's answers (Success, Error, No response), Loading and Error screens.
@@ -34,7 +34,7 @@ Each app has a prototype strip or panel to reach any state without clicking thro
 flowchart LR
   tokens["<b>@neon/tokens</b><br/>colour, shape, type<br/>as scripts with checks"]
   ui["<b>@neon/ui</b><br/>the kit: shadcn/ui on Base UI,<br/>styled only with tokens"]
-  case["<b>@neon/case</b><br/>the application: type,<br/>transitions, examples"]
+  case["<b>@neon/case</b><br/>the application and the account:<br/>types, transitions, monitoring"]
   client["<b>apps/client</b><br/>KYC on the phone"]
   backoffice["<b>apps/backoffice</b><br/>the operator's console"]
   demo["<b>apps/demo</b><br/>both, over one store"]
@@ -47,9 +47,9 @@ flowchart LR
   backoffice --> demo
 ```
 
-- **Tokens** (`packages/tokens`): 53 colour roles in two themes (dark first, as the brand; light derived), densities S / M / L, ten type roles. The value scripts write DTCG JSON and CSS variables and **fail the build on the first broken rule**: contrast on every surface a colour can sit on, hue difference for states contrast cannot tell apart, the 4 px grid, S < M < L in every size. 449 checks.
+- **Tokens** (`packages/tokens`): 53 colour roles in two themes (dark first, as the brand; light derived), densities S / M / L, ten type roles, glass surfaces. The value scripts write DTCG JSON and CSS variables and **fail the build on the first broken rule**: contrast on every surface a colour can sit on, hue difference for states contrast cannot tell apart, the 4 px grid, S < M < L in every size. 530 checks.
 - **Kit** (`packages/ui`): shadcn/ui on Base UI, every library file restyled with tokens only and marked at the top with what changed. No hex, no px radius, no raw shadow in components or screens.
-- **Case model** (`packages/case`): one application type, the four statuses and the only transitions allowed between them, reference data and twelve synthetic examples with edge cases (a very long name, an expired document, a date of birth that makes the client 18 today).
+- **Case model** (`packages/case`): one application type, the four statuses and the only transitions allowed between them, reference data and twelve synthetic examples with edge cases (a very long name, an expired document, a date of birth that makes the client 18 today). The account: money in integer cents, the balance derived from the ledger, one pure `move` for every change, invented card and account numbers that fail Luhn and ABA, and the bank's monitoring rules with their reviews. Every rule has a self-test that breaks it on purpose.
 - **Apps**: Vite, React 19, TypeScript, Tailwind v4, built only from the kit. pnpm workspaces and Turborepo hold them together.
 
 More: [docs/architecture.md](docs/architecture.md) (the machinery), [docs/rules.md](docs/rules.md) (tokens, components, screens, forms).
@@ -62,12 +62,12 @@ pnpm check            # token rules, types, self-tests of the model and the scre
 pnpm check:browser    # headless Chrome: every case at six widths, every state, keyboard, real mouse and key events
 ```
 
-- `pnpm check` runs the token scripts (449 rules), TypeScript, the self-tests of the case model, the queue and the application screen, and ESLint in every app and the kit. It runs in [GitHub Actions](.github/workflows/check.yml) on every push and pull request.
-- `pnpm check:browser` drives the production builds in headless Chrome over the DevTools protocol, without a test framework: nearly 2,000 checks of the application screen (nothing past an edge, nothing moves when a state changes, every outcome of the three checks), the queue, the demo's whole loop, and some 300 of the client's flow. Chrome comes from `CHROME_PATH` or its usual place; pictures land in `tools/check/out`. `pnpm check:browser backoffice` runs one app's checks.
+- `pnpm check` runs the token scripts (530 rules), TypeScript, the self-tests of the case model, the queue and the application screen, and ESLint in every app and the kit. It runs in [GitHub Actions](.github/workflows/check.yml) on every push and pull request.
+- `pnpm check:browser` drives the production builds in headless Chrome over the DevTools protocol, without a test framework: nearly 2,000 checks of the application screen (nothing past an edge, nothing moves when a state changes, every outcome of the three checks), the queue, the demo's whole loop, and some 390 of the client's flow and bank. Chrome comes from `CHROME_PATH` or its usual place; pictures land in `tools/check/out`. `pnpm check:browser backoffice` runs one app's checks.
 
 ## The design record
 
-Every choice is written down in [decisions/](decisions/): what was asked, what was studied, what was decided, which part is invented rather than taken from a source, what was not taken and why, what it cost. They start at [001](decisions/001-project-setup.md) (the setup) and run through the tokens ([003](decisions/003-tokens.md), [004](decisions/004-colour-roles-from-the-mockups.md)), the client's flow ([007](decisions/007-client-app-and-registration.md), [009](decisions/009-identity-verification.md)), the back-office plan ([013](decisions/013-back-office-plan.md)) and its layouts ([015](decisions/015-application-screen-layouts.md)) to the demo ([021](decisions/021-the-loop-and-the-demo.md)). [CONTEXT.md](CONTEXT.md) says where the work stands now.
+Every choice is written down in [decisions/](decisions/): what was asked, what was studied, what was decided, which part is invented rather than taken from a source, what was not taken and why, what it cost. They start at [001](decisions/001-project-setup.md) (the setup) and run through the tokens ([003](decisions/003-tokens.md), [004](decisions/004-colour-roles-from-the-mockups.md)), the client's flow ([007](decisions/007-client-app-and-registration.md), [009](decisions/009-identity-verification.md)), the back-office plan ([013](decisions/013-back-office-plan.md)) and its layouts ([015](decisions/015-application-screen-layouts.md)) to the demo ([021](decisions/021-the-loop-and-the-demo.md)), the bank after verification ([023](decisions/023-banking-after-verification.md)), monitoring ([035](decisions/035-back-office-and-the-account.md)) and the last polish ([036](decisions/036-polish-and-guided-tour-plan.md)).
 
 ## Requirements
 
