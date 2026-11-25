@@ -190,3 +190,34 @@ So the numbered tour of «Built: item 11» above is replaced:
 - **The browser check** `tools/check/hints.mjs` (was `tour.mjs`) walks the whole story with real events: nothing at the start; each of the six at its moment, its ring on its target to the pixel (inside the phone through the frame's scale); «Got It» closes one for good; the request's hint goes by itself when the client sends again; «Hide Tips» stops them across a reload, «Show Tips» brings back the hint of the moment that holds. The demo's walk turns the tips off first.
 
 **Checked:** `pnpm check` green (the queue's 23 rules with the new order); one browser run of what changed (`queue demo hints`), first time through: the queue **68 of 68**, the demo **32 of 32**, the hints **20 of 20**. The back-office's own screens did not change in this round (its strip and App are back to before the tour), so its check was not run again.
+
+## After the owner's look at 4bb7f47 (2026-11-25)
+
+### 13. «The documents' screen got worse: very cramped»
+
+The owner's screenshot of the application screen in the demo: labels broken over two and three lines («Middle / name», «Name / on the / proof»), «Citizenship» running into its value, the decision squeezed.
+
+**What it was:** not 036. The same build of 39f3786 (before 036), at the same width, is as cramped: the screen chose its columns by the window's width (`xl:` at 1280), and in the demo it is a window of about 1024 beside the phone inside a 1440 page, so it put two columns of 484 into it; at 1300 «Citizenship» and «Consent to biometric processing» ran into their values. The owner saw it now because they looked closely.
+
+**Done:** the application's screen and the alert's lay themselves out by their own width (`@container/case`, `@container/alert`; the same thresholds, 40, 48, 80 and 87.5 rem), so in the demo's window the three checks stand one under another, each with its pictures beside its data, every label on one line. Alone in a browser the screen behaves as before (its width is the window's; in a browser that shows a scrollbar, a window of exactly 1280 now gets one column, 15 px short of two). The kit's ComparisonList keeps its label column no narrower than the label's longest word (`minmax(min-content, 2fr)`), so a label wraps between words and never runs into its value.
+
+**Checks that would have caught it** (each caught the old build when tried on it at 1300): the demo's walk opens the case at 1300 and 1680 and finds no label on two lines and none into its value; the application screen's check finds no label into its value at every one of its six widths.
+
+### 2, again. «Why did you make a button under the app instead of hints on the screen?»
+
+Their screenshot: the ring around «Receive a Large Transfer» under the phone, no card. The card was there, below the window: its target was below the fold, and Base UI let the card follow its anchor out of sight. **Done:** the card stays in the window (`sticky`); the moment «verified» stands on the phone itself, and the next move is a button in the hint, «Receive a Large Transfer» («The bank opened. Try it on the phone, or receive a large transfer and watch monitoring.»). The control under the phone stays, for doing it again. A hint may carry its next move (`action` in the kit's `Hints`). The hints' check now also asks that every card it meets is wholly inside the window.
+
+### 3. «After Restriction lifted, a second transfer: the back-office shows the old "Cleared. The alert is closed."»
+
+The operator sat on the old alert's address; the new review for the same client opened elsewhere and nothing on that screen said so. **Done:** an alert's screen says at the top when the same client has a newer alert waiting for a decision: «A new alert for Alex Morgan · Large money in: $12,000.00 from … », with Open. The hint of the moment «an alert» belongs to each alert (`instance`: a moment may come again for something new and is then a hint of its own) and points wherever the operator is: the row on the list, this banner's Open on an older alert, else the Alerts tab. The hints' check walks it: Clear, a second transfer, the banner, the hint at Open, the new alert opened.
+
+### 10, again. «I don't like that I have a picture from the start; contacts shouldn't all have one, it looks unnatural»
+
+**Done:** the client starts with their initial on Home and in Profile; Profile has «Add Photo» → a sheet «Choose a Photo» with six generated faces (the same six for the same client), then «Change Photo» and «Remove Photo»; the choice lives in the app's memory, as the rest of the prototype. Contacts: half of the six named ones set a picture (`face` in the directory: Sam Okafor, Priya Raman, Lena Fischer); the rest show their initials. New client checks: no picture at first, six faces to choose, the choice on Home and in Profile, removed again; Mateo Lindqvist by his initials beside Sam's face.
+
+### The browser run of this round
+
+`pnpm check:browser hints demo client backoffice`: the hints **25 of 25**, the client **392 of 392**, the demo 33 of 34, the application screen 2052 of 2053 (66 new: no label into its value at every width). What it found:
+
+- **The demo, 1:** at 1300 × 1200 the phone stands at full size and the back-office's window is 839 wide; there «Consent to biometric processing» wrapped between its words (into nothing). The label is now «Biometric consent»: shorter, and it says the same.
+- **The application screen, 1:** «focus on the result» after a request sent by keys at 375, the timing seen in 035 and twice in this decision. Not the check this time: the screen moved the focus one frame after the press, and sometimes that frame came before React had drawn the bar's result, so the focus fell to the bar being replaced. The focus now moves in an effect after the decision is drawn.

@@ -129,7 +129,7 @@ export function CaseNotice({ wide }: { wide?: boolean }) {
         <CardTitle as="h2">{title}</CardTitle>
       </CardContent>
       <CardContent>
-        <DetailList items={rows} className={wide ? "grid gap-x-4 gap-y-2 wrap-anywhere sm:grid-cols-2 xl:grid-cols-4" : "wrap-anywhere"} />
+        <DetailList items={rows} className={wide ? "grid gap-x-4 gap-y-2 wrap-anywhere @min-[40rem]/case:grid-cols-2 @min-[80rem]/case:grid-cols-4" : "wrap-anywhere"} />
       </CardContent>
     </Card>
   )

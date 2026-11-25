@@ -4,8 +4,9 @@
  * Coachmark: a small card beside a target (Base UI Popover, anchored to the target's rectangle) and a soft ring
  * around the target. No dark overlay: the person must be able to press the target, so the popover is not modal and
  * never takes the focus (`initialFocus`/`finalFocus` false), and the ring lets clicks through. A title of a few
- * words, what and why in two short lines, and «Got It», which closes it. Its motion reads the motion tokens and
- * stops for reduced motion.
+ * words, what and why in two short lines, and «Got It», which closes it; a hint whose next move is a press carries
+ * that press as its own button (`action`), where the person already looks. The card stays in the window even when
+ * its target is scrolled out of it (`sticky`). Its motion reads the motion tokens and stops for reduced motion.
  * A target is an element of this page or a function that measures a rectangle (a part of an iframe: the app knows
  * the frame's place and scale). It is measured every frame while shown, and on a timer for a page that gets no
  * frames, so the card follows scrolling and layout; while there is nothing to point at, the card waits hidden.
@@ -13,7 +14,9 @@
  * Hints (the owner, 036: «a hint in the right moment», not a tour of steps): a list of moments, each with `when`,
  * read from the app's state a few times a second. A hint shows while its moment holds, one at a time (the first in
  * the list), until «Got It» or until the moment passes (the person did the thing); then it does not come back in
- * this visit. No count, no Next, no sequence to follow: a screen that explains itself has no hint.
+ * this visit. A moment may come again for something new (a second alert): `instance` names what it is about, and
+ * each instance is a hint of its own. No count, no Next, no sequence to follow: a screen that explains itself has no
+ * hint.
  */
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Popover } from "@base-ui/react/popover"
@@ -58,11 +61,13 @@ function useRect(target: Target) {
   return rect
 }
 
-function Coachmark({ target, title, why, side = "bottom", onClose, id }: {
+function Coachmark({ target, title, why, side = "bottom", action, onClose, id }: {
   target: Target
   title: string
   why: string
   side?: "top" | "bottom" | "left" | "right"
+  /** The next move itself, as the card's main button (it closes the card too). */
+  action?: { label: string; onPress: () => void }
   /** «Got It»: the hint is understood and goes. */
   onClose: () => void
   /** Names the hint on the card (`data-hint`), for checks. */
@@ -83,7 +88,7 @@ function Coachmark({ target, title, why, side = "bottom", onClose, id }: {
       )}
       <Popover.Root open={Boolean(rect)} modal={false}>
         <Popover.Portal>
-          <Popover.Positioner anchor={anchor} side={side} sideOffset={16} collisionPadding={12} className="z-50">
+          <Popover.Positioner anchor={anchor} side={side} sideOffset={16} collisionPadding={12} sticky className="z-50">
             <Popover.Popup
               initialFocus={false}
               finalFocus={false}
@@ -93,8 +98,9 @@ function Coachmark({ target, title, why, side = "bottom", onClose, id }: {
             >
               <Popover.Title className="text-sm font-semibold">{title}</Popover.Title>
               <Popover.Description className="text-sm text-fg-secondary">{why}</Popover.Description>
-              <div data-density="s" className="flex justify-end pt-1">
+              <div data-density="s" className="flex flex-wrap justify-end gap-2 pt-1">
                 <Button variant="secondary" onClick={onClose}>Got It</Button>
+                {action && <Button onClick={() => { action.onPress(); onClose() }}>{action.label}</Button>}
               </div>
             </Popover.Popup>
           </Popover.Positioner>
@@ -111,6 +117,10 @@ export type Hint<S> = {
   target: (state: S) => Target
   /** The moment: the hint shows while this holds. When it stops holding, the moment has passed for good. */
   when: (state: S) => boolean
+  /** What this time of the moment is about (an alert's id): a new instance is a new hint. */
+  instance?: (state: S) => string
+  /** The next move as a button on the card, when there is one to press. */
+  action?: (state: S) => { label: string; onPress: () => void } | null
   side?: "top" | "bottom" | "left" | "right"
 }
 
@@ -130,22 +140,25 @@ function Hints<S>({ hints, read, every = 200 }: {
   // Shown once, closed once: «Got It», or the moment passing, puts a hint here for the rest of the visit.
   const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set())
   const shown = useRef<string | null>(null)
-  const current = hints.find((h) => !gone.has(h.id) && h.when(state)) ?? null
+  const key = (h: Hint<S>) => `${h.id}:${h.instance?.(state) ?? ""}`
+  const current = hints.find((h) => !gone.has(key(h)) && h.when(state)) ?? null
+  const currentKey = current ? key(current) : null
   useEffect(() => {
     const before = shown.current
-    if (before && before !== current?.id) setGone((g) => new Set(g).add(before))
-    shown.current = current?.id ?? null
-  }, [current?.id])
-  if (!current) return null
+    if (before && before !== currentKey) setGone((g) => new Set(g).add(before))
+    shown.current = currentKey
+  }, [currentKey])
+  if (!current || !currentKey) return null
   return (
     <Coachmark
-      key={current.id}
+      key={currentKey}
       id={current.id}
       target={current.target(state)}
       title={current.title}
       why={current.why}
       side={current.side}
-      onClose={() => setGone((g) => new Set(g).add(current.id))}
+      action={current.action?.(state) ?? undefined}
+      onClose={() => setGone((g) => new Set(g).add(currentKey))}
     />
   )
 }

@@ -3,7 +3,8 @@
  * the document. A difference is said with a word and a mark, never colour alone (rules, section 3). Ours, not a
  * shadcn file. A real <dl>, not a table: in a narrow block (under 28rem) the two values stand one under the other,
  * each with the name of its source. `collapseSame` shows a value both sources agree on once, in one line: only a
- * difference takes room (decision 015).
+ * difference takes room (decision 015). The label column is never narrower than the label's longest word, so a
+ * label wraps between words and never runs into its value («Citizenship», 036).
  */
 import { cn } from "cn"
 import { InfoIcon } from "./icons"
@@ -16,7 +17,7 @@ import { StatusMark } from "./status-mark"
 type RowMark = { text: string; tone: "error" | "warning" }
 type Comparison = { label: string; value: string; reference: string; differs: boolean; marks?: RowMark[] }
 
-const GRID = "grid gap-x-4 gap-y-1 @md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)]"
+const GRID = "grid gap-x-4 gap-y-1 @md:grid-cols-[minmax(min-content,2fr)_minmax(0,3fr)_minmax(0,3fr)]"
 
 function ComparisonList({ sources, items, collapseSame, className }: {
   /** The names of the two sources, e.g. ["Typed by client", "Read from document"]. */
@@ -30,7 +31,7 @@ function ComparisonList({ sources, items, collapseSame, className }: {
     return (
       <dl data-slot="comparison-list" className={cn("flex flex-col", className)}>
         {items.map(({ label, value, reference, differs, marks }) => (
-          <div key={label} data-differs={differs || undefined} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-2 border-b border-line-subtle py-1 text-sm last:border-b-0">
+          <div key={label} data-differs={differs || undefined} className="grid grid-cols-[minmax(min-content,2fr)_minmax(0,3fr)] gap-x-2 border-b border-line-subtle py-1 text-sm last:border-b-0">
             {/* The marks always on their own line under the label: beside it they wrapped by the width, now beside, now under (the owner). */}
             <dt className="flex min-w-0 flex-col gap-0.5 text-fg-secondary">
               {label}

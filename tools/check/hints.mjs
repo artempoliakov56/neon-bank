@@ -3,7 +3,9 @@
  * walked through the whole story with real mouse events: nothing at the start, where nothing has happened; each of
  * the six hints appears when its moment comes, pointing at its target with a ring that lets clicks through and
  * taking no focus; «Got It» closes one for the visit; one goes by itself when the person does the thing; «Hide Tips»
- * turns them off and is remembered. Build first: pnpm build.
+ * turns them off and is remembered. The bank-opened hint stands on the phone and carries its next move as a button;
+ * every card is inside the window; a second alert, while the operator sits on the first, is said on that screen
+ * and its hint points there. Build first: pnpm build.
  */
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -61,6 +63,8 @@ const ringInPhone = (label) => ringAround(`(() => {
   const b = [...f.contentDocument.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(label)})?.getBoundingClientRect()
   return b && { x: fr.x + b.x * k, y: fr.y + b.y * k, width: b.width * k, height: b.height * k, getBoundingClientRect() { return this } }
 })()`)
+/** The card is inside the window, wholly: a ring alone is no hint (036, the owner's screenshot). */
+const cardInSight = () => p.eval("(c => Boolean(c) && (b => b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight && b.right <= innerWidth)(c.getBoundingClientRect()))(document.querySelector('[data-slot=coachmark]'))")
 const gotIt = () => press("top", "[...document.querySelectorAll('[data-slot=coachmark] button')].find(b => b.textContent === 'Got It')")
 const BOX = (part) => `document.querySelector('[data-part=${part}]')`
 const OPEN_LIST = "[...document.querySelectorAll('[data-slot=select-popup]')].find(e => e.getClientRects().length)"
@@ -113,18 +117,21 @@ try {
   await press("phone", button("Go to Home")); await phoneScreen("Hello, Alex")
   r.ok("sent again: the hint went by itself, none in its place", await none(1200))
 
-  // 3. Verified: the bank opened; the hint is at Receive a Large Transfer.
+  // 3. Verified: the bank opened; the hint stands on the phone, with the large transfer as its own button.
   await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Applications'))")
   await p.until("document.getElementById('queue-count')", 8000, "the queue"); await settle()
   await press("top", `[...document.querySelectorAll('[data-case="${id}"]')].find(e => e.getClientRects().length).querySelector('a')`)
   await p.until("document.querySelector('footer[data-decision]')", 8000); await settle()
   await choose("face", "Approve"); await confirm("face"); await sleep(1200)
   await shows("verified")
-  r.ok("verified: at Receive a Large Transfer", await ringAround(button("Receive a Large Transfer").replaceAll("DOC", "document")))
+  r.ok("verified: on the phone", await ringAround("document.querySelector('iframe')"))
+  r.ok("verified: the card in sight, the next move in it", (await cardInSight()) && (await cardText()).includes("Receive a Large Transfer"), await cardText())
+  await shot("hint-3-verified")
 
-  // 4. The large transfer: the hint is at the Alerts tab, then at the row.
-  await press("top", button("Receive a Large Transfer"))
+  // 4. The large transfer, pressed in the hint: the hint is at the Alerts tab, then at the row.
+  await press("top", "[...document.querySelectorAll('[data-slot=coachmark] button')].find(b => b.textContent === 'Receive a Large Transfer')")
   await shows("alert")
+  r.ok("alert: the card in sight", await cardInSight())
   r.ok("alert: at the Alerts tab", await ringAround("[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))"))
   await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))")
   await p.until("document.querySelector('main section[aria-label=Alerts]')", 8000, "the alerts")
@@ -148,6 +155,17 @@ try {
   await shot("hint-6-answered")
   await press("top", button("Clear")); await sleep(1300)
   r.ok("cleared: the story told, no hint left", await none(1200))
+
+  // A second large transfer while the operator sits on the cleared alert (the owner's third remark): this screen says
+  // so with Open, and the alert's hint, new for the new alert, points there.
+  await press("top", button("Receive a Large Transfer"))
+  await p.until("document.querySelector('[data-newer-alert]')", 5000, "the banner of the newer alert")
+  r.ok("a newer alert: said on the old one's screen", (await p.eval("document.querySelector('[data-newer-alert]').innerText")).includes("A new alert for Alex Morgan"), await p.eval("document.querySelector('[data-newer-alert]')?.innerText ?? ''"))
+  await shows("alert")
+  r.ok("a newer alert: its own hint, at the banner's Open", await ringAround("document.querySelector('[data-newer-alert] button')"))
+  await press("top", "document.querySelector('[data-newer-alert] button')")
+  await p.until("!document.querySelector('[data-newer-alert]') && document.querySelector('footer[aria-label=Decision]')", 5000, "the newer alert opened")
+  r.ok("Open: the newer alert, needing a decision", (await p.eval("document.querySelector('header:has(h1) [data-slot=badge]').textContent")) === "Needs a decision")
 
   // Hide Tips: off and remembered; a reload shows none; Show Tips brings them back.
   await press("top", "document.querySelector('header button[data-tips]')")

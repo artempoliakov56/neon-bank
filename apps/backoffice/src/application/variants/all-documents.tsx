@@ -10,7 +10,7 @@
  * A decision goes through the prototype's server (decision 019): while it is sent every control waits; if it is not
  * sent, an alert in the bar says so with Try Again, and the answers stay as they were.
  */
-import { useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { clientReads, countryName, docTitle, formatDay, FUNDS, optionLabel, PARTS, type Action, type Part } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
@@ -28,11 +28,13 @@ import { askedParts, confirmOutcome, problemParts, requestedParts, sendable, sta
 import { formatMoment, verdict } from "../view.ts"
 import { NO_CONNECTION, useRespond, type Response } from "../../prototype.tsx"
 
-/* The card's areas. One column: title, pictures, data, decision. From 768 the pictures take a fixed column at the left. */
+/* The card's areas. One column: title, pictures, data, decision. From 768 the pictures take a fixed column at the left.
+   Every width here is the screen's own (`@container/case`), not the window's: in the demo the back-office is a
+   window about 1024 wide inside a 1440 page, and the page's breakpoints put two squeezed columns in it (036). */
 const CARD = [
   "grid min-w-0 grid-cols-1 gap-x-5 gap-y-3 px-(--card-spacing) [grid-template-areas:'head'_'media'_'text'_'act']",
-  "md:grid-cols-[14.5rem_minmax(0,1fr)] md:grid-rows-[auto_1fr_auto] md:[grid-template-areas:'head_text'_'media_text'_'media_act']",
-  "xl:grid-cols-[12.5rem_minmax(0,1fr)] min-[87.5rem]:grid-cols-[14.5rem_minmax(0,1fr)]",
+  "@min-[48rem]/case:grid-cols-[14.5rem_minmax(0,1fr)] @min-[48rem]/case:grid-rows-[auto_1fr_auto] @min-[48rem]/case:[grid-template-areas:'head_text'_'media_text'_'media_act']",
+  "@min-[80rem]/case:grid-cols-[12.5rem_minmax(0,1fr)] @min-[87.5rem]/case:grid-cols-[14.5rem_minmax(0,1fr)]",
 ].join(" ")
 
 function PartCard({ part, answers, media, children, decision }: { part: Part; answers: Answers; media: ReactNode; children: ReactNode; decision: ReactNode }) {
@@ -110,6 +112,14 @@ export function AllDocuments() {
     if (a.history.at(-1)?.type === "resend") setAnswers(startingAnswers(a))
   }
   const status = useRef<HTMLDivElement>(null)
+  // Set when a decision went: the focus moves to the result after the bar that shows it is drawn, not a frame after
+  // the press (a frame was sometimes too early and the focus fell to the bar being replaced: 035, 036).
+  const focusResult = useRef(false)
+  useEffect(() => {
+    if (!focusResult.current) return
+    focusResult.current = false
+    status.current?.focus()
+  }, [a.history.length])
   const respond = useRespond()
   // A second press in the same moment would send twice: the model refuses it, and the screen would break (review, 1).
   const sending = useRef(false)
@@ -138,8 +148,8 @@ export function AllDocuments() {
       }
       // Dated when the server took it, not when the button was pressed.
       decide({ ...action, at: clock() })
-      // The controls of a closed case are gone: focus goes to what happened.
-      requestAnimationFrame(() => status.current?.focus())
+      // The controls of a closed case are gone: focus goes to what happened, once it is drawn (the effect above).
+      focusResult.current = true
     })
   }
 
@@ -172,7 +182,7 @@ export function AllDocuments() {
     <Gallery
       items={sides}
       layout={(thumb) => (
-        <div className="flex gap-2 md:flex-col">{sides.map((_, i) => thumb(i, "w-[calc(50%-var(--spacing))] md:w-full"))}</div>
+        <div className="flex gap-2 @min-[48rem]/case:flex-col">{sides.map((_, i) => thumb(i, "w-[calc(50%-var(--spacing))] @min-[48rem]/case:w-full"))}</div>
       )}
     />,
     // One list, so every row has the same label column and a line under it (the owner: three lists were crooked).
@@ -222,14 +232,14 @@ export function AllDocuments() {
     <ComparisonList
       collapseSame
       sources={["", ""]}
-      items={[plain("Consent to biometric processing", formatMoment(a.face.consentAt)), plain("Face check done", formatMoment(a.face.checkedAt))]}
+      items={[plain("Biometric consent", formatMoment(a.face.consentAt)), plain("Face check done", formatMoment(a.face.checkedAt))]}
     />
   )
 
   const bill = [{ label: "Proof of address", picture: <ProofPhoto application={a} /> }]
   const address = card(
     "address",
-    <Gallery items={bill} layout={(thumb) => thumb(0, "w-44 md:w-full")} />,
+    <Gallery items={bill} layout={(thumb) => thumb(0, "w-44 @min-[48rem]/case:w-full")} />,
     <ComparisonList
       collapseSame
       sources={["Typed", "Proof"]}
@@ -248,20 +258,20 @@ export function AllDocuments() {
   const reads = (ready ? clientReads(ready.type === "reject" ? { reject: ready.reason.preset } : { request: ready.reasons.map((r) => r.preset) }) : willRead(answers)).join(" ")
   // Named by the three checks, in their order: one column puts the last of them far down.
   const ordered = PARTS.flatMap((p) => found.filter((f) => p.blocks.includes(f.block)))
-  const column = "contents xl:flex xl:min-w-0 xl:flex-1 xl:flex-col xl:gap-(--nb-section-gap)"
+  const column = "contents @min-[80rem]/case:flex @min-[80rem]/case:min-w-0 @min-[80rem]/case:flex-1 @min-[80rem]/case:flex-col @min-[80rem]/case:gap-(--nb-section-gap)"
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-page">
+    <div className="@container/case flex min-h-dvh flex-col bg-surface-page">
       <CaseHeader />
       <main className="flex flex-1 p-(--nb-page-px)">
         <div className="mx-auto flex w-full max-w-400 min-w-0 flex-col gap-(--nb-section-gap)">
           <CaseNotice wide />
-          <div className="md:hidden">
+          <div className="@min-[48rem]/case:hidden">
             <Panel title="What to Check">
               <FindingList list={ordered} name={(f) => PARTS.find((p) => p.blocks.includes(f.block))!.label} />
             </Panel>
           </div>
-          <div data-parts className="flex flex-col gap-(--nb-section-gap) xl:flex-row xl:items-start">
+          <div data-parts className="flex flex-col gap-(--nb-section-gap) @min-[80rem]/case:flex-row @min-[80rem]/case:items-start">
             <div className={column}>{personal}</div>
             <div className={column}>
               {face}
@@ -312,7 +322,7 @@ export function AllDocuments() {
                   )}
                 </div>
                 {ready && (
-                  <div data-density="l" className="max-sm:w-full sm:min-w-64">
+                  <div data-density="l" className="max-sm:w-full @min-[40rem]/case:min-w-64">
                     <Button block variant={ready.type === "reject" ? "destructive" : "primary"} loading={busy === "bar"} disabled={busy !== null && busy !== "bar"} onClick={() => act(ready, "bar")}>
                       {send}
                     </Button>

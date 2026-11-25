@@ -83,7 +83,7 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
 
 export function BankHome({ name, seed, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onAccount, onAnswerReview, onHistory, onCard, onOpen }: {
   name: string
-  /** Whose face the greeting shows (036): the client's e-mail; empty before it is known, then the initial. */
+  /** The client's picture, when they chose one in Profile (036); without it, the initial. */
   seed?: string
   account: Account
   application: Application | null
@@ -114,7 +114,7 @@ export function BankHome({ name, seed, account, application, hidden, onToggleHid
       tight
       lead={
         <div className="flex items-center gap-3">
-          <Avatar size="lg" seed={seed || undefined} initials={(name[0] ?? "").toUpperCase() || "•"} />
+          <Avatar size="lg" seed={seed} initials={(name[0] ?? "").toUpperCase() || "•"} />
           <div className="flex flex-col">
             {/* The greeting is the screen's title; the mockups' larger line under it is a line, not the title. */}
             <h1 tabIndex={-1} className="text-base text-fg-secondary outline-none">{name ? `Hello, ${name}` : "Hello"}</h1>

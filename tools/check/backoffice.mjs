@@ -111,6 +111,9 @@ try {
       r.ok(`${at}: nothing chosen, Confirm waits`, m.waiting)
       r.ok(`${at}: approved before a resend, only in case 9`, m.earlier === (n === 9 ? 2 : 0), String(m.earlier))
       r.ok(`${at}: no word torn`, m.torn.length === 0, m.torn.join())
+      // A label never runs into its value (036: «Citizenship» did, in the demo's narrower window).
+      const into = await p.eval(`[...document.querySelectorAll('[data-parts] dt')].filter(d => { const v = d.nextElementSibling?.getBoundingClientRect(); const t = document.createRange(); t.selectNodeContents(d); return v && [...t.getClientRects()].some(x => x.right > v.left + 0.5) }).map(d => d.textContent)`)
+      r.ok(`${at}: no label runs into its value`, into.length === 0, into.join())
       if (false) {
         const same = await p.eval(`(() => {
           const cards = [...document.querySelector('[data-parts]').children].slice(0, ${w >= 1280 ? 3 : 2})

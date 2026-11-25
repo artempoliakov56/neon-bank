@@ -310,8 +310,23 @@ await test("bank: a fixed screen, glass blocks, faces", async (p) => {
   r.ok("glass: the block blurs what is behind it", looks.blur === "blur(16px)", looks.blur)
   r.ok("glass: its fill lets the lines through (not opaque)", /\/ 0\.8\)|, 0\.8\)/.test(looks.fill), looks.fill)
   const marks = await p.eval("[...document.querySelectorAll('section[aria-labelledby=history-title] [data-slot=list-row]')].map(r => r.querySelector('.truncate.text-base').textContent + ':' + (r.querySelector('[data-slot=avatar]').hasAttribute('data-face') ? 'face' : r.querySelector('[data-slot=avatar]').textContent))")
-  r.ok("faces: people have a face, a shop its letters", marks.some((m) => m === "Sam Okafor:face") && marks.some((m) => m === "Nightjar Coffee:NC"), marks.join())
+  // About half the contacts set a picture (036, the owner: «not everyone has one»): Sam does, Mateo has initials.
+  r.ok("faces: some people a face, some their initials, a shop its letters", marks.some((m) => m === "Sam Okafor:face") && marks.some((m) => m === "Mateo Lindqvist:ML") && marks.some((m) => m === "Nightjar Coffee:NC"), marks.join())
   r.ok("faces: two people, two faces", await p.eval("(s => s.size >= 2)(new Set([...document.querySelectorAll('[data-slot=avatar][data-face] svg')].map(s => s.innerHTML.replace(/face[^\"#)]*/g, ''))))"))
+  // The client starts without a picture and chooses one in Profile (036).
+  const own = () => p.eval("document.querySelector('main [data-slot=avatar]').hasAttribute('data-face')")
+  r.ok("own picture: none at first, the initial", !(await own()) && (await p.eval("document.querySelector('main [data-slot=avatar]').textContent")) === "A")
+  await p.click("Profile"); await p.screen("Profile")
+  await p.click("Add Photo"); await p.text("Choose a Photo")
+  r.ok("own picture: six faces to choose from", (await p.eval("document.querySelectorAll('[role=group][aria-label=Faces] button [data-face]').length")) === 6)
+  await p.click("Face 2"); await p.until("!document.querySelector('[data-slot=sheet-popup], [role=dialog]')", 3000, "the sheet closed")
+  r.ok("own picture: chosen, in Profile and on Home", (await own()) && (await p.eval("[...document.querySelectorAll('main button')].some(b => b.textContent === 'Change Photo')")))
+  await p.click("Home"); await p.screen("Hello, Alex")
+  r.ok("own picture: the greeting shows it", await own())
+  await p.click("Profile"); await p.screen("Profile")
+  await p.click("Change Photo"); await p.text("Choose a Photo")
+  await p.click("Remove Photo"); await p.until("!document.querySelector('[role=dialog]')", 3000, "the sheet closed")
+  r.ok("own picture: removed, the initials again", !(await own()))
 })
 
 await test("bank: Request, paid by the contact once, cancel", async (p) => {

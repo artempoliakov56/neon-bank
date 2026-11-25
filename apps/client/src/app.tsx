@@ -128,6 +128,8 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
   const [favourites, setFavourites] = useState<string[]>(FAVOURITES)
   // The eye on the card (032), and the requests this client made, which the prototype has paid a few seconds later.
   const [hidden, setHidden] = useState(false)
+  // The client's picture (036): none at first; chosen in Profile from a few generated faces, or removed there.
+  const [photo, setPhoto] = useState<string | null>(null)
   const [autoPay, setAutoPay] = useState<string[]>([])
   const [phoneEl, setPhoneEl] = useState<HTMLElement | null>(null)
 
@@ -207,6 +209,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
     setOffered(false)
     setFavourites(FAVOURITES)
     setHidden(false)
+    setPhoto(null)
     setAutoPay([])
     if (to === "bank") {
       // A verified client with a month of history (decision 023): the application verified through the model, the
@@ -292,7 +295,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
             {step.at === "home" && (
               <BankHome
                 name={step.name}
-                seed={email}
+                seed={photo ?? undefined}
                 account={account}
                 application={current}
                 onContinue={() => setStep({ at: "kyc" })}
@@ -353,6 +356,8 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
                 onContinue={() => setStep({ at: "kyc" })}
                 onSendAgain={() => setStep({ at: "resend" })}
                 onLinkPhone={() => setStep({ at: "link-phone" })}
+                photo={photo}
+                onPhoto={setPhoto}
                 onLogOut={() => jump("welcome")}
               />
             )}

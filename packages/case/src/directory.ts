@@ -16,6 +16,8 @@ export type Person = {
   phone: string
   /** The last four digits of their NEON BANK card. */
   cardEnd: string
+  /** Whether they set a picture (a generated face, 036): about half do, as in anyone's contacts; the rest show initials. */
+  face?: boolean
 }
 export type Merchant = { kind: "merchant"; id: string; name: string; category: string }
 /** The client's own account at another bank, where a top-up comes from (decision 024). */
@@ -27,12 +29,12 @@ export const OWN_BANK: TopUpSource = { kind: "top-up", id: "own-bank", name: "Ex
 
 export const PEOPLE: Person[] = [
   { kind: "person", id: "P-001", name: "Jordan Rivers", email: "jordan.rivers@example.com", phone: "+1 202 555 0142", cardEnd: "3071" },
-  { kind: "person", id: "P-002", name: "Sam Okafor", email: "sam.okafor@example.com", phone: "+1 202 555 0167", cardEnd: "5528" },
-  { kind: "person", id: "P-003", name: "Priya Raman", email: "priya.raman@example.com", phone: "+1 202 555 0113", cardEnd: "9046" },
+  { kind: "person", id: "P-002", name: "Sam Okafor", email: "sam.okafor@example.com", phone: "+1 202 555 0167", cardEnd: "5528", face: true },
+  { kind: "person", id: "P-003", name: "Priya Raman", email: "priya.raman@example.com", phone: "+1 202 555 0113", cardEnd: "9046", face: true },
   { kind: "person", id: "P-004", name: "Mateo Lindqvist", email: "mateo.lindqvist@example.com", phone: "+1 202 555 0188", cardEnd: "1239" },
   { kind: "person", id: "P-005", name: "Alexandria Montgomery-Vasquez de la Cruz", email: "a.montgomery@example.com", phone: "+1 202 555 0124", cardEnd: "7712" },
   { kind: "person", id: "P-006", name: "", email: "card.holder@example.com", phone: "+1 202 555 0199", cardEnd: "4821" },
-  { kind: "person", id: "P-007", name: "Lena Fischer", email: "lena.fischer@example.com", phone: "+1 202 555 0105", cardEnd: "6650" },
+  { kind: "person", id: "P-007", name: "Lena Fischer", email: "lena.fischer@example.com", phone: "+1 202 555 0105", cardEnd: "6650", face: true },
 ]
 
 /** The client's own contacts in the prototype: whom they marked with a star. */

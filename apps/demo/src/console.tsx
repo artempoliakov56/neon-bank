@@ -85,14 +85,7 @@ function Phone() {
 }
 
 /** Under the phone: the client's prototype controls, so nobody has to type every field (022). */
-function PhoneControlsPanel() {
-  const [controls, setControls] = useState<PhoneControls | null>(null)
-  useEffect(() => {
-    window.neonPhone = (next) => setControls(next)
-    return () => {
-      window.neonPhone = undefined
-    }
-  }, [])
+function PhoneControlsPanel({ controls }: { controls: PhoneControls | null }) {
   // Three rows, each one thing (the owner: Jump to beside Auto-fill, wrapping, looked strange); Fill This Screen first.
   return (
     <div role="group" aria-label="The phone's prototype controls" data-density="s" className="flex w-full flex-col divide-y divide-line-subtle rounded-(--nb-radius-block) bg-surface-card shadow-card">
@@ -150,6 +143,14 @@ const STEPS = ["The client sends", "The operator decides", "The client sees the 
 
 function Demo() {
   const [tips, setTips] = useState(tipsOn)
+  // The phone hands its prototype controls here: the panel under it shows them, a hint may press one (036).
+  const [controls, setControls] = useState<PhoneControls | null>(null)
+  useEffect(() => {
+    window.neonPhone = (next) => setControls(next)
+    return () => {
+      window.neonPhone = undefined
+    }
+  }, [])
   return (
     <div className="flex min-h-dvh flex-col bg-surface-panel">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
@@ -181,7 +182,7 @@ function Demo() {
       <div className="flex flex-1 flex-col items-center gap-(--nb-section-gap) p-(--nb-page-px) xl:flex-row xl:items-start">
         <Side name="Client app" who="What the customer sees on the phone" label="The client" className="flex w-full max-w-97.5 flex-col gap-3 xl:sticky xl:top-4 xl:w-auto">
           <Phone />
-          <PhoneControlsPanel />
+          <PhoneControlsPanel controls={controls} />
         </Side>
         <Side name="Back-office" who="What the bank's operator sees" label="The back-office" className="flex w-full min-w-0 flex-1 flex-col gap-3">
           {/* A window of its own; clipped, not hidden: `overflow: hidden` would make it the scroll box, and the decision
@@ -191,7 +192,7 @@ function Demo() {
           </div>
         </Side>
       </div>
-      {tips && <DemoHints store={store} scene={SCENE_IDS} />}
+      {tips && <DemoHints store={store} scene={SCENE_IDS} controls={controls} />}
     </div>
   )
 }

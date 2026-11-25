@@ -57,7 +57,7 @@ function BackRow({ id }: { id: string }) {
 /** The page as it will stand: the header, then Personal Information beside Face Match over Proof of Address. */
 function CaseSkeleton() {
   const card = (rows: number, key: string) => (
-    <Card key={key} className="grid gap-3 px-(--card-spacing) md:grid-cols-[14.5rem_minmax(0,1fr)] xl:grid-cols-[12.5rem_minmax(0,1fr)] min-[87.5rem]:grid-cols-[14.5rem_minmax(0,1fr)]">
+    <Card key={key} className="grid gap-3 px-(--card-spacing) @min-[48rem]/case:grid-cols-[14.5rem_minmax(0,1fr)] @min-[80rem]/case:grid-cols-[12.5rem_minmax(0,1fr)] @min-[87.5rem]/case:grid-cols-[14.5rem_minmax(0,1fr)]">
       <CardContent className="flex flex-col gap-2 px-0">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="aspect-[1.58] w-full" />
@@ -70,8 +70,8 @@ function CaseSkeleton() {
     </Card>
   )
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-page">
-      {/* The bar and the way back are there at once: only the case is coming (022). */}
+    <div className="@container/case flex min-h-dvh flex-col bg-surface-page">
+      {/* The bar and the way back are there at once: only the case is coming (022). The widths are the screen's (036). */}
       <AppBar />
       <SectionTabs section="applications" className="px-(--nb-page-px) pt-2" />
       <div aria-busy="true" className="flex flex-1 flex-col">
@@ -83,9 +83,9 @@ function CaseSkeleton() {
         <Skeleton className="h-5 w-96 max-w-full" />
       </header>
       <main className="flex flex-1 p-(--nb-page-px)">
-        <div className="mx-auto flex w-full max-w-400 min-w-0 flex-col gap-(--nb-section-gap) xl:flex-row xl:items-start">
-          <div className="flex min-w-0 flex-col gap-(--nb-section-gap) xl:flex-1">{card(14, "personal")}</div>
-          <div className="flex min-w-0 flex-col gap-(--nb-section-gap) xl:flex-1">
+        <div className="mx-auto flex w-full max-w-400 min-w-0 flex-col gap-(--nb-section-gap) @min-[80rem]/case:flex-row @min-[80rem]/case:items-start">
+          <div className="flex min-w-0 flex-col gap-(--nb-section-gap) @min-[80rem]/case:flex-1">{card(14, "personal")}</div>
+          <div className="flex min-w-0 flex-col gap-(--nb-section-gap) @min-[80rem]/case:flex-1">
             {card(3, "face")}
             {card(6, "address")}
           </div>
