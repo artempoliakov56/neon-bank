@@ -48,8 +48,7 @@ jobs:
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    # Not yet a gate: decision 025 makes it one after its first green run on Linux.
-    continue-on-error: true
+    # A gate since its first green run on Linux (2026-11-25, decision 025): every check passed there as on Windows.
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
