@@ -2,22 +2,22 @@
  * The queue (decision 020) as plain logic: which applications show, in what order, on which page. Pure, with a
  * self-test; the screen only draws what this returns. The query lives in the URL, so a case opened from the queue
  * and Back returns to the same filter, search, order and page.
- *   - Status: In review by default, the operator's work; Need more info waits for the client; Closed is verified or
- *     rejected; All.
+ *   - Status: In review by default, the operator's work, with a rejection the client asked to look at again
+ *     (2026-11-25); Need more info waits for the client; Closed is verified or rejected; All.
  *   - What was found: the screen's own findings (checks.ts), judged as the application screen judges them.
  *   - Search: name, number or e-mail; capitals, spaces and accents do not matter («sintetica» finds «Sintética»).
  *   - Order: newest first by default (036, the owner: new things come in at the top, as in Alerts), the shortest
  *     wait first; «Waiting» turned once gives the oldest first, a KYC team's usual first-in, first-out; or by name.
  *     «Waiting» means for the operator, for the client, or since the decision, as the status says.
  */
-import type { Application, Moment, Status } from "@neon/case"
+import { appealWaiting, type Application, type Moment } from "@neon/case"
 import { findings, fullName, waitingSince, type Finding } from "../application/checks.ts"
 
 export type StatusFilter = "in-review" | "need-info" | "closed" | "all"
-export const STATUS_FILTERS: { value: StatusFilter; label: string; has: (s: Status) => boolean }[] = [
-  { value: "in-review", label: "In review", has: (s) => s === "in-review" },
-  { value: "need-info", label: "Need more info", has: (s) => s === "need-info" },
-  { value: "closed", label: "Closed", has: (s) => s === "verified" || s === "rejected" },
+export const STATUS_FILTERS: { value: StatusFilter; label: string; has: (a: Application) => boolean }[] = [
+  { value: "in-review", label: "In review", has: (a) => a.status === "in-review" || appealWaiting(a) !== null },
+  { value: "need-info", label: "Need more info", has: (a) => a.status === "need-info" },
+  { value: "closed", label: "Closed", has: (a) => (a.status === "verified" || a.status === "rejected") && appealWaiting(a) === null },
   { value: "all", label: "All", has: () => true },
 ]
 
@@ -80,9 +80,9 @@ export type Selection = {
 }
 
 export function select(all: Row[], query: Query): Selection {
-  const counts = Object.fromEntries(STATUS_FILTERS.map((f) => [f.value, all.filter((r) => f.has(r.application.status)).length])) as Record<StatusFilter, number>
+  const counts = Object.fromEntries(STATUS_FILTERS.map((f) => [f.value, all.filter((r) => f.has(r.application)).length])) as Record<StatusFilter, number>
   const has = STATUS_FILTERS.find((f) => f.value === query.status)!.has
-  const matching = all.filter((r) => has(r.application.status) && foundAs(r, query.found) && matches(r, query.search))
+  const matching = all.filter((r) => has(r.application) && foundAs(r, query.found) && matches(r, query.search))
   const sign = query.direction === "ascending" ? 1 : -1
   const sorted = [...matching].sort((a, b) => {
     // Waiting longest is the earliest moment; ties by number, so the order never depends on the input's.

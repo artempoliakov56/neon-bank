@@ -115,6 +115,30 @@ function RotateIcon(props: IconProps) {
   )
 }
 
+/** A camera (set a picture). Drawn here, not in the mockups: Lucide's camera at the plus's weight (2026-11-25). */
+function CameraIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <g transform="translate(12 12) scale(0.72) translate(-12 -12)" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+        <circle cx="12" cy="13" r="3" />
+      </g>
+    </Svg>
+  )
+}
+
+/** Two sheets (copy a value). Drawn here, not in the mockups: Lucide's copy at the plus's weight (2026-11-25). */
+function CopyIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <g transform="translate(12 12) scale(0.72) translate(-12 -12)" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+        <rect x="8" y="8" width="14" height="14" rx="2" />
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      </g>
+    </Svg>
+  )
+}
+
 /** A magnifier (search a list). Drawn here, not in the mockups: Lucide's search at the plus's weight (decision 020). */
 function SearchIcon(props: IconProps) {
   return (
@@ -299,5 +323,5 @@ function SnowflakeIcon(props: IconProps) {
   )
 }
 
-export { ChartPieIcon, RequestIcon, SendIcon, WalletIcon, HomeFilledIcon, StarIcon, CommentIcon, CardIcon, ReceiptIcon, ChevronRightIcon, SnowflakeIcon, SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
+export { CameraIcon, CopyIcon, ChartPieIcon, RequestIcon, SendIcon, WalletIcon, HomeFilledIcon, StarIcon, CommentIcon, CardIcon, ReceiptIcon, ChevronRightIcon, SnowflakeIcon, SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
 export type { IconProps }

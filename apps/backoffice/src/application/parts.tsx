@@ -3,17 +3,20 @@
  * found, the history. Layouts A–C that also used them were deleted on 2026-11-23 (the owner); git keeps them.
  */
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react"
-import { clientReads, countryName, docTitle, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment, type Operator } from "@neon/case"
+import { appealWaiting, clientReads, countryName, docTitle, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment, type Operator } from "@neon/case"
+import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
+import { Button } from "@neon/ui/components/button"
+import { Input } from "@neon/ui/components/input"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { DetailList, type Detail } from "@neon/ui/components/detail-list"
 import { InfoIcon } from "@neon/ui/components/icons"
 import { StatusMark } from "@neon/ui/components/status-mark"
 import { Timeline, TimelineItem, type TimelineTone } from "@neon/ui/components/timeline"
 import { AppBar, BackLink, SectionTabs } from "../shell.tsx"
-import { useStore } from "../prototype.tsx"
+import { NO_CONNECTION, useRespond, useStore } from "../prototype.tsx"
 import { findings, waitingSince, type Finding } from "./checks.ts"
-import { BLOCK_TITLE, duration, formatMoment, STATUS, verdict } from "./view.ts"
+import { BLOCK_TITLE, duration, formatMoment, STATUS, statusOf, verdict } from "./view.ts"
 
 type Case = {
   application: Application
@@ -68,7 +71,7 @@ const blockList = (blocks: Block[]) => blocks.map((b) => BLOCK_TITLE[b]).join(",
 
 export function CaseHeader() {
   const { application: a, now, found } = useCase()
-  const status = STATUS[a.status]
+  const status = statusOf(a)
   const last = a.history.at(-1)!
   const when =
     a.status === "in-review"
@@ -182,6 +185,7 @@ export function FindingList({ list, named, name }: { list: Finding[]; named?: bo
 export function DecisionActions() {
   const { application: a } = useCase()
   const last = a.history.at(-1)!
+  if (appealWaiting(a)) return <AppealDecision />
   return (
     <p className="text-sm text-fg-secondary">
       {a.status === "need-info" ? "No decision until the client sends again" : `${STATUS[a.status].label} on ${formatMoment(last.at)}. The case is closed`}
@@ -195,16 +199,22 @@ const EVENT: Record<HistoryEntry["type"], string> = {
   "request-info": "More info requested",
   reject: "Rejected",
   resend: "Sent again by the client",
+  appeal: "The client asks for a review",
+  reopen: "Opened again for review",
+  "keep-rejected": "Rejection kept",
 }
 
 /** Each event's colour on the line: what it did to the case. */
-const TONE: Record<HistoryEntry["type"], TimelineTone> = { sent: "neutral", resend: "info", "request-info": "warning", verify: "success", reject: "error" }
+const TONE: Record<HistoryEntry["type"], TimelineTone> = { sent: "neutral", resend: "info", "request-info": "warning", verify: "success", reject: "error", appeal: "info", reopen: "warning", "keep-rejected": "error" }
 
 /** What an event says beyond its title, as rows: what was asked, approved, why, what the client reads, what stays inside. */
 function details(entry: HistoryEntry): Detail[] {
   const rows: Detail[] = []
   if (entry.type === "request-info") rows.push(["Asked again", blockList(entry.blocks)])
   if (entry.type === "resend") rows.push(["Sent again", blockList(entry.blocks)])
+  if (entry.type === "appeal") rows.push(["The client wrote", entry.note])
+  if ((entry.type === "reopen" || entry.type === "keep-rejected") && entry.note) rows.push(["Internal note", entry.note])
+  if (entry.type === "keep-rejected") rows.push(["The client reads", "We looked at your application again. The decision stands."])
   if (entry.type === "request-info" && entry.approved.length > 0) rows.push(["Approved", entry.approved.map((p) => optionLabel(PARTS, p)).join(", ")])
   rows.push(...reasonRows(entry))
   if ("comments" in entry) for (const { part, text } of entry.comments ?? []) rows.push([`Why ${optionLabel(PARTS, part)} was approved`, text])
@@ -232,5 +242,43 @@ export function History() {
         })}
       </Timeline>
     </Panel>
+  )
+}
+
+/**
+ * The client asked to look again at a rejection (2026-11-25): their words, an internal note, and two answers.
+ * Reopen puts the case back in review (the three checks again); Keep Rejected needs the note and is final.
+ */
+function AppealDecision() {
+  const { application: a, clock, operator, decide } = useCase()
+  const respond = useRespond()
+  const [note, setNote] = useState("")
+  const [busy, setBusy] = useState<"reopen" | "keep-rejected" | null>(null)
+  const [failed, setFailed] = useState("")
+  const appeal = appealWaiting(a)!
+  async function answer(type: "reopen" | "keep-rejected") {
+    if (busy) return
+    setBusy(type)
+    setFailed("")
+    const reply = await respond()
+    setBusy(null)
+    if (reply !== "success") return setFailed(reply === "error" ? "NEON BANK answered with an error. Nothing was changed." : NO_CONNECTION)
+    decide({ type, at: clock(), by: operator, note })
+    setNote("")
+  }
+  return (
+    <div data-appeal className="flex w-full flex-col gap-3">
+      <p className="wrap-anywhere"><span className="font-semibold">The client asks for a review: </span>{appeal.note}</p>
+      {failed && <Alert role="alert" tone="error" title="The decision was not sent">{failed}</Alert>}
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-64 flex-[1_1_20rem]">
+          <Input id="appeal-answer-note" label={note.trim() ? "Internal note" : "Internal note (required to keep the rejection)"} value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="destructive" loading={busy === "keep-rejected"} disabled={Boolean(busy) || note.trim() === ""} onClick={() => answer("keep-rejected")}>Keep Rejected</Button>
+          <Button loading={busy === "reopen"} disabled={Boolean(busy)} onClick={() => answer("reopen")}>Reopen</Button>
+        </div>
+      </div>
+    </div>
   )
 }

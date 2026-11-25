@@ -1,5 +1,5 @@
 /* Words and formats of the application screen. */
-import { docTitle, formatDay, type Application, type Block, type Moment, type Status } from "@neon/case"
+import { appealWaiting, docTitle, formatDay, type Application, type Block, type Moment, type Status } from "@neon/case"
 import type { Look, SpecimenDocument } from "@neon/ui/components/specimen"
 import type { Finding } from "./checks.ts"
 
@@ -19,6 +19,9 @@ export const REVIEW: { block: Block; question: string }[] = [
   { block: "address", question: "Does the address agree with its proof?" },
   { block: "background", question: "Is there a risk to look into?" },
 ]
+
+/** The status as the back-office shows it: a rejection with the client's request waiting reads as such (2026-11-25). */
+export const statusOf = (a: Application) => (appealWaiting(a) ? { label: "Asks for review", tone: "warning" as const } : STATUS[a.status])
 
 export const STATUS: Record<Status, { label: string; tone: "info" | "warning" | "success" | "error" }> = {
   "in-review": { label: "In review", tone: "info" },

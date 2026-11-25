@@ -3,11 +3,12 @@
  * details for a bank transfer, the linked phone, the limits, and Log Out, which every bank has and ours did not.
  * A tab: its title in the top bar (026). Shown before verification too, so a client who waits can still log out.
  * The picture (036, the owner: not set from the start): initials until the client chooses one of a few generated
- * faces in a sheet; Change Photo and Remove Photo after.
+ * faces in a sheet; Change Photo and Remove Photo after. The way in is the picture itself with a camera badge
+ * (2026-11-25, the owner: the «Add Photo» button covered the name and e-mail), as most apps do.
  */
 import { useState } from "react"
 import { formatMoney, sentOn, type Account, type Application } from "@neon/case"
-import { Avatar } from "@neon/ui/components/avatar"
+import { Avatar, AvatarButton } from "@neon/ui/components/avatar"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
@@ -22,7 +23,7 @@ import { Screen } from "@/screen"
 /** The faces to choose from: six, the same for the same client. */
 const facesFor = (email: string) => Array.from({ length: 6 }, (_, i) => `${email || "client"}#${i + 1}`)
 
-export function Profile({ name, email, phone, account, application, photo, onPhoto, onContinue, onSendAgain, onLinkPhone, onLogOut }: {
+export function Profile({ name, email, phone, account, application, photo, onPhoto, onContinue, onSendAgain, onAppeal, onLinkPhone, onLogOut }: {
   name: string
   email: string
   phone: string | null
@@ -30,6 +31,8 @@ export function Profile({ name, email, phone, account, application, photo, onPho
   application: Application | null
   onContinue: () => void
   onSendAgain: () => void
+  /** A rejected application: ask the bank to look again (2026-11-25). */
+  onAppeal?: () => void
   onLinkPhone: () => void
   onLogOut: () => void
   /** The chosen picture's seed, or none. */
@@ -45,14 +48,11 @@ export function Profile({ name, email, phone, account, application, photo, onPho
     <Screen tight lead={<h1 tabIndex={-1} className="text-2xl font-normal outline-none">Profile</h1>}>
       <Card variant="glass" as="section" aria-label="You">
         <CardContent className="flex items-center gap-3">
-          <Avatar size="lg" seed={photo ?? undefined} initials={name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "•"} />
+          <AvatarButton size="lg" label={photo ? "Change Photo" : "Add Photo"} onClick={() => setChoosing(true)} seed={photo ?? undefined} initials={name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "•"} />
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-base font-semibold">{name || "Your name comes with verification"}</span>
             <span className="truncate text-sm text-fg-secondary">{email || "—"}</span>
           </div>
-          <span data-density="s" className="ml-auto shrink-0">
-            <Button variant="tonal" onClick={() => setChoosing(true)}>{photo ? "Change Photo" : "Add Photo"}</Button>
-          </span>
         </CardContent>
       </Card>
 
@@ -65,7 +65,7 @@ export function Profile({ name, email, phone, account, application, photo, onPho
           {verifiedAt && <CardContent className="text-sm text-fg-secondary">Verified {dayInSentence(verifiedAt)}.</CardContent>}
         </Card>
       ) : (
-        <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} />
+        <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} onAppeal={onAppeal} />
       )}
 
       <Card variant="glass" as="section" aria-labelledby="details-title">
@@ -78,11 +78,16 @@ export function Profile({ name, email, phone, account, application, photo, onPho
       <Card variant="glass" as="section" aria-labelledby="phone-title">
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="phone-title">Phone</CardTitle>
-          {!phone && open && <span data-density="s"><Button variant="tonal" onClick={onLinkPhone}>Link Phone</Button></span>}
         </CardContent>
         <CardContent className="text-sm text-fg-secondary">
           {phone ? `${phone}. Your contacts on NEON BANK show when you send or request money.` : "Not linked. Link it to see which of your contacts use NEON BANK."}
         </CardContent>
+        {/* The card's one action is a button under its text (2026-11-25, the owner: the small tonal one read as a tag). */}
+        {!phone && open && (
+          <CardContent>
+            <Button block onClick={onLinkPhone}>Link Phone</Button>
+          </CardContent>
+        )}
       </Card>
 
       {open && (

@@ -281,3 +281,35 @@ Checks: `pnpm check`; the demo 45 of 45; the hints **26 of 26** (the screen chan
 `pnpm check:browser`, everything, before a push: the application screen **2057 of 2057**, the queue **68 of 68**, the demo **45 of 45**, the hints **26 of 26**, the client **392 of 392** (run on its own after the full run printed no line for it; it passed first time).
 
 `pnpm check` green; looked at in the dev server at 1680 × 1050. The browser checks were not run again.
+
+
+## The owner's next remarks (2026-11-25, evening)
+
+### The result mark, as a vector, in the outcome's colour
+
+The owner: rebuild the big mark of the result screens; «the waves» around it should take the colour of the icon inside and move like waves; keep the confetti. The mockups' component («check_icon / big», 100 px) is a filled centre of 60 and two rings of 80 and 100 (#4D4D4D and #262626 over #111111, which read as white at about 24 % and 10 %).
+
+**Done:** `ResultMark` in the kit, drawn as SVG from the mockups' sizes: the centre in the outcome's fill, two waves in the same colour at 24 % and 10 % (`result.*-wave-near/far`, six roles from new alpha primitives of lime, lavender and red; decorative, not checked). Success: lime with the mockups' check; asked again: lavender, the action's colour, with the «again» arrow; rejected: red with a cross. The waves swell and settle, the outer a beat later; asked again slower; rejected still (nothing to celebrate). The old picture (`success-check.svg`) and the brand-coloured ripples are gone; the confetti stays as it was (it was already a vector).
+
+### Toasts that never left
+
+Base UI pauses a toast's timer while its window has no focus; the demo's phone is a frame that rarely has it, so «… paid your request» stayed and covered the contacts. **Done:** our own five-second timer, waiting only while the pointer is over the toasts or the focus is in them; an error still stays until closed.
+
+### Smaller
+
+- **Asked again, the action is a button:** Rescan, Redo Face Check and Edit of an asked block are block buttons under the block, primary while they wait, secondary once redone (were links in the block's corner).
+- **Copy is an icon right after the number** (account and routing numbers), turning into a check for two seconds; `CopyIcon` added to the kit's set.
+- **The picture in Profile:** the avatar is the button, with a camera badge at its corner (`AvatarButton` in the kit, `CameraIcon`), as most apps do; the «Add Photo» button that covered the name and e-mail is gone.
+- «On Home» → «On the Home screen» in the result screen's notes.
+- **Link Phone** in Profile is a block button under the card's text (was a small tonal one in its corner, read as a tag).
+
+### Contact Support for a rejected application
+
+The owner: a client who was not verified is told to contact support, and nothing lets them. Chosen from three options (the others: Start Again, or only the texts): **as for the bank's alerts.**
+
+- **Model** (`transitions.ts`): `appeal` by the client, once, right after a rejection (`mayAppeal`), at most 280 characters; then `reopen` (→ In review, the three checks again) or `keep-rejected` (an internal note; final, no second request) by the operator, only while a request waits (`appealWaiting`). The self-test: the table with three new rows, and nine rules of the flow (342 checks).
+- **Phone:** the status card of a rejection says «If you think this is a mistake, ask us to look again» with Contact Support → «Ask Us to Look Again» (the same screen as for a restricted account, now one component) → «We have your request and will answer here within a working day»; kept: «We looked at your application again. The decision stands.»
+- **Back-office:** a case with a waiting request is in the queue's «In review» with the badge «Asks for review»; its history shows the client's words; the decision bar has them, an internal note, **Keep Rejected** (needs the note) and **Reopen**. A demo hint «The client asks for a review» at the case's row.
+- Walked by hand in the demo: reject → Contact Support → the row → Reopen (in review, three checks open, the phone «In review»); and reject → request → keep (the phone's «The decision stands», the case closed).
+
+Checks: `pnpm check` (the case 342, the bank 140, tokens 530); browser: the queue 68 of 68, the client 392 of 392, the demo 45 of 45, the hints 26 of 26. The appeal of a rejected application is walked by hand, not yet by a browser check.

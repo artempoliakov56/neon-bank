@@ -16,7 +16,7 @@ import { Input } from "@neon/ui/components/input"
 import { Select } from "@neon/ui/components/select"
 import { Skeleton } from "@neon/ui/components/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowLink, TableSort } from "@neon/ui/components/table"
-import { duration, STATUS, verdict } from "../application/view.ts"
+import { duration, statusOf, verdict } from "../application/view.ts"
 import { follow } from "../navigation.ts"
 import { AppBar, SectionTabs } from "../shell.tsx"
 import { useHeld, useScreenLoad, useStore, useTime } from "../prototype.tsx"
@@ -34,7 +34,7 @@ function waiting({ application, since }: Row, now: string) {
     return { text: duration(since, now), note: again ? "Sent again" : "" }
   }
   if (application.status === "need-info") return { text: duration(since, now), note: "For the client" }
-  return { text: formatDay(since.slice(0, 10)), note: STATUS[application.status].label }
+  return { text: formatDay(since.slice(0, 10)), note: statusOf(application).label }
 }
 
 /** What was found: the verdict, and the first reason in words, so the operator can sort the work by eye. */
@@ -205,7 +205,7 @@ function Body({ now, state, retry, held, shown, query, filtered, change, sortBy,
                     </span>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={STATUS[a.status].tone}>{STATUS[a.status].label}</Badge>
+                    <Badge variant={statusOf(a).tone}>{statusOf(a).label}</Badge>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     <span className="flex flex-col gap-0.5">
@@ -238,7 +238,7 @@ function Body({ now, state, retry, held, shown, query, filtered, change, sortBy,
               </span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-secondary">
                 <span className="tabular-nums">{a.id}</span>
-                <Badge variant={STATUS[a.status].tone}>{STATUS[a.status].label}</Badge>
+                <Badge variant={statusOf(a).tone}>{statusOf(a).label}</Badge>
                 {wait.note && a.status !== "verified" && a.status !== "rejected" && <span>{wait.note}</span>}
               </span>
               <span className="text-xs text-fg-secondary">{documentOf(row)}</span>

@@ -121,6 +121,27 @@ export function SourceOfFunds({ account, review, onAccount, onBack, onDone }: { 
 
 /** Contact Support on a restriction (036): why the bank should look again, sent to the review the operator decides. */
 export function AskForReview({ account, review, onAccount, onBack, onDone }: { account: Account; review: Review; onAccount: (a: Account) => void; onBack: () => void; onDone: () => void }) {
+  return (
+    <AskToLookAgain
+      lede="Tell us why the restriction should be lifted. A person at the bank reads it and answers here."
+      max={COMMENT_MAX}
+      onBack={onBack}
+      onDone={onDone}
+      onSend={(note) => {
+        const result = move(account, { type: "review-appeal", review: review.id, at: new Date().toISOString(), note })
+        if (!result.ok) return result.error
+        onAccount(result.account)
+        return null
+      }}
+    />
+  )
+}
+
+/**
+ * «Ask Us to Look Again» (2026-11-25): the client's own words to the bank about a decision, for a restricted account
+ * and for a rejected application alike. `onSend` records it and answers an error or null.
+ */
+export function AskToLookAgain({ lede, max, onSend, onBack, onDone }: { lede: string; max: number; onSend: (note: string) => string | null; onBack: () => void; onDone: () => void }) {
   const respond = useRespond()
   const toast = useToast()
   const [note, setNote] = useState("")
@@ -138,9 +159,8 @@ export function AskForReview({ account, review, onAccount, onBack, onDone }: { a
     const answer = await respond()
     setSending(false)
     if (answer !== "success") return setError(answer === "error" ? "We could not send your request. Nothing is lost: try again." : NO_CONNECTION)
-    const result = move(account, { type: "review-appeal", review: review.id, at: new Date().toISOString(), note })
-    if (!result.ok) return setError(result.error)
-    onAccount(result.account)
+    const problem = onSend(note)
+    if (problem) return setError(problem)
     toast.add({ type: "success", title: "Request sent", description: "We will answer here within a working day." })
     onDone()
   }
@@ -149,12 +169,12 @@ export function AskForReview({ account, review, onAccount, onBack, onDone }: { a
     <Screen
       onBack={onBack}
       title="Ask Us to Look Again"
-      lede="Tell us why the restriction should be lifted. A person at the bank reads it and answers here."
+      lede={lede}
       actions={<>{error && <FieldError>{error}</FieldError>}<Button block loading={sending} onClick={send}>Send Request</Button></>}
     >
       <Field data-invalid={tried && missing ? true : undefined}>
-        <Input id="appeal-note" label="Why we should look again" value={note} maxLength={COMMENT_MAX} aria-invalid={tried && missing ? true : undefined} onChange={(e) => setNote(e.target.value)} />
-        {tried && missing ? <FieldError>Tell us why we should look again.</FieldError> : <FieldDescription>Up to {COMMENT_MAX} characters.</FieldDescription>}
+        <Input id="appeal-note" label="Why we should look again" value={note} maxLength={max} aria-invalid={tried && missing ? true : undefined} onChange={(e) => setNote(e.target.value)} />
+        {tried && missing ? <FieldError>Tell us why we should look again.</FieldError> : <FieldDescription>Up to {max} characters.</FieldDescription>}
       </Field>
     </Screen>
   )

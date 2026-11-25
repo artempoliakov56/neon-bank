@@ -1,15 +1,17 @@
 /*
- * This account's details for a bank transfer, with Copy on the numbers (decisions 024, 032): on Add Money and in the
+ * This account's details for a bank transfer, a copy icon right after each number (decisions 024, 032; an icon
+ * beside the value since 2026-11-25, the owner: the word «Copy» far at the right read as a separate thing): on Add Money and in the
  * profile, the same rows. The numbers are invented and fail the ABA check (024).
  */
 import { useEffect, useState } from "react"
 import { accountDetails } from "@neon/case"
 import { Button } from "@neon/ui/components/button"
+import { CheckIcon, CopyIcon } from "@neon/ui/components/icons"
 import { DetailList } from "@neon/ui/components/detail-list"
 
 const groups = (digits: string) => digits.replace(/(\d{4})(?=\d)/g, "$1 ")
 
-/** A value with its Copy action, which says «Copied» for two seconds. */
+/** A value with its copy icon, which turns into a check for two seconds. */
 function Copyable({ text, label, grouped = true }: { text: string; label: string; grouped?: boolean }) {
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -18,10 +20,10 @@ function Copyable({ text, label, grouped = true }: { text: string; label: string
     return () => clearTimeout(t)
   }, [copied])
   return (
-    <span className="flex items-center justify-between gap-2">
+    <span data-density="s" className="inline-flex items-center gap-1">
       <span className="tabular-nums">{grouped ? groups(text) : text}</span>
-      <Button variant="action" aria-label={copied ? `${label} copied` : `Copy ${label}`} onClick={() => { void navigator.clipboard?.writeText(text).catch(() => {}); setCopied(true) }}>
-        {copied ? "Copied" : "Copy"}
+      <Button variant="ghost" size="icon" className="-my-1 text-(color:--nb-link-fg)" aria-label={copied ? `${label} copied` : `Copy ${label}`} onClick={() => { void navigator.clipboard?.writeText(text).catch(() => {}); setCopied(true) }}>
+        {copied ? <CheckIcon className="size-5" /> : <CopyIcon className="size-5" />}
       </Button>
     </span>
   )

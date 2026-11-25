@@ -10,7 +10,7 @@
  * panel and the drawn phone (the demo draws both).
  */
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { FAVOURITES, move, needsDecision, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
+import { APPEAL_MAX, FAVOURITES, move, needsDecision, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
 import { exampleAccount } from "@neon/case/bank-examples"
 import { PhoneScreenContext } from "@/phone"
 import { BottomNav } from "@neon/ui/components/bottom-nav"
@@ -21,7 +21,7 @@ import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import type { KycStart } from "@/kyc/flow"
-import { AddMoney, AskForReview, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, SourceOfFunds, Spending, TransactionDetails } from "@/parts"
+import { AddMoney, AskForReview, AskToLookAgain, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, SourceOfFunds, Spending, TransactionDetails } from "@/parts"
 import type { Verdict } from "@/kyc/summary"
 import type { Kyc } from "@/kyc/state"
 import { toApplication } from "@/kyc/to-application"
@@ -52,6 +52,7 @@ type Step =
   | { at: "spending" }
   | { at: "source-of-funds"; review: string }
   | { at: "appeal"; review: string }
+  | { at: "appeal-application" }
   | { at: "link-phone" }
 
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
@@ -303,6 +304,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
                 application={current}
                 onContinue={() => setStep({ at: "kyc" })}
                 onSendAgain={() => setStep({ at: "resend" })}
+                onAppealApplication={() => setStep({ at: "appeal-application" })}
                 onAddMoney={() => setStep({ at: "add-money" })}
                 hidden={hidden}
                 onToggleHidden={() => setHidden(!hidden)}
@@ -350,6 +352,22 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
               const r = account.reviews.find((x) => x.id === step.review)
               return r ? <AskForReview account={account} review={r} onAccount={setAccount} onBack={goHome} onDone={goHome} /> : null
             })()}
+            {step.at === "appeal-application" && current && (
+              <AskToLookAgain
+                lede="Tell us why your application should be accepted. A person at the bank reads it and answers here."
+                max={APPEAL_MAX}
+                onBack={goHome}
+                onDone={goHome}
+                onSend={(note) => {
+                  // The client asks to look again at a rejection (2026-11-25): through the model, into the store.
+                  const result = transition(current, { type: "appeal", at: new Date().toISOString(), note })
+                  if (!result.ok) return result.error
+                  setApplication(result.application)
+                  onApplication?.(result.application)
+                  return null
+                }}
+              />
+            )}
             {step.at === "spending" && <Spending account={account} hidden={hidden} onOpen={(t) => setStep({ at: "details", id: t.id, from: "spending" })} />}
             {step.at === "link-phone" && (
               <PhoneLinking onBack={() => setStep({ at: "profile" })} onLinked={(p) => { setPhone(p); setOffered(true) }} onDone={() => setStep({ at: "profile" })} />
@@ -363,6 +381,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
                 application={current}
                 onContinue={() => setStep({ at: "kyc" })}
                 onSendAgain={() => setStep({ at: "resend" })}
+                onAppeal={() => setStep({ at: "appeal-application" })}
                 onLinkPhone={() => setStep({ at: "link-phone" })}
                 photo={photo}
                 onPhoto={setPhoto}

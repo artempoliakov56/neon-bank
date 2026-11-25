@@ -26,6 +26,7 @@ type Ask = "none" | "asked" | "redone"
 
 function Block({ title, rows, onEdit, ask, edits }: { title: string; rows: Detail[]; onEdit: () => void; ask?: Ask; edits?: [label: string, onPress: () => void][] }) {
   const buttons = edits ?? [["Edit", onEdit] as [string, () => void]]
+  const resend = ask === "asked" || ask === "redone"
   return (
     <Card as="section" variant="glass" aria-label={title} className="gap-2">
       <CardContent className="flex flex-wrap items-center justify-between gap-2">
@@ -34,7 +35,7 @@ function Block({ title, rows, onEdit, ask, edits }: { title: string; rows: Detai
           {ask === "asked" && <Badge variant="warning">Asked again</Badge>}
           {ask === "redone" && <Badge variant="success">Updated</Badge>}
         </span>
-        {ask !== "none" && (
+        {ask === undefined && (
           <span className="flex flex-wrap gap-2">
             {buttons.map(([label, press]) => (
               <Button key={label} variant="action" onClick={press} aria-label={`${label} ${title}`}>{label}</Button>
@@ -45,6 +46,15 @@ function Block({ title, rows, onEdit, ask, edits }: { title: string; rows: Detai
       <CardContent>
         <DetailList items={rows} />
       </CardContent>
+      {/* What the bank asked to redo is the screen's main task, so it is a button, not a link (2026-11-25): primary
+          while it waits, secondary once redone (it can still be redone). */}
+      {resend && buttons.length > 0 && (
+        <CardContent className="flex flex-col gap-2">
+          {buttons.map(([label, press]) => (
+            <Button key={label} block variant={ask === "redone" ? "secondary" : "primary"} onClick={press} aria-label={`${label} ${title}`}>{label}</Button>
+          ))}
+        </CardContent>
+      )}
     </Card>
   )
 }
@@ -174,14 +184,14 @@ function after(v: Verdict): { title: string; message: string; note: string; step
     return {
       title: "One More Step",
       message: "We need a few things again",
-      note: "On Home you will see what to send again.",
+      note: "On the Home screen you will see what to send again.",
       steps: [["Details sent", "done"], [`We need again: ${v.asked.map((b) => ASKED_WORDS[b].toLowerCase()).join(", ") || "a few details"}`, "pending"], ["Your account is verified: add money, get a card, pay", "pending"]],
     }
   if (v.status === "rejected")
     return {
       title: "We Could Not Verify You",
       message: "Your application was not accepted",
-      note: "On Home you can read why and start again.",
+      note: "On the Home screen you can read why and ask us to look again.",
       steps: [["Details sent", "done"], ["We could not verify your documents", "failed"], ["Your account is verified: add money, get a card, pay", "pending"]],
     }
   return {

@@ -11,6 +11,7 @@
  */
 import { useId } from "react"
 import { cn } from "cn"
+import { CameraIcon } from "./icons"
 
 // The three gradients of the round actions (tokens `tile.add-*`, `tile.send-*`, `tile.request-*`). Full class
 // strings, so Tailwind finds them.
@@ -152,4 +153,19 @@ function Avatar({ initials = "", seed, label, size = "md", className }: {
   )
 }
 
-export { Avatar }
+/**
+ * The picture as the way to change it (2026-11-25): the avatar is the button, a camera badge at its corner says so,
+ * as most apps do; the label names the action («Add Photo», «Change Photo»).
+ */
+function AvatarButton({ label, onClick, ...avatar }: Parameters<typeof Avatar>[0] & { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} data-slot="avatar-button" className="relative shrink-0 rounded-full outline-none focus-visible:focus-ring">
+      <Avatar {...avatar} />
+      <span aria-hidden className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full bg-(--nb-color-action-primary) text-(color:--nb-color-action-on-primary) ring-2 ring-(--nb-color-surface-card)">
+        <CameraIcon className="size-4" />
+      </span>
+    </button>
+  )
+}
+
+export { Avatar, AvatarButton }

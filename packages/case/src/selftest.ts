@@ -10,7 +10,7 @@ import { dayFromTyped, formatDay } from "./dates.ts"
 import { EXAMPLES, EXAMPLES_NOW } from "./examples.ts"
 import { clientReads, PARTS, REJECT_PRESETS, REJECT_TEXTS, REQUEST_PRESETS, REQUEST_TEXTS, type RequestPreset } from "./reasons.ts"
 import { codeFrom, COUNTRIES, docTypesFor, sideCount } from "./reference.ts"
-import { openRequest, transition, TRANSITIONS, type Action } from "./transitions.ts"
+import { appealWaiting, mayAppeal, openRequest, transition, TRANSITIONS, type Action } from "./transitions.ts"
 
 // Written out again on purpose, not read from TRANSITIONS: this is decision 013, point 2.
 const ALLOWED = [
@@ -18,6 +18,9 @@ const ALLOWED = [
   "in-review request-info need-info",
   "in-review reject rejected",
   "need-info resend in-review",
+  "rejected appeal rejected",
+  "rejected reopen in-review",
+  "rejected keep-rejected rejected",
 ]
 const STATUSES: Status[] = ["in-review", "need-info", "verified", "rejected"]
 const AT = EXAMPLES_NOW
@@ -45,7 +48,14 @@ const ACTIONS: Action[] = [
   { type: "request-info", at: AT, by: OP, approved: [], reasons: ask("document") },
   { type: "reject", at: AT, by: OP, reason: { preset: "forged", note: "" } },
   { type: "resend", at: AT, changes: pick(["face", "address"]) },
+  { type: "appeal", at: AT, note: "The document is mine" },
+  { type: "reopen", at: AT, by: OP, note: "" },
+  { type: "keep-rejected", at: AT, by: OP, note: "Checked again" },
 ]
+// What each action needs at the end of the history, so that only the status decides in the table below.
+const REJECTED = { type: "reject" as const, at: AT, by: OP, reason: { preset: "forged" as const, note: "" } }
+const APPEALED = { type: "appeal" as const, at: AT, note: "The document is mine" }
+const before = (type: Action["type"]) => (type === "appeal" ? [REJECTED] : type === "reopen" || type === "keep-rejected" ? [REJECTED, APPEALED] : [])
 
 function checkRules(move: typeof transition) {
   const failed: string[] = []
@@ -59,7 +69,7 @@ function checkRules(move: typeof transition) {
   for (const from of STATUSES) {
     for (const action of ACTIONS) {
       // Each start has a request in its history, so a refused «resend» can only be refused by the status.
-      const result = move({ ...asked, status: from }, action)
+      const result = move({ ...asked, status: from, history: [...asked.history, ...before(action.type)] }, action)
       const want = ALLOWED.find((rule) => rule.startsWith(`${from} ${action.type} `))?.split(" ")[2]
       // The table on its own: «resend» has a second guard (an open request), which would hide a wrong row.
       expect(`${from} × ${action.type} in the table`, TRANSITIONS[from][action.type] === want)
@@ -115,7 +125,7 @@ function checkRules(move: typeof transition) {
 
   const comments = [{ part: "personal", text: "Jon is short for Jonathan" }] as const
   for (const action of ACTIONS) {
-    if (action.type === "resend") continue
+    if (action.type !== "verify" && action.type !== "request-info" && action.type !== "reject") continue
     const noted = move(fresh, { ...action, comments: [...comments] })
     expect(`${action.type}: a comment is kept`, noted.ok && same((noted.application.history.at(-1) as { comments?: unknown }).comments, [...comments]))
   }
@@ -143,6 +153,28 @@ function checkRules(move: typeof transition) {
     const again = move(app, { type: "request-info", at: AT, by: OP, approved: [], reasons: ask(second) })
     expect(`${block}: a second request replaces the first`, again.ok && same(openRequest(again.application)?.blocks, [second]))
   }
+
+  // The client asks to look again at a rejection (2026-11-25): once; the operator reopens or keeps it, then final.
+  const rejected = move(fresh, { type: "reject", at: AT, by: OP, reason: { preset: "forged", note: "" } } as Action)
+  if (rejected.ok) {
+    const r = rejected.application
+    refused("appeal: says why", r, { type: "appeal", at: AT, note: "  " })
+    refused("appeal: not from in review", fresh, { type: "appeal", at: AT, note: "Mine" })
+    refused("reopen: only on a request", r, { type: "reopen", at: AT, by: OP, note: "" })
+    const asks = move(r, { type: "appeal", at: AT, note: " The document is mine " })
+    expect("appeal: kept, still rejected, waits", asks.ok && asks.application.status === "rejected" && appealWaiting(asks.application)?.note === "The document is mine")
+    if (asks.ok) {
+      const a = asks.application
+      refused("appeal: once", a, { type: "appeal", at: AT, note: "Again" })
+      refused("keep: says why", a, { type: "keep-rejected", at: AT, by: OP, note: " " })
+      refused("reopen: names the operator", a, { type: "reopen", at: AT, by: { id: "", name: "" }, note: "" })
+      const reopened = move(a, { type: "reopen", at: AT, by: OP, note: "" })
+      expect("reopen: in review again, nothing waits", reopened.ok && reopened.application.status === "in-review" && appealWaiting(reopened.application) === null)
+      const kept = move(a, { type: "keep-rejected", at: AT, by: OP, note: "Checked the document again" })
+      expect("keep: rejected, final", kept.ok && kept.application.status === "rejected" && !mayAppeal(kept.application) && appealWaiting(kept.application) === null)
+      if (kept.ok) refused("keep: no second request", kept.application, { type: "appeal", at: AT, note: "Please" })
+    }
+  } else expect("appeal: the setup rejects", false)
 
   for (const { label } of [...REQUEST_TEXTS, ...REJECT_TEXTS]) {
     expect(`no suspicion in «${label}»`, !/fraud|launder|suspic|sanction|impersonat|criminal|politic/i.test(label))

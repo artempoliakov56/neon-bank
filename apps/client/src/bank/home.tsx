@@ -4,7 +4,7 @@
  * The same screen before and after verification: until the application is verified the account is locked, the card is not issued, the actions are disabled and the row says why, and the
  * status of the application (decision 021) stands above the history with its button.
  */
-import { balance, clientReads, formatMoney, openRequest, type Account, type Application, type Review, type Transaction } from "@neon/case"
+import { appealWaiting, balance, clientReads, formatMoney, mayAppeal, openRequest, type Account, type Application, type Review, type Transaction } from "@neon/case"
 import { ActionTile } from "@neon/ui/components/action-tile"
 import { Avatar } from "@neon/ui/components/avatar"
 import { Badge } from "@neon/ui/components/badge"
@@ -28,7 +28,7 @@ const STATUS = {
 } as const
 
 /** The application's status while the account is locked (decision 021), with what to do next. */
-export function StatusCard({ application, onContinue, onSendAgain }: { application: Application | null; onContinue: () => void; onSendAgain: () => void }) {
+export function StatusCard({ application, onContinue, onSendAgain, onAppeal }: { application: Application | null; onContinue: () => void; onSendAgain: () => void; onAppeal?: () => void }) {
   const status = application?.status ?? "not-started"
   if (status === "verified") return null
   const answer = STATUS[status]
@@ -38,8 +38,8 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
   const reads =
     request?.type === "request-info"
       ? clientReads({ request: request.reasons.map((r) => r.preset) })
-      : status === "rejected" && last?.type === "reject"
-        ? clientReads({ reject: last.reason.preset })
+      : status === "rejected"
+        ? (() => { const r = application?.history.findLast((e) => e.type === "reject"); return r?.type === "reject" ? clientReads({ reject: r.reason.preset }) : [] })()
         : []
   return (
     <Card as="section" variant="glass" aria-label="Account status">
@@ -65,8 +65,15 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
             </ul>
           </div>
         )}
-        {status === "rejected" && <p>If you think this is a mistake, contact our support.</p>}
+        {application && appealWaiting(application) && <p className="text-fg-primary">We have your request and will answer here within a working day.</p>}
+        {last?.type === "keep-rejected" && <p className="text-fg-primary">We looked at your application again. The decision stands.</p>}
+        {application && mayAppeal(application) && <p>If you think this is a mistake, ask us to look again.</p>}
       </CardContent>
+      {application && mayAppeal(application) && onAppeal && (
+        <CardContent>
+          <Button block variant="secondary" onClick={onAppeal}>Contact Support</Button>
+        </CardContent>
+      )}
       {status === "not-started" && (
         <CardContent>
           <Button block onClick={onContinue}>Continue Verification</Button>
@@ -81,7 +88,7 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
   )
 }
 
-export function BankHome({ name, seed, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onAccount, onAnswerReview, onAppealReview, onHistory, onCard, onOpen }: {
+export function BankHome({ name, seed, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAppealApplication, onAddMoney, onSend, onRequest, onAccount, onAnswerReview, onAppealReview, onHistory, onCard, onOpen }: {
   name: string
   /** The client's picture, when they chose one in Profile (036); without it, the initial. */
   seed?: string
@@ -92,6 +99,8 @@ export function BankHome({ name, seed, account, application, hidden, onToggleHid
   onToggleHidden: () => void
   onContinue: () => void
   onSendAgain: () => void
+  /** A rejected application: ask the bank to look again (2026-11-25). */
+  onAppealApplication: () => void
   onAddMoney: () => void
   onSend: () => void
   onRequest: () => void
@@ -145,7 +154,7 @@ export function BankHome({ name, seed, account, application, hidden, onToggleHid
         {!open && <p className="text-center text-sm text-fg-secondary">Verify your identity to add, send and request money</p>}
         {restricted && <p className="text-center text-sm text-fg-secondary">Sending and requests are paused while we review your account</p>}
       </div>
-      <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} />
+      <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} onAppeal={onAppealApplication} />
       <ReviewNotices account={account} onAnswer={onAnswerReview} onAppeal={onAppealReview} />
       <Card variant="glass" as="section" aria-labelledby="history-title" className="gap-2">
         <CardContent className="flex items-center justify-between gap-2">

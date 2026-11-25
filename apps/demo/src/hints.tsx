@@ -4,7 +4,7 @@
  * and the back-office. Each reads the page's one store and both documents (the back-office is in this page, the
  * phone in its frame) and shows while its moment holds, until «Got It» or until the person does the thing.
  */
-import { needsDecision, waitingAppeal, type Application, type Review, type Store } from "@neon/case"
+import { appealWaiting, needsDecision, waitingAppeal, type Application, type Review, type Store } from "@neon/case"
 import { Hints, type Hint, type Rect } from "@neon/ui/components/coachmark"
 
 type State = {
@@ -50,6 +50,14 @@ const HINTS: Hint<State>[] = [
     target: (s) => (s.phone ? visible(`[data-case="${s.phone.id}"]`)?.querySelector("a") ?? tab("Applications") : null),
     when: (s) => s.phone?.status === "in-review" && query(s).get("case") !== s.phone.id && !s.phone.history.some((e) => e.type === "resend"),
     instance: (s) => s.phone?.id ?? "",
+  },
+  {
+    // Phone → back-office: the client asked to look again at a rejection (2026-11-25).
+    id: "application-appeal", title: "The client asks for a review",
+    why: "They wrote why the rejection is wrong. Open the case: reopen it or keep the rejection.",
+    target: (s) => (s.phone ? visible(`[data-case="${s.phone.id}"]`)?.querySelector("a") ?? tab("Applications") : null),
+    when: (s) => Boolean(s.phone && appealWaiting(s.phone)) && query(s).get("case") !== s.phone?.id,
+    instance: (s) => String(s.phone?.history.length ?? 0),
   },
   {
     // Back-office → phone: the operator's request is answered on the phone.
