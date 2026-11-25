@@ -6,8 +6,9 @@
  *     rejected; All.
  *   - What was found: the screen's own findings (checks.ts), judged as the application screen judges them.
  *   - Search: name, number or e-mail; capitals, spaces and accents do not matter («sintetica» finds «Sintética»).
- *   - Order: waited longest first by default; or by name. «Waiting» means for the operator, for the client, or since
- *     the decision, as the status says.
+ *   - Order: newest first by default (036, the owner: new things come in at the top, as in Alerts), the shortest
+ *     wait first; «Waiting» turned once gives the oldest first, a KYC team's usual first-in, first-out; or by name.
+ *     «Waiting» means for the operator, for the client, or since the decision, as the status says.
  */
 import type { Application, Moment, Status } from "@neon/case"
 import { findings, fullName, waitingSince, type Finding } from "../application/checks.ts"
@@ -31,7 +32,8 @@ export const FOUND_FILTERS: { value: FoundFilter; label: string }[] = [
 export type Sort = "waiting" | "name"
 export type Direction = "ascending" | "descending"
 export type Query = { status: StatusFilter; found: FoundFilter; search: string; sort: Sort; direction: Direction; page: number }
-export const DEFAULT_QUERY: Query = { status: "in-review", found: "any", search: "", sort: "waiting", direction: "descending", page: 1 }
+// «Waiting» ascending is the shortest wait first: the newest on top (036).
+export const DEFAULT_QUERY: Query = { status: "in-review", found: "any", search: "", sort: "waiting", direction: "ascending", page: 1 }
 export const PAGE_SIZE = 25
 
 export type Row = {

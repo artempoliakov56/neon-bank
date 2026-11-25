@@ -1,5 +1,5 @@
 /*
- * The queue (decision 020, slice 4 of 013): who is waiting, and who has waited longest (the operator's first
+ * The queue (decision 020, slice 4 of 013; newest first since 036): who is waiting, and who has waited longest (the operator's first
  * question). One table in S under a toolbar in S (013); on a phone the same rows as a list. A row opens its case;
  * the query stays in the URL, so Back returns to the same view. States: loading (skeleton rows), an error with
  * Try Again, no applications at all, none in this status, none matching the search.
@@ -83,7 +83,7 @@ export function QueueScreen({ missing }: { missing?: string }) {
   // Any change but the page starts again at page 1.
   const change = (patch: Partial<Query>) => setQuery((q) => ({ ...q, page: 1, ...patch }))
   const sortBy = (sort: Sort) =>
-    change(query.sort === sort ? { direction: query.direction === "ascending" ? "descending" : "ascending" } : { sort, direction: sort === "name" ? "ascending" : "descending" })
+    change(query.sort === sort ? { direction: query.direction === "ascending" ? "descending" : "ascending" } : { sort, direction: sort === "name" ? "ascending" : DEFAULT_QUERY.direction })
   const direction = (sort: Sort) => (query.sort === sort ? query.direction : null)
   const filtered = query.status !== DEFAULT_QUERY.status || query.found !== DEFAULT_QUERY.found || query.search.trim() !== ""
 

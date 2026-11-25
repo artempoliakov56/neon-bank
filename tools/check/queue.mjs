@@ -82,7 +82,7 @@ try {
       r.ok(`${at}: the table fits, no scroll inside it`, m.inner <= 0, `${m.inner} px`)
       if (data === "Typical") {
         const shown = await ids()
-        r.ok(`${at}: nine in review, waited longest first`, shown.length === 9 && shown[0] === "NB-00000002" && shown.at(-1) === "NB-00000006", shown.join())
+        r.ok(`${at}: nine in review, the newest first (036)`, shown.length === 9 && shown[0] === "NB-00000006" && shown.at(-1) === "NB-00000002", shown.join())
         r.ok(`${at}: one view, the table or the list`, await p.eval(`document.querySelectorAll('[data-case]').length === 9 * 2 && [...document.querySelectorAll('table, main ul[aria-label]')].filter(e => e.getClientRects().length).length === 1`))
       }
       if (data === "Many") r.ok(`${at}: pages of 25`, (await count()) === "1–25 of 90" && (await ids()).length === 25, await count())
@@ -99,7 +99,7 @@ try {
   r.ok("search: accents and capitals do not matter", JSON.stringify(await ids()) === JSON.stringify(["NB-00000009"]), (await ids()).join())
   r.ok("search: in the URL", (await p.eval("location.search")) === "?q=sintetica", await p.eval("location.search"))
   await search("alex morgan")
-  r.ok("search: two words, the namesakes both", (await ids()).join() === "NB-00000007,NB-00000001", (await ids()).join())
+  r.ok("search: two words, the namesakes both", (await ids()).join() === "NB-00000001,NB-00000007", (await ids()).join())
   await search("zzz")
   r.ok("search: nothing matches, said with the words", (await text()).includes("No application matches «zzz»"))
   await shot("q-no-match")
@@ -117,6 +117,10 @@ try {
   r.ok("the sorted header says so", (await p.eval("[...document.querySelectorAll('th')].find(t => t.textContent.startsWith('Applicant')).getAttribute('aria-sort')")) === "ascending")
   await press("[...document.querySelectorAll('th button')].find(b => b.textContent.startsWith('Applicant'))")
   r.ok("by name again: Z to A", (await p.eval("document.querySelector('tbody [data-slot=table-row-link]').textContent")) === "Robin Fiction")
+  // Newest first by default (036); first in, first out is one press on «Waiting».
+  await open()
+  await press("[...document.querySelectorAll('th button')].find(b => b.textContent.startsWith('Waiting'))")
+  r.ok("Waiting turned once: waited longest first, said in the URL", (await ids())[0] === "NB-00000002" && (await p.eval("location.search")) === "?dir=descending", `${(await ids())[0]} ${await p.eval("location.search")}`)
 
   // A case and back: the same view.
   await open(); await strip("Data", "Many"); await settle()

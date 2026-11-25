@@ -147,7 +147,7 @@ One run of the changed apps and the kit's sheets (`pnpm check:browser client bac
 - **The client, 2:** the check of a blurred photo looked for «not sharp enough», which now starts the sentence: the check reads «Not sharp enough». The keyboard walk found fields under the now sticky actions at 320 and 375: fixed in `Screen` (item 7).
 - **The application screen, 5:** Confirm and documents below the first screen at 1680 and 1920: the tabs redone (item 9).
 
-## Built: item 11, the guided tour
+## Built: item 11, the guided tour (first version, replaced: see «11, reshaped» below)
 
 - **Kit:** `Coachmark` and `Tour` (`coachmark.tsx`). The card is a Base UI Popover anchored to the target's rectangle, not modal, taking no focus (`initialFocus` and `finalFocus` off), so the person keeps typing and pressing; the ring is a fixed outline in `brand.strong` that lets clicks through and breathes (motion tokens; none for reduced motion). A target is an element or a function that measures a rectangle (the demo measures inside the phone's frame: the frame's place plus the control's, at the frame's scale); it is measured every frame and, for a page that gets no frames, four times a second. With nothing to point at, the card waits hidden. `Tour` takes the steps as data (`{ id, n, title, why, target, done, next }`), reads the app's state five times a second and moves through every step already done to the first that waits; `next` branches. Its card: the title, one line why, «3 of 7», Skip tour; the closing card has Done.
 - **The demo** (`apps/demo/src/tour.tsx`): 1 Send an application (Fill This Screen) → 2 It arrived: open it (the new row) → 3 Check each part (the first part not yet confirmed) → 4 Send the verdict (the bar) → 5 The bank opened: money arrives (Receive a Large Transfer) → 6 An alert: open it (the Alerts tab, then the row) → 7 Decide on the alert (what the bank knows) → That is the whole loop (Done). The state it reads: the phone's application (the store's one the scene did not start with), the address, whether the bar has a verdict, the newest review on the phone's account. Branches: a verdict that asks again goes to «The client answers» (the phone's Send Again, measured inside the frame), and back to 3 when the client sends; a rejection to «Rejected: the client is told» (Start Again). A last Confirm that verifies at once passes 4 by itself. Shown once, on the first visit (`nb-demo-tour` in localStorage, read safely: without storage it does not show by itself); «Tour» in the header starts it again from where the scene is (steps already done are passed).
@@ -161,3 +161,32 @@ One run of the changed apps and the kit's sheets (`pnpm check:browser client bac
 `pnpm check` green: tokens 530 of 530 and the self-test (two new breaks caught), the application's 308, the bank's 123, the screen checks 26 cases. The browser run after the fixes and the tour (`client backoffice queue demo tour`): the client **387 of 387** (three new: the fixed screen, glass, faces), the queue **67 of 67**, the demo **32 of 32**, the tour 6 of 9 at first (the check: it looked for an enabled Fill This Screen, which Welcome disables; it took Base UI's `data-base-ui-inert` marker, which changes nothing, for an inert page; it read a ring while the alerts list was still arriving), then **18 of 18**; the application screen 1984 of 1985 twice, each time a timing of its check: once the skeleton read before the page had loaded, once the focus after a request read before it moved (as in 035). Both now wait for what they read; then **1985 of 1985**. The tour walked by hand as well, in the demo's dev server: every step at its moment, the ring on its target to the pixel.
 
 Not checked: a real phone (the fixed screen with the keyboard, the blur's cost on a phone's GPU), Safari and Firefox, a screen reader on the tour.
+
+## After the owner's look at the batch (2026-11-25)
+
+### 12. The queue: the newest on top
+
+The owner: «It's strange that new alerts come in at the top of their list and applications at the bottom of theirs. Let's make everything new come in at the top.» The queue's default order was «in review, waited longest first» (020), so the phone's application landed at the bottom while Alerts put the newest first.
+
+**Done:** the queue's default is the newest first (the shortest wait first: «Waiting» ascending, `DEFAULT_QUERY`), like Alerts; Closed shows the newest decision first. **The trade-off:** a KYC team usually works first in, first out; that view is one press on «Waiting» (`?dir=descending`), and switching back to «Waiting» from the name sort gives the default again. The model's self-test states the new order (23 rules); the queue's browser check reads it and the one press for FIFO; the demo's reads the scene newest first, case 2 at the bottom.
+
+### 11, reshaped: hints at moments, not a tour
+
+The owner: «I meant the guided tour to appear at the right moment. You made it as steps, and that's wrong: not every screen needs a hint. And instead of a Skip button, better a "Got it" button. For example, you go through the app, get to having sent your documents, and a hint pops up explaining that now you need to approve the documents in the back-office to go on exploring the app.»
+
+So the numbered tour of «Built: item 11» above is replaced:
+
+- **Hints at moments** (kit: `Hints`, with `Coachmark` kept). A hint shows only when something happened and the next move is not obvious, above all where the story crosses between the phone and the back-office. No count, no Next, no sequence to follow. Each is a moment read from the store (`when`), shown while it holds, one at a time; it goes with «Got It» or when the moment passes (the person did the thing), and does not come back in that visit.
+- **The six moments** (`apps/demo/src/hints.tsx`), each what and why in at most two short lines:
+  1. sent on the phone → at the back-office's new row: «A new application. The client waits for this review. Open it and decide, to let them into the bank.»;
+  2. the operator asks again → at the phone's Send Again: «Now it is the client's turn. The phone shows what to send again. Carry on there.»;
+  3. verified → at Receive a Large Transfer: «The bank opened. Try the bank on the phone, or bring a large transfer to see the bank's monitoring.»;
+  4. a large transfer arrives → at the Alerts tab, then the row: «Monitoring flagged it. A large payment from a stranger opened an alert. Open it.»;
+  5. the source of funds asked → at the phone's Answer: «The client answers. The phone asks where the money came from. Answer there.»;
+  6. the client answered → at the alert's decision: «The answer is in. The client's answer and document are here. Clear the alert or restrict the account.»
+  Not a hint: the start (the demo's header and the phone's own Welcome say it), a case's parts and its verdict, the alert's screen before the answer: each says what to do.
+- **«Hide Tips» / «Show Tips»** in the demo's header turns them all off or on, remembered (`nb-demo-tips`, read safely: without storage they show). Title Case, as every button (rules 5): «Got It», «Hide Tips».
+- **The back-office alone has none now:** there is no hand-off without the phone, and its screens explain themselves; its strip's «Tour» and its five steps are gone.
+- **The browser check** `tools/check/hints.mjs` (was `tour.mjs`) walks the whole story with real events: nothing at the start; each of the six at its moment, its ring on its target to the pixel (inside the phone through the frame's scale); «Got It» closes one for good; the request's hint goes by itself when the client sends again; «Hide Tips» stops them across a reload, «Show Tips» brings back the hint of the moment that holds. The demo's walk turns the tips off first.
+
+**Checked:** `pnpm check` green (the queue's 23 rules with the new order); one browser run of what changed (`queue demo hints`), first time through: the queue **68 of 68**, the demo **32 of 32**, the hints **20 of 20**. The back-office's own screens did not change in this round (its strip and App are back to before the tour), so its check was not run again.
