@@ -11,7 +11,7 @@
 import type { Moment } from "./dates.ts"
 import { findPerson, type Merchant, type Party, type Person, OWN_BANK } from "./directory.ts"
 import { formatMoney, type Cents } from "./money.ts"
-import { openReview, rulesHit, type Review, type ReviewAnswer, type ReviewStatus } from "./monitoring.ts"
+import { joinReviews, restrictedWithNews, rulesHit, type Review, type ReviewAnswer, type ReviewStatus } from "./monitoring.ts"
 import type { Operator } from "./application.ts"
 
 export type TransactionKind = "top-up" | "sent" | "received" | "card"
@@ -212,9 +212,9 @@ export function move(account: Account, action: MoneyAction): MoveResult {
 
   const record = (t: Omit<Transaction, "fee" | "comment" | "failure"> & Partial<Transaction>): MoveResult => {
     const transaction: Transaction = { fee: 0, comment: "", failure: "", ...t }
-    // Monitoring (035): the rules judge it against the account before it, and may open reviews.
-    const opened = rulesHit(account, transaction).map((rule) => openReview(transaction, rule))
-    return { ok: true, account: { ...account, ledger: [...account.ledger, transaction], reviews: [...account.reviews, ...opened] }, transaction }
+    // Monitoring (035): the rules judge it against the account before it; a hit joins the rule's review or opens one (036).
+    const reviews = joinReviews(account.reviews, transaction, rulesHit(account, transaction))
+    return { ok: true, account: { ...account, ledger: [...account.ledger, transaction], reviews }, transaction }
   }
   const withCard = (change: Partial<Card>): MoveResult =>
     account.card ? { ok: true, account: { ...account, card: { ...account.card, ...change } } } : refuse("no-card", "There is no card on this account.")
@@ -318,11 +318,11 @@ export function move(account: Account, action: MoneyAction): MoveResult {
       const r = account.reviews.find((x) => x.id === action.review)
       if (!r) return refuse("no-review", "There is no such review.")
       // Which step may follow which: the bank decides on an open or answered review; the client answers an asked one;
-      // only a restriction is lifted.
+      // only a restriction is lifted, or kept (restricted again) when a new payment joined it (036).
       const allowed: Record<typeof action.type, ReviewStatus[]> = {
         "review-clear": ["open", "answered"],
         "review-ask": ["open", "answered"],
-        "review-restrict": ["open", "answered"],
+        "review-restrict": restrictedWithNews(r) ? ["restricted"] : ["open", "answered"],
         "review-lift": ["restricted"],
         "review-answer": ["asked"],
       }

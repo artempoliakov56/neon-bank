@@ -9,6 +9,7 @@ import { abaDigit, accountDetails, balance, canSend, CARD_LIMIT, COMMENT_MAX, ef
 import { exampleAccount } from "./bank-examples.ts"
 import { findPeople, initials, MERCHANTS, partyName, PEOPLE, searchProblem } from "./directory.ts"
 import { formatMoney, parseAmount, typedAmount } from "./money.ts"
+import { needsDecision, openReview } from "./monitoring.ts"
 
 const NOW = "2026-11-23T12:00:00.000Z"
 const LATER = "2026-11-23T13:00:00.000Z"
@@ -179,10 +180,42 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
 
   // Monitoring (035): the rules open reviews; the bank clears, asks or restricts; the client answers.
   const OPR = { id: "OP-T", name: "Test Operator" }
-  const big = mv(funded, { type: "receive", id: "T-BIG", at: NOW, amount: 12_000_00, from: "P-005", comment: "" })
-  const review = big.ok ? big.account.reviews.find((x) => x.transaction === "T-BIG") : undefined
-  expect("monitoring: a large credit opens a review", review?.rule === "large-in" && review.status === "open")
-  expect("monitoring: a small credit opens none", (() => { const r = mv(funded, { type: "receive", id: "T-SM", at: NOW, amount: 9_999_99, from: "P-005", comment: "" }); return r.ok && r.account.reviews.length === 0 })())
+  const big = mv(funded, { type: "receive", id: "T-BIG", at: NOW, amount: 5_000_00, from: "P-005", comment: "" })
+  const review = big.ok ? big.account.reviews.find((x) => x.transactions.includes("T-BIG")) : undefined
+  expect("monitoring: a credit of $5,000.00 opens a review", review?.rule === "large-in" && review.status === "open" && review.transactions.join() === "T-BIG")
+  expect("monitoring: a credit under $5,000.00 opens none", (() => { const r = mv(funded, { type: "receive", id: "T-SM", at: NOW, amount: 4_999_99, from: "P-005", comment: "" }); return r.ok && r.account.reviews.length === 0 })())
+  expect("monitoring: a large top-up opens none", (() => { const r = mv(funded, { type: "top-up", id: "T-TU", at: NOW, amount: 9_000_00 }); return r.ok && r.account.reviews.length === 0 })())
+  // One review per account and rule, as a case (036).
+  const receive = (a: Account, id: string) => mv(a, { type: "receive", id, at: LATER, amount: 5_000_00, from: "P-002", comment: "" })
+  const oneRule = (a: Account) => a.reviews.filter((x) => x.rule === "large-in").length === 1
+  if (big.ok && review) {
+    const second = receive(big.account, "T-BIG2")
+    const joined = second.ok ? second.account.reviews[0] : undefined
+    expect("case: a second hit joins the open review", second.ok && oneRule(second.account) && joined?.transactions.join() === "T-BIG,T-BIG2" && joined.status === "open" && joined.last === LATER)
+    expect("case: the join is in the history", joined?.history.map((h) => h.type).join() === "opened,payment" && joined.history[1]?.type === "payment" && !joined.history[1].reopened)
+    const closed = mv(big.account, { type: "review-clear", review: review.id, at: LATER, by: OPR, note: "" })
+    const again = closed.ok ? receive(closed.account, "T-BIG3") : closed
+    const reopened = again.ok ? again.account.reviews[0] : undefined
+    expect("case: a hit on a cleared review opens it again", again.ok && oneRule(again.account) && reopened?.status === "open" && reopened.history.at(-1)?.type === "payment" && (reopened.history.at(-1) as { reopened?: boolean }).reopened === true)
+    const asked = mv(big.account, { type: "review-ask", review: review.id, at: LATER, by: OPR, note: "" })
+    const whileAsked = asked.ok ? receive(asked.account, "T-BIG4") : asked
+    expect("case: a hit while asked keeps it asked", whileAsked.ok && oneRule(whileAsked.account) && whileAsked.account.reviews[0]?.status === "asked")
+    const held = mv(big.account, { type: "review-restrict", review: review.id, at: LATER, by: OPR, note: "Held" })
+    const whileHeld = held.ok ? receive(held.account, "T-BIG5") : held
+    const news = whileHeld.ok ? whileHeld.account.reviews[0] : undefined
+    expect("case: a hit while restricted keeps the restriction and waits for a decision", whileHeld.ok && oneRule(whileHeld.account) && news?.status === "restricted" && whileHeld.account.restriction !== null && news !== undefined && needsDecision(news))
+    if (whileHeld.ok && news) {
+      const kept = mv(whileHeld.account, { type: "review-restrict", review: review.id, at: LATER, by: OPR, note: "Still held" })
+      expect("case: kept restricted, it no longer waits", kept.ok && kept.account.restriction !== null && kept.account.reviews[0] !== undefined && !needsDecision(kept.account.reviews[0]))
+      if (kept.ok) refusedAs("case: restricting again without news", mv(kept.account, { type: "review-restrict", review: review.id, at: LATER, by: OPR, note: "Again" }), "review-state")
+    }
+    if (held.ok) refusedAs("case: restricting again without news", mv(held.account, { type: "review-restrict", review: review.id, at: LATER, by: OPR, note: "Again" }), "review-state")
+  }
+  expect("case: two rules stay two reviews", (() => {
+    const out = send(rich, 2_500_00, "T-NP9", { to: "P-006" })
+    const both = out.ok ? receive(out.account, "T-IN9") : out
+    return both.ok && both.account.reviews.length === 2 && new Set(both.account.reviews.map((x) => x.rule)).size === 2
+  })())
   const firstPay = send(rich, 2_500_00, "T-NP1", { to: "P-007" })
   expect("monitoring: a large transfer to a new payee opens a review", firstPay.ok && firstPay.account.reviews.some((x) => x.rule === "new-payee-large"))
   const againPay = firstPay.ok ? send(firstPay.account, 2_500_00, "T-NP2", { to: "P-007" }) : firstPay
@@ -219,6 +252,7 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
     }
   }
   expect("examples: the large credit is under review", ledger.reviews.some((x) => x.rule === "large-in" && x.status === "open"))
+  expect("examples: two alerts, one a rule, one payment each", ledger.reviews.length === 2 && new Set(ledger.reviews.map((x) => x.rule)).size === 2 && ledger.reviews.every((x) => x.transactions.length === 1))
 
   // Asked to pay (033): paid through every check of a transfer, once; or declined. Each side settles only its own kind.
   const owed = mv(funded, { type: "request-in", id: "RI-1", at: NOW, amount: 40_00, from: "P-003", note: "Taxi" })
@@ -242,7 +276,14 @@ for (const what of results.failed) console.log(`FAIL    ${what}`)
 // The model broken on purpose: [what, the broken pair, a failure that must appear].
 const fakeCredit = { id: "FAKE", at: NOW, kind: "top-up" as const, amount: 100_000_00, fee: 0, status: "completed" as const, party: { kind: "top-up" as const, id: "own-bank" as const, name: "x" }, comment: "", failure: "" }
 const BROKEN: [string, Move, Parse, string, Details?][] = [
-  ["the monitoring rule switched off", (a, x) => { const r = move(a, x); return r.ok ? { ...r, account: { ...r.account, reviews: a.reviews } } : r }, parseAmount, "monitoring: a large credit opens a review"],
+  ["the monitoring rule switched off", (a, x) => { const r = move(a, x); return r.ok ? { ...r, account: { ...r.account, reviews: a.reviews } } : r }, parseAmount, "monitoring: a credit of $5,000.00 opens a review"],
+  ["a second review for one rule", (a, x) => {
+    const r = move(a, x)
+    if (!r.ok || !r.transaction) return r
+    const t = r.transaction
+    const grown = r.account.reviews.filter((v) => a.reviews.some((o) => o.id === v.id && o.transactions.length < v.transactions.length))
+    return grown.length ? { ...r, account: { ...r.account, reviews: [...a.reviews, ...grown.map((v) => ({ ...openReview(t, v.rule), id: `${v.id}-2` }))] } } : r
+  }, parseAmount, "case: a second hit joins the open review"],
   ["a restriction ignored", (a, x) => move({ ...a, restriction: null }, x), parseAmount, "restricted: no sending"],
   ["a real routing number", move, parseAmount, "the routing number fails the ABA check, so it is no real bank's", (id) => ({ ...accountDetails(id), routingNumber: "991234560".slice(0, 8) + String(abaDigit("99123456")) })],
   ["the gate left open", (a, x) => move(x.type === "open" ? a : { ...a, status: "open" }, x), parseAmount, "locked: send refused"],

@@ -82,8 +82,6 @@ export type PhoneControls = {
   jump: (to: JumpTarget) => void
   auto: boolean
   setAuto: (on: boolean) => void
-  /** With the account open: $12,000 arrives from another customer, so the bank's monitoring opens a review (035). */
-  largeIn: (() => void) | null
 }
 
 export function App({ onApplication, latest, accountOf, onAccount, embedded = false, onControls, autoFill = false }: {
@@ -234,14 +232,8 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
   }
 
   // Every render: «Fill This Screen» follows the screen, and «Jump to» starts the next run.
-  /** Prototype: a large transfer from another customer, for the bank's monitoring to see (035). */
-  const largeIn = account.status === "open" && !account.restriction
-    ? () => setAccount((a) => {
-        const got = move(a, { type: "receive", id: `T-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, at: new Date().toISOString(), amount: 12_000_00, from: "P-005", comment: "" })
-        return got.ok ? got.account : a
-      })
-    : null
-  useEffect(() => onControls?.({ fill, jump, auto, setAuto, largeIn }))
+  // No «Receive a Large Transfer» (036): the bank's monitoring is reached through the app, a contact paying a request.
+  useEffect(() => onControls?.({ fill, jump, auto, setAuto }))
 
   // For the client alone (035): the newest review the bank decides on, and its decisions from the panel.
   const deciding = [...account.reviews].reverse().find(needsDecision)
@@ -401,7 +393,6 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
             onResponse={setResponse}
             onJump={jump}
             onAnswer={current?.status === "in-review" ? (a) => answer(operatorAnswer(a)) : null}
-            onLargeIn={largeIn}
             onReview={deciding ? (d) => decideReview(d === "clear" ? "review-clear" : d === "ask" ? "review-ask" : "review-restrict") : null}
             onLift={account.restriction ? () => decideReview("review-lift") : null}
           />

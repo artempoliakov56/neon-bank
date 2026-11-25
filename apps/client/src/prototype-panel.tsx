@@ -33,8 +33,6 @@ type PanelProps = {
   onJump: (to: JumpTarget) => void
   /** Shown while an application is in review: verify it, ask for the face and the address again, or reject it. */
   onAnswer: ((answer: OperatorAnswer) => void) | null
-  /** With the account open: $12,000 from another customer, for the bank's monitoring (035). */
-  onLargeIn: (() => void) | null
   /** With a review the bank decides on: what the back-office could do with it (035), for the client alone. */
   onReview: ((decision: ReviewAnswerKind) => void) | null
   /** Lift a restriction, for the client alone. */
@@ -55,7 +53,7 @@ const ANSWERS: [OperatorAnswer, string][] = [
   ["reject", "Reject"],
 ]
 
-function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onAnswer, onLargeIn, onReview, onLift, onDone }: PanelProps & { onDone?: () => void }) {
+function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onAnswer, onReview, onLift, onDone }: PanelProps & { onDone?: () => void }) {
   const id = useId()
   const row = "flex flex-wrap items-center justify-center gap-2"
   return (
@@ -83,10 +81,9 @@ function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, 
           ))}
         </div>
       )}
-      {(onLargeIn || onReview || onLift) && (
+      {(onReview || onLift) && (
         <div className={row}>
           <span className="text-sm text-fg-secondary">Bank</span>
-          {onLargeIn && <Button variant="secondary" onClick={() => { onLargeIn(); onDone?.() }}>Receive a Large Transfer</Button>}
           {onReview && REVIEW_ANSWERS.map(([d, label]) => (
             <Button key={d} variant="secondary" onClick={() => { onReview(d); onDone?.() }}>{label}</Button>
           ))}

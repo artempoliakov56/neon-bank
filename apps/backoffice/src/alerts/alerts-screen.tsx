@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRow
 import { formatMoment } from "../application/view.ts"
 import { follow } from "../navigation.ts"
 import { AppBar, SectionTabs } from "../shell.tsx"
-import { alertLink, alertRows, REVIEW_STATUS, ruleLabel, whatHappened } from "./alerts.ts"
+import { alertLink, alertRows, paymentsCount, ruleLabel, statusOf, whatHappened } from "./alerts.ts"
 
 type Show = "needs" | "all"
 
@@ -39,7 +39,7 @@ export function AlertsScreen() {
           <Card as="section" aria-label="Alerts" className="gap-0 py-0">
             <div data-density="s" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line-subtle p-3">
               <Segmented label="Show" items={[{ value: "needs", label: "Needs a Decision" }, { value: "all", label: "All" }]} value={show} onValueChange={setShow} />
-              <p className="min-w-0 text-sm text-fg-secondary">An alert opens on $10,000.00 or more from another customer, or $2,000.00 or more to a new payee.</p>
+              <p className="min-w-0 text-sm text-fg-secondary">An alert opens on $5,000.00 or more from another customer, or $2,000.00 or more to a new payee.</p>
             </div>
             {state === "loading" ? (
               <div className="flex flex-col gap-3 p-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
@@ -71,10 +71,15 @@ export function AlertsScreen() {
                               <span className="text-xs text-fg-secondary tabular-nums">{row.application?.id ?? row.account.owner}</span>
                             </span>
                           </TableCell>
-                          <TableCell className="min-w-56 wrap-anywhere tabular-nums">{whatHappened(row.transaction)}</TableCell>
+                          <TableCell className="min-w-56 wrap-anywhere tabular-nums">
+                            <span className="flex min-w-0 flex-col gap-0.5">
+                              <span>{whatHappened(row.transaction)}</span>
+                              {paymentsCount(row) && <span data-payments className="text-xs text-fg-secondary">{paymentsCount(row)}</span>}
+                            </span>
+                          </TableCell>
                           <TableCell className="whitespace-nowrap">{ruleLabel(row.review)}</TableCell>
-                          <TableCell className="whitespace-nowrap tabular-nums">{formatMoment(row.review.at)}</TableCell>
-                          <TableCell><Badge variant={REVIEW_STATUS[row.review.status].tone}>{REVIEW_STATUS[row.review.status].label}</Badge></TableCell>
+                          <TableCell className="whitespace-nowrap tabular-nums">{formatMoment(row.review.last)}</TableCell>
+                          <TableCell><Badge variant={statusOf(row.review).tone}>{statusOf(row.review).label}</Badge></TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -85,9 +90,10 @@ export function AlertsScreen() {
                     <li key={row.review.id} data-alert={row.review.id} className="relative flex flex-col gap-1.5 border-b border-line-subtle px-3 py-3 last:border-b-0 has-[a:focus-visible]:focus-ring has-[a:focus-visible]:-outline-offset-2">
                       <a href={alertLink(row.review)} onClick={follow} className="min-w-0 font-semibold wrap-anywhere outline-none after:absolute after:inset-0">{row.name}</a>
                       <span className="text-sm tabular-nums">{whatHappened(row.transaction)}</span>
+                      {paymentsCount(row) && <span data-payments className="text-xs text-fg-secondary">{paymentsCount(row)}</span>}
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-secondary">
                         <span>{ruleLabel(row.review)}</span>
-                        <Badge variant={REVIEW_STATUS[row.review.status].tone}>{REVIEW_STATUS[row.review.status].label}</Badge>
+                        <Badge variant={statusOf(row.review).tone}>{statusOf(row.review).label}</Badge>
                       </span>
                     </li>
                   ))}

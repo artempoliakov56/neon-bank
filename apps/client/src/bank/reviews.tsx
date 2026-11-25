@@ -7,7 +7,7 @@
  * through the prototype's server and the model's `review-answer`.
  */
 import { useState } from "react"
-import { clientReadsReview, formatMoney, FUNDS, move, partyName, type Account, type Funds, type Review } from "@neon/case"
+import { caseAmount, clientReadsReview, FUNDS, move, partyName, type Account, type Funds, type Review } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
@@ -20,10 +20,8 @@ import { useToast } from "@neon/ui/components/toast"
 import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
-const amountOf = (account: Account, r: Review) => {
-  const t = account.ledger.find((x) => x.id === r.transaction)
-  return { t, text: t ? formatMoney(t.amount) : "the payment" }
-}
+// One case may hold several payments (036): asked about them all.
+const amountOf = caseAmount
 
 /** Over Home: a restriction first, then what the bank asks, then what it is checking. */
 export function ReviewNotices({ account, onAnswer }: { account: Account; onAnswer: (r: Review) => void }) {

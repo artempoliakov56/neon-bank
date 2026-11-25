@@ -112,15 +112,6 @@ function PhoneControlsPanel({ controls }: { controls: PhoneControls | null }) {
           </Button>
         </div>
       </div>
-      {/* The second loop (035): once the account is open, money that the bank's monitoring will look at. */}
-      {controls?.largeIn && (
-        <div className="flex flex-col gap-1.5 px-3 py-2.5">
-          <Button block variant="secondary" onClick={() => controls.largeIn?.()}>
-            Receive a Large Transfer
-          </Button>
-          <span className="text-xs text-fg-secondary">$12,000.00 from another customer: the back-office gets an alert</span>
-        </div>
-      )}
     </div>
   )
 }
@@ -192,7 +183,7 @@ function Demo() {
           </div>
         </Side>
       </div>
-      {tips && <DemoHints store={store} scene={SCENE_IDS} controls={controls} />}
+      {tips && <DemoHints store={store} scene={SCENE_IDS} />}
     </div>
   )
 }

@@ -6,16 +6,13 @@
  */
 import { needsDecision, type Application, type Review, type Store } from "@neon/case"
 import { Hints, type Hint, type Rect } from "@neon/ui/components/coachmark"
-import type { PhoneControls } from "@/app"
 
 type State = {
   /** The phone's application: the one in the store that the scene did not start with. */
   phone?: Application
   search: string
-  /** The review the bank's monitoring opened on the phone's account, the newest. */
+  /** The review the bank's monitoring opened on the phone's account, the newest: one case per rule (036). */
   alert?: Review
-  /** The phone's prototype controls: a hint may press one. */
-  controls: PhoneControls | null
 }
 
 const visible = (selector: string) => [...document.querySelectorAll(selector)].find((e) => e.getClientRects().length > 0) ?? null
@@ -55,25 +52,23 @@ const HINTS: Hint<State>[] = [
     instance: (s) => String(s.phone?.history.length ?? 0),
   },
   {
-    // On the phone, where the person looks after the verdict, with the next move in the hint (the owner: not a ring
-    // around a button under the app). The control under the phone stays, for doing it again.
+    // On the phone, at Request (036, the owner: «everything through the app, the hints lead through the app»): the
+    // second loop is a contact paying a request, which the bank's monitoring checks. No button in the hint.
     id: "verified", title: "The bank opened",
-    why: "Try it on the phone, or receive a large transfer and watch monitoring.",
-    target: () => inPhone(), side: "right",
+    why: "Ask a contact for $5,000: when they pay, the bank checks large payments.",
+    target: () => inPhone("Request"), side: "right",
     when: (s) => s.phone?.status === "verified" && !s.alert,
-    action: (s) => (s.controls?.largeIn ? { label: "Receive a Large Transfer", onPress: s.controls.largeIn } : null),
   },
   {
-    // Phone → back-office again: the alert is in another section than the one on screen.
+    // Phone → back-office again: the alert is in another section than the one on screen. One case per rule (036): a
+    // payment that reopens it is a moment of its own, so the hint comes again; on the alert's own page it does not,
+    // the page updates itself.
     id: "alert", title: "Monitoring flagged it",
-    why: "A large payment from a stranger opened an alert. Open it.",
-    // Wherever the operator is: on the list at its row, on an older alert at the banner that names it, else the tab.
-    target: (s) =>
-      query(s).has("alerts") && s.alert
-        ? visible(`[data-alert="${s.alert.id}"]`)?.querySelector("a") ?? null
-        : visible("[data-newer-alert] button") ?? tab("Alerts"),
+    why: "A large payment from another customer opened an alert. Open it.",
+    // Wherever the operator is: on the list at its row, else the tab.
+    target: (s) => (query(s).has("alerts") && s.alert ? visible(`[data-alert="${s.alert.id}"]`)?.querySelector("a") ?? null : tab("Alerts")),
     when: (s) => s.alert?.status === "open" && query(s).get("alert") !== s.alert.id,
-    instance: (s) => s.alert?.id ?? "",
+    instance: (s) => `${s.alert?.id ?? ""}-${s.alert?.transactions.length ?? 0}`,
   },
   {
     id: "source", title: "The client answers",
@@ -91,11 +86,11 @@ const HINTS: Hint<State>[] = [
   },
 ]
 
-export function DemoHints({ store, scene, controls }: { store: Store; scene: Set<string>; controls: PhoneControls | null }) {
+export function DemoHints({ store, scene }: { store: Store; scene: Set<string> }) {
   const read = (): State => {
     const phone = [...store.all()].reverse().find((a) => !scene.has(a.id))
     const reviews = phone ? (store.account(phone.email)?.reviews ?? []) : []
-    return { phone, search: window.location.search, alert: reviews.at(-1), controls }
+    return { phone, search: window.location.search, alert: [...reviews].sort((a, b) => a.last.localeCompare(b.last)).at(-1) }
   }
   return <Hints hints={HINTS} read={read} />
 }

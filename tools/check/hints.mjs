@@ -3,9 +3,10 @@
  * walked through the whole story with real mouse events: nothing at the start, where nothing has happened; each of
  * the six hints appears when its moment comes, pointing at its target with a ring that lets clicks through and
  * taking no focus; «Got It» closes one for the visit; one goes by itself when the person does the thing; «Hide Tips»
- * turns them off and is remembered. The bank-opened hint stands on the phone and carries its next move as a button;
- * every card is inside the window; a second alert, while the operator sits on the first, is said on that screen
- * and its hint points there. Build first: pnpm build.
+ * turns them off and is remembered. The bank-opened hint stands at the phone's Request, with no button but Got It;
+ * the second loop goes through the app (036): Request $5,000 from a contact, paid, the alert. Every card is inside
+ * the window; a second paid request, while the operator sits on the cleared alert, opens that same page again, with
+ * no banner and no hint. Build first: pnpm turbo run build --filter=@neon/demo --force.
  */
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -117,27 +118,46 @@ try {
   await press("phone", button("Go to Home")); await phoneScreen("Hello, Alex")
   r.ok("sent again: the hint went by itself, none in its place", await none(1200))
 
-  // 3. Verified: the bank opened; the hint stands on the phone, with the large transfer as its own button.
+  // 3. Verified: the bank opened; the hint stands at the phone's Request, with no button of its own (036, the owner:
+  // «everything through the app»).
   await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Applications'))")
   await p.until("document.getElementById('queue-count')", 8000, "the queue"); await settle()
   await press("top", `[...document.querySelectorAll('[data-case="${id}"]')].find(e => e.getClientRects().length).querySelector('a')`)
   await p.until("document.querySelector('footer[data-decision]')", 8000); await settle()
   await choose("face", "Approve"); await confirm("face"); await sleep(1200)
   await shows("verified")
-  r.ok("verified: on the phone", await ringAround("document.querySelector('iframe')"))
-  r.ok("verified: the card in sight, the next move in it", (await cardInSight()) && (await cardText()).includes("Receive a Large Transfer"), await cardText())
+  await phoneScreen("Hello, Alex")
+  r.ok("verified: at the phone's Request", await ringInPhone("Request"))
+  r.ok("verified: the card in sight, asks for $5,000, «Got It» its only button", (t => t.includes("$5,000") && t.includes("Got It"))(await cardText()) && (await p.eval("document.querySelectorAll('[data-slot=coachmark] button').length")) === 1, await cardText())
+  r.ok("no «Receive a Large Transfer» anywhere", !(await p.eval(`[document, ${FRAME}].some(d => d.body.innerText.includes('Receive a Large Transfer'))`)))
   await shot("hint-3-verified")
 
-  // 4. The large transfer, pressed in the hint: the hint is at the Alerts tab, then at the row.
-  await press("top", "[...document.querySelectorAll('[data-slot=coachmark] button')].find(b => b.textContent === 'Receive a Large Transfer')")
+  // 4. Through the app: Request $5,000 from a contact; the contact pays it; the hint is at the Alerts tab, then the row.
+  async function requestFromContact() {
+    await press("phone", "DOC.querySelector('[data-slot=action-tile][data-tone=request]:not(:disabled)')")
+    await sleep(600)
+    // The first time, the sheet «Find Friends Faster» offers to link the phone: skipped, as a person would.
+    if (await p.eval(`[...${FRAME}.querySelectorAll('button')].some(b => b.textContent.trim() === 'Skip for Now')`)) { await press("phone", button("Skip for Now")); await sleep(500) }
+    // The first contact not under a toast (the toasts stay until closed), as a person would choose.
+    await press("phone", "[...DOC.querySelectorAll('button[aria-label^=\"Request from\"]')].find(b => (r => b.contains(DOC.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)))(b.getBoundingClientRect()))")
+    await sleep(600)
+    await press("phone", "DOC.getElementById('amount')")
+    await p.eval(`${FRAME}.getElementById('amount').select(); true`)
+    await p.type("5000")
+    await press("phone", button("Request"))
+    await press("phone", button("Request $5,000.00"))
+    await press("phone", button("Done"))
+  }
+  await requestFromContact()
   await shows("alert")
   r.ok("alert: the card in sight", await cardInSight())
   r.ok("alert: at the Alerts tab", await ringAround("[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))"))
   await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))")
   await p.until("document.querySelector('main section[aria-label=Alerts]')", 8000, "the alerts")
-  r.ok("alert: on the list, at the phone's alert", await ringAround("[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('12,000.00'))?.querySelector('a')"))
+  const row = "[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('5,000.00'))?.querySelector('a')"
+  r.ok("alert: on the list, at the phone's alert", await ringAround(row))
   await shot("hint-4-alert")
-  await press("top", "[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('12,000.00'))?.querySelector('a')")
+  await press("top", row)
   await p.until("document.querySelector('footer[aria-label=Decision]')", 8000, "the alert's screen")
   r.ok("on the alert: the moment passed, no hint", await none(1000))
 
@@ -156,16 +176,12 @@ try {
   await press("top", button("Clear")); await sleep(1300)
   r.ok("cleared: the story told, no hint left", await none(1200))
 
-  // A second large transfer while the operator sits on the cleared alert (the owner's third remark): this screen says
-  // so with Open, and the alert's hint, new for the new alert, points there.
-  await press("top", button("Receive a Large Transfer"))
-  await p.until("document.querySelector('[data-newer-alert]')", 5000, "the banner of the newer alert")
-  r.ok("a newer alert: said on the old one's screen", (await p.eval("document.querySelector('[data-newer-alert]').innerText")).includes("A new alert for Alex Morgan"), await p.eval("document.querySelector('[data-newer-alert]')?.innerText ?? ''"))
-  await shows("alert")
-  r.ok("a newer alert: its own hint, at the banner's Open", await ringAround("document.querySelector('[data-newer-alert] button')"))
-  await press("top", "document.querySelector('[data-newer-alert] button')")
-  await p.until("!document.querySelector('[data-newer-alert]') && document.querySelector('footer[aria-label=Decision]')", 5000, "the newer alert opened")
-  r.ok("Open: the newer alert, needing a decision", (await p.eval("document.querySelector('header:has(h1) [data-slot=badge]').textContent")) === "Needs a decision")
+  // A second paid request while the operator sits on the cleared alert (036, the owner: «the page you are on should
+  // update»): no banner and no hint; this page opens again with both payments and the decision bar.
+  await requestFromContact()
+  await p.until("document.querySelectorAll('[data-payment]').length === 2", 12000, "the second payment on the open page")
+  r.ok("again: the same page, the decision bar back", (await p.eval("document.querySelector('header:has(h1) [data-slot=badge]').textContent")) === "Needs a decision" && (await p.eval("[...document.querySelectorAll('footer button')].some(b => b.textContent.trim() === 'Clear')")))
+  r.ok("again: no banner, no hint on the page the operator has open", !(await p.eval("Boolean(document.querySelector('[data-newer-alert]'))")) && (await none(1200)))
 
   // Hide Tips: off and remembered; a reload shows none; Show Tips brings them back.
   await press("top", "document.querySelector('header button[data-tips]')")

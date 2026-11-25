@@ -221,3 +221,38 @@ The operator sat on the old alert's address; the new review for the same client 
 
 - **The demo, 1:** at 1300 × 1200 the phone stands at full size and the back-office's window is 839 wide; there «Consent to biometric processing» wrapped between its words (into nothing). The label is now «Biometric consent»: shorter, and it says the same.
 - **The application screen, 1:** «focus on the result» after a request sent by keys at 375, the timing seen in 035 and twice in this decision. Not the check this time: the screen moved the focus one frame after the press, and sometimes that frame came before React had drawn the bar's result, so the focus fell to the bar being replaced. The focus now moves in an effect after the decision is drawn.
+
+## The owner's corrections after 4bb7f47 (2026-11-25)
+
+Two answers of the round above were rejected; both are redone.
+
+### 2, a third time. No «Receive a Large Transfer» anywhere
+
+The owner: «there should be no such button at all; you must do everything through the app, and the hints must lead you through the app». Their choice of the way in: a contact pays a request.
+
+**Done:**
+
+- Gone: the phone's `PhoneControls.largeIn`, the control under the phone in the demo, «Receive a Large Transfer» in the client's prototype panel (its «Bank» row keeps the operator's answers, for the client alone), the hint's button. The kit's `Hints` still allows a hint's `action`; nothing uses it now.
+- The second loop goes through the app: on the phone, Request → a contact → $5,000.00 → Request; the contact pays it 5 seconds later, as the prototype already did (`REQUEST_PAID_AFTER`); that credit trips «Large money in».
+- **The rule's threshold is $5,000.00** (was $10,000.00; `RULES["large-in"]`), since a request is at most $5,000.00 (`perTransfer`): the rule's `explain`, the Alerts line («An alert opens on $5,000.00 or more from another customer, or $2,000.00 or more to a new payee.»), the self-test (a credit of $5,000.00 opens a review, $4,999.99 none, a top-up of $9,000.00 none: money from the client's own bank never counts). Jonas Pavyzdys's example credit, $12,345.67, is still over it.
+- **Hints along it**, each closed by «Got It», none with a button of its own: verified → at the phone's Request, «Ask a contact for $5,000: when they pay, the bank checks large payments.»; the contact paid → the Alerts tab, then the row («A large payment from another customer opened an alert. Open it.»); asked → the phone's Answer; answered → the decision.
+
+### 3, again. No banner «A new alert for …»: one review per account and rule, as a case
+
+The owner: «the page you are on should update; it even has a history that should update».
+
+**Done, in the model** (`monitoring.ts`, `account.ts`): a review is a case of one rule on one account. `transactions: string[]` (oldest first) replaces `transaction`; `last` is its newest payment's moment. A payment that trips a rule joins that rule's review if there is one (`joinReviews`), with a history entry `payment` (`reopened` when it was cleared); never two reviews for one account and rule.
+
+- cleared (or lifted, which clears) → open again: the decision bar returns;
+- open, asked, answered → keep their state, the payment joins;
+- restricted → stays restricted, the restriction in force, and waits for the operator again (`restrictedWithNews`, counted by `needsDecision`): **Keep Restricted** (restrict again, a note) or Lift Restriction.
+
+**On the screens:** the alert's screen has no banner; «What happened» lists every payment of the case, the newest first (amount, from, when, comment, transaction), with «Payments: 2, $10,000.00 in all»; the title shows the newest and «2 payments»; the history says «Another payment» or «Another payment: opened again» with the payment. All of it is read from the store, so the page the operator has open updates itself. The alerts' table has one row per case: its newest payment, «2 payments» under it, «When» the newest, ordered by it. The client is asked about the case's money: «Tell us where the $10,000.00 in 2 payments came from» when there are several (`caseAmount`).
+
+**Self-test** (the bank's, 134 now): a second hit joins the open review (one review, both payments, the history «opened, payment»); a hit on a cleared one opens it again; while asked it stays asked; while restricted it stays restricted and waits, Keep Restricted ends the wait, restricting again without news is refused; two rules stay two reviews; Jonas's example has two alerts, one per rule, one payment each. A new break, «a second review for one rule», is caught.
+
+### Checks of this round, short (the owner: no long runs)
+
+`pnpm check` green. The demo built with `pnpm turbo run build --filter=@neon/demo --force` (turbo reuses the demo's build when only back-office or client sources change). Then only `tools/check/demo.mjs` and `tools/check/hints.mjs`, each walking the new path by real events: Request $5,000 from a contact, paid, the alert, ask, answer, decide (the demo: restrict, then lift; the hints: clear), a second paid request, the same alert page open again with both payments, the bar back, no banner, one row in Alerts with «2 payments». Results: the demo **43 of 43**, the hints **25 of 25**. On the way the demo's walk stopped twice, both times the check, not the app: the first visit to Request opens the sheet «Find Friends Faster», which the click on a contact only closed (the walk now presses Skip for Now); on the second request two toasts («Answer sent», «… paid your request») lay over the first contact (the walk now chooses a contact not under a toast). The toasts staying until closed and covering the list is worth the owner's look.
+
+**Not run in this round:** `backoffice.mjs` (the application screen and the queue) and `client.mjs`. The alert's screen and the client's bank changed (the payments list, the table's row, «Keep Restricted», the asked text); the demo's walk covers them inside the demo only, not at the back-office's own widths or the client alone.

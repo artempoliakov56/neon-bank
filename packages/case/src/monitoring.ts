@@ -6,17 +6,22 @@
  *
  *   open ──clear──► cleared        open ──ask──► asked ──answer (client)──► answered ──clear / ask / restrict──► …
  *   open ──restrict──► restricted ──lift──► cleared
+ *
+ * One review per account and rule, as a case (036): a second payment that trips the same rule joins the review
+ * already there, with a history entry, instead of opening another. A cleared one goes back to open (the operator
+ * decides again); an open, asked or answered one keeps its status; a restricted one stays restricted, the
+ * restriction in force, and the operator decides on it again (it waits as an open one does).
  */
 import type { Account, Transaction } from "./account.ts"
 import type { Operator } from "./application.ts"
 import type { Moment } from "./dates.ts"
-import type { Cents } from "./money.ts"
+import { formatMoney, type Cents } from "./money.ts"
 import type { Funds } from "./reference.ts"
 
 export type ReviewRule = "large-in" | "new-payee-large"
 
 export const RULES: Record<ReviewRule, { label: string; explain: string; threshold: Cents }> = {
-  "large-in": { label: "Large money in", explain: "$10,000.00 or more from another customer in one transfer", threshold: 10_000_00 },
+  "large-in": { label: "Large money in", explain: "$5,000.00 or more from another customer in one transfer", threshold: 5_000_00 },
   "new-payee-large": { label: "Large transfer to a new payee", explain: "$2,000.00 or more to someone never paid before", threshold: 2_000_00 },
 }
 
@@ -26,15 +31,21 @@ export type ReviewEntry =
   | { type: "opened"; at: Moment }
   | { type: "clear" | "ask" | "restrict" | "lift"; at: Moment; by: Operator; note: string }
   | { type: "answer"; at: Moment }
+  /** Another payment tripped the same rule and joined the case; `reopened` when it was cleared before. */
+  | { type: "payment"; at: Moment; transaction: string; reopened: boolean }
 
 /** What the client sent when asked: the source from the background question's list, a note, a document. */
 export type ReviewAnswer = { source: Funds; note: string; proof: { name: string; type: string; bytes: number } }
 
 export type Review = {
   id: string
-  transaction: string
+  /** Every payment of the case, oldest first; the first opened it. */
+  transactions: string[]
   rule: ReviewRule
+  /** When it opened. */
   at: Moment
+  /** When its newest payment came. */
+  last: Moment
   status: ReviewStatus
   answer: ReviewAnswer | null
   history: ReviewEntry[]
@@ -56,16 +67,57 @@ export function rulesHit(before: Account, t: Transaction): ReviewRule[] {
 
 export const openReview = (t: Transaction, rule: ReviewRule): Review => ({
   id: `RV-${t.id}-${rule === "large-in" ? "IN" : "NP"}`,
-  transaction: t.id,
+  transactions: [t.id],
   rule,
   at: t.at,
+  last: t.at,
   status: "open",
   answer: null,
   history: [{ type: "opened", at: t.at }],
 })
 
-/** The reviews that wait for the operator: open, or answered by the client. */
-export const needsDecision = (r: Review) => r.status === "open" || r.status === "answered"
+/**
+ * The reviews after a transaction trips `rules`: each rule joins the account's review of that rule if there is one
+ * (a cleared one opens again), else opens a new one. Never two reviews for one account and rule.
+ */
+export function joinReviews(reviews: Review[], t: Transaction, rules: ReviewRule[]): Review[] {
+  let next = reviews
+  for (const rule of rules) {
+    const r = next.find((x) => x.rule === rule)
+    if (!r) {
+      next = [...next, openReview(t, rule)]
+      continue
+    }
+    const reopened = r.status === "cleared"
+    const joined: Review = {
+      ...r,
+      transactions: [...r.transactions, t.id],
+      last: t.at,
+      status: reopened ? "open" : r.status,
+      history: [...r.history, { type: "payment", at: t.at, transaction: t.id, reopened }],
+    }
+    next = next.map((x) => (x.id === r.id ? joined : x))
+  }
+  return next
+}
+
+/** A restricted review with a payment since the operator's last step: the restriction holds, the operator decides again. */
+export const restrictedWithNews = (r: Review) => r.status === "restricted" && r.history.at(-1)?.type === "payment"
+
+/** The reviews that wait for the operator: open, answered by the client, or restricted with a new payment. */
+export const needsDecision = (r: Review) => r.status === "open" || r.status === "answered" || restrictedWithNews(r)
+
+/** The case's payments, oldest first, as the ledger has them. */
+export const casePayments = (account: Account, r: Review) =>
+  r.transactions.map((id) => account.ledger.find((t) => t.id === id)).filter((t): t is Transaction => Boolean(t))
+
+/** What the client is asked about: the newest payment, and «$10,000.00 in 2 payments» when there are several. */
+export function caseAmount(account: Account, r: Review) {
+  const all = casePayments(account, r)
+  const t = all.at(-1)
+  const total = formatMoney(all.reduce((sum, x) => sum + x.amount, 0))
+  return { t, text: all.length === 0 ? "the payment" : all.length === 1 ? total : `${total} in ${all.length} payments` }
+}
 
 /** What the client reads about a review: never the rule's name, never the note. Empty when there is nothing to say. */
 export function clientReadsReview(r: Review, t: Transaction | undefined, amount: string) {

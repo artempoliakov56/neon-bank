@@ -3,7 +3,9 @@
  * then on and filling the registration; then the whole loop in one page, without a reload, with real mouse and
  * key events: the phone sends → the queue shows it → the operator asks for the face again → the phone says so, in
  * the preset's words and without the operator's note → the phone redoes only the face and sends again → the queue
- * says «Sent again», only the face waits → one approval verifies → the phone says Verified. Pictures in
+ * says «Sent again», only the face waits → one approval verifies → the phone says Verified. Then the second loop,
+ * through the app only (036): Request $5,000 from a contact → paid → the alert → ask → answer → restrict → lift → a
+ * second paid request joins the same case on the open page, both payments listed, one row in Alerts. Pictures in
  * tools/check/out/demo. Build first: pnpm build.
  */
 import { mkdirSync, writeFileSync } from "node:fs"
@@ -149,16 +151,39 @@ try {
   r.ok("the whole loop in one page load", (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
   await shot("demo-3-verified")
 
-  // The second loop (decision 035): a large transfer in, the bank's alert, the source of funds asked and answered.
-  const alertsBadge = () => p.eval("document.querySelector('nav[aria-label=Sections] a[href=\"?alerts\"]').innerText.replace(/\\D/g, '')")
-  const before = Number(await alertsBadge() || 0)
-  await press("top", button("DOC", "Receive a Large Transfer"))
-  await p.until(`Number(document.querySelector('nav[aria-label=Sections] a[href="?alerts"]').innerText.replace(/\\D/g, '')) === ${before + 1}`, 5000, "the alert counted")
-  r.ok("monitoring: the large transfer opens an alert at once", true)
+  // The second loop (decisions 035, 036), through the app only: the client asks a contact for $5,000 (Request), the
+  // contact pays it, the bank's alert, the source of funds asked and answered, restricted, lifted; a second paid
+  // request joins the same case, on the page the operator has open.
+  r.ok("no «Receive a Large Transfer» anywhere (036)", !(await p.eval(`[document, ${FRAME}].some(d => d.body.innerText.includes('Receive a Large Transfer'))`)))
+  const alertsBadge = () => p.eval("Number(document.querySelector('nav[aria-label=Sections] a[href=\"?alerts\"]').innerText.replace(/\\D/g, '') || 0)")
+  async function requestFromContact() {
+    await press("phone", "DOC.querySelector('[data-slot=action-tile][data-tone=request]:not(:disabled)')")
+    await sleep(600)
+    // The first time, the sheet «Find Friends Faster» offers to link the phone: skipped, as a person would.
+    if (await p.eval(`[...${FRAME}.querySelectorAll('button')].some(b => b.textContent.trim() === 'Skip for Now')`)) { await press("phone", button("DOC", "Skip for Now")); await sleep(500) }
+    // The first contact not under a toast (the toasts stay until closed), as a person would choose.
+    await press("phone", "[...DOC.querySelectorAll('button[aria-label^=\"Request from\"]')].find(b => (r => b.contains(DOC.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)))(b.getBoundingClientRect()))")
+    await sleep(600)
+    await press("phone", "DOC.getElementById('amount')")
+    await p.eval(`${FRAME}.getElementById('amount').select(); true`)
+    await p.type("5000")
+    await press("phone", button("DOC", "Request"))
+    await press("phone", button("DOC", "Request $5,000.00"))
+    await press("phone", button("DOC", "Done"))
+  }
+  const before = await alertsBadge()
+  await requestFromContact()
+  r.ok("request: waits on Home, nothing for the bank yet", (await alertsBadge()) === before)
+  await p.until(`Number(document.querySelector('nav[aria-label=Sections] a[href="?alerts"]').innerText.replace(/\\D/g, '') || 0) === ${before + 1}`, 12000, "the contact paid, the alert counted")
+  r.ok("monitoring: the contact's $5,000.00 opens an alert", true)
   await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))")
-  await press("top", "[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('12,000.00'))?.querySelector('a')")
+  await p.until("document.querySelector('main section[aria-label=Alerts]')", 8000, "the alerts")
+  r.ok("alerts: the line says $5,000.00", (await p.eval("document.querySelector('main section[aria-label=Alerts]').innerText")).includes("$5,000.00 or more from another customer"))
+  await press("top", "[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('5,000.00'))?.querySelector('a')")
   await p.until("document.querySelector('footer[aria-label=Decision]')", 8000, "the alert's screen")
+  const alertUrl = await p.eval("location.search")
   r.ok("alert: what the bank knows from the verification", await p.eval("document.querySelector('section[aria-labelledby=known]').innerText.includes('Declared main source of funds')"))
+  r.ok("alert: one payment listed", (await p.eval("document.querySelectorAll('[data-payment]').length")) === 1)
   await press("top", button("DOC", "Ask for Source of Funds")); await sleep(1300)
   await p.until(`${FRAME}.querySelector('[aria-label="Action needed"]')`, 5000, "the phone asked")
   r.ok("asked: the phone says it in the client's words, not the rule's", !(await phoneText()).includes("Large money in"))
@@ -167,9 +192,29 @@ try {
   await press("phone", button("DOC", "Send Answer"))
   await p.until("document.querySelector('section[aria-labelledby=answer]')", 6000, "the answer in the back-office")
   r.ok("answered: the document reaches the operator", await p.eval("document.querySelector('section[aria-labelledby=answer]').innerText.includes('car-sale-contract.pdf')"))
-  await press("top", button("DOC", "Clear")); await sleep(1300)
-  r.ok("cleared: the phone has nothing to answer", !(await p.eval(`Boolean(${FRAME}.querySelector('[aria-label="Action needed"]'))`)))
+  // Decide: restrict (a note), then lift (a note).
+  await press("top", "document.getElementById('alert-note')"); await p.type("Checking the contract")
+  await press("top", button("DOC", "Restrict Account")); await sleep(1300)
+  await p.until("[...document.querySelectorAll('footer button')].some(b => b.textContent.trim() === 'Lift Restriction')", 5000, "restricted")
+  await p.until(`${FRAME}.querySelector('[data-slot=action-tile][data-tone=request]')?.disabled`, 5000, "the phone's Request disabled")
+  r.ok("restricted: the phone cannot request", true)
+  await press("top", "document.getElementById('alert-note')"); await p.type("Contract checked")
+  await press("top", button("DOC", "Lift Restriction")); await sleep(1300)
+  await p.until("document.querySelector('footer[aria-label=Decision]').innerText.includes('Cleared')", 5000, "lifted, cleared")
+  r.ok("lifted: the phone has nothing to answer", !(await p.eval(`Boolean(${FRAME}.querySelector('[aria-label="Action needed"]'))`)))
   await shot("demo-4-alert-cleared")
+  // A second paid request: the same case opens again, on the page that is open (036: no banner, no second alert).
+  await requestFromContact()
+  await p.until("document.querySelectorAll('[data-payment]').length === 2", 12000, "the second payment on the open page")
+  r.ok("again: the same page, both payments, the decision bar back", (await p.eval("location.search")) === alertUrl && (await p.eval("[...document.querySelectorAll('footer button')].some(b => b.textContent.trim() === 'Clear')")) && (await status()) === "Needs a decision", await status())
+  r.ok("again: the history says so", (await p.eval("document.querySelector('section[aria-labelledby=history]').innerText")).includes("Another payment: opened again"))
+  r.ok("again: no banner of another alert", !(await p.eval("Boolean(document.querySelector('[data-newer-alert]'))")))
+  await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))")
+  await p.until("document.querySelector('main section[aria-label=Alerts]')", 8000, "the alerts")
+  const id5 = alertUrl.replace("?alert=", "")
+  await p.until(`[...document.querySelectorAll('[data-alert]')].some(e => e.getClientRects().length)`, 8000, "the alerts' rows")
+  r.ok("alerts: one row for the case, its newest payment, how many", await p.eval(`(rows =>rows.length === 1 && rows[0].innerText.includes('5,000.00') && rows[0].innerText.includes('2 payments'))([...document.querySelectorAll('[data-alert="${id5}"]')].filter(e => e.getClientRects().length))`))
+  await shot("demo-5-case-two-payments")
 
   r.ok("no console error", p.errors.length === 0, p.errors.slice(0, 3).join())
 } catch (e) {

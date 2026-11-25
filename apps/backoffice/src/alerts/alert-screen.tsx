@@ -7,11 +7,12 @@
  *     note required, the client reads what still works); a restriction is lifted with a note. «The client will
  *     read» says what reaches the phone; the note never does.
  *   - Sent through the prototype's server (019): the buttons wait; a failure says so with Try Again.
- *   - A newer alert for the same client that waits for a decision is said at the top at once, with Open (036: the
- *     operator sat on a closed alert while the new one opened elsewhere, and nothing here said so).
+ *   - One case per account and rule (036, the owner: «the page you are on should update; it even has a history»):
+ *     every payment of the case is listed, a new one joins it while the page is open and its history says so; a
+ *     cleared case opens again and the decision bar returns; a restricted one is kept restricted or lifted.
  */
 import { useState } from "react"
-import { balance, clientReadsReview, countryName, formatMoney, FUNDS, needsDecision, optionLabel, partyName, RULES, type MoneyAction, type ReviewEntry } from "@neon/case"
+import { balance, caseAmount, clientReadsReview, countryName, formatMoney, FUNDS, needsDecision, optionLabel, partyName, restrictedWithNews, RULES, type MoneyAction, type ReviewEntry } from "@neon/case"
 import { OPERATORS } from "@neon/case/examples"
 import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
@@ -22,10 +23,10 @@ import { EmptyState } from "@neon/ui/components/empty-state"
 import { Input } from "@neon/ui/components/input"
 import { Timeline, TimelineItem } from "@neon/ui/components/timeline"
 import { formatMoment } from "../application/view.ts"
-import { follow, navigate } from "../navigation.ts"
+import { follow } from "../navigation.ts"
 import { NO_CONNECTION, useAccounts, useHeld, useRespond, useTime } from "../prototype.tsx"
 import { AppBar, SectionTabs } from "../shell.tsx"
-import { alertLink, alertRows, REVIEW_STATUS, whatHappened } from "./alerts.ts"
+import { alertRows, paymentsCount, statusOf, whatHappened } from "./alerts.ts"
 
 const STEP: Record<ReviewEntry["type"], { title: string; tone: "neutral" | "info" | "success" | "warning" | "error" }> = {
   opened: { title: "Alert opened by the rule", tone: "warning" },
@@ -34,6 +35,7 @@ const STEP: Record<ReviewEntry["type"], { title: string; tone: "neutral" | "info
   clear: { title: "Cleared", tone: "success" },
   restrict: { title: "Account restricted", tone: "error" },
   lift: { title: "Restriction lifted", tone: "success" },
+  payment: { title: "Another payment", tone: "warning" },
 }
 const kb = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`)
 
@@ -58,14 +60,11 @@ export function AlertScreen({ id }: { id: string }) {
       </div>
     )
   }
-  const { review: r, account, application: a, transaction: t, name } = row
-  // The same client's newest alert that waits for a decision, when it is not this one.
-  const newer = alertRows(accounts, held)
-    .filter((x) => x.account.owner === account.owner && x.review.id !== r.id && needsDecision(x.review) && x.review.at > r.at)
-    .sort((x, y) => y.review.at.localeCompare(x.review.at))[0]
+  const { review: r, account, application: a, transaction: t, payments, name } = row
   const operator = OPERATORS[0]!
-  const deciding = needsDecision(r)
   const restricted = r.status === "restricted"
+  const deciding = needsDecision(r) && !restricted
+  const news = restrictedWithNews(r)
 
   async function decide(type: "review-clear" | "review-ask" | "review-restrict" | "review-lift") {
     if (busy) return
@@ -79,7 +78,7 @@ export function AlertScreen({ id }: { id: string }) {
     setNote("")
   }
   const needsNote = note.trim() === ""
-  const reads = clientReadsReview({ ...r, status: "asked" }, t, t ? formatMoney(t.amount) : "")
+  const reads = clientReadsReview({ ...r, status: "asked" }, t, caseAmount(account, r).text)
   const readsRestricted = clientReadsReview({ ...r, status: "restricted" }, t, "")
 
   return (
@@ -89,37 +88,38 @@ export function AlertScreen({ id }: { id: string }) {
       <SectionTabs section="alerts" className="px-(--nb-page-px) pt-2" aside={`${name} · ${r.id} · opened ${formatMoment(r.at)}`} />
       <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
         <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{RULES[r.rule].label}: {whatHappened(t)}</h1>
-        <Badge variant={REVIEW_STATUS[r.status].tone}>{REVIEW_STATUS[r.status].label}</Badge>
+        {paymentsCount(row) && <span className="text-sm text-fg-secondary">{paymentsCount(row)}</span>}
+        <Badge variant={statusOf(r).tone}>{statusOf(r).label}</Badge>
       </header>
 
-      {newer && (
-        <div data-newer-alert className="mx-auto w-full max-w-400 px-(--nb-page-px) pt-(--nb-page-px)">
-          <Alert
-            role="status"
-            tone="warning"
-            title={`A new alert for ${name}`}
-            action={<span data-density="s"><Button onClick={() => navigate(alertLink(newer.review))}>Open</Button></span>}
-          >
-            {RULES[newer.review.rule].label}: {whatHappened(newer.transaction)}, {formatMoment(newer.review.at)}
-          </Alert>
-        </div>
-      )}
       {/* Its own width decides the columns, not the window's: in the demo it is a window beside the phone (036). */}
       <main className="mx-auto grid w-full max-w-400 flex-1 grid-cols-1 gap-(--nb-section-gap) p-(--nb-page-px) @min-[80rem]/alert:grid-cols-2 @min-[80rem]/alert:items-start">
         <div className="flex min-w-0 flex-col gap-(--nb-section-gap)">
           <Card as="section" aria-labelledby="what">
             <CardContent><CardTitle as="h2" id="what">What happened</CardTitle></CardContent>
-            <CardContent>
+            <CardContent className="flex flex-col gap-3">
               <DetailList
                 items={[
-                  ["Amount", t ? formatMoney(t.amount) : "—"],
-                  [t?.kind === "received" ? "From" : "To", t ? partyName(t.party) : "—"],
-                  ["When", t ? formatMoment(t.at) : "—"],
-                  ["Comment", t?.comment || "—"],
                   ["Why it is here", RULES[r.rule].explain],
-                  ["Transaction", t?.id ?? r.transaction],
+                  ["Payments", payments.length > 1 ? `${payments.length}, ${formatMoney(payments.reduce((sum, x) => sum + x.amount, 0))} in all` : "1"],
                 ]}
               />
+              {/* Every payment of the case, the newest first: a new one joins here while the page is open (036). */}
+              <ul aria-label="The case's payments" className="flex flex-col divide-y divide-line-subtle border-t border-line-subtle">
+                {[...payments].reverse().map((x) => (
+                  <li key={x.id} data-payment={x.id} className="py-2">
+                    <DetailList
+                      items={[
+                        ["Amount", formatMoney(x.amount)],
+                        [x.kind === "received" ? "From" : "To", partyName(x.party)],
+                        ["When", formatMoment(x.at)],
+                        ["Comment", x.comment || "—"],
+                        ["Transaction", x.id],
+                      ]}
+                    />
+                  </li>
+                ))}
+              </ul>
             </CardContent>
           </Card>
 
@@ -178,7 +178,7 @@ export function AlertScreen({ id }: { id: string }) {
               />
               <ul aria-label="The last transactions" className="flex flex-col divide-y divide-line-subtle text-sm">
                 {[...account.ledger].reverse().slice(0, 6).map((x) => (
-                  <li key={x.id} className={`flex items-baseline justify-between gap-3 py-1.5 ${x.id === r.transaction ? "font-semibold" : ""}`}>
+                  <li key={x.id} className={`flex items-baseline justify-between gap-3 py-1.5 ${r.transactions.includes(x.id) ? "font-semibold" : ""}`}>
                     <span className="min-w-0 truncate">{partyName(x.party)} <span className="text-fg-secondary">· {formatMoment(x.at)}</span></span>
                     <span className="shrink-0 tabular-nums">{x.kind === "received" || x.kind === "top-up" ? "+" : "−"}{formatMoney(x.amount)}</span>
                   </li>
@@ -192,7 +192,8 @@ export function AlertScreen({ id }: { id: string }) {
             <CardContent>
               <Timeline>
                 {r.history.map((h, i) => (
-                  <TimelineItem key={i} tone={STEP[h.type].tone} title={STEP[h.type].title} meta={<>{formatMoment(h.at)}{"by" in h && ` · ${h.by.name} (${h.by.id})`}</>}>
+                  <TimelineItem key={i} tone={STEP[h.type].tone} title={h.type === "payment" && h.reopened ? "Another payment: opened again" : STEP[h.type].title} meta={<>{formatMoment(h.at)}{"by" in h && ` · ${h.by.name} (${h.by.id})`}</>}>
+                    {h.type === "payment" && <p className="tabular-nums">{whatHappened(account.ledger.find((x) => x.id === h.transaction))}</p>}
                     {"note" in h && h.note && <p><span className="text-fg-secondary">Internal note: </span>{h.note}</p>}
                   </TimelineItem>
                 ))}
@@ -217,7 +218,10 @@ export function AlertScreen({ id }: { id: string }) {
                   <Button variant="destructive" loading={busy === "review-restrict"} disabled={Boolean(busy) || needsNote} onClick={() => decide("review-restrict")}>Restrict Account</Button>
                 </div>
               ) : (
-                <Button loading={busy === "review-lift"} disabled={Boolean(busy) || needsNote} onClick={() => decide("review-lift")}>Lift Restriction</Button>
+                <div className="flex flex-wrap gap-2">
+                  {news && <Button variant="destructive" loading={busy === "review-restrict"} disabled={Boolean(busy) || needsNote} onClick={() => decide("review-restrict")}>Keep Restricted</Button>}
+                  <Button loading={busy === "review-lift"} disabled={Boolean(busy) || needsNote} onClick={() => decide("review-lift")}>Lift Restriction</Button>
+                </div>
               )}
               <p className="basis-full text-sm text-fg-secondary">
                 {restricted ? "The client reads, until it is lifted: " : "Asked, the client reads: "}

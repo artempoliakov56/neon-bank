@@ -10,7 +10,7 @@ The back-office ended at the verdict on an application; the bank lived in the ph
 
 1. **The account joins the demo's one store** (021): `accounts`, `account(owner)`, `putAccount`, `applyAccount(owner, action)`, through `move` only. The client app reads its account from the store when given one and writes every change there; alone it keeps its own, as before.
 2. **Monitoring is part of the model** (`monitoring.ts`), not a screen's idea: when `move` records a completed transaction, two rules may open a **review**:
-   - **Large money in:** one credit of $10,000 or more;
+   - **Large money in:** one credit of $10,000 or more (since 036: $5,000, reached by a contact paying a request; and one review per account and rule, as a case);
    - **Large transfer to a new payee:** $2,000 or more to someone never paid before.
    A review is the bank's: open → **cleared** · **asked** (the client is asked for the source of funds) · **restricted**; asked → **answered** by the client; answered → cleared · asked again · restricted; restricted → cleared when lifted. Every operator step names its operator and keeps an internal note the client never reads.
 3. **A restricted account** keeps receiving money and adding it, and stops sending, requests and card payments (a card payment is kept as failed, «Your account is restricted»). The client is told on Home, in words, with what still works.
