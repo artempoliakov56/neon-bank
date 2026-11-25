@@ -210,6 +210,22 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
       if (kept.ok) refusedAs("case: restricting again without news", mv(kept.account, { type: "review-restrict", review: review.id, at: LATER, by: OPR, note: "Again" }), "review-state")
     }
     if (held.ok) refusedAs("case: restricting again without news", mv(held.account, { type: "review-restrict", review: review.id, at: LATER, by: OPR, note: "Again" }), "review-state")
+    // The client asks support to look again at a restriction (036).
+    if (held.ok) {
+      const appeal = (a: Account, note = "I sold my car, the contract is attached") => mv(a, { type: "review-appeal", review: review.id, at: LATER, note })
+      refusedAs("appeal: says why", appeal(held.account, "  "), "note")
+      refusedAs("appeal: only on a restriction", appeal(big.account), "review-state")
+      const asked = appeal(held.account)
+      const waits = asked.ok ? asked.account.reviews[0] : undefined
+      expect("appeal: kept, restricted, waits for the operator", asked.ok && waits?.status === "restricted" && asked.account.restriction !== null && waits !== undefined && needsDecision(waits) && waits.history.at(-1)?.type === "appeal")
+      if (asked.ok) {
+        refusedAs("appeal: once per decision", appeal(asked.account), "review-state")
+        const kept = mv(asked.account, { type: "review-restrict", review: review.id, at: LATER, by: OPR, note: "Still not clear" })
+        expect("appeal: kept restricted, it no longer waits, may be asked again", kept.ok && kept.account.reviews[0] !== undefined && !needsDecision(kept.account.reviews[0]) && appeal(kept.account).ok)
+        const lifted = mv(asked.account, { type: "review-lift", review: review.id, at: LATER, by: OPR, note: "Checked" })
+        expect("appeal: lifted, the account free", lifted.ok && lifted.account.restriction === null && lifted.account.reviews[0]?.status === "cleared")
+      }
+    }
   }
   expect("case: two rules stay two reviews", (() => {
     const out = send(rich, 2_500_00, "T-NP9", { to: "P-006" })

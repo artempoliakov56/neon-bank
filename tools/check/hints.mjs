@@ -77,7 +77,7 @@ try {
   await p.goto(demo.url)
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
   r.ok("the start: no hint, nothing has happened yet", await none(1500))
-  r.ok("the start: tips on, «Hide Tips» in the header", (await p.eval("document.querySelector('header button[data-tips]').textContent")) === "Hide Tips")
+  r.ok("the start: tips on, no «Hide Tips» (2026-11-25)", !(await p.eval("Boolean(document.querySelector('header button[data-tips]'))")))
 
   // 1. Sent on the phone: the hint is at the back-office's new row.
   await press("top", button("Check Your Details"))
@@ -134,6 +134,8 @@ try {
 
   // 4. Through the app: Request $5,000 from a contact; the contact pays it; the hint is at the Alerts tab, then the row.
   async function requestFromContact() {
+    // Toasts stay until closed: closed on Home first (a closing toast lets a click through to Back), one by one, as a person would, so they cover no contact.
+    for (let i = 0; i < 4 && (await p.eval(`Boolean(${FRAME}.querySelector('[data-slot=toast] button[aria-label=Close]'))`)); i++) { await press("phone", "DOC.querySelector('[data-slot=toast] button[aria-label=Close]')"); await sleep(400) }
     await press("phone", "DOC.querySelector('[data-slot=action-tile][data-tone=request]:not(:disabled)')")
     await sleep(600)
     // The first time, the sheet «Find Friends Faster» offers to link the phone: skipped, as a person would.
@@ -182,21 +184,6 @@ try {
   await p.until("document.querySelectorAll('[data-payment]').length === 2", 12000, "the second payment on the open page")
   r.ok("again: the same page, the decision bar back", (await p.eval("document.querySelector('header:has(h1) [data-slot=badge]').textContent")) === "Needs a decision" && (await p.eval("[...document.querySelectorAll('footer button')].some(b => b.textContent.trim() === 'Clear')")))
   r.ok("again: no banner, no hint on the page the operator has open", !(await p.eval("Boolean(document.querySelector('[data-newer-alert]'))")) && (await none(1200)))
-
-  // Hide Tips: off and remembered; a reload shows none; Show Tips brings them back.
-  await press("top", "document.querySelector('header button[data-tips]')")
-  r.ok("Hide Tips: «Show Tips» now, remembered", (await p.eval("document.querySelector('header button[data-tips]').textContent")) === "Show Tips" && (await p.eval("localStorage.getItem('nb-demo-tips')")) === "off")
-  await p.goto(demo.url)
-  await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
-  await press("top", button("Check Your Details"))
-  await phoneScreen("Check Your Details")
-  await press("phone", "DOC.querySelector('main [role=checkbox]')")
-  await press("phone", button("Submit"))
-  await p.until("window.neonStore.all().length === 6", 5000, "sent")
-  r.ok("tips off: the moment comes, no hint", await none(1500))
-  await press("top", "document.querySelector('header button[data-tips]')")
-  await shows("sent")
-  r.ok("Show Tips: the hint of the moment that holds", (await hint()) === "sent" && (await p.eval("localStorage.getItem('nb-demo-tips')")) === "on")
 
   r.ok("no console error", p.errors.length === 0, p.errors.slice(0, 3).join())
 } catch (e) {

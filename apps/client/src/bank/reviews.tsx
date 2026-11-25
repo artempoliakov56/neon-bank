@@ -2,12 +2,13 @@
  * The bank's reviews as the client meets them (decision 035): never the rule's name, never the operator's note.
  *   - asked: «Action needed», what to tell and why, Answer → Source of Funds;
  *   - answered: «We are checking your answer»;
- *   - restricted: a banner over Home, what still works and what is paused.
+ *   - restricted: a banner over Home, what still works and what is paused, and Contact Support: the client asks the
+ *     bank to look again (036), in their own words; once per decision, then «We have your request».
  * Source of Funds: where the money came from (the list of the background question, 009), a document, a note; sent
  * through the prototype's server and the model's `review-answer`.
  */
 import { useState } from "react"
-import { caseAmount, clientReadsReview, FUNDS, move, partyName, type Account, type Funds, type Review } from "@neon/case"
+import { caseAmount, clientReadsReview, COMMENT_MAX, FUNDS, move, waitingAppeal, partyName, type Account, type Funds, type Review } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
@@ -24,14 +25,19 @@ import { Screen } from "@/screen"
 const amountOf = caseAmount
 
 /** Over Home: a restriction first, then what the bank asks, then what it is checking. */
-export function ReviewNotices({ account, onAnswer }: { account: Account; onAnswer: (r: Review) => void }) {
+export function ReviewNotices({ account, onAnswer, onAppeal }: { account: Account; onAnswer: (r: Review) => void; onAppeal: (r: Review) => void }) {
   const asked = account.reviews.filter((r) => r.status === "asked")
   const answered = account.reviews.filter((r) => r.status === "answered")
   const restricted = account.reviews.find((r) => r.status === "restricted")
   return (
     <>
       {account.restriction && restricted && (
-        <Alert tone="warning" role="status" title="Your account is restricted">
+        <Alert
+          tone="warning"
+          role="status"
+          title="Your account is restricted"
+          action={waitingAppeal(restricted) ? undefined : <Button variant="secondary" onClick={() => onAppeal(restricted)}>Contact Support</Button>}
+        >
           {clientReadsReview(restricted, undefined, "")}
         </Alert>
       )}
@@ -108,6 +114,47 @@ export function SourceOfFunds({ account, review, onAccount, onBack, onDone }: { 
       </Field>
       <Field>
         <Input id="source-note" label="Anything we should know (optional)" value={note} maxLength={140} onChange={(e) => setNote(e.target.value)} />
+      </Field>
+    </Screen>
+  )
+}
+
+/** Contact Support on a restriction (036): why the bank should look again, sent to the review the operator decides. */
+export function AskForReview({ account, review, onAccount, onBack, onDone }: { account: Account; review: Review; onAccount: (a: Account) => void; onBack: () => void; onDone: () => void }) {
+  const respond = useRespond()
+  const toast = useToast()
+  const [note, setNote] = useState("")
+  const [tried, setTried] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState("")
+  useAutofill(() => setNote("The money is from selling my car; I sent the contract."))
+  const missing = note.trim() === ""
+
+  async function send() {
+    setTried(true)
+    if (missing || sending) return
+    setSending(true)
+    setError("")
+    const answer = await respond()
+    setSending(false)
+    if (answer !== "success") return setError(answer === "error" ? "We could not send your request. Nothing is lost: try again." : NO_CONNECTION)
+    const result = move(account, { type: "review-appeal", review: review.id, at: new Date().toISOString(), note })
+    if (!result.ok) return setError(result.error)
+    onAccount(result.account)
+    toast.add({ type: "success", title: "Request sent", description: "We will answer here within a working day." })
+    onDone()
+  }
+
+  return (
+    <Screen
+      onBack={onBack}
+      title="Ask Us to Look Again"
+      lede="Tell us why the restriction should be lifted. A person at the bank reads it and answers here."
+      actions={<>{error && <FieldError>{error}</FieldError>}<Button block loading={sending} onClick={send}>Send Request</Button></>}
+    >
+      <Field data-invalid={tried && missing ? true : undefined}>
+        <Input id="appeal-note" label="Why we should look again" value={note} maxLength={COMMENT_MAX} aria-invalid={tried && missing ? true : undefined} onChange={(e) => setNote(e.target.value)} />
+        {tried && missing ? <FieldError>Tell us why we should look again.</FieldError> : <FieldDescription>Up to {COMMENT_MAX} characters.</FieldDescription>}
       </Field>
     </Screen>
   )

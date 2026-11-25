@@ -81,7 +81,7 @@ export function StatusCard({ application, onContinue, onSendAgain }: { applicati
   )
 }
 
-export function BankHome({ name, seed, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onAccount, onAnswerReview, onHistory, onCard, onOpen }: {
+export function BankHome({ name, seed, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAddMoney, onSend, onRequest, onAccount, onAnswerReview, onAppealReview, onHistory, onCard, onOpen }: {
   name: string
   /** The client's picture, when they chose one in Profile (036); without it, the initial. */
   seed?: string
@@ -99,6 +99,8 @@ export function BankHome({ name, seed, account, application, hidden, onToggleHid
   onAccount: (a: Account) => void
   /** The bank asks where money came from (035): the answer's screen. */
   onAnswerReview: (r: Review) => void
+  /** A restricted account: ask support to look again (036). */
+  onAppealReview: (r: Review) => void
   onHistory: () => void
   onCard: () => void
   onOpen: (t: Transaction) => void
@@ -144,7 +146,7 @@ export function BankHome({ name, seed, account, application, hidden, onToggleHid
         {restricted && <p className="text-center text-sm text-fg-secondary">Sending and requests are paused while we review your account</p>}
       </div>
       <StatusCard application={application} onContinue={onContinue} onSendAgain={onSendAgain} />
-      <ReviewNotices account={account} onAnswer={onAnswerReview} />
+      <ReviewNotices account={account} onAnswer={onAnswerReview} onAppeal={onAppealReview} />
       <Card variant="glass" as="section" aria-labelledby="history-title" className="gap-2">
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="history-title" className="text-lg">History</CardTitle>

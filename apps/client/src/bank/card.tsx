@@ -78,7 +78,7 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
     if (!(await ask("freeze"))) return
     const problem = apply({ type: frozen ? "freeze" : "unfreeze", at: new Date().toISOString() })
     setError(problem)
-    if (!problem) toast.add({ type: "success", title: frozen ? "Card frozen" : "Card unfrozen", description: frozen ? "Every payment is declined until you unfreeze it." : "Payments go through again." })
+    if (!problem) toast.add({ type: "success", title: frozen ? "Card frozen" : "Card unfrozen", description: frozen ? "Card payments are declined until you unfreeze it. Transfers still work." : "Card payments go through again." })
   }
   const parsed = parseAmount(typed)
   const limitTyped = parsed.ok ? parsed.cents : null
@@ -128,7 +128,7 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
           <div className="flex flex-col gap-1">
             <span id="freeze-label" className="text-base font-semibold">Freeze card</span>
             <span className="text-sm text-fg-secondary">
-              {card.frozen ? "Frozen: every payment is declined. Unfreeze it any time." : "A frozen card declines every payment until you unfreeze it."}
+              {card.frozen ? "Frozen: card payments are declined; transfers still work. Unfreeze it any time." : "A frozen card declines card payments until you unfreeze it. Transfers still work."}
             </span>
           </div>
           <Switch aria-labelledby="freeze-label" checked={card.frozen} disabled={busy === "freeze"} onCheckedChange={(v) => void toggleFreeze(v)} />

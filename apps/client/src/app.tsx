@@ -21,7 +21,7 @@ import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import type { KycStart } from "@/kyc/flow"
-import { AddMoney, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, SourceOfFunds, Spending, TransactionDetails } from "@/parts"
+import { AddMoney, AskForReview, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, SourceOfFunds, Spending, TransactionDetails } from "@/parts"
 import type { Kyc } from "@/kyc/state"
 import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
@@ -50,6 +50,7 @@ type Step =
   | { at: "profile" }
   | { at: "spending" }
   | { at: "source-of-funds"; review: string }
+  | { at: "appeal"; review: string }
   | { at: "link-phone" }
 
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
@@ -300,6 +301,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
                 onRequest={() => setStep({ at: "request" })}
                 onAccount={setAccount}
                 onAnswerReview={(r) => setStep({ at: "source-of-funds", review: r.id })}
+                onAppealReview={(r) => setStep({ at: "appeal", review: r.id })}
                 onCard={() => setStep({ at: "card" })}
                 onOpen={(t) => setStep({ at: "details", id: t.id, from: "home" })}
               />
@@ -333,6 +335,10 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
             {step.at === "source-of-funds" && (() => {
               const r = account.reviews.find((x) => x.id === step.review)
               return r ? <SourceOfFunds account={account} review={r} onAccount={setAccount} onBack={goHome} onDone={goHome} /> : null
+            })()}
+            {step.at === "appeal" && (() => {
+              const r = account.reviews.find((x) => x.id === step.review)
+              return r ? <AskForReview account={account} review={r} onAccount={setAccount} onBack={goHome} onDone={goHome} /> : null
             })()}
             {step.at === "spending" && <Spending account={account} hidden={hidden} onOpen={(t) => setStep({ at: "details", id: t.id, from: "spending" })} />}
             {step.at === "link-phone" && (

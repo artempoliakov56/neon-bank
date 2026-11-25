@@ -33,6 +33,8 @@ export type ReviewEntry =
   | { type: "answer"; at: Moment }
   /** Another payment tripped the same rule and joined the case; `reopened` when it was cleared before. */
   | { type: "payment"; at: Moment; transaction: string; reopened: boolean }
+  /** The client of a restricted account asks support for a review of the decision (036): their own words. */
+  | { type: "appeal"; at: Moment; note: string }
 
 /** What the client sent when asked: the source from the background question's list, a note, a document. */
 export type ReviewAnswer = { source: Funds; note: string; proof: { name: string; type: string; bytes: number } }
@@ -101,8 +103,15 @@ export function joinReviews(reviews: Review[], t: Transaction, rules: ReviewRule
   return next
 }
 
-/** A restricted review with a payment since the operator's last step: the restriction holds, the operator decides again. */
-export const restrictedWithNews = (r: Review) => r.status === "restricted" && r.history.at(-1)?.type === "payment"
+/** A restricted review with news since the operator's last step, a payment or the client's request for a review:
+ *  the restriction holds, the operator decides again (Keep Restricted or Lift). */
+export const restrictedWithNews = (r: Review) => r.status === "restricted" && (r.history.at(-1)?.type === "payment" || r.history.at(-1)?.type === "appeal")
+
+/** The client's request for a review that waits for the operator, if any. */
+export const waitingAppeal = (r: Review) => {
+  const last = r.history.at(-1)
+  return r.status === "restricted" && last?.type === "appeal" ? last : null
+}
 
 /** The reviews that wait for the operator: open, answered by the client, or restricted with a new payment. */
 export const needsDecision = (r: Review) => r.status === "open" || r.status === "answered" || restrictedWithNews(r)
@@ -123,6 +132,7 @@ export function caseAmount(account: Account, r: Review) {
 export function clientReadsReview(r: Review, t: Transaction | undefined, amount: string) {
   if (r.status === "asked") return `Tell us where the ${amount}${t?.kind === "sent" ? " you sent" : ""} came from: we check large payments.`
   if (r.status === "answered") return "Thank you. We are checking your answer, usually within a working day."
-  if (r.status === "restricted") return "While we review your account, you can receive money but not send, request or pay."
+  if (r.status === "restricted" && waitingAppeal(r)) return "We have your request and will answer here within a working day. Until then you can receive money but not send, request or pay."
+  if (r.status === "restricted") return "While we review your account, you can receive money but not send, request or pay. If you think this is a mistake, ask us to look again."
   return ""
 }

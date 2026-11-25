@@ -18,6 +18,7 @@ export const History = lazy(() => bank().then((m) => ({ default: m.History })))
 export const PhoneLinking = lazy(() => bank().then((m) => ({ default: m.PhoneLinking })))
 export const Spending = lazy(() => bank().then((m) => ({ default: m.Spending })))
 export const SourceOfFunds = lazy(() => bank().then((m) => ({ default: m.SourceOfFunds })))
+export const AskForReview = lazy(() => bank().then((m) => ({ default: m.AskForReview })))
 export const Profile = lazy(() => bank().then((m) => ({ default: m.Profile })))
 export const TransactionDetails = lazy(() => bank().then((m) => ({ default: m.TransactionDetails })))
 

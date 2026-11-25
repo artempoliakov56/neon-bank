@@ -36,6 +36,7 @@ const STEP: Record<ReviewEntry["type"], { title: string; tone: "neutral" | "info
   restrict: { title: "Account restricted", tone: "error" },
   lift: { title: "Restriction lifted", tone: "success" },
   payment: { title: "Another payment", tone: "warning" },
+  appeal: { title: "The client asks for a review", tone: "info" },
 }
 const kb = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`)
 
@@ -195,7 +196,7 @@ export function AlertScreen({ id }: { id: string }) {
                 {r.history.map((h, i) => (
                   <TimelineItem key={i} tone={STEP[h.type].tone} title={h.type === "payment" && h.reopened ? "Another payment: opened again" : STEP[h.type].title} meta={<>{formatMoment(h.at)}{"by" in h && ` · ${h.by.name} (${h.by.id})`}</>}>
                     {h.type === "payment" && <p className="tabular-nums">{whatHappened(account.ledger.find((x) => x.id === h.transaction))}</p>}
-                    {"note" in h && h.note && <p><span className="text-fg-secondary">Internal note: </span>{h.note}</p>}
+                    {"note" in h && h.note && <p><span className="text-fg-secondary">{h.type === "appeal" ? "The client wrote: " : "Internal note: "}</span>{h.note}</p>}
                   </TimelineItem>
                 ))}
               </Timeline>

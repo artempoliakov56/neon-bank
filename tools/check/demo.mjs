@@ -54,12 +54,11 @@ const confirm = async (part) => { await press("top", `[...${BOX(part)}.querySele
 
 try {
   await p.size(1680, 1200)
-  await p.goto(site.url)
+  await p.goto(`${site.url}?tips=off`)
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
   await settle()
-  // The hints (036) are walked in tour.mjs: this walk turns them off and presses on its own.
-  await press("top", "document.querySelector('header button[data-tips]')")
-  r.ok("Hide Tips: off, and remembered", await p.eval("document.querySelector('header button[data-tips]').textContent === 'Show Tips' && localStorage.getItem('nb-demo-tips') === 'off'"))
+  // The hints (036) are walked in hints.mjs: this walk opens the demo with ?tips=off and presses on its own.
+  r.ok("no Hide Tips button (2026-11-25)", !(await p.eval("Boolean(document.querySelector('header button[data-tips]'))")))
   r.ok("the queue starts with the scene, three in review, the newest first (036)", (await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()")) === "NB-00000001,NB-00000005,NB-00000002", await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()"))
   r.ok("the examples at this moment: as in the scene, case 2 waited 3 days, at the bottom", await p.eval("(r => r.dataset.case === 'NB-00000002' && r.innerText.includes('3 days'))([...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).at(-1))"))
   r.ok("two sides, each said", await p.eval("(t => t.includes('Client app') && t.includes('What the customer sees') && t.includes('Back-office') && t.includes('operator sees'))(document.body.innerText)"))
@@ -157,6 +156,8 @@ try {
   r.ok("no «Receive a Large Transfer» anywhere (036)", !(await p.eval(`[document, ${FRAME}].some(d => d.body.innerText.includes('Receive a Large Transfer'))`)))
   const alertsBadge = () => p.eval("Number(document.querySelector('nav[aria-label=Sections] a[href=\"?alerts\"]').innerText.replace(/\\D/g, '') || 0)")
   async function requestFromContact() {
+    // Toasts stay until closed: closed on Home first (a closing toast lets a click through to Back), one by one, as a person would, so they cover no contact.
+    for (let i = 0; i < 4 && (await p.eval(`Boolean(${FRAME}.querySelector('[data-slot=toast] button[aria-label=Close]'))`)); i++) { await press("phone", "DOC.querySelector('[data-slot=toast] button[aria-label=Close]')"); await sleep(400) }
     await press("phone", "DOC.querySelector('[data-slot=action-tile][data-tone=request]:not(:disabled)')")
     await sleep(600)
     // The first time, the sheet «Find Friends Faster» offers to link the phone: skipped, as a person would.
@@ -198,6 +199,14 @@ try {
   await p.until("[...document.querySelectorAll('footer button')].some(b => b.textContent.trim() === 'Lift Restriction')", 5000, "restricted")
   await p.until(`${FRAME}.querySelector('[data-slot=action-tile][data-tone=request]')?.disabled`, 5000, "the phone's Request disabled")
   r.ok("restricted: the phone cannot request", true)
+  // The client asks support to look again (036): Contact Support on the phone, the request in the alert's history.
+  await press("phone", button("DOC", "Contact Support"))
+  await phoneScreen("Ask Us to Look Again")
+  await press("phone", "DOC.getElementById('appeal-note')"); await p.type("I sold my car")
+  await press("phone", button("DOC", "Send Request")); await sleep(1300)
+  await p.until("document.querySelector('section[aria-labelledby=history]').innerText.includes('I sold my car')", 6000, "the request in the history")
+  r.ok("appeal: in the history, the case waits, Keep Restricted offered", (await status()) === "Restricted, client asks for review" && (await p.eval("[...document.querySelectorAll('footer button')].some(b => b.textContent.trim() === 'Keep Restricted')")), await status())
+  r.ok("appeal: the phone says it was received, no second request", await p.eval(`(d => d.body.innerText.includes('We have your request') && ![...d.querySelectorAll('button')].some(b => b.textContent.trim() === 'Contact Support'))(${FRAME})`))
   await press("top", "document.getElementById('alert-note')"); await p.type("Contract checked")
   await press("top", button("DOC", "Lift Restriction")); await sleep(1300)
   await p.until("document.querySelector('footer[aria-label=Decision]').innerText.includes('Cleared')", 5000, "lifted, cleared")

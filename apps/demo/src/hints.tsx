@@ -4,7 +4,7 @@
  * and the back-office. Each reads the page's one store and both documents (the back-office is in this page, the
  * phone in its frame) and shows while its moment holds, until «Got It» or until the person does the thing.
  */
-import { needsDecision, type Application, type Review, type Store } from "@neon/case"
+import { needsDecision, waitingAppeal, type Application, type Review, type Store } from "@neon/case"
 import { Hints, type Hint, type Rect } from "@neon/ui/components/coachmark"
 
 type State = {
@@ -83,6 +83,14 @@ const HINTS: Hint<State>[] = [
     target: (s) => (s.alert && query(s).get("alert") === s.alert.id ? visible("footer[aria-label=Decision]") : tab("Alerts")), side: "top",
     when: (s) => Boolean(s.alert && s.alert.status === "answered" && needsDecision(s.alert)),
     instance: (s) => s.alert?.id ?? "",
+  },
+  {
+    // Phone → back-office: the client of a restricted account asked support to look again (036).
+    id: "appeal", title: "The client asks for a review",
+    why: "Their words are in the history. Keep the restriction or lift it.",
+    target: (s) => (s.alert && query(s).get("alert") === s.alert.id ? visible("footer[aria-label=Decision]") : tab("Alerts")), side: "top",
+    when: (s) => Boolean(s.alert && waitingAppeal(s.alert)),
+    instance: (s) => `${s.alert?.id ?? ""}-${s.alert?.history.length ?? 0}`,
   },
 ]
 

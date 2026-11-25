@@ -6,7 +6,7 @@
  * this moment, so the queue has cases to open without a crowd; the
  * phone's application joins them when it is sent.
  * Two sides, each said in words above it: the client's app, the bank's back-office in a window of its own (022).
- * Hints at the moments where the story crosses between the two sides (036, ./hints.tsx); «Hide Tips» in the header.
+ * Hints at the moments where the story crosses between the two sides (036, ./hints.tsx); always on.
  */
 import { StrictMode, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { createRoot } from "react-dom/client"
@@ -37,22 +37,8 @@ window.neonStore = store
 // What the scene started with: the hints tell the phone's application from them (036).
 const SCENE_IDS = new Set(startingApplications.map((a) => a.id))
 
-// «Hide Tips» is remembered for the next visit, read safely: without storage the tips show.
-const TIPS_KEY = "nb-demo-tips"
-function tipsOn() {
-  try {
-    return localStorage.getItem(TIPS_KEY) !== "off"
-  } catch {
-    return true
-  }
-}
-function keepTips(on: boolean) {
-  try {
-    localStorage.setItem(TIPS_KEY, on ? "on" : "off")
-  } catch {
-    // Without storage the choice lasts this visit.
-  }
-}
+// Tips always show (the owner, 2026-11-25: no «Hide Tips»); `?tips=off` is for the browser checks' own walk.
+const TIPS = new URLSearchParams(window.location.search).get("tips") !== "off"
 
 const PHONE = { width: 390, height: 844 }
 
@@ -127,11 +113,11 @@ function PhoneControlsPanel({ controls }: { controls: PhoneControls | null }) {
       </div>
       <div className="flex flex-col gap-1.5 px-3 py-2.5">
         <span id="jump-to" className="text-xs font-semibold text-fg-secondary">Jump to</span>
-        <div role="group" aria-labelledby="jump-to" className="grid grid-cols-2 gap-2">
-          <Button block variant="secondary" disabled={!controls} onClick={() => controls?.jump("welcome")}>
+        <div role="group" aria-labelledby="jump-to" className="flex flex-wrap gap-2">
+          <Button variant="secondary" className="grow" disabled={!controls} onClick={() => controls?.jump("welcome")}>
             Welcome
           </Button>
-          <Button block variant="secondary" disabled={!controls} onClick={() => controls?.jump("summary")}>
+          <Button variant="secondary" className="grow" disabled={!controls} onClick={() => controls?.jump("summary")}>
             Check Your Details
           </Button>
         </div>
@@ -157,7 +143,6 @@ function Side({ name, who, label, className, children }: { name: string; who: st
 const STEPS = ["The client sends", "The operator decides", "The client sees the answer", "Verified: the bank opens"]
 
 function Demo() {
-  const [tips, setTips] = useState(tipsOn)
   // The phone hands its prototype controls here: the panel under it shows them, a hint may press one (036).
   const [controls, setControls] = useState<PhoneControls | null>(null)
   useEffect(() => {
@@ -186,9 +171,6 @@ function Demo() {
           ))}
         </ol>
         <div data-density="s" className="flex gap-2">
-          <Button variant="secondary" data-tips aria-pressed={!tips} onClick={() => { keepTips(!tips); setTips(!tips) }}>
-            {tips ? "Hide Tips" : "Show Tips"}
-          </Button>
           <Button variant="secondary" data-start-again onClick={() => window.location.assign(window.location.pathname)}>
             Start Again
           </Button>
@@ -206,7 +188,7 @@ function Demo() {
           </div>
         </Side>
       </div>
-      {tips && <DemoHints store={store} scene={SCENE_IDS} />}
+      {TIPS && <DemoHints store={store} scene={SCENE_IDS} />}
     </div>
   )
 }

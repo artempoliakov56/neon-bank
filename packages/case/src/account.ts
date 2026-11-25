@@ -104,6 +104,8 @@ export type MoneyAction =
   | { type: "review-clear" | "review-ask" | "review-restrict" | "review-lift"; review: string; at: Moment; by: Operator; note: string }
   /** The client answers «where did the money come from». */
   | { type: "review-answer"; review: string; at: Moment; answer: ReviewAnswer }
+  /** The client asks support to look again at a restriction (036): once per operator decision. */
+  | { type: "review-appeal"; review: string; at: Moment; note: string }
 
 /** Why a move was refused: a code for the screen to place the message, and the message. */
 export type Refusal =
@@ -314,7 +316,8 @@ export function move(account: Account, action: MoneyAction): MoveResult {
     case "review-ask":
     case "review-restrict":
     case "review-lift":
-    case "review-answer": {
+    case "review-answer":
+    case "review-appeal": {
       const r = account.reviews.find((x) => x.id === action.review)
       if (!r) return refuse("no-review", "There is no such review.")
       // Which step may follow which: the bank decides on an open or answered review; the client answers an asked one;
@@ -325,8 +328,16 @@ export function move(account: Account, action: MoneyAction): MoveResult {
         "review-restrict": restrictedWithNews(r) ? ["restricted"] : ["open", "answered"],
         "review-lift": ["restricted"],
         "review-answer": ["asked"],
+        "review-appeal": restrictedWithNews(r) ? [] : ["restricted"],
       }
       if (!allowed[action.type].includes(r.status)) return refuse("review-state", `This review is ${r.status}: it cannot be ${action.type.replace("review-", "")}ed now.`)
+      if (action.type === "review-appeal") {
+        const note = action.note.trim()
+        if (note === "") return refuse("note", "Tell us why we should look again.")
+        if (note.length > COMMENT_MAX) return refuse("comment", `A note is at most ${COMMENT_MAX} characters.`)
+        const appealed: Review = { ...r, history: [...r.history, { type: "appeal", at: action.at, note }] }
+        return { ok: true, account: { ...account, reviews: account.reviews.map((x) => (x.id === r.id ? appealed : x)) } }
+      }
       if (action.type === "review-answer") {
         const { answer } = action
         if (!answer.proof.name || answer.proof.bytes <= 0) return refuse("answer", "Attach a document that shows where the money came from.")

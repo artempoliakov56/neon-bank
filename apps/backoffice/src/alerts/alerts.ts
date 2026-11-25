@@ -3,7 +3,7 @@
  * accounts and the applications; the screens draw them. One row per case (036): a review holds every payment that
  * tripped its rule on that account; the row shows the newest.
  */
-import { casePayments, formatMoney, needsDecision, restrictedWithNews, partyName, RULES, type Account, type Application, type Review, type ReviewStatus, type Transaction } from "@neon/case"
+import { casePayments, formatMoney, needsDecision, restrictedWithNews, waitingAppeal, partyName, RULES, type Account, type Application, type Review, type ReviewStatus, type Transaction } from "@neon/case"
 
 export type AlertRow = { review: Review; account: Account; application: Application | undefined; transaction: Transaction | undefined; payments: Transaction[]; name: string }
 
@@ -16,7 +16,7 @@ export const REVIEW_STATUS: Record<ReviewStatus, { label: string; tone: "info" |
 }
 
 /** A case's state as a badge: a restricted one with a new payment says so, since it waits for a decision again. */
-export const statusOf = (r: Review) => (restrictedWithNews(r) ? { label: "Restricted, new payment", tone: "error" as const } : REVIEW_STATUS[r.status])
+export const statusOf = (r: Review) => (waitingAppeal(r) ? { label: "Restricted, client asks for review", tone: "error" as const } : restrictedWithNews(r) ? { label: "Restricted, new payment", tone: "error" as const } : REVIEW_STATUS[r.status])
 
 /** «2 payments» under the newest one, when the case holds more than one. */
 export const paymentsCount = (row: AlertRow) => (row.payments.length > 1 ? `${row.payments.length} payments` : "")
