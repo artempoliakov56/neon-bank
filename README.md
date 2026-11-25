@@ -4,18 +4,20 @@
 
 A made-up digital bank, built code-first as a design portfolio case: the identity check (KYC) a customer goes through on the phone, the bank that opens once they are verified, and the back-office where an operator reviews applications and the bank's alerts. Both apps stand on one design system and share one model of the application and the account.
 
+**Try it:** the demo at [neon-bank-demo.vercel.app](https://neon-bank-demo.vercel.app), best on a computer: the client's phone and the back-office side by side, with hints at the moments where the story crosses sides.
+
 > **Everything here is synthetic.** NEON BANK is not a real bank. Every person, document, address, e-mail and number in the apps, fixtures and pictures is invented (`example.com` addresses, documents marked SPECIMEN). Nothing is sent anywhere: the apps keep their data in the page's memory.
 
 ![The demo: the client's phone beside the back-office, the operator has asked for the face check again](docs/images/demo.png)
 
 ## What is in it
 
-| App | What it shows | Run | Port |
-|---|---|---|---|
-| **Demo** (`apps/demo`) | The whole story in one page: the client sends an application on the phone, the operator asks for a part again, the client sends it again, the operator verifies and the bank opens; then a large payment from a contact trips the bank's monitoring, the operator asks where the money came from, the client answers, the operator decides. Hints at the moments where the story crosses sides. | `pnpm --filter @neon/demo dev` | 5176 |
-| **Back-office** (`apps/backoffice`) | The operator's queue (filters, search, pages) and the application screen: every document in sight, three checks with reasons, history, the decision bar. Alerts: one case per account and rule, what the bank knows from the verification, ask for the source of funds, restrict or lift. Twelve hard cases and a crowd of 120; the server's errors on a switch. | `pnpm --filter @neon/backoffice dev` | 5175 |
-| **Client** (`apps/client`) | Registration and identity verification on the phone: document scan, face check, personal details, AML questions, address with proof, review, the bank's answer. Then the bank: Home, Add Money, Send, Request, the card (details, freeze, a limit), Spending, History, Profile; the bank's questions and a restriction, with Contact Support. | `pnpm --filter @neon/client dev` | 5174 |
-| **Kit playground** (`packages/ui`) | Every component in both themes and three densities. | `pnpm --filter @neon/ui dev` | 5173 |
+| App | What it shows | Live | Run | Port |
+|---|---|---|---|---|
+| **Demo** (`apps/demo`) | The whole story in one page: the client sends an application on the phone, the operator asks for a part again, the client sends it again, the operator verifies and the bank opens; then a large payment from a contact trips the bank's monitoring, the operator asks where the money came from, the client answers, the operator decides. Hints at the moments where the story crosses sides. | [neon-bank-demo.vercel.app](https://neon-bank-demo.vercel.app) | `pnpm --filter @neon/demo dev` | 5176 |
+| **Back-office** (`apps/backoffice`) | The operator's queue (filters, search, pages) and the application screen: every document in sight, three checks with reasons, history, the decision bar. Alerts: one case per account and rule, what the bank knows from the verification, ask for the source of funds, restrict or lift. Twelve hard cases and a crowd of 120; the server's errors on a switch. | [neon-bank-backoffice.vercel.app](https://neon-bank-backoffice.vercel.app) | `pnpm --filter @neon/backoffice dev` | 5175 |
+| **Client** (`apps/client`) | Registration and identity verification on the phone: document scan, face check, personal details, AML questions, address with proof, review, the bank's answer. Then the bank: Home, Add Money, Send, Request, the card (details, freeze, a limit), Spending, History, Profile; the bank's questions and a restriction, with Contact Support. | [neon-bank-client.vercel.app](https://neon-bank-client.vercel.app) | `pnpm --filter @neon/client dev` | 5174 |
+| **Kit playground** (`packages/ui`) | Every component in both themes and three densities. | — | `pnpm --filter @neon/ui dev` | 5173 |
 
 Each app has a prototype strip or panel to reach any state without clicking through: Fill This Screen, Auto-fill, Jump to, the server's answers (Success, Error, No response), Loading and Error screens.
 
