@@ -59,7 +59,7 @@ On 2026-11-22, in desktop Chrome (headless, an empty profile), for D with three 
 
 - **D:** 412 checks: the 11 examples at four widths, every outcome, the reasons, keyboard.
 - **The other layouts:** 1683 + 298 + 60 checks. **The rules:** the model's and the screen's self-tests in `pnpm check`.
-- **The client:** 290 behaviour checks, 297 screenshots identical to the build of `515630a`.
+- **The client:** 290 behaviour checks, 297 screenshots identical to the build of `831bc9f`.
 
 The equal heights were checked at rest only, and the owner found them broken on Reject.
 
@@ -69,7 +69,7 @@ Again on the same day for two columns and the decision of four rows:
 - **Looked at by eye:** contact sheets of all 11 cases at six widths.
 - **After the owner: one list a card.** Personal Information had three lists with their own label columns, and its answers had no lines: one list now, every row on one label column with a line. 1707 of 1707 checks, sheets of all 11 cases looked at.
 - **On the first screen:** every Confirm at 1680 and 1920; at 1440 in 9 of 11 cases; at 1280 the last one is 65 to 263 px below.
-- **The other layouts:** 1683 + 298 + 60 checks. **The client:** 290 behaviour checks, 297 screenshots identical to the build of `515630a`.
+- **The other layouts:** 1683 + 298 + 60 checks. **The client:** 290 behaviour checks, 297 screenshots identical to the build of `831bc9f`.
 - One run of the A–C check ended with exit code 127 and no output, as one client run did earlier; the repeat passed. The cause was not found.
 
 Not checked: Safari, Firefox, a screen reader, real operators.

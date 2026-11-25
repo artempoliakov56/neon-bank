@@ -17,7 +17,7 @@ An independent review of layout D ([016](016-three-checks-and-reasons.md)) found
 7. **One press sends once:** a second press in the same moment is dropped by the screen; the model refuses it anyway.
 8. **The screen reader hears the bar's button appear:** «Ready to send: …» in the bar's live status.
 9. **The viewer zooms and turns:** −/+ in steps of 100, 150, 200 and 300 % (keys + − 0), a quarter turn clockwise (key r); a zoomed picture scrolls in its frame; each picture starts at 100 % and upright. A button pressed to its end (Zoom in at 300 %, Next on the last) is disabled under the focus; the focus then returns to the viewer, or the keys would stop working. Two icons drawn for it (minus, rotate) at the weight of the mockups' plus.
-10. **Layouts A–C and the comparison page are deleted.** The back-office opens one application at `?case=NB-…`; without it, a list of the 12 examples stands in for the queue. The deleted layouts are in git, commit `db0f4bb` and before.
+10. **Layouts A–C and the comparison page are deleted.** The back-office opens one application at `?case=NB-…`; without it, a list of the 12 examples stands in for the queue. The deleted layouts are in git, commit `4c3c658` and before.
 11. **The browser checks are in the repository**, `tools/check` (docs/architecture.md, «Browser checks»): `pnpm check:browser` builds and runs them.
 
 ## Amends
@@ -48,7 +48,7 @@ On 2026-11-23, in desktop Chrome (headless, an empty profile), with `tools/check
 - **The application screen:** 1928 of 1928 checks: 12 examples at 1920, 1680, 1440, 1280, 768 and 375; the place of every control before and after each state in 7 examples at four widths (an approval over a problem with its comment typed); every outcome; a resend (only the face waits, one approval verifies); under 18; two presses in one moment; the operator in the header and the history; the viewer: paging, zoom to 300 % and back, a quarter turn inside the frame, focus back; keyboard; the list of applications.
 - The viewer check failed first: at 300 % the keys stopped working (the focus on a disabled button). Fixed in the viewer, not in the check.
 - **The rules:** the model 308 of 308 checks, 12 examples; the screen 25 cases and 44 sums, with a resend, under 18 and an approval over a problem.
-- **The client:** 286 of 286 behaviour checks; 305 of 305 screenshots identical to the build of `515630a` (that comparison stays outside the repository: it needs the old build).
+- **The client:** 286 of 286 behaviour checks; 305 of 305 screenshots identical to the build of `831bc9f` (that comparison stays outside the repository: it needs the old build).
 - **Looked at by eye:** contact sheets of the 12 examples at six widths; under 18 at 1440.
 - **On the first screen:** case 8 at 1440 waits for the client, its notice stands above the cards and its bill is below the first screen; recorded, not counted as a failure. At 1280 the last Confirm is 76 to 274 px below, as in 016.
 

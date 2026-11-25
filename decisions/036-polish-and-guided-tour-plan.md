@@ -191,13 +191,13 @@ So the numbered tour of «Built: item 11» above is replaced:
 
 **Checked:** `pnpm check` green (the queue's 23 rules with the new order); one browser run of what changed (`queue demo hints`), first time through: the queue **68 of 68**, the demo **32 of 32**, the hints **20 of 20**. The back-office's own screens did not change in this round (its strip and App are back to before the tour), so its check was not run again.
 
-## After the owner's look at 4bb7f47 (2026-11-25)
+## After the owner's look at 8683a31 (2026-11-25)
 
 ### 13. «The documents' screen got worse: very cramped»
 
 The owner's screenshot of the application screen in the demo: labels broken over two and three lines («Middle / name», «Name / on the / proof»), «Citizenship» running into its value, the decision squeezed.
 
-**What it was:** not 036. The same build of 39f3786 (before 036), at the same width, is as cramped: the screen chose its columns by the window's width (`xl:` at 1280), and in the demo it is a window of about 1024 beside the phone inside a 1440 page, so it put two columns of 484 into it; at 1300 «Citizenship» and «Consent to biometric processing» ran into their values. The owner saw it now because they looked closely.
+**What it was:** not 036. The same build of 2b5923d (before 036), at the same width, is as cramped: the screen chose its columns by the window's width (`xl:` at 1280), and in the demo it is a window of about 1024 beside the phone inside a 1440 page, so it put two columns of 484 into it; at 1300 «Citizenship» and «Consent to biometric processing» ran into their values. The owner saw it now because they looked closely.
 
 **Done:** the application's screen and the alert's lay themselves out by their own width (`@container/case`, `@container/alert`; the same thresholds, 40, 48, 80 and 87.5 rem), so in the demo's window the three checks stand one under another, each with its pictures beside its data, every label on one line. Alone in a browser the screen behaves as before (its width is the window's; in a browser that shows a scrollbar, a window of exactly 1280 now gets one column, 15 px short of two). The kit's ComparisonList keeps its label column no narrower than the label's longest word (`minmax(min-content, 2fr)`), so a label wraps between words and never runs into its value.
 
@@ -222,7 +222,7 @@ The operator sat on the old alert's address; the new review for the same client 
 - **The demo, 1:** at 1300 × 1200 the phone stands at full size and the back-office's window is 839 wide; there «Consent to biometric processing» wrapped between its words (into nothing). The label is now «Biometric consent»: shorter, and it says the same.
 - **The application screen, 1:** «focus on the result» after a request sent by keys at 375, the timing seen in 035 and twice in this decision. Not the check this time: the screen moved the focus one frame after the press, and sometimes that frame came before React had drawn the bar's result, so the focus fell to the bar being replaced. The focus now moves in an effect after the decision is drawn.
 
-## The owner's corrections after 4bb7f47 (2026-11-25)
+## The owner's corrections after 8683a31 (2026-11-25)
 
 Two answers of the round above were rejected; both are redone.
 

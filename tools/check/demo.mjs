@@ -97,7 +97,7 @@ try {
   await p.until("document.querySelector('footer[data-decision]')", 8000, "the case"); await settle()
   r.ok("a case opens in the page, the store kept", (await p.eval("location.search")) === `?case=${id}` && (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
   // The case lays itself out by its window, not the page (036, the owner: «very cramped»): in a window beside the
-  // phone no label wraps or runs into its value; caught on 39f3786 at 1300 («Citizenship»).
+  // phone no label wraps or runs into its value; caught on 2b5923d at 1300 («Citizenship»).
   for (const width of [1300, 1680]) {
     await p.size(width, 1200); await sleep(400)
     const cramped = await p.eval(`[...document.querySelectorAll('[data-parts] dt')].filter(d => { const v = d.nextElementSibling?.getBoundingClientRect(); const t = document.createRange(); t.selectNodeContents(d); const lines = new Set([...t.getClientRects()].map(x => Math.round(x.top))); return v && ([...t.getClientRects()].some(x => x.right > v.left + 0.5) || lines.size > (d.querySelector('[data-mark]') ? 2 : 1)) }).map(d => d.textContent)`)

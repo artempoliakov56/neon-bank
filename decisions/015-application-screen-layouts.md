@@ -1,6 +1,6 @@
 # 015 — The application screen: layouts to choose from
 
-**Date:** 2026-11-22 · **Status:** slice 2 of [013](013-back-office-plan.md): D chosen and shaped with the owner ([016](016-three-checks-and-reasons.md)); A–C deleted on 2026-11-23 ([017](017-review-of-layout-d.md)), kept in git at `db0f4bb`
+**Date:** 2026-11-22 · **Status:** slice 2 of [013](013-back-office-plan.md): D chosen and shaped with the owner ([016](016-three-checks-and-reasons.md)); A–C deleted on 2026-11-23 ([017](017-review-of-layout-d.md)), kept in git at `4c3c658`
 
 ## Question
 
@@ -19,7 +19,7 @@ What they do not answer: where things stand on the screen, and which layout work
 
 ## Options
 
-Shown side by side at the time (`db0f4bb`); since 017 the app has only D, at `?case=NB-00000002`.
+Shown side by side at the time (`4c3c658`); since 017 the app has only D, at `?case=NB-00000002`.
 
 | | A. Side by Side | B. Five Questions | C. Step by Step |
 |---|---|---|---|
@@ -75,7 +75,7 @@ On 2026-11-22, in desktop Chrome (headless, an empty profile), for the four layo
 - **A, B, C:** all 11 examples at 1440, 768 and 375 (264 screens, 1683 checks: nothing past an edge or out of its card, the decision in sight, no console error); keyboard and the comparison page 298 checks; the evidence of A stays in sight, 60.
 - **D:** all examples at 1440, 1280, 768 and 375, marks, enlarging, keyboard: 274 checks.
 - **The screen's reasons:** 24 neighbouring cases in `pnpm check`.
-- **The client, whose document picture and application changed under it:** the same markup in 10 variants of the card, 290 behaviour checks, 297 screenshots identical to the build of `515630a`.
+- **The client, whose document picture and application changed under it:** the same markup in 10 variants of the card, 290 behaviour checks, 297 screenshots identical to the build of `831bc9f`.
 
 Not checked: Safari, Firefox, a screen reader, the dark theme of the back-office (013 asks for light), real operators.
 
