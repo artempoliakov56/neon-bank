@@ -267,4 +267,13 @@ The owner: «the page you are on should update; it even has a history that shoul
 
 Checks after these: `pnpm check`; the demo **45 of 45** (with Contact Support walked: the request in the history, Keep Restricted offered, the phone's «We have your request»), the hints **22 of 22** (the Hide/Show part removed). The walk now closes the phone's toasts on Home before a request: a toast closing under the pointer let the click through to Back.
 
+### «After the approval the phone's steps do not change, and the hint shows on this screen»
+
+The owner: the screen after sending («Nice Job!») kept its steps as they were sent while the back-office decided, and the «bank opened» hint stood over it, where there is nothing to do; it belongs after Go to Home, or on both screens with different words. Accepted my proposal («sounds great»):
+
+- **The screen after sending follows the application** (`InReview` takes a `Verdict` read live from the store): in review — as before; verified — «You're Verified!», every step done («Documents checked»); asked again — «One More Step», «We need again: the face check …»; rejected — «We Could Not Verify You», the second step failed. Go to Home stays. The success mark stays the same picture for all four (a look for the owner: rejected under a tick).
+- **A phone hint points at the next move on the screen the client is on:** still on that screen, at Go to Home with words of its own («Verified. The client's bank account is open. Go to Home on the phone to use it.»; asked: «The bank asks for a few things again. Go to Home on the phone to see what.»); on Home, at Request or Send Again as before. Two moments each (`verified-home` → `verified`, `asked-home` → `asked`).
+
+Checks: `pnpm check`; the demo 45 of 45; the hints **26 of 26** (the screen changes on each decision, each hint first at Go to Home, then at its move).
+
 `pnpm check` green; looked at in the dev server at 1680 × 1050. The browser checks were not run again.

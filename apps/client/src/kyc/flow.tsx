@@ -19,7 +19,7 @@ import { FaceCheck, FaceConsent } from "@/kyc/face"
 import { IdentityHub, PersonalHub } from "@/kyc/hubs"
 import { BackgroundInfo, PersonalInfo } from "@/kyc/personal"
 import { EMPTY_KYC, personalInput, type Kyc } from "@/kyc/state"
-import { InReview, Summary } from "@/kyc/summary"
+import { InReview, Summary, type Verdict } from "@/kyc/summary"
 import { SuccessScreen } from "@/success"
 
 type Step =
@@ -40,7 +40,9 @@ type Step =
 
 export type KycStart = "hub" | "personal-hub" | "summary"
 
-export function KycFlow({ initial, start, asked, onExit, onLater, onSubmit, onHome }: {
+export function KycFlow({ initial, start, asked, verdict, onExit, onLater, onSubmit, onHome }: {
+  /** The sent application's status, live from the store, for the screen after sending. */
+  verdict?: Verdict
   /** Sending again (decision 021): the blocks the bank asked for. The flow opens at «Send Again» with only those to redo. */
   asked?: Block[]
   /** Where to open (the prototype's «Jump to»); by default where the client left off. */
@@ -205,6 +207,6 @@ export function KycFlow({ initial, start, asked, onExit, onLater, onSubmit, onHo
         />
       )
     case "in-review":
-      return <InReview onHome={() => onHome(kyc)} />
+      return <InReview verdict={verdict} onHome={() => onHome(kyc)} />
   }
 }

@@ -104,8 +104,13 @@ try {
   await confirm("face")
   for (const part of ["personal", "address"]) { await choose(part, "Approve"); await confirm(part) }
   await press("top", "document.querySelector('footer[data-decision] button[data-slot=button]')"); await settle(); await sleep(300)
-  await shows("asked")
+  // Still on the screen after sending: it follows the decision, and the hint is at its Go to Home (2026-11-25).
+  await phoneScreen("One More Step", 6000)
+  r.ok("asked: the screen after sending changed, the face asked by name", (await p.eval(`${FRAME}.querySelector('ol[aria-label="What happens next"]').innerText`)).includes("the face check"))
+  await shows("asked-home")
+  r.ok("asked: first at the phone's Go to Home", await ringInPhone("Go to Home"))
   await press("phone", button("Go to Home")); await phoneScreen("Hello, Alex")
+  await shows("asked")
   r.ok("asked: at the phone's Send Again", await ringInPhone("Send Again"))
   await shot("hint-2-asked")
 
@@ -115,7 +120,6 @@ try {
   await press("phone", button("Start Face Check")); await phoneScreen("Send Again", 25000)
   await press("phone", "DOC.querySelector('main [role=checkbox]')")
   await press("phone", button("Send Again")); await phoneScreen("Nice Job!")
-  await press("phone", button("Go to Home")); await phoneScreen("Hello, Alex")
   r.ok("sent again: the hint went by itself, none in its place", await none(1200))
 
   // 3. Verified: the bank opened; the hint stands at the phone's Request, with no button of its own (036, the owner:
@@ -125,8 +129,14 @@ try {
   await press("top", `[...document.querySelectorAll('[data-case="${id}"]')].find(e => e.getClientRects().length).querySelector('a')`)
   await p.until("document.querySelector('footer[data-decision]')", 8000); await settle()
   await choose("face", "Approve"); await confirm("face"); await sleep(1200)
+  // The phone is still on the screen after sending: every step done, the hint at Go to Home; then on Home, at Request.
+  await phoneScreen("You're Verified!", 6000)
+  const marks = () => p.eval(`[...${FRAME}.querySelectorAll('ol[aria-label="What happens next"] [data-slot=status-mark]')].map(m => (m.getAttribute('class') ?? '').includes('mark-done') ? 'done' : 'other').join()`)
+  r.ok("verified: the screen after sending, every step done", (await marks()) === "done,done,done", await marks())
+  await shows("verified-home")
+  r.ok("verified: first at the phone's Go to Home", await ringInPhone("Go to Home"))
+  await press("phone", button("Go to Home")); await phoneScreen("Hello, Alex")
   await shows("verified")
-  await phoneScreen("Hello, Alex")
   r.ok("verified: at the phone's Request", await ringInPhone("Request"))
   r.ok("verified: the card in sight, asks for $5,000, «Got It» its only button", (t => t.includes("$5,000") && t.includes("Got It"))(await cardText()) && (await p.eval("document.querySelectorAll('[data-slot=coachmark] button').length")) === 1, await cardText())
   r.ok("no «Receive a Large Transfer» anywhere", !(await p.eval(`[document, ${FRAME}].some(d => d.body.innerText.includes('Receive a Large Transfer'))`)))

@@ -34,6 +34,14 @@ function inPhone(label?: string) {
   }
 }
 
+/** The phone's screen holds a button with this label (the screen after sending has «Go to Home»). */
+function phoneHas(label: string) {
+  const doc = document.querySelector<HTMLIFrameElement>("iframe[title=\"The client's phone\"]")?.contentDocument
+  return Boolean(doc && [...doc.querySelectorAll("button")].some((b) => b.textContent?.trim() === label))
+}
+
+// A hint on the phone points at its next move on the screen the client is on (2026-11-25, the owner): still on the
+// screen after sending, at Go to Home with words of its own; on Home, at the move itself.
 const HINTS: Hint<State>[] = [
   {
     // The hand-off phone → back-office: nothing on the phone says that the next move is in the other window.
@@ -45,19 +53,32 @@ const HINTS: Hint<State>[] = [
   },
   {
     // Back-office → phone: the operator's request is answered on the phone.
+    id: "asked-home", title: "Now it is the client's turn",
+    why: "The bank asks for a few things again. Go to Home on the phone to see what.",
+    target: () => inPhone("Go to Home"), side: "right",
+    when: (s) => s.phone?.status === "need-info" && phoneHas("Go to Home"),
+    instance: (s) => String(s.phone?.history.length ?? 0),
+  },
+  {
     id: "asked", title: "Now it is the client's turn",
     why: "The phone shows what to send again. Carry on there.",
     target: () => inPhone("Send Again"), side: "right",
-    when: (s) => s.phone?.status === "need-info",
+    when: (s) => s.phone?.status === "need-info" && !phoneHas("Go to Home"),
     instance: (s) => String(s.phone?.history.length ?? 0),
   },
   {
     // On the phone, at Request (036, the owner: «everything through the app, the hints lead through the app»): the
     // second loop is a contact paying a request, which the bank's monitoring checks. No button in the hint.
+    id: "verified-home", title: "Verified",
+    why: "The client's bank account is open. Go to Home on the phone to use it.",
+    target: () => inPhone("Go to Home"), side: "right",
+    when: (s) => s.phone?.status === "verified" && !s.alert && phoneHas("Go to Home"),
+  },
+  {
     id: "verified", title: "The bank opened",
     why: "Ask a contact for $5,000: when they pay, the bank checks large payments.",
     target: () => inPhone("Request"), side: "right",
-    when: (s) => s.phone?.status === "verified" && !s.alert,
+    when: (s) => s.phone?.status === "verified" && !s.alert && !phoneHas("Go to Home"),
   },
   {
     // Phone → back-office again: the alert is in another section than the one on screen. One case per rule (036): a

@@ -22,6 +22,7 @@ import { BackgroundLines } from "@/background-lines"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import type { KycStart } from "@/kyc/flow"
 import { AddMoney, AskForReview, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, SourceOfFunds, Spending, TransactionDetails } from "@/parts"
+import type { Verdict } from "@/kyc/summary"
 import type { Kyc } from "@/kyc/state"
 import { toApplication } from "@/kyc/to-application"
 import { AutofillContext, ResponseContext, type Response } from "@/prototype"
@@ -83,6 +84,14 @@ export type PhoneControls = {
   jump: (to: JumpTarget) => void
   auto: boolean
   setAuto: (on: boolean) => void
+}
+
+/** The screen after sending follows the application (2026-11-25): its status and, when asked again, what for. */
+function verdictOf(a: Application | null): Verdict | undefined {
+  if (!a) return undefined
+  if (a.status === "verified" || a.status === "rejected") return { status: a.status, asked: [] }
+  if (a.status === "need-info") return { status: "need-info", asked: openRequest(a)?.blocks ?? [] }
+  return { status: "in-review", asked: [] }
 }
 
 export function App({ onApplication, latest, accountOf, onAccount, embedded = false, onControls, autoFill = false }: {
@@ -283,6 +292,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
                 onLater={(k) => { setKyc(k); setStart(undefined); setStep({ at: "home", name: k.personal?.firstName ?? "" }) }}
                 onSubmit={send}
                 onHome={(k) => setStep({ at: "home", name: k.personal?.firstName ?? "" })}
+                verdict={verdictOf(current)}
               />
             )}
             {step.at === "home" && (
@@ -372,6 +382,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
                 onLater={(k) => setStep({ at: "home", name: firstName(k) })}
                 onSubmit={(k) => sendAgain(k)}
                 onHome={(k) => setStep({ at: "home", name: firstName(k) })}
+                verdict={verdictOf(current)}
               />
             )}
             </Suspense>

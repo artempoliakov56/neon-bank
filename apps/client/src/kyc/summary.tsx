@@ -157,25 +157,55 @@ export function Summary({ kyc, onBack, onEditDocument, onEditFace, onEditPersona
   )
 }
 
-const NEXT: [string, "done" | "now" | "later"][] = [
-  ["Details sent", "done"],
-  ["We check your documents. Usually a few minutes, up to 1 working day", "now"],
-  ["Your account is verified: add money, get a card, pay", "later"],
-]
+type Mark = "done" | "failed" | "working" | "pending"
+/** Where the application stands, as the client reads it on this screen (2026-11-25, the owner: «the steps must
+ *  change when the back-office decides»). The status comes from the store; it changes while the screen is open. */
+export type Verdict = { status: "in-review" | "verified" | "need-info" | "rejected"; asked: Part[] }
 
-export function InReview({ onHome }: { onHome: () => void }) {
+function after(v: Verdict): { title: string; message: string; note: string; steps: [string, Mark][] } {
+  if (v.status === "verified")
+    return {
+      title: "You're Verified!",
+      message: "Your account is open",
+      note: "Add money, get a card, pay.",
+      steps: [["Details sent", "done"], ["Documents checked", "done"], ["Your account is verified: add money, get a card, pay", "done"]],
+    }
+  if (v.status === "need-info")
+    return {
+      title: "One More Step",
+      message: "We need a few things again",
+      note: "On Home you will see what to send again.",
+      steps: [["Details sent", "done"], [`We need again: ${v.asked.map((b) => ASKED_WORDS[b].toLowerCase()).join(", ") || "a few details"}`, "pending"], ["Your account is verified: add money, get a card, pay", "pending"]],
+    }
+  if (v.status === "rejected")
+    return {
+      title: "We Could Not Verify You",
+      message: "Your application was not accepted",
+      note: "On Home you can read why and start again.",
+      steps: [["Details sent", "done"], ["We could not verify your documents", "failed"], ["Your account is verified: add money, get a card, pay", "pending"]],
+    }
+  return {
+    title: "Nice Job!",
+    message: "Your details are sent for review",
+    note: "We will let you know as soon as your account is verified.",
+    steps: [["Details sent", "done"], ["We check your documents. Usually a few minutes, up to 1 working day", "working"], ["Your account is verified: add money, get a card, pay", "pending"]],
+  }
+}
+
+export function InReview({ verdict = { status: "in-review", asked: [] }, onHome }: { verdict?: Verdict; onHome: () => void }) {
+  const v = after(verdict)
   return (
     <SuccessScreen
-      title="Nice Job!"
-      message="Your details are sent for review"
-      note="We will let you know as soon as your account is verified."
+      title={v.title}
+      message={v.message}
+      note={v.note}
       actions={<Button block onClick={onHome}>Go to Home</Button>}
     >
-      <ol aria-label="What happens next" className="mt-4 flex flex-col gap-4 self-center">
-        {NEXT.map(([text, state]) => (
+      <ol aria-label="What happens next" data-verdict={verdict.status} className="mt-4 flex flex-col gap-4 self-center">
+        {v.steps.map(([text, state]) => (
           <li key={text} className="flex items-start gap-2 text-sm">
-            <StatusMark status={state === "done" ? "done" : state === "now" ? "working" : "pending"} className="mt-0.5" />
-            <span className={state === "later" ? "text-fg-secondary" : undefined}>{text}</span>
+            <StatusMark status={state} className="mt-0.5" />
+            <span className={state === "pending" ? "text-fg-secondary" : undefined}>{text}</span>
           </li>
         ))}
       </ol>
