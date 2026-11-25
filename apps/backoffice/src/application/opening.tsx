@@ -9,7 +9,7 @@ import { Card, CardContent } from "@neon/ui/components/card"
 import { EmptyState } from "@neon/ui/components/empty-state"
 import { Skeleton } from "@neon/ui/components/skeleton"
 import { follow } from "../navigation.ts"
-import { AppBar, queueLink, SectionTabs } from "../shell.tsx"
+import { AppBar, BackLink, queueLink, SectionTabs } from "../shell.tsx"
 import { useScreenLoad } from "../prototype.tsx"
 
 export function Opening({ id, children }: { id: string; children: ReactNode }) {
@@ -49,6 +49,7 @@ export function Opening({ id, children }: { id: string; children: ReactNode }) {
 function BackRow({ id }: { id: string }) {
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
+        <BackLink to="applications" />
       <h1 className="text-xl font-semibold tabular-nums">{id}</h1>
     </header>
   )
@@ -79,6 +80,7 @@ function CaseSkeleton() {
         Loading the application…
       </p>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
+        <BackLink to="applications" />
         <Skeleton className="h-7 w-80 max-w-full" />
         <Skeleton className="h-5 w-96 max-w-full" />
       </header>

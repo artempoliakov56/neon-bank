@@ -25,7 +25,7 @@ import { Timeline, TimelineItem } from "@neon/ui/components/timeline"
 import { formatMoment } from "../application/view.ts"
 import { follow } from "../navigation.ts"
 import { NO_CONNECTION, useAccounts, useHeld, useRespond, useTime } from "../prototype.tsx"
-import { AppBar, SectionTabs } from "../shell.tsx"
+import { AppBar, BackLink, SectionTabs } from "../shell.tsx"
 import { alertRows, paymentsCount, statusOf, whatHappened } from "./alerts.ts"
 
 const STEP: Record<ReviewEntry["type"], { title: string; tone: "neutral" | "info" | "success" | "warning" | "error" }> = {
@@ -87,6 +87,7 @@ export function AlertScreen({ id }: { id: string }) {
       {/* As a case's (036): the Alerts tab is the way back, the facts at the right of the tabs, the title one row. */}
       <SectionTabs section="alerts" className="px-(--nb-page-px) pt-2" aside={`${name} · ${r.id} · opened ${formatMoment(r.at)}`} />
       <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
+        <BackLink to="alerts" />
         <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{RULES[r.rule].label}: {whatHappened(t)}</h1>
         {paymentsCount(row) && <span className="text-sm text-fg-secondary">{paymentsCount(row)}</span>}
         <Badge variant={statusOf(r).tone}>{statusOf(r).label}</Badge>

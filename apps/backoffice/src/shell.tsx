@@ -10,6 +10,7 @@ import type { ReactNode } from "react"
 import { needsDecision } from "@neon/case"
 import { OPERATORS } from "@neon/case/examples"
 import { FolderTabs } from "@neon/ui/components/folder-tabs"
+import { ArrowBackIcon } from "@neon/ui/components/icons"
 import { follow } from "./navigation.ts"
 import { useAccounts } from "./prototype.tsx"
 
@@ -67,5 +68,19 @@ export function SectionTabs({ section, aside, className }: { section: Section; a
       />
       {aside && <div className="pb-2 text-sm text-fg-secondary tabular-nums">{aside}</div>}
     </div>
+  )
+}
+
+/**
+ * The way back to a list from one of its items, first in the item's header (the owner, 2026-11-25: «only the tab
+ * takes me back, which is not natural»). The queue keeps its filters and page (`queueLink`).
+ */
+export function BackLink({ to }: { to: Section }) {
+  const [href, label] = to === "applications" ? [queueLink(), "Applications"] : ["?alerts", "Alerts"]
+  return (
+    <a href={href} onClick={follow} data-back className="-ml-1 inline-flex shrink-0 items-center gap-1 rounded-(--nb-radius-control) px-1 text-sm font-semibold text-(color:--nb-link-fg) outline-none hover:underline focus-visible:focus-ring">
+      <ArrowBackIcon aria-hidden className="size-4" />
+      {label}
+    </a>
   )
 }

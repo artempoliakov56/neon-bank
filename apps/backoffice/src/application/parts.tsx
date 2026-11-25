@@ -10,7 +10,7 @@ import { DetailList, type Detail } from "@neon/ui/components/detail-list"
 import { InfoIcon } from "@neon/ui/components/icons"
 import { StatusMark } from "@neon/ui/components/status-mark"
 import { Timeline, TimelineItem, type TimelineTone } from "@neon/ui/components/timeline"
-import { AppBar, SectionTabs } from "../shell.tsx"
+import { AppBar, BackLink, SectionTabs } from "../shell.tsx"
 import { useStore } from "../prototype.tsx"
 import { findings, waitingSince, type Finding } from "./checks.ts"
 import { BLOCK_TITLE, duration, formatMoment, STATUS, verdict } from "./view.ts"
@@ -96,6 +96,7 @@ export function CaseHeader() {
       }
     />
     <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
+      <BackLink to="applications" />
       <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{[a.personal.firstName, a.personal.middleName, a.personal.lastName].filter(Boolean).join(" ")}</h1>
       <Badge variant={status.tone}>{status.label}</Badge>
       {/* Nothing found is said in the list, not a second green badge beside Verified. */}

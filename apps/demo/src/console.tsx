@@ -8,7 +8,7 @@
  * Two sides, each said in words above it: the client's app, the bank's back-office in a window of its own (022).
  * Hints at the moments where the story crosses between the two sides (036, ./hints.tsx); «Hide Tips» in the header.
  */
-import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react"
+import { StrictMode, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { createRoot } from "react-dom/client"
 import { createStore, type Store } from "@neon/case"
 import { examplesAt, SCENE } from "@neon/case/examples"
@@ -56,20 +56,38 @@ function keepTips(on: boolean) {
 
 const PHONE = { width: 390, height: 844 }
 
-/** The phone at its own size, scaled to the window's height so its bottom stays in sight; never above 1. */
-function Phone() {
+/**
+ * The phone scaled to fill the window's height, its controls in sight under it (the owner, 2026-11-25: «as large as
+ * the screen allows, Auto-fill still visible, for any screen»). The controls' own height is measured, not guessed;
+ * between half and 1.25 of the phone's size. The controls take the phone's width.
+ */
+function Phone({ controls }: { controls: PhoneControls | null }) {
   const [scale, setScale] = useState(1)
   const box = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const fit = () => {
       const top = box.current?.getBoundingClientRect().top ?? 0
-      // Room is left under it for the phone's controls.
-      setScale(Math.min(1, Math.max(0.5, (window.innerHeight - Math.max(top, 16) - 120) / PHONE.height)))
+      const below = (panel.current?.offsetHeight ?? 160) + 12 + 16 // the controls, the gap, the page's padding
+      const byHeight = (window.innerHeight - Math.max(top + window.scrollY, 16) - below) / PHONE.height
+      const byWidth = (document.documentElement.clientWidth - 32) / PHONE.width // a narrow window: never past its edge
+      setScale(Math.min(1.25, byWidth, Math.max(0.5, byHeight)))
     }
     fit()
+    const watch = new ResizeObserver(fit)
+    if (panel.current) watch.observe(panel.current)
     window.addEventListener("resize", fit)
-    return () => window.removeEventListener("resize", fit)
+    return () => { watch.disconnect(); window.removeEventListener("resize", fit) }
   }, [])
+  return (
+    <div className="flex flex-col gap-3" style={{ width: PHONE.width * scale }}>
+      <PhoneFrame box={box} scale={scale} />
+      <div ref={panel}><PhoneControlsPanel controls={controls} /></div>
+    </div>
+  )
+}
+
+function PhoneFrame({ box, scale }: { box: RefObject<HTMLDivElement | null>; scale: number }) {
   return (
     <div ref={box} className="shrink-0" style={{ width: PHONE.width * scale, height: PHONE.height * scale }}>
       <iframe
@@ -171,9 +189,8 @@ function Demo() {
         </div>
       </header>
       <div className="flex flex-1 flex-col items-center gap-(--nb-section-gap) p-(--nb-page-px) xl:flex-row xl:items-start">
-        <Side name="Client app" who="What the customer sees on the phone" label="The client" className="flex w-full max-w-97.5 flex-col gap-3 xl:sticky xl:top-4 xl:w-auto">
-          <Phone />
-          <PhoneControlsPanel controls={controls} />
+        <Side name="Client app" who="What the customer sees on the phone" label="The client" className="flex max-w-full flex-col gap-3 xl:sticky xl:top-4">
+          <Phone controls={controls} />
         </Side>
         <Side name="Back-office" who="What the bank's operator sees" label="The back-office" className="flex w-full min-w-0 flex-1 flex-col gap-3">
           {/* A window of its own; clipped, not hidden: `overflow: hidden` would make it the scroll box, and the decision
