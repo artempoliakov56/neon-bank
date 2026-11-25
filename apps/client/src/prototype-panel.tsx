@@ -33,6 +33,8 @@ type PanelProps = {
   onJump: (to: JumpTarget) => void
   /** Shown while an application is in review: verify it, ask for the face and the address again, or reject it. */
   onAnswer: ((answer: OperatorAnswer) => void) | null
+  /** Which answers fit the application now: a decision in review, or a reply to a request for a review. */
+  answers: OperatorAnswer[]
   /** With a review the bank decides on: what the back-office could do with it (035), for the client alone. */
   onReview: ((decision: ReviewAnswerKind) => void) | null
   /** Lift a restriction, for the client alone. */
@@ -46,14 +48,17 @@ const REVIEW_ANSWERS: [ReviewAnswerKind, string][] = [
   ["restrict", "Restrict"],
 ]
 
-export type OperatorAnswer = "verify" | "ask" | "reject"
+export type OperatorAnswer = "verify" | "ask" | "reject" | "reopen" | "keep-rejected"
 const ANSWERS: [OperatorAnswer, string][] = [
   ["verify", "Verify"],
   ["ask", "Ask Again"],
   ["reject", "Reject"],
+  // On the client's request to look again at a rejection (2026-11-25).
+  ["reopen", "Reopen"],
+  ["keep-rejected", "Keep Rejected"],
 ]
 
-function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onAnswer, onReview, onLift, onDone }: PanelProps & { onDone?: () => void }) {
+function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onAnswer, answers, onReview, onLift, onDone }: PanelProps & { onDone?: () => void }) {
   const id = useId()
   const row = "flex flex-wrap items-center justify-center gap-2"
   return (
@@ -76,7 +81,7 @@ function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, 
       {onAnswer && (
         <div className={row}>
           <span className="text-sm text-fg-secondary">Operator answers</span>
-          {ANSWERS.map(([a, label]) => (
+          {ANSWERS.filter(([a]) => answers.includes(a)).map(([a, label]) => (
             <Button key={a} variant="secondary" onClick={() => { onAnswer(a); onDone?.() }}>{label}</Button>
           ))}
         </div>

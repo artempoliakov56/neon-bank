@@ -416,7 +416,7 @@ await test("bank: the card, details, freeze, limit", async (p) => {
   r.ok("card: the number on the card, never a real card's (9…); the expiry and CVV listed", await p.eval("/9\\d{3}( \\d{4}){3}/.test(document.querySelector('[data-slot=bank-card]').innerText) && /Expires\\n\\d\\d\\/\\d\\d\\nCVV\\n\\d{3}/.test(document.querySelector('main dl').innerText)"))
   await p.click("Freeze card"); await sleep(1300)
   r.ok("card: frozen, said in words", (await p.eval("document.querySelector('[data-slot=bank-card]').getAttribute('aria-label')")).endsWith("frozen") && await p.eval("document.querySelector('[data-slot=bank-card]').innerText.includes('Frozen')"))
-  await p.click("Change"); await p.text("Monthly Limit")
+  await p.click("Change Limit"); await p.text("Monthly Limit")
   await p.fill("limit", "150.5"); await sleep(80)
   r.ok("card: a limit in cents is refused", await p.eval("document.querySelector('[data-slot=sheet] [role=alert]')?.textContent.startsWith('Choose whole dollars')"))
   await p.fill("limit", "500"); await p.click("Save Limit"); await p.until("!document.querySelector('[data-slot=sheet]')", 4000, "sheet closed")

@@ -105,9 +105,6 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
       <Card variant="glass" as="section" aria-labelledby="details-title">
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="details-title">Card details</CardTitle>
-          <span data-density="s">
-            <Button variant="tonal" loading={busy === "details"} onClick={toggleDetails}>{shown ? "Hide Details" : "Show Details"}</Button>
-          </span>
         </CardContent>
         <CardContent>
           {shown ? (
@@ -120,6 +117,10 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
           ) : (
             <p className="text-sm text-fg-secondary">Hidden until you ask, then again after {HIDE_AFTER} seconds.</p>
           )}
+        </CardContent>
+        {/* The card's own action is a button under it (2026-11-25, the owner: the small tonal one read as a tag). */}
+        <CardContent>
+          <Button block variant="secondary" loading={busy === "details"} onClick={toggleDetails}>{shown ? "Hide Details" : "Show Details"}</Button>
         </CardContent>
       </Card>
 
@@ -138,13 +139,13 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
       <Card variant="glass" as="section" aria-labelledby="limit-title">
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="limit-title">Monthly limit</CardTitle>
-          <span data-density="s">
-            <Button variant="tonal" onClick={() => { setTyped(String(card.monthlyLimit / 100)); setLimitError(""); setLimitOpen(true) }}>Change</Button>
-          </span>
         </CardContent>
         <CardContent className="flex flex-col gap-2">
           <Progress value={Math.min(100, Math.round((spent / card.monthlyLimit) * 100))} aria-label="Spent of the monthly limit" />
           <p className="text-sm text-fg-secondary tabular-nums">{formatMoney(spent)} of {formatMoney(card.monthlyLimit)} spent this month</p>
+        </CardContent>
+        <CardContent>
+          <Button block variant="secondary" onClick={() => { setTyped(String(card.monthlyLimit / 100)); setLimitError(""); setLimitOpen(true) }}>Change Limit</Button>
         </CardContent>
       </Card>
 

@@ -5,7 +5,7 @@
  * Try Again, no applications at all, none in this status, none matching the search.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react"
-import { countryName, docTitle, formatDay, type Application } from "@neon/case"
+import { appealWaiting, countryName, docTitle, formatDay, type Application } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
 import { EmptyState } from "@neon/ui/components/empty-state"
@@ -34,6 +34,8 @@ function waiting({ application, since }: Row, now: string) {
     return { text: duration(since, now), note: again ? "Sent again" : "" }
   }
   if (application.status === "need-info") return { text: duration(since, now), note: "For the client" }
+  // A rejection the client asked to look at again waits for the operator since the request (2026-11-25).
+  if (appealWaiting(application)) return { text: duration(since, now), note: "" }
   return { text: formatDay(since.slice(0, 10)), note: statusOf(application).label }
 }
 

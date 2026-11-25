@@ -130,7 +130,7 @@ export function Requests({ account, hidden, onAccount }: { account: Account; hid
                   {incoming ? (
                     <Button aria-label={`Pay ${name}`} onClick={() => setPaying(r)}>Pay</Button>
                   ) : (
-                    <Button variant="tonal" aria-label={`Cancel the request to ${name}`} onClick={() => cancel(r)}>Cancel</Button>
+                    <Button variant="secondary" aria-label={`Cancel the request to ${name}`} onClick={() => cancel(r)}>Cancel</Button>
                   )}
                 </span>
               }

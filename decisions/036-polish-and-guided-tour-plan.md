@@ -313,3 +313,15 @@ The owner: a client who was not verified is told to contact support, and nothing
 - Walked by hand in the demo: reject → Contact Support → the row → Reopen (in review, three checks open, the phone «In review»); and reject → request → keep (the phone's «The decision stands», the case closed).
 
 Checks: `pnpm check` (the case 342, the bank 140, tokens 530); browser: the queue 68 of 68, the client 392 of 392, the demo 45 of 45, the hints 26 of 26. The appeal of a rejected application is walked by hand, not yet by a browser check.
+
+### Deployed, and three more from my list (2026-11-25)
+
+The demo, the back-office and the client are live on Vercel (`neon-bank-demo`, `neon-bank-backoffice`, `neon-bank-client`, `.vercel.app`, noindex), each push to `main` deploying all three; the README links them. The first CI run failed in setup (`actions/setup-node@v5` calls pnpm for its own cache before Corepack is on: `package-manager-cache: false`); the second passed everything on Linux, the browser checks included, so they are now a gate (025).
+
+From the list of UI points I keep for the owner, the three they took:
+
+- **The small tonal buttons read as tags:** Show / Hide Details and Change Limit (was «Change») are the card's block buttons under their content (secondary); See All is a link in History's head, with its chevron; Cancel of a request is a small secondary button beside Pay.
+- **The queue's «Waiting» for a rejection the client asked to look at again** counts from the request, not the day of the rejection; after Reopen the wait starts at the reopening.
+- **The client alone** has Reopen and Keep Rejected in the prototype panel's «Operator answers» while a request waits, so the path works without the demo.
+
+Left on the list: a slow breath for the rejected mark's waves (the owner to decide).

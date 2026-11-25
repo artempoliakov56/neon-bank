@@ -10,7 +10,7 @@
  * panel and the drawn phone (the demo draws both).
  */
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { APPEAL_MAX, FAVOURITES, move, needsDecision, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
+import { APPEAL_MAX, appealWaiting, FAVOURITES, move, needsDecision, newAccount, openRequest, transition, type Account, type Action, type Application } from "@neon/case"
 import { exampleAccount } from "@neon/case/bank-examples"
 import { PhoneScreenContext } from "@/phone"
 import { BottomNav } from "@neon/ui/components/bottom-nav"
@@ -76,6 +76,8 @@ function operatorAnswer(answer: OperatorAnswer): Action {
   const at = new Date().toISOString()
   if (answer === "verify") return { type: "verify", at, by: OPERATOR }
   if (answer === "reject") return { type: "reject", at, by: OPERATOR, reason: { preset: "another-person", note: "" } }
+  if (answer === "reopen") return { type: "reopen", at, by: OPERATOR, note: "" }
+  if (answer === "keep-rejected") return { type: "keep-rejected", at, by: OPERATOR, note: "Decided from the prototype panel" }
   return { type: "request-info", at, by: OPERATOR, approved: ["personal"], reasons: [{ preset: "face-unclear", note: "" }, { preset: "proof-not-valid", note: "" }] }
 }
 
@@ -428,7 +430,8 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
             response={response}
             onResponse={setResponse}
             onJump={jump}
-            onAnswer={current?.status === "in-review" ? (a) => answer(operatorAnswer(a)) : null}
+            onAnswer={current?.status === "in-review" || (current && appealWaiting(current)) ? (a) => answer(operatorAnswer(a)) : null}
+            answers={current && appealWaiting(current) ? ["reopen", "keep-rejected"] : ["verify", "ask", "reject"]}
             onReview={deciding ? (d) => decideReview(d === "clear" ? "review-clear" : d === "ask" ? "review-ask" : "review-restrict") : null}
             onLift={account.restriction ? () => decideReview("review-lift") : null}
           />

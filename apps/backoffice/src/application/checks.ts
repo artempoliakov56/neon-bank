@@ -111,5 +111,6 @@ export function findings(application: Application, now: Moment): Finding[] {
 
 /** How long it has been waiting for the operator: from sending, or from sending again. */
 export function waitingSince({ history, sentAt }: Application): Moment {
-  return history.findLast((e) => e.type === "resend")?.at ?? sentAt
+  // Sent again, or opened again on the client's request (2026-11-25): the wait starts anew.
+  return history.findLast((e) => e.type === "resend" || e.type === "reopen")?.at ?? sentAt
 }
