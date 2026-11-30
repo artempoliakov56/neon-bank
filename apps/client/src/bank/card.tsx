@@ -2,11 +2,11 @@
  * The card (decision 028, slice 4 of 023): not in the mockups, drawn in their style from Home's card (3.1.1).
  * A tab: the title in the top bar (026). The card large, its details on it (2026-11-30, the owner: no block of
  * details, as bank apps do): the full number with Copy, the expiry, and CVV, which shows the code and hides it
- * again after 30 seconds; Freeze with a switch; the monthly limit with what is spent, changed in a sheet; the card's
- * payments. Freeze, the limit and the CVV go through the prototype's server; every change through the model.
+ * again after 30 seconds; Freeze with a switch; the monthly limit with what is spent, changed in a sheet. No list of the
+ * card's payments (2026-11-30, the owner): nothing in the flow makes one, so it was always empty; History has them. Freeze, the limit and the CVV go through the prototype's server; every change through the model.
  */
 import { useEffect, useRef, useState } from "react"
-import { balance, CARD_LIMIT, cardSpentIn, formatMoney, move, parseAmount, type Account, type MoneyAction, type Transaction } from "@neon/case"
+import { balance, CARD_LIMIT, cardSpentIn, formatMoney, move, parseAmount, type Account, type MoneyAction } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { AmountInput } from "@neon/ui/components/amount-input"
 import { BankCard } from "@neon/ui/components/bank-card"
@@ -17,14 +17,13 @@ import { Progress } from "@neon/ui/components/progress"
 import { Sheet } from "@neon/ui/components/sheet"
 import { Switch } from "@neon/ui/components/switch"
 import { useToast } from "@neon/ui/components/toast"
-import { TransactionList } from "@/bank/transactions"
 import { usePhoneScreen } from "@/phone"
 import { NO_CONNECTION, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
 const HIDE_AFTER = 30
 
-export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen }: { account: Account; hidden: boolean; onToggleHidden: () => void; onAccount: (a: Account) => void; onOpen: (t: Transaction) => void }) {
+export function CardScreen({ account, hidden, onToggleHidden, onAccount }: { account: Account; hidden: boolean; onToggleHidden: () => void; onAccount: (a: Account) => void }) {
   const respond = useRespond()
   const toast = useToast()
   const container = usePhoneScreen()
@@ -49,7 +48,6 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
 
   const now = new Date().toISOString()
   const spent = cardSpentIn(account, now)
-  const payments = account.ledger.filter((t) => t.kind === "card").slice(-3).reverse()
 
   async function ask(what: "details" | "freeze" | "limit") {
     setBusy(what)
@@ -124,15 +122,6 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
         </CardContent>
         <CardContent>
           <Button block variant="secondary" onClick={() => { setTyped(String(card.monthlyLimit / 100)); setLimitError(""); setLimitOpen(true) }}>Change Limit</Button>
-        </CardContent>
-      </Card>
-
-      <Card variant="glass" as="section" aria-labelledby="payments-title" className="gap-2">
-        <CardContent>
-          <CardTitle as="h2" id="payments-title">Card payments</CardTitle>
-        </CardContent>
-        <CardContent>
-          {payments.length > 0 ? <TransactionList items={payments} onOpen={onOpen} dated hidden={hidden} /> : <p className="text-sm text-fg-secondary">No card payments yet.</p>}
         </CardContent>
       </Card>
 

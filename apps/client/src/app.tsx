@@ -45,7 +45,7 @@ type Step =
   | { at: "resend" }
   | { at: "add-money" }
   | { at: "history" }
-  | { at: "details"; id: string; from: "home" | "history" | "card" | "spending" }
+  | { at: "details"; id: string; from: "home" | "history" | "spending" }
   | { at: "send"; to?: string }
   | { at: "request" }
   | { at: "card" }
@@ -325,7 +325,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
                 onOpen={(t) => setStep({ at: "details", id: t.id, from: "home" })}
               />
             )}
-            {step.at === "card" && <CardScreen account={account} hidden={hidden} onToggleHidden={() => setHidden(!hidden)} onAccount={setAccount} onOpen={(t) => setStep({ at: "details", id: t.id, from: "card" })} />}
+            {step.at === "card" && <CardScreen account={account} hidden={hidden} onToggleHidden={() => setHidden(!hidden)} onAccount={setAccount} />}
             {(step.at === "send" || step.at === "request") && (
               <SendFlow
                 key={step.at === "send" ? `send-${step.to ?? ""}` : "request"}
