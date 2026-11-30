@@ -1,9 +1,9 @@
 /*
  * The card (decision 028, slice 4 of 023): not in the mockups, drawn in their style from Home's card (3.1.1).
- * A tab: the title in the top bar (026). The card large; Show Details shows the number on the card and lists the
- * expiry and the CVV, hidden
+ * A tab: the title in the top bar (026). The card large, its details on it (2026-11-30, the owner: no block of
+ * details, as bank apps do): the full number with Copy, the expiry, and CVV, which shows the code and hides it
  * again after 30 seconds; Freeze with a switch; the monthly limit with what is spent, changed in a sheet; the card's
- * payments. Freeze, the limit and the details go through the prototype's server; every change through the model.
+ * payments. Freeze, the limit and the CVV go through the prototype's server; every change through the model.
  */
 import { useEffect, useRef, useState } from "react"
 import { balance, CARD_LIMIT, cardSpentIn, formatMoney, move, parseAmount, type Account, type MoneyAction, type Transaction } from "@neon/case"
@@ -12,7 +12,6 @@ import { AmountInput } from "@neon/ui/components/amount-input"
 import { BankCard } from "@neon/ui/components/bank-card"
 import { Button } from "@neon/ui/components/button"
 import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
-import { DetailList } from "@neon/ui/components/detail-list"
 import { EmptyState } from "@neon/ui/components/empty-state"
 import { Progress } from "@neon/ui/components/progress"
 import { Sheet } from "@neon/ui/components/sheet"
@@ -39,7 +38,7 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
   const latest = useRef(account)
   useEffect(() => { latest.current = account })
 
-  // Shown details hide themselves, as a bank app does when the phone is put down.
+  // A shown CVV hides itself, as a bank app does when the phone is put down.
   useEffect(() => {
     if (!shown) return
     const t = setTimeout(() => setShown(false), HIDE_AFTER * 1000)
@@ -69,8 +68,9 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
     onAccount(result.account)
     return ""
   }
-  async function toggleDetails() {
+  async function toggleCvv() {
     if (shown) return setShown(false)
+    if (busy) return
     if (await ask("details")) setShown(true)
   }
   async function toggleFreeze(frozen: boolean) {
@@ -99,30 +99,8 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
 
   return (
     <Screen tight lead={<h1 tabIndex={-1} className="text-2xl font-normal outline-none">Card</h1>}>
-      <BankCard number={card.number} shown={shown} balance={formatMoney(balance(account))} expires={card.expires} frozen={card.frozen} balanceHidden={hidden} onToggleBalance={onToggleHidden} />
+      <BankCard number={card.number} details={{ cvv: shown ? card.cvv : null, onToggleCvv: () => void toggleCvv(), cvvLoading: busy === "details" }} balance={formatMoney(balance(account))} expires={card.expires} frozen={card.frozen} balanceHidden={hidden} onToggleBalance={onToggleHidden} />
       {error && <Alert tone="error" role="alert">{error}</Alert>}
-
-      <Card variant="glass" as="section" aria-labelledby="details-title">
-        <CardContent className="flex items-center justify-between gap-2">
-          <CardTitle as="h2" id="details-title">Card details</CardTitle>
-          {/* A small tonal button in the head; since 036 (2026-11-30) lavender on its own fill, not the tag's grey. */}
-          <span data-density="s">
-            <Button variant="tonal" loading={busy === "details"} onClick={toggleDetails}>{shown ? "Hide Details" : "Show Details"}</Button>
-          </span>
-        </CardContent>
-        <CardContent>
-          {shown ? (
-            <DetailList
-              items={[
-                ["Expires", card.expires],
-                ["CVV", <span key="c" className="tabular-nums">{card.cvv}</span>],
-              ]}
-            />
-          ) : (
-            <p className="text-sm text-fg-secondary">Hidden until you ask, then again after {HIDE_AFTER} seconds.</p>
-          )}
-        </CardContent>
-      </Card>
 
       <Card variant="glass" as="section" aria-label="Freeze card">
         <CardContent className="flex items-start justify-between gap-4">

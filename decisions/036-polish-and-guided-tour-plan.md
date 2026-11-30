@@ -398,3 +398,13 @@ The rule opened at $5,000.00, which is exactly one transfer's limit (`LIMITS.per
 ### Change Phone in Profile
 
 The Phone block had no action once a phone was linked. **Done:** **Change Phone**, a secondary block button under the block (primary Link Phone while nothing is linked, as an asked block's button turns secondary once redone). It runs the same three screens as inside Send (`LinkPhone`, `PhoneCode` in `send.tsx`, through `PhoneLinking`), worded for a change: «Change Your Phone», «Linked now: …», the field «New phone number»; the number linked now is refused («This is the number linked now.»); it ends on «Phone Number Changed» and Done back to Profile. The block shows the number as a value, as the account's numbers above it, with its sentence under it. Fill This Screen gives another test number there (555-01xx, the fictional range). The client's browser check walks it.
+
+### The card's details on the card
+
+The owner, showing another bank's card screen (the number in a frame with a copy icon, the expiry, a CVV button): no block of Card details. **Done** in the kit's `BankCard`, with `details` (the Card tab only):
+
+- the full number, grouped, in a frame of the chip's grey (`card-face.chip`; the number on it is checked at 4.5:1, it is 14:1), the copy icon at its end with a 44 px target, a check for two seconds, the bare digits copied (as the account number in Profile);
+- under it the expiry («EX 10/30», read as «Expires») and **CVV** at the right, a 32 px pill in a 44 px target as the eye: pressed, it asks the prototype's server (Error and No response as before), shows the code in the pill and hides it after the same 30 seconds or on a second press;
+- the balance and the eye under them; the eye hides amounts, never the number. Home keeps its card: the last four, the balance, the expiry.
+
+The block «Card details» with Show / Hide Details is gone; the Card tab starts with the card and Freeze card. The client's browser check reads the number, the expiry, both targets, Copy's check and the CVV on the card, and the eye leaving the number.

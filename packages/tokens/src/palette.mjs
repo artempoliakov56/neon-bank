@@ -200,7 +200,7 @@ export const ROLES = [
   ['card-face.muted', 'neutral.700', 'neutral.700', 'Quiet text on the card: «Balance», the expiry'],
   ['card-face.shape-a', 'pastel.lime-mist', 'pastel.lime-mist', 'The pale lime shape on the card (decorative)'],
   ['card-face.shape-b', 'pastel.blue-mist', 'pastel.blue-mist', 'The pale blue shape on the card (decorative)'],
-  ['card-face.chip', 'neutral.200', 'neutral.200', 'The chip on the card (decorative)'],
+  ['card-face.chip', 'neutral.200', 'neutral.200', 'The chip on the card; the frame of the number and the CVV on the Card tab'],
   ['card-face.chip-line', 'neutral.450', 'neutral.450', 'The contacts drawn on the chip (decorative)'],
   // A frozen card: the face turns the disabled grey, the ink stays readable.
   ['card-face.frozen', 'neutral.300', 'neutral.300', 'The face of a frozen card'],
@@ -300,6 +300,8 @@ export const PAIRS = [
   ]),
   // The card's eye (2026-11-30): its ink on the chip grey, a control that must be seen (3:1 for a graphic).
   ['card-face.fg', 'card-face.chip', 3, "the card's eye on its chip"],
+  // The Card tab (2026-11-30): the full number and the CVV stand on the chip grey as text.
+  ['card-face.fg', 'card-face.chip', 4.5, "the card's number and CVV on their frame"],
   ...['card-face.bg', 'card-face.shape-a', 'card-face.shape-b', 'card-face.frozen'].flatMap((g) => [
     ['card-face.fg', g, 4.5, `card text on ${g.split('.')[1]}`],
     ['card-face.muted', g, 4.5, `quiet card text on ${g.split('.')[1]}`],

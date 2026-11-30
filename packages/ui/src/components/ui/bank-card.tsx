@@ -3,20 +3,25 @@
  * 24 px inside, the radius of every block (decision 036; the mockups draw 8). The issuer at the top left, the chip at the right, two pale shapes behind; the number,
  * «Balance», the balance and the expiry. The card network's logo of the mockups (VISA) is a real brand: the bank's
  * name stands there instead.
- * The number is masked to its last four unless `shown`; a card not yet issued shows four groups of dots and says so.
+ * The number is masked to its last four; a card not yet issued shows four groups of dots and says so.
+ * With `details` (the Card tab, 2026-11-30, the owner: «as bank apps do», no separate block of details): the full
+ * number in a frame with a copy icon (a 44 px target; a check for two seconds), the expiry, and a CVV button that
+ * shows the code until pressed again or the screen hides it. The eye hides amounts, never the number.
  * Frozen: the face turns grey with a snowflake and the word, never only a colour (rules 3).
  */
-import type { ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cn } from "cn"
-import { EyeClosedIcon, EyeIcon, SnowflakeIcon } from "./icons"
+import { CheckIcon, CopyIcon, EyeClosedIcon, EyeIcon, SnowflakeIcon } from "./icons"
+import { Spinner } from "./spinner"
 
 const groups = (digits: string) => digits.replace(/(\d{4})(?=\d)/g, "$1 ")
 
-function BankCard({ number, shown = false, balance, expires, frozen = false, note, onOpen, balanceHidden = false, onToggleBalance, className }: {
+function BankCard({ number, details, balance, expires, frozen = false, note, onOpen, balanceHidden = false, onToggleBalance, className }: {
   /** 16 digits, or null when the card is not issued yet. */
   number: string | null
-  shown?: boolean
+  /** The Card tab: the number in full with Copy, the expiry and the CVV on the card. `cvv` is null while hidden. */
+  details?: { cvv: string | null; onToggleCvv: () => void; cvvLoading?: boolean }
   /** The balance as the screen formats it. */
   balance: string
   expires?: string
@@ -31,6 +36,13 @@ function BankCard({ number, shown = false, balance, expires, frozen = false, not
   className?: string
 }) {
   const masked = number ? `•••• •••• •••• ${number.slice(-4)}` : "•••• •••• •••• ••••"
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(t)
+  }, [copied])
+  const full = details && number
   return (
     <section
       data-slot="bank-card"
@@ -60,9 +72,41 @@ function BankCard({ number, shown = false, balance, expires, frozen = false, not
           </svg>
         )}
       </div>
-      <p className="mt-3 text-xl leading-7 font-semibold tracking-wide tabular-nums">
-        {shown && number ? groups(number) : <span aria-label={number ? `Ending ${number.slice(-4)}` : "No card yet"}>{masked}</span>}
-      </p>
+      {full ? (
+        // The number in its frame, the copy icon at its end; copy gives the bare digits.
+        <div className="mt-3 -mx-3 flex items-center justify-between gap-2 rounded-control bg-card-face-chip pl-3">
+          <p className="text-xl leading-7 font-semibold tracking-wide tabular-nums">{groups(number)}</p>
+          <ButtonPrimitive
+            aria-label={copied ? "Card number copied" : "Copy card number"}
+            onClick={() => { void navigator.clipboard?.writeText(number).catch(() => {}); setCopied(true) }}
+            className="flex size-11 shrink-0 items-center justify-center rounded-control outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring [&_svg]:size-5"
+          >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+          </ButtonPrimitive>
+        </div>
+      ) : (
+        <p className="mt-3 text-xl leading-7 font-semibold tracking-wide tabular-nums">
+          <span aria-label={number ? `Ending ${number.slice(-4)}` : "No card yet"}>{masked}</span>
+        </p>
+      )}
+      {full && (
+        // The card's data together under the number: the expiry, and CVV at the right; the balance under them.
+        <div className="mt-1 mb-2 flex items-center justify-between gap-2">
+          <p className="text-sm whitespace-nowrap text-card-face-muted tabular-nums">{expires && <><span aria-hidden>EX </span><span className="sr-only">Expires </span>{expires}</>}</p>
+          {/* A 44 px target round a 32 px pill in the card's chip grey, as the eye. */}
+          <ButtonPrimitive
+            aria-label={details.cvv ? `CVV ${details.cvv}, Hide CVV` : "Show CVV"}
+            aria-pressed={Boolean(details.cvv)}
+            disabled={details.cvvLoading}
+            onClick={details.onToggleCvv}
+            className="group/cvv relative -mr-1 flex h-11 items-center rounded-full px-1 outline-none focus-visible:focus-ring"
+          >
+            <span className="flex h-8 min-w-20 items-center justify-center gap-1.5 rounded-full bg-card-face-chip px-3 text-sm font-semibold text-card-face-fg tabular-nums group-hover/cvv:wash-hover group-active/cvv:wash-pressed">
+              CVV {details.cvvLoading ? <Spinner className="text-card-face-fg" /> : <span>{details.cvv ?? "•••"}</span>}
+            </span>
+          </ButtonPrimitive>
+        </div>
+      )}
       {onOpen && (
         <ButtonPrimitive aria-label="Open your card" onClick={onOpen} className="pointer-events-auto! absolute inset-0 z-0 rounded-block outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring" />
       )}
@@ -86,7 +130,9 @@ function BankCard({ number, shown = false, balance, expires, frozen = false, not
       </div>
       <div className="flex items-end justify-between gap-4">
         <p className="text-2xl leading-8 tabular-nums">{balanceHidden ? <span aria-label="Balance hidden">••••••</span> : balance}</p>
-        <p className="text-sm text-card-face-muted tabular-nums">{note ?? (expires ? `EX ${expires}` : "")}</p>
+        {!full && (
+          <p className="text-sm text-card-face-muted tabular-nums">{note ?? (expires ? `EX ${expires}` : "")}</p>
+        )}
       </div>
     </section>
   )
