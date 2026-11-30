@@ -10,7 +10,7 @@
  * A decision goes through the prototype's server (decision 019): while it is sent every control waits; if it is not
  * sent, an alert in the bar says so with Try Again, and the answers stay as they were.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { clientReads, countryName, docTitle, formatDay, FUNDS, optionLabel, PARTS, type Action, type Part } from "@neon/case"
 import { Alert } from "@neon/ui/components/alert"
 import { Badge } from "@neon/ui/components/badge"
@@ -48,9 +48,10 @@ function PartCard({ part, answers, media, children, decision }: { part: Part; an
   const result = verdict(own)
   const open = application.status === "in-review"
   return (
-    <Card as="section" aria-label={label} className={CARD}>
+    <Card as="section" aria-label={label} data-part-card={part} className={CARD}>
       <CardContent className="flex min-w-0 flex-wrap items-start justify-between gap-2 px-0 [grid-area:head]">
-        <CardTitle as="h2">{label}</CardTitle>
+        {/* Takes the focus after a decision from this card closed the case: its badge says what happened (036). */}
+        <CardTitle as="h2" tabIndex={-1} className="outline-none focus-visible:focus-ring">{label}</CardTitle>
         <span className="flex flex-wrap gap-2 empty:hidden">
           {!open && answer.confirmed && <Badge variant={answer.choice === "approve" ? "success" : "error"}>{answer.choice === "approve" ? "Approved" : "Not approved"}</Badge>}
           {answer.earlier && <Badge variant="success">Approved by {answer.earlier.by.name}</Badge>}
@@ -112,14 +113,41 @@ export function AllDocuments() {
     if (a.history.at(-1)?.type === "resend") setAnswers(startingAnswers(a))
   }
   const status = useRef<HTMLDivElement>(null)
-  // Set when a decision went: the focus moves to the result after the bar that shows it is drawn, not a frame after
-  // the press (a frame was sometimes too early and the focus fell to the bar being replaced: 035, 036).
-  const focusResult = useRef(false)
-  useEffect(() => {
-    if (!focusResult.current) return
-    focusResult.current = false
-    status.current?.focus()
+  const bar = useRef<HTMLElement>(null)
+  // Set when a decision went: where the focus goes once the screen that shows it is drawn, not a frame after the press
+  // (a frame was sometimes too early and the focus fell to the bar being replaced: 035, 036).
+  const focusResult = useRef<Part | "bar" | null>(null)
+  // The card that stays in place while a decision closes the case and every card loses its decision (036, 2026-11-30:
+  // on a phone the page jumped by hundreds of pixels and the focus fell to the page).
+  const anchor = useRef<{ card: HTMLElement; top: number } | null>(null)
+  function keepInPlace(from: Part | "bar") {
+    const cards = [...document.querySelectorAll<HTMLElement>("[data-part-card]")]
+    const card = from === "bar" ? cards.find((c) => c.getBoundingClientRect().bottom > 96) : cards.find((c) => c.dataset.partCard === from)
+    anchor.current = card ? { card, top: card.getBoundingClientRect().top } : null
+  }
+  useLayoutEffect(() => {
+    const from = focusResult.current
+    if (!from) return
+    focusResult.current = null
+    const kept = anchor.current
+    anchor.current = null
+    if (kept?.card.isConnected) {
+      const box = kept.card.getBoundingClientRect()
+      // Its head where it was; but if the card, shorter now, would end above the window, its head at the top instead.
+      const moved = box.bottom - (box.top - kept.top) < 96 ? box.top - 16 : box.top - kept.top
+      if (Math.abs(moved) >= 1) window.scrollTo({ top: window.scrollY + moved, behavior: "instant" })
+    }
+    const head = from === "bar" ? null : document.querySelector<HTMLElement>(`[data-part-card="${from}"] h2`)
+    ;(head ?? status.current)?.focus({ preventScroll: true })
   }, [a.history.length])
+  // A decision that was not sent: the focus goes to Try Again (the pressed button may have been replaced).
+  const focusRetry = useRef(false)
+  useEffect(() => {
+    if (!focusRetry.current) return
+    focusRetry.current = false
+    const retry = [...(bar.current?.querySelectorAll<HTMLElement>("[role=alert] button") ?? [])].at(-1)
+    retry?.focus({ preventScroll: true })
+  })
   const respond = useRespond()
   // A second press in the same moment would send twice: the model refuses it, and the screen would break (review, 1).
   const sending = useRef(false)
@@ -143,13 +171,16 @@ export function AllDocuments() {
       sending.current = false
       setBusy(null)
       if (answer !== "success") {
+        focusRetry.current = true
         setFailed({ answer, from })
         return
       }
+      // The controls of a closed case are gone: the card stays where it stood, and the focus goes to what happened,
+      // without scrolling, once it is drawn (the layout effect above).
+      keepInPlace(from)
+      focusResult.current = from
       // Dated when the server took it, not when the button was pressed.
       decide({ ...action, at: clock() })
-      // The controls of a closed case are gone: focus goes to what happened, once it is drawn (the effect above).
-      focusResult.current = true
     })
   }
 
@@ -288,7 +319,7 @@ export function AllDocuments() {
         send it rises from the bottom as a raised panel: what it does, what the client will read, the button, large.
         It was a button at the end of a thin bar, easy to miss (the owner).
       */}
-      <footer aria-label="Decision" data-decision data-ready={(a.status === "in-review" && ready !== null) || undefined} className="sticky bottom-0 z-10">
+      <footer ref={bar} aria-label="Decision" data-decision data-ready={(a.status === "in-review" && ready !== null) || undefined} className="sticky bottom-0 z-10">
         {a.status === "in-review" && (ready || failed) ? (
           <div className="px-(--nb-page-px) pb-3">
             <div className="mx-auto flex max-w-400 flex-col gap-3 rounded-(--nb-radius-block) bg-surface-card p-4 shadow-popover ring-1 ring-line-subtle motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-200">

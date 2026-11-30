@@ -11,7 +11,7 @@
  *     every payment of the case is listed, a new one joins it while the page is open and its history says so; a
  *     cleared case opens again and the decision bar returns; a restricted one is kept restricted or lifted.
  */
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { balance, caseAmount, clientReadsReview, countryName, formatMoney, FUNDS, needsDecision, optionLabel, partyName, restrictedWithNews, RULES, type MoneyAction, type ReviewEntry } from "@neon/case"
 import { OPERATORS } from "@neon/case/examples"
 import { Alert } from "@neon/ui/components/alert"
@@ -50,6 +50,31 @@ export function AlertScreen({ id }: { id: string }) {
   const [failed, setFailed] = useState<{ type: MoneyAction["type"]; message: string } | null>(null)
   const row = alertRows(accounts, held).find((r) => r.review.id === id)
 
+  // After a decision the pressed button is gone (036, 2026-11-30: the focus fell to the page and, on a phone, the page
+  // jumped). The card in sight stays where it stood, and the focus goes to what the bar says now, without scrolling.
+  const footer = useRef<HTMLElement>(null)
+  const after = useRef<{ card: HTMLElement | null; top: number; retry?: boolean } | null>(null)
+  function keepInPlace(retry = false) {
+    const card = [...document.querySelectorAll<HTMLElement>("main section")].find((c) => c.getBoundingClientRect().bottom > 96) ?? null
+    after.current = { card, top: card?.getBoundingClientRect().top ?? 0, retry }
+  }
+  const steps = row?.review.history.length ?? 0
+  useLayoutEffect(() => {
+    const kept = after.current
+    if (!kept) return
+    after.current = null
+    if (kept.card?.isConnected) {
+      const moved = kept.card.getBoundingClientRect().top - kept.top
+      if (Math.abs(moved) >= 1) window.scrollTo({ top: window.scrollY + moved, behavior: "instant" })
+    }
+    const bar = footer.current
+    const target = kept.retry
+      ? [...(bar?.querySelectorAll<HTMLElement>("[role=alert] button") ?? [])].at(-1)
+      : // Closed or asked: the line that says so. Restricted: the note, which Lift Restriction needs first.
+        (bar?.querySelector<HTMLElement>("[role=status]") ?? bar?.querySelector<HTMLElement>("input"))
+    target?.focus({ preventScroll: true })
+  }, [steps, failed])
+
   if (!row) {
     return (
       <div className="flex min-h-dvh flex-col bg-surface-page">
@@ -73,9 +98,16 @@ export function AlertScreen({ id }: { id: string }) {
     setFailed(null)
     const answer = await respond()
     setBusy(null)
-    if (answer !== "success") return setFailed({ type, message: answer === "error" ? "NEON BANK answered with an error. Nothing was changed." : NO_CONNECTION })
+    if (answer !== "success") {
+      keepInPlace(true)
+      return setFailed({ type, message: answer === "error" ? "NEON BANK answered with an error. Nothing was changed." : NO_CONNECTION })
+    }
+    keepInPlace()
     const done = apply(account.owner, { type, review: r.id, at: clock(), by: operator, note })
-    if (!done.ok) return setFailed({ type, message: done.error })
+    if (!done.ok) {
+      keepInPlace(true)
+      return setFailed({ type, message: done.error })
+    }
     setNote("")
   }
   const needsNote = note.trim() === ""
@@ -205,7 +237,7 @@ export function AlertScreen({ id }: { id: string }) {
         </div>
       </main>
 
-      <footer aria-label="Decision" className="sticky bottom-0 z-10 border-t border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
+      <footer ref={footer} aria-label="Decision" className="sticky bottom-0 z-10 border-t border-line-subtle bg-surface-card px-(--nb-page-px) py-3">
         <div className="mx-auto flex max-w-400 flex-col gap-3">
           {failed && <Alert role="alert" tone="error" title="The decision was not sent" action={<Button variant="secondary" onClick={() => decide(failed.type as "review-clear")}>Try Again</Button>}>{failed.message}</Alert>}
           {deciding || restricted ? (
@@ -231,7 +263,7 @@ export function AlertScreen({ id }: { id: string }) {
               </p>
             </div>
           ) : (
-            <p role="status" className="text-sm">{r.status === "asked" ? "Waiting for the client's answer. They read: " + reads : `Cleared. The alert is closed.`}</p>
+            <p role="status" tabIndex={-1} className="text-sm outline-none focus-visible:focus-ring">{r.status === "asked" ? "Waiting for the client's answer. They read: " + reads : `Cleared. The alert is closed.`}</p>
           )}
         </div>
       </footer>

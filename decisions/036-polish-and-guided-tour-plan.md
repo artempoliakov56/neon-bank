@@ -349,3 +349,17 @@ The owner: the phone can be as much larger as the page's header is tall. The sca
 - The column now sticks at 16 px whenever the phone and Fill This Screen fit (was: by its bottom whenever the column was taller than the window, which slid the top of the phone off the screen while the back-office scrolled). Auto-fill and Jump to come into sight at the end of the page, where the column leaves with its side. A window too short even for the half-size phone keeps the bottom stick.
 - Measured, scrolled past the header: 1440 × 900, the phone 291 → 371 px wide, Fill This Screen ends at 884 of 900; 1920 × 1080, 395 → 454 px, at 1064 of 1080.
 - The hints measure the phone's frame each time (its place and scale), so they follow. The hints' walk takes a window size (`HINTS_SIZE`) and passed at 1440 × 900 and 1920 × 1080, 26 of 26 each.
+
+### The back-office no longer throws the page after a decision
+
+The owner, on a phone: after Confirm the page jumped up by hundreds of pixels. Two causes, both on the decision that closes the case (the third approval, or the bar's request or rejection):
+
+- **Every card loses its decision at once** (four rows each), so all that stood above the card pressed got shorter and the card moved up under the finger; the pressed button was gone and the focus fell to the page.
+- **The focus then went to the bar's status with a plain `focus()`.** The bar is sticky at the bottom; focusing it scrolls the page to it.
+
+**Done:**
+
+- Before the decision is applied, the card it came from (for the bar's send: the first card in sight) notes where its top stands; once the closed case is drawn (a layout effect, before the paint), the page is scrolled by however far that card moved, so its head stays under the eye. If the card, shorter now, would end above the window, its head goes to the top instead. Where the page has become too short to scroll that far, it ends where the browser can put it; nothing jumps up.
+- **Focus without scrolling** (`preventScroll`): after a card's decision on that card's title (its badge says what happened; the bar's live region says it aloud); after the bar's send on the bar's status, as before; after a send that failed, on Try Again (the pressed button may have been replaced).
+- **The alert's screen** likewise: the card in sight stays; after Clear or Ask the focus is on the bar's line that says what happens now; after Restrict on the note that Lift needs; after a failure on Try Again. The same component runs inside the demo, so the demo has it too.
+- A browser check, at 375 × 812 and 1440 × 900, by real presses: the closing Confirm in the middle card (its head within 2 px, the focus on its title, never the page), the bar's request (the card in sight within 2 px, the focus on the result), a failed send and Try Again (the focus on Try Again, the page in place; after it, the card never moves up), an alert's Ask, Restrict and Lift (the page in place, the focus where said).

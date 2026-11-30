@@ -154,7 +154,8 @@ try {
   await confirm("address"); await sleep(150)
   r.ok("three approved: Verified", (await status()) === "Verified", await status())
   r.ok("Verified: no controls left", await p.eval("!document.querySelector('[data-part]')"))
-  r.ok("Verified: focus on the result", await focusOnResult())
+  // Verified from a card: the focus on that card's title, its badge says what happened (036, 2026-11-30).
+  r.ok("Verified: focus on the card that verified", await p.eval("document.activeElement.matches('[data-part-card=address] h2')"), await p.eval("document.activeElement.outerHTML.slice(0, 80)"))
   r.ok("Verified: in the history, with its operator", /Verified\n22\/11\/2026, 12:0\d UTC · Kai Example \(OP-001\)/.test(await body()), await body())
 
   await open(2)
@@ -503,6 +504,97 @@ try {
   await server("Success")
   await press("document.querySelector('footer [data-slot=alert] button')")
   r.ok("sending: Try Again verifies", (await status()) === "Verified", await status())
+
+  // The page stays where it is after a decision (036, 2026-11-30, the owner on a phone: Confirm threw the page up by
+  // hundreds of pixels and the focus fell to the page). Real presses; the card of the press keeps its head in place.
+  const where = (selector) => p.eval(`(() => { const e = ${selector}; return e ? Math.round(e.getBoundingClientRect().top) : null })()`)
+  const focused = () => p.eval("(e => e === document.body ? 'BODY' : e.tagName + (e.getAttribute('role') ? '[' + e.getAttribute('role') + ']' : '') + ' ' + e.textContent.trim().slice(0, 40))(document.activeElement)")
+  for (const [w, h] of [[375, 812], [1440, 900]]) {
+    await p.size(w, h)
+    // The closing Confirm in the middle card: the decisions above it go too, so everything above moves.
+    await open(6)
+    for (const part of ["personal", "address"]) { await choose(part, "Approve"); await confirm(part) }
+    await choose("face", "Approve")
+    const head = "document.querySelector('[data-part-card=face]')"
+    const at = await point(BUTTON("face"))
+    const before = await where(head)
+    await p.mouse(at.x, at.y); await sleep(150); await settle(); await sleep(300)
+    r.ok(`still ${w}: Verified from the middle card`, (await status()) === "Verified", await status())
+    r.ok(`still ${w}: the card's head stays where it was`, Math.abs((await where(head)) - before) <= 2, `${before} → ${await where(head)}`)
+    r.ok(`still ${w}: the focus on the card's title, not the page`, await p.eval("document.activeElement.matches('[data-part-card=face] h2')"), await focused())
+
+    // The bar's send: every card loses its decision; the card in sight stays.
+    await open(2)
+    await choose("address", "Reject"); await reason("address", "Address or name differs"); await confirm("address")
+    await choose("face", "Approve"); await confirm("face")
+    await choose("personal", "Reject"); await reason("personal", "Details differ from the document"); await confirm("personal")
+    await p.eval("document.querySelector('[data-part-card=face]').scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy(0, -40); true"); await sleep(150)
+    const first = "[...document.querySelectorAll('[data-part-card]')].find(c => c.getBoundingClientRect().bottom > 96)"
+    const card = await p.eval(`${first}.dataset.partCard`)
+    const top = await where(`document.querySelector('[data-part-card=${card}]')`)
+    const { x, y } = await p.eval(`(() => { const b = ${SEND}.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+    await p.mouse(x, y); await sleep(150); await settle(); await sleep(300)
+    r.ok(`still ${w}: the request went from the bar`, (await status()) === "Need more info", await status())
+    r.ok(`still ${w}: after the bar's send the card in sight stays (${card})`, Math.abs((await where(`document.querySelector('[data-part-card=${card}]')`)) - top) <= 2, `${top} → ${await where(`document.querySelector('[data-part-card=${card}]')`)}`)
+    r.ok(`still ${w}: after the bar's send the focus on the result`, await focusOnResult(), await focused())
+
+    // Try Again after a failed send: the focus on Try Again, the page in place; then it goes.
+    await open(6)
+    for (const part of ["personal", "face"]) { await choose(part, "Approve"); await confirm(part) }
+    await choose("address", "Approve")
+    await server("Error")
+    const last = await point(BUTTON("address"))
+    const y0 = await p.eval("Math.round(scrollY)")
+    await p.mouse(last.x, last.y); await sleep(150); await settle(); await sleep(300)
+    r.ok(`still ${w}: not sent, the focus on Try Again`, await p.eval("document.activeElement.textContent === 'Try Again' && Boolean(document.activeElement.closest('[role=alert]'))"), await focused())
+    r.ok(`still ${w}: not sent, the page in place`, Math.abs((await p.eval("Math.round(scrollY)")) - y0) <= 2, `${y0} → ${await p.eval("Math.round(scrollY)")}`)
+    await server("Success")
+    const card3 = "document.querySelector('[data-part-card=address]')"
+    const top3 = await where(card3)
+    await p.key("Enter"); await sleep(150); await settle(); await sleep(300)
+    r.ok(`still ${w}: Try Again verifies`, (await status()) === "Verified", await status())
+    r.ok(`still ${w}: after Try Again, focus on the card, not the page`, (await focused()) !== "BODY", await focused())
+    const top3after = await where(card3)
+    // The last card may only move down, where the page got shorter than the window's scroll (nothing under it to show).
+    r.ok(`still ${w}: after Try Again the card does not jump up`, top3after >= top3 - 2, `${top3} → ${top3after}`)
+
+    // An alert's screen: Ask, then on another Restrict and Lift.
+    await p.goto(`${site.url}index.html?alerts`); await settle()
+    await p.until("document.querySelector('[data-alert]')", 9000, "the alerts' rows")
+    const ids =await p.eval("[...new Set([...document.querySelectorAll('[data-alert]')].map(e => e.dataset.alert))]")
+    const alertAt = async (id) => {
+      await p.goto(`${site.url}index.html?alert=${id}`); await settle()
+      await p.until("document.querySelector('footer[aria-label=Decision]')", 8000, `the alert ${id}`)
+      await p.eval("scrollTo({ top: Math.min(200, document.documentElement.scrollHeight - innerHeight - 400), behavior: 'instant' }); true"); await sleep(150)
+    }
+    // In place, or at the new end of a page the shorter bar made shorter (the browser's own clamp, not a jump).
+    const inPlace = (y) => p.eval(`(y => Math.abs(scrollY - y) <= 2 || (scrollY < y && scrollY >= document.documentElement.scrollHeight - innerHeight - 1))(${y})`)
+    const footerButton = (label) => `[...document.querySelectorAll('footer button')].find(b => b.textContent.trim() === ${JSON.stringify(label)})`
+    const pressHere = async (element) => {
+      const b = await p.eval(`(() => { const b = (${element}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+      await p.mouse(b.x, b.y); await sleep(150); await settle(); await sleep(400)
+    }
+    await alertAt(ids[0])
+    let y1 = await p.eval("Math.round(scrollY)")
+    await pressHere(footerButton("Ask for Source of Funds"))
+    r.ok(`still ${w}: alert, asked: the page in place`, await inPlace(y1), `${y1} → ${await p.eval("Math.round(scrollY)")}`)
+    r.ok(`still ${w}: alert, asked: the focus on what the bar says`, await p.eval("document.activeElement.matches('footer [role=status]')"), await focused())
+    await alertAt(ids[1] ?? ids[0])
+    if (await p.eval(`Boolean(${footerButton("Restrict Account")})`)) {
+      await p.fill("alert-note", "Checked against the statement")
+      await p.eval("scrollTo({ top: Math.min(200, document.documentElement.scrollHeight - innerHeight - 400), behavior: 'instant' }); true"); await sleep(150)
+      y1 = await p.eval("Math.round(scrollY)")
+      await pressHere(footerButton("Restrict Account"))
+      r.ok(`still ${w}: alert, restricted: the page in place`, await inPlace(y1), `${y1} → ${await p.eval("Math.round(scrollY)")}`)
+      r.ok(`still ${w}: alert, restricted: the focus on the note Lift needs`, await p.eval("document.activeElement.matches('footer input')"), await focused())
+      await p.type("Source confirmed"); await sleep(80)
+      y1 = await p.eval("Math.round(scrollY)")
+      await pressHere(footerButton("Lift Restriction"))
+      r.ok(`still ${w}: alert, lifted: the page in place`, await inPlace(y1), `${y1} → ${await p.eval("Math.round(scrollY)")}`)
+      r.ok(`still ${w}: alert, lifted: the focus on what the bar says`, await p.eval("document.activeElement.matches('footer [role=status]')"), await focused())
+    } else r.ok(`still ${w}: a second alert to restrict`, false, `ids ${ids.join()}`)
+  }
+  await p.size(1440, 900)
 
   r.ok("nothing stored but the switch, nothing sent", (await p.eval("localStorage.length === 0 && Object.keys(sessionStorage).every(k => ['nb-backoffice-response', 'nb-backoffice-screen', 'nb-backoffice-data', 'nb-backoffice-queue'].includes(k))")) && p.requests.every((q) => q.method === "GET"))
   await p.goto(`${site.url}index.html`)
