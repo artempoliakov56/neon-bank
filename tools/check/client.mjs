@@ -255,7 +255,8 @@ await test("bank: Add Money by bank transfer, its answers, once", async (p) => {
   r.ok("add: nothing arrives while the details failed", !(await p.eval("document.body.innerText.includes('arrived')")))
   await p.panel("Success"); await p.click("Try Again"); await p.text("Waiting for your transfer")
   const details = await p.eval("document.querySelector('main dl').innerText")
-  r.ok("add: the details, invented: account from 90, routing from 99", /Account number\n90\d\d( \d{4}){2}/.test(details) && /Routing number\n99\d{7}/.test(details) && details.includes("Alex Morgan"), details)
+  r.ok("add: the details, invented: account from 90, routing from 99", /Account number\n90\d\d( \d{4}){2}/.test(details) && /Routing number\n99\d( \d{3}){2}/.test(details) && /Account holder\nAlex Morgan/.test(details), details)
+  r.ok("add: each copy icon a 44 px target", await p.eval("[...document.querySelectorAll('main dl button')].filter(b => b.getAttribute('aria-label')?.startsWith('Copy')).every(b => b.getBoundingClientRect().width >= 44 && b.getBoundingClientRect().height >= 44)"))
   await p.click("Copy account number"); await p.until("document.querySelector('[aria-label=\"account number copied\"]')", 3000, "the copy icon turned into a check")
   await p.text("$500.00 arrived", 6000)
   r.ok("add: Done once it arrived", await p.eval("[...document.querySelectorAll('main footer button')].some(b => b.textContent === 'Done')"))
@@ -366,6 +367,9 @@ await test("bank: Spending, by kind, by month", async (p) => {
   await p.click("Spending"); await p.screen("Spending")
   const sums = await p.eval("(() => { const money = (t) => Math.round(Number(t.replace(/[^\\d.]/g, '')) * 100); const total = money(document.querySelector('main .text-3xl').textContent); const lines = [...document.querySelectorAll('section[aria-labelledby=by-kind] li')].map(li => money(li.querySelector('.tabular-nums').textContent)); return { total, sum: lines.reduce((a, b) => a + b, 0), n: lines.length } })()")
   r.ok("spending: the total is the kinds' sum", sums.n > 0 && sums.total === sums.sum, JSON.stringify(sums))
+  // 2026-11-30: the month without this year; a kind with money never reads «0%» and its bar is never empty.
+  r.ok("spending: this month's title without the year", await p.eval("!new RegExp('Spent in \\\\w+ ' + new Date().getUTCFullYear()).test(document.querySelector('main').innerText)"))
+  r.ok("spending: no kind with money reads 0% or shows an empty bar", await p.eval("[...document.querySelectorAll('section[aria-labelledby=by-kind] li')].every(li => !li.innerText.includes('\\n0% ·') && Number(li.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow') ?? 1) > 0)"))
   const before = await p.eval("document.querySelector('main .text-3xl').textContent")
   // The examples count back 30 days from today, so whether they cross a month depends on the day of the run (on
   // 30 November all of them fall in November): the switch shows only when there are two months (2026-11-30).
@@ -392,6 +396,8 @@ await test("bank: Profile, the card on Home, the eye, log out", async (p) => {
   await p.click("Profile"); await p.screen("Profile")
   const text = await p.eval("document.querySelector('main').innerText")
   r.ok("profile: verified, the details, the limits", text.includes("Verified") && /Account number\n90\d\d/.test(text) && text.includes("Per transfer\n$5,000.00") && text.includes("Left to send today"), text)
+  // 2026-11-30: the camera badge is clear of the initials.
+  r.ok("profile: the camera badge does not cover the initials", await p.eval("(b => { const a = b.querySelector('[data-slot=avatar]'); const t = document.createRange(); t.selectNodeContents(a); const x = t.getBoundingClientRect(), c = b.querySelector('span[aria-hidden]:not([data-slot])').getBoundingClientRect(); return x.width > 0 && (c.left >= x.right || c.top >= x.bottom) })(document.querySelector('[data-slot=avatar-button]'))"))
   await p.click("Link Phone"); await p.screen("Link Your Phone")
   await fill(p); await p.click("Continue"); await p.screen("Enter the Code")
   await fill(p); await p.click("Verify"); await p.screen("Phone Number Linked")
@@ -409,6 +415,12 @@ await test("bank: Send, phone linking, every answer, once", async (p) => {
   await fill(p); await p.click("Verify"); await p.screen("Phone Number Linked")
   await p.click("See My Contacts"); await p.screen("Choose Recipient")
   r.ok("send: Find friends is offered once", await p.eval("!document.querySelector('[data-slot=sheet]')"))
+  // 2026-11-30: Recents say what was last sent and when, never money in; a card-only customer has a card glyph; a
+  // long name may take two lines.
+  const recents = await p.eval("document.querySelector('section[aria-label=Recents]').innerText")
+  r.ok("send: Recents never show money in", !recents.includes("+$") && /Last sent \$[\d,.]+ · /.test(recents), recents)
+  r.ok("send: a card-only customer has a card glyph, not a dot", await p.eval("[...document.querySelectorAll('section[aria-label=Recents] [data-slot=list-row]')].filter(r => r.innerText.includes('•••• ')).every(r => r.querySelector('[data-slot=avatar] svg') && !r.querySelector('[data-slot=avatar]').textContent.includes('•'))"))
+  r.ok("send: a long name is not cut on one line", await p.eval("[...document.querySelectorAll('main [data-slot=list-row] .line-clamp-2')].some(t => t.textContent.startsWith('Alexandria') && t.scrollHeight <= t.clientHeight + 1)"))
   await p.fill("recipient", "#$%"); await p.text("Use letters, digits and spaces")
   await p.fill("recipient", "Zebedee"); await p.text("Nobody found")
   await p.fill("recipient", "4821"); await p.until("!document.body.innerText.includes('Nobody found')", 3000, "the search")

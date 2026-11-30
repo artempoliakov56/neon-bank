@@ -6,12 +6,12 @@
  * shapes, seven kinds of hair, four of eyes, four mouths, glasses now and then) on the mockups' pastel gradients,
  * the round actions' own tokens (`tile.*`), with the features in their ink (`tile.ink`, 4.5:1 on every pastel by the
  * token checks). Not AI-made faces (they read as real people) and not initials alone (one look repeated).
- * Without a seed it shows `initials`: a shop's letters, «•» for a customer known by a card ending, «+» for a top-up.
+ * Without a seed it shows `initials`: a shop's letters, «+» for a top-up; a customer known by a card ending, `card`.
  * The name is said once by the row beside it, so the mark is decorative unless a `label` is given.
  */
 import { useId } from "react"
 import { cn } from "cn"
-import { CameraIcon } from "./icons"
+import { CameraIcon, CardIcon } from "./icons"
 
 // The three gradients of the round actions (tokens `tile.add-*`, `tile.send-*`, `tile.request-*`). Full class
 // strings, so Tailwind finds them.
@@ -126,8 +126,10 @@ function Face({ seed }: { seed: string }) {
   )
 }
 
-function Avatar({ initials = "", seed, label, size = "md", className }: {
+function Avatar({ initials = "", seed, card = false, label, size = "md", className }: {
   initials?: string
+  /** A customer known only by a card ending: a card glyph instead of a lone «•» (2026-11-30). */
+  card?: boolean
   /** A person: their face is drawn from this (their id). Without it, the initials. */
   seed?: string
   /** Name it only when nothing beside it says who it is. */
@@ -148,7 +150,7 @@ function Avatar({ initials = "", seed, label, size = "md", className }: {
         className
       )}
     >
-      {seed ? <Face seed={seed} /> : initials}
+      {seed ? <Face seed={seed} /> : card ? <CardIcon className="size-5" /> : initials}
     </span>
   )
 }
@@ -161,8 +163,9 @@ function AvatarButton({ label, onClick, ...avatar }: Parameters<typeof Avatar>[0
   return (
     <button type="button" onClick={onClick} aria-label={label} data-slot="avatar-button" className="relative shrink-0 rounded-full outline-none focus-visible:focus-ring">
       <Avatar {...avatar} />
-      <span aria-hidden className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full bg-(--nb-color-action-primary) text-(color:--nb-color-action-on-primary) ring-2 ring-(--nb-color-surface-card)">
-        <CameraIcon className="size-4" />
+      {/* At the circle's edge, clear of the initials (2026-11-30: at -1 / size 6 it covered the M of «AM»). */}
+      <span aria-hidden className="absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-full bg-(--nb-color-action-primary) text-(color:--nb-color-action-on-primary) ring-2 ring-(--nb-color-surface-card)">
+        <CameraIcon className="size-3.5" />
       </span>
     </button>
   )

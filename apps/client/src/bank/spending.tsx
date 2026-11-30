@@ -14,7 +14,11 @@ import { TransactionList } from "@/bank/transactions"
 import { Screen } from "@/screen"
 
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
-const monthName = (m: string) => MONTH.format(new Date(`${m}-01T00:00:00Z`))
+const MONTH_THIS_YEAR = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" })
+/** «November» in the current year, «December 2025» in another: the dates' rule (036, 2026-11-30). */
+const monthName = (m: string) => (m.slice(0, 4) === String(new Date().getUTCFullYear()) ? MONTH_THIS_YEAR : MONTH).format(new Date(`${m}-01T00:00:00Z`))
+/** A share of the month: «<1%» for a kind that has money but rounds to nothing, so it never reads as none. */
+const shareText = (amount: number, share: number) => (amount > 0 && share < 1 ? "<1%" : `${share}%`)
 
 export function Spending({ account, hidden, onOpen }: { account: Account; hidden: boolean; onOpen: (t: Transaction) => void }) {
   const months = monthsWithActivity(account).slice(0, 3)
@@ -53,8 +57,9 @@ export function Spending({ account, hidden, onOpen }: { account: Account; hidden
                             <span className="text-base font-semibold">{l.category}</span>
                             <span className="text-base font-semibold tabular-nums">{money(l.amount)}</span>
                           </div>
-                          <Progress value={share} aria-label={`${l.category}: ${share}% of the month`} />
-                          <span className="text-sm text-fg-secondary">{share}% · {l.count} {l.count === 1 ? "payment" : "payments"}</span>
+                          {/* A sliver whenever there is money in it: an empty bar reads as nothing spent. */}
+                          <Progress value={l.amount > 0 ? Math.max(2, share) : 0} aria-label={`${l.category}: ${shareText(l.amount, share).replace("<", "less than ")} of the month`} />
+                          <span className="text-sm text-fg-secondary">{shareText(l.amount, share)} · {l.count} {l.count === 1 ? "payment" : "payments"}</span>
                         </li>
                       )
                     })}

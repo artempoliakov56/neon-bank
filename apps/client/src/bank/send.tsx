@@ -31,7 +31,7 @@ import { List, ListRow } from "@neon/ui/components/list-row"
 import { RoundButton } from "@neon/ui/components/round-button"
 import { Select } from "@neon/ui/components/select"
 import { Sheet } from "@neon/ui/components/sheet"
-import { AMOUNT_CLASS, dayLabel, markOf, rowAmount } from "@/bank/words"
+import { dayLabel, markOf } from "@/bank/words"
 import { usePhoneScreen } from "@/phone"
 import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
@@ -100,6 +100,7 @@ function Recipients({ title, people, detail, favourites, onFavourite, onChoose, 
               key={p.id}
               lead={<Avatar {...markOf(p)} />}
               title={partyName(p)}
+              titleLines={2}
               detail={detail(p)}
               onClick={() => onChoose(p)}
               label={`${verb} ${partyName(p)}`}
@@ -125,11 +126,12 @@ function ChooseRecipient({ account, phone, offered, onOffered, favourites, onFav
   const rec = match(recents.map((t) => t.party as Person).filter((p) => !favourites.includes(p.id)))
   const contacts = phone ? match(PEOPLE.filter((p) => !favourites.includes(p.id) && !recentIds.includes(p.id))) : []
   const nobody = query.trim() !== "" && !problem && fav.length + rec.length + contacts.length === 0
+  // A list to send to says what was last sent and when, never money received: a green «+$12,345.67» there read as
+  // «you got this» (2026-11-30). Someone who only paid the client shows how to reach them.
   const last = (p: Person) => {
-    const t = recents.find((x) => (x.party as Person).id === p.id)
-    if (!t) return p.phone
-    const a = rowAmount(t)
-    return <span className={AMOUNT_CLASS[a.tone]}>{a.text}</span>
+    const sent = [...account.ledger].reverse().find((t) => t.kind === "sent" && t.status === "completed" && t.party.kind === "person" && t.party.id === p.id)
+    if (sent) return `Last sent ${formatMoney(sent.amount)} · ${dayLabel(sent.at)}`
+    return p.name ? p.phone : `Card ending ${p.cardEnd}`
   }
   const close = () => { setSheet(false); onOffered() }
 
@@ -307,7 +309,7 @@ function SendMoney({ account, to, favourites, onFavourite, onBack, onSent, onAdd
         <CardContent className="flex items-center gap-3">
           <Avatar size="lg" {...markOf(to)} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-base font-semibold">{partyName(to)}</span>
+            <span className="line-clamp-2 text-base font-semibold wrap-anywhere">{partyName(to)}</span>
             <span className="truncate text-sm text-fg-secondary">{to.name ? to.email : `Card ending ${to.cardEnd}`}</span>
             <span className="text-sm text-fg-secondary">{last ? `Last transfer: ${dayLabel(last.at)}` : "No transfers yet"}</span>
           </div>
@@ -420,7 +422,7 @@ function RequestMoney({ account, from, favourites, onFavourite, onBack, onReques
         <CardContent className="flex items-center gap-3">
           <Avatar size="lg" {...markOf(from)} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-base font-semibold">{name}</span>
+            <span className="line-clamp-2 text-base font-semibold wrap-anywhere">{name}</span>
             <span className="truncate text-sm text-fg-secondary">{from.name ? from.email : `Card ending ${from.cardEnd}`}</span>
           </div>
           <Star person={from} on={favourites.includes(from.id)} onToggle={() => onFavourite(from.id)} />

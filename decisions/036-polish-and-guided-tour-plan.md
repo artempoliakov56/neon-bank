@@ -374,3 +374,17 @@ From the owner's walk through the live client at about 390 wide:
 - **The card's eye.** It hides every amount in the app, yet it was a pale 20 px glyph. Now a 44 px target round a 32 px chip in the card's chip grey with the card's ink (a new rule: the ink on the chip at least 3:1, it is 14:1), labelled «Hide amounts» / «Show amounts».
 - **The lines stay in the content.** They ran through «9:41» and seemed to go on under the tabs. They are now clipped to the content (under the status bar and above the bottom bar and the home indicator, wherever these are drawn) with a 24 px fade at both edges; the drawing keeps the phone's coordinates.
 - The client's browser check: the eye's size and name, no current year in History, a request's note not cut on one line, the lines above the bottom bar.
+
+### Ten from my pass of Spending, Profile and Send (2026-11-30, the owner took all)
+
+- **Spending's title by the dates' rule:** «Spent in November» this year, «Spent in December 2025» another.
+- **A small kind never reads as none:** «<1%» where the share rounds to zero, and the bar keeps a sliver (2 %) whenever there is money in it; the bar's name says «less than 1%».
+- **Profile's camera badge** sits at the circle's edge, smaller (20 px, the icon 14), clear of the initials (it covered the M of «AM»).
+- **The routing number grouped** like the account number, in threes as American banks print it («994 627 280»); copy still gives the bare digits.
+- **«Account holder»** for «Name» in the account details: the name a transfer must carry, not a repeat of the profile's.
+- **Copy icons have a 44 px target** (the icon stays 20 px; negative margins keep the row's height).
+- **A customer known only by a card** has a card glyph in their round mark (the kit's `Avatar` takes `card`), not a lone «•».
+- **Recents in Send say what was last sent and when** («Last sent $25.00 · Today»), never money received: the green «+$12,345.67» read as «you got this» in a list to send to. Someone who only paid the client shows their phone (or the card ending).
+- **A long name takes two lines** in the recipients' lists and on the amount and request screens (`titleLines` on `ListRow`), so «Alexandria Montgomery-Vasquez de la Cruz» reads in full.
+- **Nothing runs under «9:41»:** the status bar has the page's fill, and the content fades in over 12 px under it as it scrolls (the lines were already clipped).
+- The client's browser check: the title without the year and no «0%» or empty bar; the badge clear of the initials; the routing number in threes, «Account holder», each copy icon 44 px; Recents with «Last sent» and no «+$», the card glyph, the long name not cut.

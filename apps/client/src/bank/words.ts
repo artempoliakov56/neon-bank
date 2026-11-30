@@ -38,10 +38,11 @@ export const AMOUNT_CLASS = { credit: "text-money-positive", debit: "text-fg-pri
 
 /**
  * The round mark of a party (036): a person who set a picture gets their generated face (the kit's Avatar, seeded by
- * their id), another their initials; a customer known only by a card ending «•», a shop its letters, a top-up «+».
+ * their id), another their initials; a customer known only by a card ending gets a card glyph, a shop its letters, a top-up «+».
  */
 export const markOf = (party: Party) =>
-  party.kind === "person" && party.name !== "" && party.face ? { seed: party.id } : { initials: initials(party) }
+  party.kind === "person" && party.name === "" ? { card: true }
+    : party.kind === "person" && party.face ? { seed: party.id } : { initials: initials(party) }
 export const nameFor = (t: Transaction) => partyName(t.party)
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
