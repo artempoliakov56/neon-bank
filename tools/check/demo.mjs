@@ -97,8 +97,12 @@ try {
   r.ok("sent: the phone says In review", (await phoneText()).includes("In review"))
 
   // The operator asks for the face again, with a note the client must never read.
+  // Where the page stood at the click: a new page opens at the back-office's top only when that top is above the
+  // window, never by throwing the whole demo up to the phone (2026-11-30).
+  await p.eval("addEventListener('click', () => { window.__before = { y: scrollY, top: document.querySelector('[data-backoffice-top]').getBoundingClientRect().top } }, { capture: true, once: true }); true")
   await press("top", `document.querySelector('[data-case="${id}"] [data-slot=table-row-link]')`)
   await p.until("document.querySelector('footer[data-decision]')", 8000, "the case"); await settle()
+  r.ok("a case opens at the back-office's top or where it stood, never at the phone", await p.eval("(b => { const t = document.querySelector('[data-backoffice-top]').getBoundingClientRect().top; return b && (b.top < 0 ? Math.abs(t) <= 1 : Math.abs(scrollY - b.y) <= 1) })(window.__before)"), await p.eval("JSON.stringify({ before: window.__before, y: scrollY })"))
   r.ok("a case opens in the page, the store kept", (await p.eval("location.search")) === `?case=${id}` && (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
   // The case lays itself out by its window, not the page (036, the owner: «very cramped»): in a window beside the
   // phone no label wraps or runs into its value; caught on 2b5923d at 1300 («Citizenship»).
