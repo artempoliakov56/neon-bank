@@ -374,7 +374,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
             )}
             {step.at === "spending" && <Spending account={account} hidden={hidden} onOpen={(t) => setStep({ at: "details", id: t.id, from: "spending" })} />}
             {step.at === "link-phone" && (
-              <PhoneLinking onBack={() => setStep({ at: "profile" })} onLinked={(p) => { setPhone(p); setOffered(true) }} onDone={() => setStep({ at: "profile" })} />
+              <PhoneLinking current={phone ?? undefined} onBack={() => setStep({ at: "profile" })} onLinked={(p) => { setPhone(p); setOffered(true) }} onDone={() => setStep({ at: "profile" })} />
             )}
             {step.at === "profile" && (
               <Profile

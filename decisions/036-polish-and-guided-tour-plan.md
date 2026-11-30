@@ -394,3 +394,7 @@ From the owner's walk through the live client at about 390 wide:
 ### Large money in from $2,000.00
 
 The rule opened at $5,000.00, which is exactly one transfer's limit (`LIMITS.perTransfer`): only the largest payment the app allows could trip it. **Done:** from $2,000.00, as the new-payee rule. The rule's words are made from its threshold (`RULES.explain`), and so is the line over the Alerts table; the demo's hint asks for «$2,000 or more». The self-test holds every threshold under one transfer's limit and the words to the number. The examples cross nothing new (their credits are $12,345.67 and $65.00). The demo's and the hints' walks request $2,000.00.
+
+### Change Phone in Profile
+
+The Phone block had no action once a phone was linked. **Done:** **Change Phone**, a secondary block button under the block (primary Link Phone while nothing is linked, as an asked block's button turns secondary once redone). It runs the same three screens as inside Send (`LinkPhone`, `PhoneCode` in `send.tsx`, through `PhoneLinking`), worded for a change: «Change Your Phone», «Linked now: …», the field «New phone number»; the number linked now is refused («This is the number linked now.»); it ends on «Phone Number Changed» and Done back to Profile. The block shows the number as a value, as the account's numbers above it, with its sentence under it. Fill This Screen gives another test number there (555-01xx, the fictional range). The client's browser check walks it.

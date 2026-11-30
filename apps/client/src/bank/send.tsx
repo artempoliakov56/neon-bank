@@ -48,6 +48,8 @@ const CODES = [
 ]
 // The prototype's own number: 555-0177, in the range kept for fiction.
 const TEST_PHONE = { code: "+1", number: "2025550177" }
+/** Fill This Screen on Change Your Phone: another test number, so it is never the one linked now. */
+const TEST_PHONE_NEW = { code: "+1", number: "2025550143" }
 
 /** Send money, or ask for it (decision 032): the same people, the same steps, different words and model actions. */
 export type Mode = "send" | "request"
@@ -180,44 +182,48 @@ function ChooseRecipient({ account, phone, offered, onOffered, favourites, onFav
   )
 }
 
-function LinkPhone({ onBack, onSent }: { onBack: () => void; onSent: (phone: string) => void }) {
+/** The number, then a code (023). `current`: the number linked now, when the client changes it from Profile. */
+function LinkPhone({ current, onBack, onSent }: { current?: string; onBack: () => void; onSent: (phone: string) => void }) {
   const respond = useRespond()
   const [code, setCode] = useState<string | null>("+1")
   const [number, setNumber] = useState("")
   const [tried, setTried] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState("")
-  useAutofill(() => { setCode(TEST_PHONE.code); setNumber(TEST_PHONE.number) })
+  useAutofill(() => { const t = current ? TEST_PHONE_NEW : TEST_PHONE; setCode(t.code); setNumber(t.number) })
   const digits = number.replace(/\D/g, "")
   const wrong = digits.length > 0 && (digits.length < 7 || digits.length > 12 || /[^\d\s\-()]/.test(number))
+  const phone = `${code} ${digits.replace(/^(\d{3})(\d{3})(\d+)$/, "$1 $2 $3")}`
+  const same = Boolean(current) && phone === current
 
   async function send() {
     setTried(true)
-    if (wrong || !digits || !code || sending) return
+    if (wrong || same || !digits || !code || sending) return
     setSending(true)
     setError("")
     const answer = await respond()
     setSending(false)
-    if (answer === "success") onSent(`${code} ${digits.replace(/^(\d{3})(\d{3})(\d+)$/, "$1 $2 $3")}`)
+    if (answer === "success") onSent(phone)
     else setError(answer === "error" ? "We could not send the code. Try again in a minute." : NO_CONNECTION)
   }
 
+  const problem = wrong ? "Enter 7 to 12 digits, without the country code." : same ? "This is the number linked now." : ""
   return (
     <Screen
       onBack={onBack}
-      title="Link Your Phone"
-      lede="We'll send you a one-time code to verify your number."
+      title={current ? "Change Your Phone" : "Link Your Phone"}
+      lede={current ? `Linked now: ${current}. We'll send a one-time code to the new number.` : "We'll send you a one-time code to verify your number."}
       actions={<>{error && <FieldError>{error}</FieldError>}<Button block disabled={!digits} loading={sending} onClick={send}>Continue</Button></>}
     >
       <div className="flex gap-2">
         <div className="w-32 shrink-0">
           <Select id="phone-code" label="Code" items={CODES} value={code} valid={Boolean(code)} onValueChange={setCode} />
         </div>
-        <Field data-invalid={wrong && tried ? true : undefined} className="min-w-0 flex-1">
-          <Input id="phone" type="tel" inputMode="tel" autoComplete="tel-national" label="Phone number" value={number} valid={digits.length >= 7 && !wrong} aria-invalid={wrong && tried ? true : undefined} onChange={(e) => setNumber(e.target.value)} />
+        <Field data-invalid={problem && tried ? true : undefined} className="min-w-0 flex-1">
+          <Input id="phone" type="tel" inputMode="tel" autoComplete="tel-national" label={current ? "New phone number" : "Phone number"} value={number} valid={digits.length >= 7 && !problem} aria-invalid={problem && tried ? true : undefined} onChange={(e) => setNumber(e.target.value)} />
         </Field>
       </div>
-      {wrong && tried ? <FieldError>Enter 7 to 12 digits, without the country code.</FieldError> : <FieldDescription>Prototype: any number works; nothing is sent.</FieldDescription>}
+      {problem && tried ? <FieldError>{problem}</FieldError> : <FieldDescription>Prototype: any number works; nothing is sent.</FieldDescription>}
     </Screen>
   )
 }
@@ -519,14 +525,24 @@ export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onReques
 
 /**
  * Linking the phone on its own, from the profile (decision 033): the same three screens as inside Send, ending back
- * where it started with Done instead of the contacts.
+ * where it started with Done instead of the contacts. With `current` the same screens change the linked number
+ * (2026-11-30, the owner: the Phone block had no action once linked).
  */
-export function PhoneLinking({ onBack, onLinked, onDone }: { onBack: () => void; onLinked: (phone: string) => void; onDone: () => void }) {
-  const [step, setStep] = useState<{ at: "phone" } | { at: "code"; phone: string } | { at: "linked" }>({ at: "phone" })
-  if (step.at === "phone") return <LinkPhone onBack={onBack} onSent={(phone) => setStep({ at: "code", phone })} />
-  if (step.at === "code") return <PhoneCode phone={step.phone} onBack={() => setStep({ at: "phone" })} onVerified={() => { onLinked(step.phone); setStep({ at: "linked" }) }} />
+export function PhoneLinking({ current, onBack, onLinked, onDone }: { current?: string; onBack: () => void; onLinked: (phone: string) => void; onDone: () => void }) {
+  // The number linked when the flow began: once the new one is set, `current` is the new one.
+  const [was] = useState(current)
+  const [step, setStep] = useState<{ at: "phone" } | { at: "code"; phone: string } | { at: "linked"; phone: string }>({ at: "phone" })
+  if (step.at === "phone") return <LinkPhone current={was} onBack={onBack} onSent={(phone) => setStep({ at: "code", phone })} />
+  if (step.at === "code") return <PhoneCode phone={step.phone} onBack={() => setStep({ at: "phone" })} onVerified={() => { onLinked(step.phone); setStep({ at: "linked", phone: step.phone }) }} />
   const found = PEOPLE.filter((p) => p.name !== "").length
-  return (
+  return was ? (
+    <SuccessScreen
+      title="Phone Number Changed"
+      message={`Your number is ${step.phone}`}
+      note="Your contacts on NEON BANK still show when you send or request money."
+      actions={<Button block onClick={onDone}>Done</Button>}
+    />
+  ) : (
     <SuccessScreen
       title="Phone Number Linked"
       message={`${found} of your contacts use NEON BANK`}

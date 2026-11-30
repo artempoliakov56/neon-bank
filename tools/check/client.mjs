@@ -402,7 +402,16 @@ await test("bank: Profile, the card on Home, the eye, log out", async (p) => {
   await fill(p); await p.click("Continue"); await p.screen("Enter the Code")
   await fill(p); await p.click("Verify"); await p.screen("Phone Number Linked")
   await p.click("Done"); await p.screen("Profile")
-  r.ok("profile: the phone linked from here", await p.eval("document.querySelector('main').innerText.includes('+1 202 555 0177.')"))
+  r.ok("profile: the phone linked from here", await p.eval("document.querySelector('section[aria-labelledby=phone-title]').innerText.includes('+1 202 555 0177')"))
+  // 2026-11-30: once linked, the block changes the number through the same screens; never to the same number.
+  r.ok("profile: Change Phone instead of Link Phone", await p.eval("(b => b.includes('Change Phone') && !b.includes('Link Phone'))([...document.querySelectorAll('main button')].map(x => x.textContent.trim()))"))
+  await p.click("Change Phone"); await p.screen("Change Your Phone")
+  await p.fill("phone", "2025550177"); await p.click("Continue")
+  await p.text("This is the number linked now."); r.ok("change phone: the same number refused", await p.eval("!document.body.innerText.includes('Enter the Code')"))
+  await fill(p); await p.click("Continue"); await p.screen("Enter the Code")
+  await fill(p); await p.click("Verify"); await p.screen("Phone Number Changed")
+  await p.click("Done"); await p.screen("Profile")
+  r.ok("profile: the new number", await p.eval("(t => t.includes('+1 202 555 0143') && !t.includes('0177'))(document.querySelector('section[aria-labelledby=phone-title]').innerText)"))
   await p.click("Log Out"); await p.until("document.body.innerText.includes('Create Account')", 4000, "Welcome")
 })
 

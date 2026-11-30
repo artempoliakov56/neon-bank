@@ -79,13 +79,17 @@ export function Profile({ name, email, phone, account, application, photo, onPho
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="phone-title">Phone</CardTitle>
         </CardContent>
-        <CardContent className="text-sm text-fg-secondary">
-          {phone ? `${phone}. Your contacts on NEON BANK show when you send or request money.` : "Not linked. Link it to see which of your contacts use NEON BANK."}
+        {/* The number as a value, as the account's numbers above; the sentence under it says what it is for. */}
+        <CardContent className="flex flex-col gap-1">
+          {phone && <span className="text-base tabular-nums">{phone}</span>}
+          <span className="text-sm text-fg-secondary">{phone ? "Your contacts on NEON BANK show when you send or request money." : "Not linked. Link it to see which of your contacts use NEON BANK."}</span>
         </CardContent>
-        {/* The card's one action is a button under its text (2026-11-25, the owner: the small tonal one read as a tag). */}
-        {!phone && open && (
+        {/* The card's one action is a button under its text (2026-11-25, the owner: the small tonal one read as a tag).
+            Primary while nothing is linked, secondary once it is (as an asked block, redone); both the same three
+            screens as inside Send (2026-11-30). */}
+        {open && (
           <CardContent>
-            <Button block onClick={onLinkPhone}>Link Phone</Button>
+            {phone ? <Button block variant="secondary" onClick={onLinkPhone}>Change Phone</Button> : <Button block onClick={onLinkPhone}>Link Phone</Button>}
           </CardContent>
         )}
       </Card>
