@@ -45,24 +45,27 @@ export const markOf = (party: Party) =>
 export const nameFor = (t: Transaction) => partyName(t.party)
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
+const DAY_THIS_YEAR = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" })
 const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" })
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
+/** «14 Nov» in the current year, «14 Nov 2025» in another, as banking apps write it (2026-11-30). */
+const day = (d: Date, now = new Date()) => (d.getFullYear() === now.getFullYear() ? DAY_THIS_YEAR : DAY).format(d)
 
-/** «Today», «Yesterday» or «14 Nov 2026», in the phone's own time zone. */
+/** «Today», «Yesterday» or «14 Nov» (with the year when it is not this one), in the phone's own time zone. */
 export function dayLabel(at: string, now = new Date()) {
   const d = new Date(at)
   if (sameDay(d, now)) return "Today"
   if (sameDay(d, new Date(now.getTime() - 86_400_000))) return "Yesterday"
-  return DAY.format(d)
+  return day(d, now)
 }
 
-/** «today», «yesterday» or «on 14 Nov 2026», for the middle of a sentence. */
+/** «today», «yesterday» or «on 14 Nov», for the middle of a sentence. */
 export function dayInSentence(at: string) {
   const d = dayLabel(at)
   return d === "Today" || d === "Yesterday" ? d.toLowerCase() : `on ${d}`
 }
 
-export const whenLong = (at: string) => `${DAY.format(new Date(at))}, ${TIME.format(new Date(at))}`
+export const whenLong = (at: string) => `${day(new Date(at))}, ${TIME.format(new Date(at))}`
 
 /** Newest first, grouped by the day they happened. */
 export function byDay(ledger: Transaction[]) {

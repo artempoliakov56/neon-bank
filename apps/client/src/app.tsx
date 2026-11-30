@@ -19,6 +19,7 @@ import { RequestPayer } from "@/bank/request-payer"
 import { CardIcon, ChartPieIcon, HomeFilledIcon, PersonIcon } from "@neon/ui/components/icons"
 import statusBar from "@/assets/status-bar.svg"
 import { BackgroundLines } from "@/background-lines"
+import { ScreenSkeleton, skeletonFor } from "@/screen-skeleton"
 import { doneAll, doneIdentity, TEST_LOGIN } from "@/kyc/fixtures"
 import type { KycStart } from "@/kyc/flow"
 import { AddMoney, AskForReview, AskToLookAgain, BankHome, CardScreen, History, KycFlow, PhoneLinking, preload, Profile, SendFlow, SourceOfFunds, Spending, TransactionDetails } from "@/parts"
@@ -273,7 +274,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
           <BackgroundLines />
           <img src={statusBar} alt="" aria-hidden className="pointer-events-none relative z-10 hidden h-11 w-full shrink-0 sm:block" />
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-[env(safe-area-inset-top)] [scrollbar-width:none]">
-            <Suspense fallback={null}>
+            <Suspense fallback={<ScreenSkeleton shape={skeletonFor(step.at)} />}>
             {step.at === "welcome" && <Welcome onStart={() => setStep({ at: "create" })} onLogIn={() => setStep({ at: "login" })} />}
             {step.at === "login" && <LogIn onBack={() => setStep({ at: "welcome" })} onLoggedIn={(who) => { setEmail(who); setLoggedIn(true); setStep({ at: "kyc" }) }} />}
             {step.at === "create" && (

@@ -70,13 +70,17 @@ function BankCard({ number, shown = false, balance, expires, frozen = false, not
         <p className="text-sm text-card-face-muted">Balance</p>
         {onToggleBalance && (
           // Above the card's own button, so the eye is its own target.
+          // A 44 px target round a 32 px chip in the card's ink (2026-11-30: the pale 20 px eye was missed, and it hides
+          // every amount in the app, not only this one). The negative margins keep the row's height.
           <ButtonPrimitive
-            aria-label={balanceHidden ? "Show balance" : "Hide balance"}
+            aria-label={balanceHidden ? "Show amounts" : "Hide amounts"}
             aria-pressed={balanceHidden}
             onClick={onToggleBalance}
-            className="pointer-events-auto! relative z-10 -my-2 flex size-8 items-center justify-center rounded-full text-card-face-muted outline-none hover:wash-hover focus-visible:focus-ring [&_svg]:size-5"
+            className="group/eye pointer-events-auto! relative z-10 -my-3 -ml-1 flex size-11 items-center justify-center rounded-full outline-none focus-visible:focus-ring"
           >
-            {balanceHidden ? <EyeClosedIcon /> : <EyeIcon />}
+            <span className="flex size-8 items-center justify-center rounded-full bg-card-face-chip text-card-face-fg group-hover/eye:wash-hover group-active/eye:wash-pressed [&_svg]:size-5">
+              {balanceHidden ? <EyeClosedIcon /> : <EyeIcon />}
+            </span>
           </ButtonPrimitive>
         )}
       </div>

@@ -3,6 +3,7 @@
  * (3.1.1, 3.6.1): a 44 px mark at the start, a title of 16 semibold and a line of 14 under it, and what belongs at the
  * end (an amount). A control of its own (a star) is `action`, beside the row's button, not inside it. A row that
  * opens something is a button over its whole width; one that only shows is not.
+ * A detail may take two lines (`detailLines`, 2026-11-30) where a button and an amount leave it little width.
  * Rows sit in a `List`, which draws the hairlines between them.
  */
 import type { ComponentProps, ReactNode } from "react"
@@ -13,10 +14,12 @@ function List({ className, ...props }: ComponentProps<"ul">) {
   return <ul data-slot="list" className={cn("flex flex-col divide-y divide-line-subtle", className)} {...props} />
 }
 
-function ListRow({ lead, title, detail, end, action, onClick, label, className }: {
+function ListRow({ lead, title, detail, detailLines = 1, end, action, onClick, label, className }: {
   lead?: ReactNode
   title: ReactNode
   detail?: ReactNode
+  /** Lines the detail may take before it is cut: 2 where its words matter and the end is wide (a request's note). */
+  detailLines?: 1 | 2
   end?: ReactNode
   /** A control of its own after the row (a star): outside the row's button, never inside it. */
   action?: ReactNode
@@ -30,7 +33,7 @@ function ListRow({ lead, title, detail, end, action, onClick, label, className }
       {lead}
       <span className="flex min-w-0 flex-1 flex-col text-left">
         <span className="truncate text-base font-semibold">{title}</span>
-        {detail && <span className="truncate text-sm text-fg-secondary">{detail}</span>}
+        {detail && <span className={cn("text-sm text-fg-secondary", detailLines === 2 ? "line-clamp-2 wrap-anywhere" : "truncate")}>{detail}</span>}
       </span>
       {end && <span className="shrink-0 text-right">{end}</span>}
     </>

@@ -298,6 +298,8 @@ export const PAIRS = [
     ['tile.ink', `tile.${t}-from`, 4.5, `${t} action icon, gradient start`],
     ['tile.ink', `tile.${t}-to`, 4.5, `${t} action icon, gradient end`],
   ]),
+  // The card's eye (2026-11-30): its ink on the chip grey, a control that must be seen (3:1 for a graphic).
+  ['card-face.fg', 'card-face.chip', 3, "the card's eye on its chip"],
   ...['card-face.bg', 'card-face.shape-a', 'card-face.shape-b', 'card-face.frozen'].flatMap((g) => [
     ['card-face.fg', g, 4.5, `card text on ${g.split('.')[1]}`],
     ['card-face.muted', g, 4.5, `quiet card text on ${g.split('.')[1]}`],

@@ -124,9 +124,11 @@ export function Requests({ account, hidden, onAccount }: { account: Account; hid
               lead={<Avatar {...markOf(who)} />}
               title={name}
               detail={`${incoming ? "Asks you" : "Requested"}${r.note ? ` · ${r.note}` : ""}`}
-              end={<span className={`text-base font-semibold tabular-nums ${incoming ? "text-fg-primary" : "text-fg-secondary"}`}>{hidden ? "•••" : formatMoney(r.amount)}</span>}
+              detailLines={2}
+              // The amount over its button, not beside it (2026-11-30): the note gets the width, on two lines.
               action={
-                <span data-density="s">
+                <span data-density="s" className="flex flex-col items-end gap-1">
+                  <span className={`text-base font-semibold tabular-nums ${incoming ? "text-fg-primary" : "text-fg-secondary"}`}>{hidden ? "•••" : formatMoney(r.amount)}</span>
                   {incoming ? (
                     <Button aria-label={`Pay ${name}`} onClick={() => setPaying(r)}>Pay</Button>
                   ) : (

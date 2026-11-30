@@ -367,15 +367,28 @@ await test("bank: Spending, by kind, by month", async (p) => {
   const sums = await p.eval("(() => { const money = (t) => Math.round(Number(t.replace(/[^\\d.]/g, '')) * 100); const total = money(document.querySelector('main .text-3xl').textContent); const lines = [...document.querySelectorAll('section[aria-labelledby=by-kind] li')].map(li => money(li.querySelector('.tabular-nums').textContent)); return { total, sum: lines.reduce((a, b) => a + b, 0), n: lines.length } })()")
   r.ok("spending: the total is the kinds' sum", sums.n > 0 && sums.total === sums.sum, JSON.stringify(sums))
   const before = await p.eval("document.querySelector('main .text-3xl').textContent")
-  await p.click("October"); await sleep(150)
-  r.ok("spending: another month, another total", (await p.eval("document.querySelector('main').innerText.includes('Spent in October')")) && (await p.eval("document.querySelector('main .text-3xl').textContent")) !== before)
+  // The examples count back 30 days from today, so whether they cross a month depends on the day of the run (on
+  // 30 November all of them fall in November): the switch shows only when there are two months (2026-11-30).
+  const months = await p.eval("[...document.querySelectorAll('main [aria-label=Month] button')].map(b => b.textContent.trim())")
+  if (months.length > 1) {
+    await p.click(months[1]); await sleep(150)
+    r.ok("spending: another month, another total", (await p.eval(`document.querySelector('main').innerText.includes('Spent in ${months[1]}')`)) && (await p.eval("document.querySelector('main .text-3xl').textContent")) !== before, months.join())
+  } else {
+    r.ok("spending: one month, no switch, its name in the title", await p.eval("!document.querySelector('main [aria-label=Month]') && document.querySelector('main').innerText.includes('Spent in ' + new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date()))"))
+  }
 })
 
 await test("bank: Profile, the card on Home, the eye, log out", async (p) => {
   await jump(p, "Bank", "Hello, Alex")
-  await p.click("Hide balance"); await sleep(100)
+  // 2026-11-30: the eye is a 44 px target with a label that says what it hides; dates of this year without the year;
+  // a request's note on up to two lines, the amount over its button; the lines clipped to the content.
+  r.ok("eye: a 44 px target, named for every amount", await p.eval("(b => b && b.getBoundingClientRect().width >= 44 && b.getBoundingClientRect().height >= 44)([...document.querySelectorAll('[data-slot=bank-card] button')].find(b => b.getAttribute('aria-label') === 'Hide amounts'))"))
+  r.ok("history: no year on this year's dates", await p.eval(`!new RegExp('\\\\b' + new Date().getFullYear() + '\\\\b').test(document.querySelector('section[aria-labelledby=history-title]').innerText)`))
+  r.ok("requests: the note is not cut on one line", await p.eval("[...document.querySelectorAll('[aria-label=\"Requests waiting\"] [data-slot=list-row] .line-clamp-2')].every(d => d.scrollHeight <= d.clientHeight + 1)"))
+  r.ok("lines: clipped above the bottom bar", await p.eval("(l => l && l.getBoundingClientRect().bottom <= document.querySelector('[data-slot=bottom-nav]').getBoundingClientRect().top + 1)(document.querySelector('[data-lines]'))"))
+  await p.click("Hide amounts"); await sleep(100)
   r.ok("eye: the balance and the amounts hidden", await p.eval("document.querySelector('[data-slot=bank-card]').innerText.includes('••••••') && !/\\$\\d/.test(document.querySelector('section[aria-labelledby=history-title]').innerText)"))
-  await p.click("Show balance"); await p.click("Open your card"); await p.screen("Card")
+  await p.click("Show amounts"); await p.click("Open your card"); await p.screen("Card")
   await p.click("Profile"); await p.screen("Profile")
   const text = await p.eval("document.querySelector('main').innerText")
   r.ok("profile: verified, the details, the limits", text.includes("Verified") && /Account number\n90\d\d/.test(text) && text.includes("Per transfer\n$5,000.00") && text.includes("Left to send today"), text)
