@@ -341,3 +341,11 @@ The owner: the block buttons look right only for Change Limit; bring the small o
 - **Change Limit stays the block button under its block** (secondary): it opens an editing sheet, a step of its own, not a quick toggle in the head.
 - Link Phone in Profile stays a block button (changed earlier and not asked about).
 - The client's browser check reads See All's computed colours: in the small density, the tonal token's text, neither the tag's text nor the tag's fill.
+
+### The demo's phone larger by the header's height
+
+The owner: the phone can be as much larger as the page's header is tall. The scale took the window's height minus everything above the phone (the header and the scroll), so it was sized for the unscrolled page. **Done:** it is sized from the column's sticky top (16 px), as if the header were already scrolled away: scrolled, the column stands 16 px from the top, and the phone with Fill This Screen fills the window. Unscrolled, the header pushes them down and Fill This Screen is below the fold until the first scroll.
+
+- The column now sticks at 16 px whenever the phone and Fill This Screen fit (was: by its bottom whenever the column was taller than the window, which slid the top of the phone off the screen while the back-office scrolled). Auto-fill and Jump to come into sight at the end of the page, where the column leaves with its side. A window too short even for the half-size phone keeps the bottom stick.
+- Measured, scrolled past the header: 1440 × 900, the phone 291 → 371 px wide, Fill This Screen ends at 884 of 900; 1920 × 1080, 395 → 454 px, at 1064 of 1080.
+- The hints measure the phone's frame each time (its place and scale), so they follow. The hints' walk takes a window size (`HINTS_SIZE`) and passed at 1440 × 900 and 1920 × 1080, 26 of 26 each.

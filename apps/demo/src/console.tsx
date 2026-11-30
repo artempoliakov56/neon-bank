@@ -44,7 +44,8 @@ const PHONE = { width: 390, height: 844 }
 
 /**
  * The phone scaled to fill the window's height, its controls in sight under it (the owner, 2026-11-25: «as large as
- * the screen allows, Auto-fill still visible, for any screen»). The controls' own height is measured, not guessed;
+ * the screen allows, Auto-fill still visible, for any screen»), counted from the sticky top, not from under the page's
+ * header (2026-11-30). The controls' own height is measured, not guessed;
  * between half and 1.25 of the phone's size. The controls take the phone's width.
  */
 function Phone({ controls }: { controls: PhoneControls | null }) {
@@ -55,14 +56,17 @@ function Phone({ controls }: { controls: PhoneControls | null }) {
   const [stickTop, setStickTop] = useState(16)
   useEffect(() => {
     const fit = () => {
-      const top = box.current?.getBoundingClientRect().top ?? 0
       // Only the first row, Fill This Screen, must be in sight (the owner, 2026-11-25); Auto-fill and Jump to lie under it.
       const below = (panel.current?.querySelector<HTMLElement>("[data-fill-row]")?.offsetHeight ?? 56) + 12 + 16
-      const byHeight = (window.innerHeight - Math.max(top + window.scrollY, 16) - below) / PHONE.height
+      // Sized as if the page's header were already scrolled away (the owner, 2026-11-30): the column sticks 16 px from
+      // the top, and there the phone and Fill This Screen fill the window. Unscrolled, the header pushes them down.
+      const byHeight = (window.innerHeight - 16 - below) / PHONE.height
       const byWidth = (document.documentElement.clientWidth - 32) / PHONE.width // a narrow window: never past its edge
       setScale(Math.min(1.25, byWidth, Math.max(0.5, byHeight)))
-      // Sticky by its bottom when taller than the window, so the controls under Fill This Screen can be scrolled to.
-      setStickTop(Math.min(16, window.innerHeight - (column.current?.offsetHeight ?? 0) - 16))
+      // Sticky 16 px from the top while the phone and Fill This Screen fit: the phone stays whole, and Auto-fill and
+      // Jump to come into sight at the end of the page, when the column leaves with its side. In a window too short
+      // even for the half-size phone, sticky by its bottom instead, so the controls can still be scrolled to.
+      setStickTop(byHeight >= 0.5 ? 16 : Math.min(16, window.innerHeight - (column.current?.offsetHeight ?? 0) - 16))
     }
     fit()
     const watch = new ResizeObserver(fit)

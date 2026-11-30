@@ -72,8 +72,12 @@ const OPEN_LIST = "[...document.querySelectorAll('[data-slot=select-popup]')].fi
 const choose = (part, label) => press("top", `[...${BOX(part)}.querySelectorAll('label')].find(l => l.textContent === ${JSON.stringify(label)})`)
 const confirm = async (part) => { await press("top", `[...${BOX(part)}.querySelectorAll('button[data-slot=button]')].at(-1)`); await settle(); await sleep(300) }
 
+// The window, 1680 × 1200 by default; `HINTS_SIZE=1440x900` walks the same story in another (the phone's scale follows
+// the window's height, and every ring is measured against the scaled phone).
+const [W, H] = (process.env.HINTS_SIZE ?? "1680x1200").split("x").map(Number)
+
 try {
-  await p.size(1680, 1200)
+  await p.size(W, H)
   await p.goto(demo.url)
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
   r.ok("the start: no hint, nothing has happened yet", await none(1500))

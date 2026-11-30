@@ -73,7 +73,11 @@ try {
   // Off, so the walk below presses what it means to press.
   await press("top", "document.querySelector('[aria-label^=\"The phone\"] [role=switch]')")
   r.ok("auto-fill turns off", await p.eval("document.querySelector('[aria-label^=\"The phone\"] [role=switch]').getAttribute('aria-checked') === 'false'"))
-  r.ok("the phone fills the height, Fill This Screen in sight, beside the console", await p.eval("(f => f.getBoundingClientRect().width >= 390 * 0.5 && document.querySelector('[data-fill-row]').getBoundingClientRect().bottom <= innerHeight && f.getBoundingClientRect().right < document.querySelector('section[aria-label=\"The back-office\"]').getBoundingClientRect().left)(document.querySelector('iframe'))"))
+  // Sized as if the header were scrolled away (036, 2026-11-30): scrolled past it, the column stands 16 px from the top
+  // and the phone with Fill This Screen fills the window, to within the 16 px under it.
+  await p.eval("(c => scrollTo({ top: c.getBoundingClientRect().top + scrollY - 16, behavior: 'instant' }))(document.querySelector('[data-fill-row]').closest('.xl\\\\:sticky')); true"); await sleep(250)
+  r.ok("the phone fills the height once the header is scrolled away, Fill This Screen in sight, beside the console", await p.eval("(f => { const fill = document.querySelector('[data-fill-row]').getBoundingClientRect().bottom; return f.getBoundingClientRect().width >= 390 * 0.5 && Math.round(f.getBoundingClientRect().top) <= 24 && fill <= innerHeight && (f.getBoundingClientRect().width >= 390 * 1.25 - 1 || fill >= innerHeight - 24) && f.getBoundingClientRect().right < document.querySelector('section[aria-label=\"The back-office\"]').getBoundingClientRect().left })(document.querySelector('iframe'))"), await p.eval("JSON.stringify([document.querySelector('iframe').getBoundingClientRect(), document.querySelector('[data-fill-row]').getBoundingClientRect().bottom, innerHeight])"))
+  await p.eval("scrollTo({ top: 0, behavior: 'instant' }); true")
   r.ok("the console has no Data switch: the store is the data", await p.eval("!document.body.innerText.includes('Typical')"))
   await shot("demo-1-start")
 
