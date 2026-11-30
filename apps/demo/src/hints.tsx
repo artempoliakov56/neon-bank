@@ -84,7 +84,7 @@ const HINTS: Hint<State>[] = [
   },
   {
     id: "verified", title: "The bank opened",
-    why: "Ask a contact for $5,000: when they pay, the bank checks large payments.",
+    why: "Ask a contact for $2,000 or more: when they pay, the bank checks large payments.",
     target: () => inPhone("Request"), side: "right",
     when: (s) => s.phone?.status === "verified" && !s.alert && !phoneHas("Go to Home"),
   },

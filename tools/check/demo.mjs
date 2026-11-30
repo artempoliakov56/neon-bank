@@ -4,7 +4,7 @@
  * key events: the phone sends → the queue shows it → the operator asks for the face again → the phone says so, in
  * the preset's words and without the operator's note → the phone redoes only the face and sends again → the queue
  * says «Sent again», only the face waits → one approval verifies → the phone says Verified. Then the second loop,
- * through the app only (036): Request $5,000 from a contact → paid → the alert → ask → answer → restrict → lift → a
+ * through the app only (036): Request $2,000 from a contact → paid → the alert → ask → answer → restrict → lift → a
  * second paid request joins the same case on the open page, both payments listed, one row in Alerts. Pictures in
  * tools/check/out/demo. Build first: pnpm build.
  */
@@ -154,7 +154,7 @@ try {
   r.ok("the whole loop in one page load", (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
   await shot("demo-3-verified")
 
-  // The second loop (decisions 035, 036), through the app only: the client asks a contact for $5,000 (Request), the
+  // The second loop (decisions 035, 036), through the app only: the client asks a contact for $2,000 (Request), the
   // contact pays it, the bank's alert, the source of funds asked and answered, restricted, lifted; a second paid
   // request joins the same case, on the page the operator has open.
   r.ok("no «Receive a Large Transfer» anywhere (036)", !(await p.eval(`[document, ${FRAME}].some(d => d.body.innerText.includes('Receive a Large Transfer'))`)))
@@ -171,20 +171,20 @@ try {
     await sleep(600)
     await press("phone", "DOC.getElementById('amount')")
     await p.eval(`${FRAME}.getElementById('amount').select(); true`)
-    await p.type("5000")
+    await p.type("2000")
     await press("phone", button("DOC", "Request"))
-    await press("phone", button("DOC", "Request $5,000.00"))
+    await press("phone", button("DOC", "Request $2,000.00"))
     await press("phone", button("DOC", "Done"))
   }
   const before = await alertsBadge()
   await requestFromContact()
   r.ok("request: waits on Home, nothing for the bank yet", (await alertsBadge()) === before)
   await p.until(`Number(document.querySelector('nav[aria-label=Sections] a[href="?alerts"]').innerText.replace(/\\D/g, '') || 0) === ${before + 1}`, 12000, "the contact paid, the alert counted")
-  r.ok("monitoring: the contact's $5,000.00 opens an alert", true)
+  r.ok("monitoring: the contact's $2,000.00 opens an alert", true)
   await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))")
   await p.until("document.querySelector('main section[aria-label=Alerts]')", 8000, "the alerts")
-  r.ok("alerts: the line says $5,000.00", (await p.eval("document.querySelector('main section[aria-label=Alerts]').innerText")).includes("$5,000.00 or more from another customer"))
-  await press("top", "[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('5,000.00'))?.querySelector('a')")
+  r.ok("alerts: the line says $2,000.00", (await p.eval("document.querySelector('main section[aria-label=Alerts]').innerText")).includes("$2,000.00 or more from another customer"))
+  await press("top", "[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('2,000.00'))?.querySelector('a')")
   await p.until("document.querySelector('footer[aria-label=Decision]')", 8000, "the alert's screen")
   const alertUrl = await p.eval("location.search")
   r.ok("alert: what the bank knows from the verification", await p.eval("document.querySelector('section[aria-labelledby=known]').innerText.includes('Declared main source of funds')"))
@@ -226,7 +226,7 @@ try {
   await p.until("document.querySelector('main section[aria-label=Alerts]')", 8000, "the alerts")
   const id5 = alertUrl.replace("?alert=", "")
   await p.until(`[...document.querySelectorAll('[data-alert]')].some(e => e.getClientRects().length)`, 8000, "the alerts' rows")
-  r.ok("alerts: one row for the case, its newest payment, how many", await p.eval(`(rows =>rows.length === 1 && rows[0].innerText.includes('5,000.00') && rows[0].innerText.includes('2 payments'))([...document.querySelectorAll('[data-alert="${id5}"]')].filter(e => e.getClientRects().length))`))
+  r.ok("alerts: one row for the case, its newest payment, how many", await p.eval(`(rows =>rows.length === 1 && rows[0].innerText.includes('2,000.00') && rows[0].innerText.includes('2 payments'))([...document.querySelectorAll('[data-alert="${id5}"]')].filter(e => e.getClientRects().length))`))
   await shot("demo-5-case-two-payments")
 
   r.ok("no console error", p.errors.length === 0, p.errors.slice(0, 3).join())

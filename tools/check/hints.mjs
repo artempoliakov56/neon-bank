@@ -4,7 +4,7 @@
  * the six hints appears when its moment comes, pointing at its target with a ring that lets clicks through and
  * taking no focus; «Got It» closes one for the visit; one goes by itself when the person does the thing; «Hide Tips»
  * turns them off and is remembered. The bank-opened hint stands at the phone's Request, with no button but Got It;
- * the second loop goes through the app (036): Request $5,000 from a contact, paid, the alert. Every card is inside
+ * the second loop goes through the app (036): Request $2,000 from a contact, paid, the alert. Every card is inside
  * the window; a second paid request, while the operator sits on the cleared alert, opens that same page again, with
  * no banner and no hint. Build first: pnpm turbo run build --filter=@neon/demo --force.
  */
@@ -142,11 +142,11 @@ try {
   await press("phone", button("Go to Home")); await phoneScreen("Hello, Alex")
   await shows("verified")
   r.ok("verified: at the phone's Request", await ringInPhone("Request"))
-  r.ok("verified: the card in sight, asks for $5,000, «Got It» its only button", (t => t.includes("$5,000") && t.includes("Got It"))(await cardText()) && (await p.eval("document.querySelectorAll('[data-slot=coachmark] button').length")) === 1, await cardText())
+  r.ok("verified: the card in sight, asks for $2,000, «Got It» its only button", (t => t.includes("$2,000") && t.includes("Got It"))(await cardText()) && (await p.eval("document.querySelectorAll('[data-slot=coachmark] button').length")) === 1, await cardText())
   r.ok("no «Receive a Large Transfer» anywhere", !(await p.eval(`[document, ${FRAME}].some(d => d.body.innerText.includes('Receive a Large Transfer'))`)))
   await shot("hint-3-verified")
 
-  // 4. Through the app: Request $5,000 from a contact; the contact pays it; the hint is at the Alerts tab, then the row.
+  // 4. Through the app: Request $2,000 from a contact; the contact pays it; the hint is at the Alerts tab, then the row.
   async function requestFromContact() {
     // Toasts stay until closed: closed on Home first (a closing toast lets a click through to Back), one by one, as a person would, so they cover no contact.
     for (let i = 0; i < 4 && (await p.eval(`Boolean(${FRAME}.querySelector('[data-slot=toast] button[aria-label=Close]'))`)); i++) { await press("phone", "DOC.querySelector('[data-slot=toast] button[aria-label=Close]')"); await sleep(400) }
@@ -159,9 +159,9 @@ try {
     await sleep(600)
     await press("phone", "DOC.getElementById('amount')")
     await p.eval(`${FRAME}.getElementById('amount').select(); true`)
-    await p.type("5000")
+    await p.type("2000")
     await press("phone", button("Request"))
-    await press("phone", button("Request $5,000.00"))
+    await press("phone", button("Request $2,000.00"))
     await press("phone", button("Done"))
   }
   await requestFromContact()
@@ -170,7 +170,7 @@ try {
   r.ok("alert: at the Alerts tab", await ringAround("[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))"))
   await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Alerts'))")
   await p.until("document.querySelector('main section[aria-label=Alerts]')", 8000, "the alerts")
-  const row = "[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('5,000.00'))?.querySelector('a')"
+  const row = "[...document.querySelectorAll('[data-alert]')].find(e => e.getClientRects().length && e.innerText.includes('2,000.00'))?.querySelector('a')"
   r.ok("alert: on the list, at the phone's alert", await ringAround(row))
   await shot("hint-4-alert")
   await press("top", row)

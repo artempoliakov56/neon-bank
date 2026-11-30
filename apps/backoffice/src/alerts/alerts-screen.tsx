@@ -5,7 +5,7 @@
  */
 import { useState } from "react"
 import { useHeld, useAccounts, useScreenLoad, useStore } from "../prototype.tsx"
-import { needsDecision } from "@neon/case"
+import { formatMoney, needsDecision, RULES } from "@neon/case"
 import { Badge } from "@neon/ui/components/badge"
 import { Button } from "@neon/ui/components/button"
 import { Card } from "@neon/ui/components/card"
@@ -39,7 +39,7 @@ export function AlertsScreen() {
           <Card as="section" aria-label="Alerts" className="gap-0 py-0">
             <div data-density="s" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line-subtle p-3">
               <Segmented label="Show" items={[{ value: "needs", label: "Needs a Decision" }, { value: "all", label: "All" }]} value={show} onValueChange={setShow} />
-              <p className="min-w-0 text-sm text-fg-secondary">An alert opens on $5,000.00 or more from another customer, or $2,000.00 or more to a new payee.</p>
+              <p className="min-w-0 text-sm text-fg-secondary">An alert opens on {formatMoney(RULES["large-in"].threshold)} or more from another customer, or {formatMoney(RULES["new-payee-large"].threshold)} or more to a new payee.</p>
             </div>
             {state === "loading" ? (
               <div className="flex flex-col gap-3 p-4">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>

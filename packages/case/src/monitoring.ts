@@ -20,9 +20,14 @@ import type { Funds } from "./reference.ts"
 
 export type ReviewRule = "large-in" | "new-payee-large"
 
+/** Both thresholds stay under one transfer's limit (`LIMITS.perTransfer`, $5,000.00): at the limit itself only the
+ *  largest possible payment tripped the rule. The self-test holds them there. */
+const LARGE_IN: Cents = 2_000_00
+const NEW_PAYEE_LARGE: Cents = 2_000_00
+
 export const RULES: Record<ReviewRule, { label: string; explain: string; threshold: Cents }> = {
-  "large-in": { label: "Large money in", explain: "$5,000.00 or more from another customer in one transfer", threshold: 5_000_00 },
-  "new-payee-large": { label: "Large transfer to a new payee", explain: "$2,000.00 or more to someone never paid before", threshold: 2_000_00 },
+  "large-in": { label: "Large money in", explain: `${formatMoney(LARGE_IN)} or more from another customer in one transfer`, threshold: LARGE_IN },
+  "new-payee-large": { label: "Large transfer to a new payee", explain: `${formatMoney(NEW_PAYEE_LARGE)} or more to someone never paid before`, threshold: NEW_PAYEE_LARGE },
 }
 
 export type ReviewStatus = "open" | "asked" | "answered" | "cleared" | "restricted"

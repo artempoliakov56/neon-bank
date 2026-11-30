@@ -9,7 +9,7 @@ import { abaDigit, accountDetails, balance, canSend, CARD_LIMIT, COMMENT_MAX, ef
 import { exampleAccount } from "./bank-examples.ts"
 import { findPeople, initials, MERCHANTS, partyName, PEOPLE, searchProblem } from "./directory.ts"
 import { formatMoney, parseAmount, typedAmount } from "./money.ts"
-import { needsDecision, openReview } from "./monitoring.ts"
+import { needsDecision, openReview, RULES } from "./monitoring.ts"
 
 const NOW = "2026-11-23T12:00:00.000Z"
 const LATER = "2026-11-23T13:00:00.000Z"
@@ -180,10 +180,13 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
 
   // Monitoring (035): the rules open reviews; the bank clears, asks or restricts; the client answers.
   const OPR = { id: "OP-T", name: "Test Operator" }
-  const big = mv(funded, { type: "receive", id: "T-BIG", at: NOW, amount: 5_000_00, from: "P-005", comment: "" })
+  const big = mv(funded, { type: "receive", id: "T-BIG", at: NOW, amount: 2_000_00, from: "P-005", comment: "" })
   const review = big.ok ? big.account.reviews.find((x) => x.transactions.includes("T-BIG")) : undefined
-  expect("monitoring: a credit of $5,000.00 opens a review", review?.rule === "large-in" && review.status === "open" && review.transactions.join() === "T-BIG")
-  expect("monitoring: a credit under $5,000.00 opens none", (() => { const r = mv(funded, { type: "receive", id: "T-SM", at: NOW, amount: 4_999_99, from: "P-005", comment: "" }); return r.ok && r.account.reviews.length === 0 })())
+  expect("monitoring: a credit of $2,000.00 opens a review", review?.rule === "large-in" && review.status === "open" && review.transactions.join() === "T-BIG")
+  expect("monitoring: a credit under $2,000.00 opens none", (() => { const r = mv(funded, { type: "receive", id: "T-SM", at: NOW, amount: 1_999_99, from: "P-005", comment: "" }); return r.ok && r.account.reviews.length === 0 })())
+  // At one transfer's limit only the largest payment could trip a rule: every threshold well under it.
+  expect("monitoring: every threshold under one transfer's limit", Object.values(RULES).every((r) => r.threshold < LIMITS.perTransfer))
+  expect("monitoring: the rule's words say its threshold", Object.values(RULES).every((r) => r.explain.startsWith(formatMoney(r.threshold))))
   expect("monitoring: a large top-up opens none", (() => { const r = mv(funded, { type: "top-up", id: "T-TU", at: NOW, amount: 9_000_00 }); return r.ok && r.account.reviews.length === 0 })())
   // One review per account and rule, as a case (036).
   const receive = (a: Account, id: string) => mv(a, { type: "receive", id, at: LATER, amount: 5_000_00, from: "P-002", comment: "" })
@@ -292,7 +295,7 @@ for (const what of results.failed) console.log(`FAIL    ${what}`)
 // The model broken on purpose: [what, the broken pair, a failure that must appear].
 const fakeCredit = { id: "FAKE", at: NOW, kind: "top-up" as const, amount: 100_000_00, fee: 0, status: "completed" as const, party: { kind: "top-up" as const, id: "own-bank" as const, name: "x" }, comment: "", failure: "" }
 const BROKEN: [string, Move, Parse, string, Details?][] = [
-  ["the monitoring rule switched off", (a, x) => { const r = move(a, x); return r.ok ? { ...r, account: { ...r.account, reviews: a.reviews } } : r }, parseAmount, "monitoring: a credit of $5,000.00 opens a review"],
+  ["the monitoring rule switched off", (a, x) => { const r = move(a, x); return r.ok ? { ...r, account: { ...r.account, reviews: a.reviews } } : r }, parseAmount, "monitoring: a credit of $2,000.00 opens a review"],
   ["a second review for one rule", (a, x) => {
     const r = move(a, x)
     if (!r.ok || !r.transaction) return r

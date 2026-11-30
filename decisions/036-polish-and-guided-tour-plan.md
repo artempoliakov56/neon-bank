@@ -388,3 +388,9 @@ From the owner's walk through the live client at about 390 wide:
 - **A long name takes two lines** in the recipients' lists and on the amount and request screens (`titleLines` on `ListRow`), so «Alexandria Montgomery-Vasquez de la Cruz» reads in full.
 - **Nothing runs under «9:41»:** the status bar has the page's fill, and the content fades in over 12 px under it as it scrolls (the lines were already clipped).
 - The client's browser check: the title without the year and no «0%» or empty bar; the badge clear of the initials; the routing number in threes, «Account holder», each copy icon 44 px; Recents with «Last sent» and no «+$», the card glyph, the long name not cut.
+
+## Five from the owner's walk through the live demo (2026-11-30)
+
+### Large money in from $2,000.00
+
+The rule opened at $5,000.00, which is exactly one transfer's limit (`LIMITS.perTransfer`): only the largest payment the app allows could trip it. **Done:** from $2,000.00, as the new-payee rule. The rule's words are made from its threshold (`RULES.explain`), and so is the line over the Alerts table; the demo's hint asks for «$2,000 or more». The self-test holds every threshold under one transfer's limit and the words to the number. The examples cross nothing new (their credits are $12,345.67 and $65.00). The demo's and the hints' walks request $2,000.00.
