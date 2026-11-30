@@ -461,14 +461,15 @@ await test("bank: the card, details, freeze, limit", async (p) => {
   await jump(p, "Bank", "Hello, Alex")
   await p.click("Card"); await p.screen("Card")
   // 2026-11-30: the details are on the card itself, no block of them: the number in full with Copy, the expiry, CVV.
-  r.ok("card: the full number on the card, never a real card's (9…); the expiry; no details block", await p.eval("/9\\d{3}( \\d{4}){3}/.test(document.querySelector('[data-slot=bank-card]').innerText) && /EX \\d\\d\\/\\d\\d/.test(document.querySelector('[data-slot=bank-card]').innerText) && !document.getElementById('details-title') && !document.querySelector('main dl')"))
+  // innerText also reads the screen reader's «Expires» after «EX», and breaks the line before the CVV's own element.
+  r.ok("card: the full number on the card, never a real card's (9…); the expiry; no details block", await p.eval("/9\\d{3}( \\d{4}){3}/.test(document.querySelector('[data-slot=bank-card]').innerText) && /EX\\s*(Expires\\s*)?\\d\\d\\/\\d\\d/.test(document.querySelector('[data-slot=bank-card]').innerText) && !document.getElementById('details-title') && !document.querySelector('main dl')"))
   r.ok("card: Copy and CVV with 44 px targets", await p.eval("['Copy card number', 'Show CVV'].every(n => (b => b && b.getBoundingClientRect().width >= 44 && b.getBoundingClientRect().height >= 44)(document.querySelector(`[data-slot=bank-card] button[aria-label=\"${n}\"]`)))"))
   await p.click("Copy card number"); await sleep(100)
   r.ok("card: copied, then the icon again", await p.eval("Boolean(document.querySelector('[data-slot=bank-card] button[aria-label=\"Card number copied\"]'))"))
   await p.until("document.querySelector('[data-slot=bank-card] button[aria-label=\"Copy card number\"]')", 3000, "the copy icon back")
   await p.panel("Error"); await p.click("Show CVV"); await p.text("Nothing has changed")
   await p.panel("Success"); await p.click("Show CVV"); await p.until("document.querySelector('[data-slot=bank-card] button[aria-pressed=true]')", 4000, "the CVV")
-  r.ok("card: the CVV on the card", await p.eval("/CVV \\d{3}/.test(document.querySelector('[data-slot=bank-card] button[aria-pressed=true]').innerText)"))
+  r.ok("card: the CVV on the card", await p.eval("/CVV\\s*\\d{3}/.test(document.querySelector('[data-slot=bank-card] button[aria-pressed=true]').innerText)"))
   await p.click("Hide amounts"); await sleep(100)
   r.ok("card: the eye hides the balance, not the number", await p.eval("(t => t.includes('••••••') && /9\\d{3}( \\d{4}){3}/.test(t))(document.querySelector('[data-slot=bank-card]').innerText)"))
   await p.click("Show amounts")
