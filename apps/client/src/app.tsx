@@ -274,7 +274,10 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
           <BackgroundLines />
           {/* Opaque, and the content fades in under it: nothing scrolls under «9:41» (2026-11-30). */}
           <img src={statusBar} alt="" aria-hidden className="pointer-events-none relative z-10 hidden h-11 w-full shrink-0 bg-surface-page group-has-[[data-camera]]/app:bg-transparent sm:block" />
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-[env(safe-area-inset-top)] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,transparent,black_calc(var(--spacing)*3))]">
+          {/* The fade is the page's fill over the content's top 12 px, not a mask on the scroll area: a mask makes it
+              the glass blocks' backdrop root, and their blur then never sees the lines behind (2026-11-30). */}
+          <div aria-hidden className="pointer-events-none relative z-10 -mb-3 h-3 shrink-0 bg-linear-to-b from-surface-page to-transparent group-has-[[data-camera]]/app:hidden" />
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-[env(safe-area-inset-top)] [scrollbar-width:none]">
             <Suspense fallback={<ScreenSkeleton shape={skeletonFor(step.at)} />}>
             {step.at === "welcome" && <Welcome onStart={() => setStep({ at: "create" })} onLogIn={() => setStep({ at: "login" })} />}
             {step.at === "login" && <LogIn onBack={() => setStep({ at: "welcome" })} onLoggedIn={(who) => { setEmail(who); setLoggedIn(true); setStep({ at: "kyc" }) }} />}

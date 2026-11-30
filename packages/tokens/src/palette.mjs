@@ -76,9 +76,11 @@ export const PRIMITIVES = {
     // The background lines of the mockups: the text colour at 40 % (decision 008).
     'black-40': oklch(NEUTRAL_L[950], 0, 0, 0.4),
     'white-40': oklch(1, 0, 0, 0.4),
-    // The card fill of each theme at 80 %: the client's frosted blocks (decision 036).
+    // The client's frosted blocks at 80 % (decision 036): light, the card's white; dark, the card's grey 5 % darker
+    // (2026-11-30, the owner: the blocks read as plain opaque cards). Light keeps white: a darker block would sink
+    // below its near-white page.
     'white-80': oklch(1, 0, 0, 0.8),
-    'neutral-900-80': oklch(NEUTRAL_L[900], 0, 0, 0.8),
+    'glass-dark-80': oklch(NEUTRAL_L[900] * 0.95, 0, 0, 0.8),
   },
 };
 
@@ -99,8 +101,8 @@ export const ROLES = [
   ['surface.field', 'neutral.0', 'neutral.875', 'Input fill, the same on every layer (dark: #262626)'],
   ['surface.skeleton', 'neutral.100', 'neutral.800', 'Loading placeholder'],
   ['surface.overlay', 'alpha.black-48', 'alpha.black-64', 'Dims the page under a dialog or sheet'],
-  // The client's blocks (decision 036): the card fill at 80 % over a blur (`blur.glass`), so the lines show faintly.
-  ['surface.glass', 'alpha.white-80', 'alpha.neutral-900-80', 'Frosted block of the client app: the card fill at 80 %'],
+  // The client's blocks (decision 036): a fill at 80 % over a blur (`blur.glass`), so the lines show through, blurred.
+  ['surface.glass', 'alpha.white-80', 'alpha.glass-dark-80', 'Frosted block of the client app: a fill at 80 %, dark a step under the card'],
   ['decor.line', 'alpha.black-40', 'alpha.white-40', 'The background lines of the client app (decorative)'],
 
   // Borders. In dark a field at rest has a quiet 1 px edge, #4D4D4D, as in the mockups (owner, 2026-11-22).

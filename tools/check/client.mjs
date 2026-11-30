@@ -313,10 +313,18 @@ await test("bank: a fixed screen, glass blocks, faces", async (p) => {
   const looks = await p.eval(`(() => {
     const blocks = [...document.querySelectorAll('main section[aria-labelledby=history-title], main [data-slot=bank-card]')].map(e => getComputedStyle(e))
     const history = getComputedStyle(document.querySelector('section[aria-labelledby=history-title]'))
-    return { radii: blocks.map(s => s.borderTopLeftRadius).join(), blur: history.backdropFilter, fill: history.backgroundColor }
+    // Between a glass block and the lines nothing may start a backdrop root (a mask, a filter, opacity, a clip, a
+    // blend, another backdrop): the blur would see only what is inside it, and the lines show through sharp.
+    const roots = []
+    for (let e = document.querySelector('section[aria-labelledby=history-title]').parentElement; e && !e.contains(document.querySelector('[data-lines]')); e = e.parentElement) {
+      const s = getComputedStyle(e)
+      if (s.maskImage !== 'none' || s.filter !== 'none' || Number(s.opacity) < 1 || s.clipPath !== 'none' || s.mixBlendMode !== 'normal' || s.backdropFilter !== 'none' || /opacity|filter|mask/.test(s.willChange)) roots.push(e.className.toString().slice(0, 60))
+    }
+    return { radii: blocks.map(s => s.borderTopLeftRadius).join(), blur: history.backdropFilter, fill: history.backgroundColor, roots }
   })()`)
   r.ok("glass: the bank card and the blocks share one radius", looks.radii === "16px,16px", looks.radii)
-  r.ok("glass: the block blurs what is behind it", looks.blur === "blur(16px)", looks.blur)
+  r.ok("glass: the block blurs what is behind it", looks.blur === "blur(64px)", looks.blur)
+  r.ok("glass: no backdrop root between the block and the lines", looks.roots.length === 0, looks.roots.join(" | "))
   r.ok("glass: its fill lets the lines through (not opaque)", /\/ 0\.8\)|, 0\.8\)/.test(looks.fill), looks.fill)
   const marks = await p.eval("[...document.querySelectorAll('section[aria-labelledby=history-title] [data-slot=list-row]')].map(r => r.querySelector('.truncate.text-base').textContent + ':' + (r.querySelector('[data-slot=avatar]').hasAttribute('data-face') ? 'face' : r.querySelector('[data-slot=avatar]').textContent))")
   // About half the contacts set a picture (036, the owner: «not everyone has one»): Sam does, Mateo has initials.

@@ -408,3 +408,15 @@ The owner, showing another bank's card screen (the number in a frame with a copy
 - the balance and the eye under them; the eye hides amounts, never the number. Home keeps its card: the last four, the balance, the expiry.
 
 The block «Card details» with Show / Hide Details is gone; the Card tab starts with the card and Freeze card. The client's browser check reads the number, the expiry, both targets, Copy's check and the CVV on the card, and the eye leaving the number.
+
+### Glass that blurs
+
+The owner: the blur is hardly seen, the blocks read as opaque. **The cause was not the strength:** the fade under the status bar (`c164322`) was a `mask-image` on the scroll area, and a mask makes its element the *backdrop root* of everything inside: the glass blocks' `backdrop-filter` saw only the scroll area's own content, never the lines behind it, so the lines showed through the 80 % fill sharp, as through tinted plastic.
+
+**Done:**
+
+- The fade is now a strip of the page's fill over the content's top 12 px (`bg-linear-to-b from-surface-page`), the same look, no mask on the scroll area; nothing between a block and the lines starts a backdrop root. The client's browser check walks the block's ancestors for a mask, a filter, opacity, a clip, a blend or another backdrop (it caught the old mask when it was put back by hand).
+- `blur.glass` 16 → 64 px, as asked; the dark fill 5 % darker (`alpha.glass-dark-80`: the card's grey at 0.95 of its lightness, 80 %). Light keeps white at 80 %: a darker block would sink below its near-white page.
+- Contrast on glass, dark, as if the blur did nothing (over the page, over a line, over the lime spark): every text and money colour passes, the lowest 5.76:1 (negative money over the spark), secondary 5.83:1; tokens 545 of 545.
+- Safari: Tailwind writes `-webkit-backdrop-filter` beside `backdrop-filter` (read in the served CSS).
+- Seen in the preview: a line now runs to a block's edge and dissolves under it into a faint glow, instead of crossing it sharp. At 64 px a 1 px line at 40 % leaves almost nothing inside the block; if the owner wants streaks to stay visible inside, the lever is the fill's opacity, not more blur.
