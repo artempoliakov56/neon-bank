@@ -325,3 +325,19 @@ From the list of UI points I keep for the owner, the three they took:
 - **The client alone** has Reopen and Keep Rejected in the prototype panel's «Operator answers» while a request waits, so the path works without the demo.
 
 Left on the list: a slow breath for the rejected mark's waves (the owner to decide).
+
+## After the owner's look at the buttons (2026-11-30)
+
+### The small buttons back, told apart from tags
+
+The owner: the block buttons look right only for Change Limit; bring the small ones back. Why they read as tags was in the tokens, not the size: the tonal button used `tag.fill` and `tag.on-fill`, the same grey fill, the same ink and the same pill as `Badge` «tag». Two components drawing one role pair look like one component.
+
+**Done:**
+
+- **Two roles of its own** in the palette: `action.tonal`, the fill a step lighter than the tag's (light `neutral.75`, dark `neutral.800`; the tag is `neutral.100` / `neutral.850`), and `action.on-tonal`, the text in the action's colour (light `lavender.800`, dark `lavender.300`). The button reads them through `button.tonal.bg` / `button.tonal.fg`; the tag stays a grey label.
+- **Why lavender.300 in dark, not the primary fill's lavender.200:** the pale step is 18 ΔE from the tag's white text, under the 20 that the field edges use for «clearly different at a glance». One step richer it is 21.9 (light: 26.2). **Why lavender.800 in light:** the action's light step (lavender.400) is too pale for text on grey; 800 gives 7.3:1 and still holds 4.5 under hover and pressed.
+- **Checks in the build:** the text on the tonal fill at rest, hover and pressed (≥ 4.5:1, both themes); the fill against the card (and against a glass block, dark); the tonal text against the tag's text by perceived colour (ΔE2000 ≥ 20). The fills differ by 1.06 (light) and 1.16 (dark): the hue of the ink carries the difference, not the grey.
+- **Back to small tonal buttons** (as before `9a70540`): Show / Hide Details in the head of Card details, See All with its chevron in History's head, Cancel beside Pay in a request's row.
+- **Change Limit stays the block button under its block** (secondary): it opens an editing sheet, a step of its own, not a quick toggle in the head.
+- Link Phone in Profile stays a block button (changed earlier and not asked about).
+- The client's browser check reads See All's computed colours: in the small density, the tonal token's text, neither the tag's text nor the tag's fill.

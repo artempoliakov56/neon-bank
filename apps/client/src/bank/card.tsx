@@ -105,6 +105,10 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
       <Card variant="glass" as="section" aria-labelledby="details-title">
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="details-title">Card details</CardTitle>
+          {/* A small tonal button in the head; since 036 (2026-11-30) lavender on its own fill, not the tag's grey. */}
+          <span data-density="s">
+            <Button variant="tonal" loading={busy === "details"} onClick={toggleDetails}>{shown ? "Hide Details" : "Show Details"}</Button>
+          </span>
         </CardContent>
         <CardContent>
           {shown ? (
@@ -117,10 +121,6 @@ export function CardScreen({ account, hidden, onToggleHidden, onAccount, onOpen 
           ) : (
             <p className="text-sm text-fg-secondary">Hidden until you ask, then again after {HIDE_AFTER} seconds.</p>
           )}
-        </CardContent>
-        {/* The card's own action is a button under it (2026-11-25, the owner: the small tonal one read as a tag). */}
-        <CardContent>
-          <Button block variant="secondary" loading={busy === "details"} onClick={toggleDetails}>{shown ? "Hide Details" : "Show Details"}</Button>
         </CardContent>
       </Card>
 

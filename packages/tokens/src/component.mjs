@@ -14,6 +14,8 @@ export const COMPONENT_COLOR = [
   ['button.secondary.fg-pressed', 'action.on-inverse', 'Secondary button, pressed: text'],
   ['button.destructive.bg', 'destructive.fill', 'Destructive button fill'],
   ['button.destructive.fg', 'destructive.on-fill', 'Destructive button text'],
+  ['button.tonal.bg', 'action.tonal', 'Tonal button fill: a step off the tag (036)'],
+  ['button.tonal.fg', 'action.on-tonal', 'Tonal button text: the action colour, so it does not read as a tag'],
   ['button.disabled.bg', 'action.disabled', 'Disabled button fill'],
   ['button.disabled.fg', 'text.disabled', 'Disabled button text'],
   ['field.bg', 'surface.field', 'Field fill'],

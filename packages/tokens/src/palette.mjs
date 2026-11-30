@@ -123,6 +123,11 @@ export const ROLES = [
   ['action.secondary-border', 'neutral.550', 'neutral.0', 'Secondary button edge (dark: white, so the button does not sink into the page)'],
   ['action.inverse', 'neutral.950', 'neutral.0', 'Pressed secondary button: the inverse fill (dark: white)'],
   ['action.on-inverse', 'neutral.0', 'neutral.950', 'Text on the inverse fill'],
+  // A small button in a block's head or a row (036, 2026-11-30): it shared the tag's grey fill and ink and read as a
+  // label. Its fill is a step off the tag's, and its text is the action's lavender: a tag is grey on grey, a button speaks
+  // in the colour of acting. Light: the pale lavender fades on grey, so the ramp's dark step.
+  ['action.tonal', 'neutral.75', 'neutral.800', 'Small tonal button fill: a step lighter than a tag'],
+  ['action.on-tonal', 'lavender.800', 'lavender.300', 'Text on the tonal button: the action colour, one step richer than the primary fill so it is not taken for white'],
 
   // Brand accent and «done» (lime)
   ['brand.fill', 'lime.100', 'lime.100', 'Lime as a fill: progress, a done step, the success check (#F2FF53)'],
@@ -265,6 +270,9 @@ export const PAIRS = [
   ['action.on-primary', 'state.fill-pressed@action.primary', 4.5, 'primary button, pressed'],
   ['text.primary', 'state.hover@action.secondary', 4.5, 'secondary button, hover'],
   ['action.on-inverse', 'action.inverse', 4.5, 'secondary button, pressed (inverse)'],
+  ['action.on-tonal', 'action.tonal', 4.5, 'tonal button'],
+  ['action.on-tonal', 'state.hover@action.tonal', 4.5, 'tonal button, hover'],
+  ['action.on-tonal', 'state.pressed@action.tonal', 4.5, 'tonal button, pressed'],
   ['brand.on-fill', 'brand.fill', 4.5, 'ink on lime (success check, done step)'],
   ['control.on-checked', 'control.checked', 4.5, 'mark on a checked checkbox'],
   ...on('control.checked', 3, 'checked checkbox fill', [...SURF, 'surface.field']),
@@ -332,6 +340,10 @@ export const DISTINCT = [
   ['surface.popover', 'surface.overlay@surface.page', 'dialog vs dimmed page'],
   ...STATUS.map((s) => [`${s}.fill`, 'surface.card', `${s} fill vs card`]),
   ['tag.fill', 'surface.card', 'tag vs card'],
+  // A tonal button and a tag sit side by side in the client: the fills are near, the ink tells them apart by hue.
+  ['action.tonal', 'surface.card', 'tonal button vs card'],
+  ['action.tonal', 'surface.glass@surface.page', 'tonal button vs glass block', ['dark']],
+  ['action.on-tonal', 'tag.on-fill', 'tonal button text vs tag text', undefined, { deltaE: 20 }],
   // Light: white on near-white, as the card on the page; the card shadow carries it.
   ['surface.glass@surface.page', 'surface.page', 'glass block vs page (036)', ['dark']],
   ['action.primary', 'surface.card', 'primary fill vs card', undefined, 1.6], // the largest coloured area must not fade into the page

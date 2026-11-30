@@ -268,6 +268,14 @@ await test("bank: Add Money by bank transfer, its answers, once", async (p) => {
 
 await test("bank: History, its answers, a failed payment", async (p) => {
   await jump(p, "Bank", "Hello, Alex")
+  // 036, 2026-11-30: the small tonal button has its own fill and the action's lavender ink, never the tag's.
+  r.ok("history: See All is a small tonal button, not drawn as a tag", await p.eval(`(() => {
+    const b = [...document.querySelectorAll('section[aria-labelledby=history-title] button')].find((x) => x.textContent.trim() === 'See All')
+    if (!b || !b.closest('[data-density=s]')) return false
+    const as = (v) => { const e = document.createElement('span'); e.style.color = v; e.style.backgroundColor = v; b.parentElement.append(e); const c = getComputedStyle(e).color; e.remove(); return c }
+    const s = getComputedStyle(b)
+    return s.color === as('var(--nb-button-tonal-fg)') && s.color !== as('var(--nb-color-tag-on-fill)') && s.backgroundColor !== as('var(--nb-color-tag-fill)')
+  })()`))
   await p.panel("Error"); await p.click("See All"); await p.screen("History")
   r.ok("history: a skeleton while it loads", await p.eval("Boolean(document.querySelector('main [aria-busy=true]'))"))
   await p.text("Your history did not load")

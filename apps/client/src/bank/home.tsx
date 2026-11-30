@@ -160,8 +160,9 @@ export function BankHome({ name, seed, account, application, hidden, onToggleHid
         <CardContent className="flex items-center justify-between gap-2">
           <CardTitle as="h2" id="history-title" className="text-lg">History</CardTitle>
           {open && account.ledger.length > 0 && (
-            // A link in the block's head, as most apps do (2026-11-25: the tonal pill read as a tag).
-            <Button variant="action" onClick={onHistory} className="gap-0.5 font-semibold">See All<ChevronRightIcon className="size-4" /></Button>
+            <span data-density="s">
+              <Button variant="tonal" onClick={onHistory}>See All<ChevronRightIcon /></Button>
+            </span>
           )}
         </CardContent>
         <CardContent className="flex flex-col">
