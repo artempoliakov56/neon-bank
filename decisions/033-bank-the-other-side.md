@@ -1,6 +1,6 @@
 # 033 — The bank's other side: news, requests both ways, no dead ends
 
-**Date:** 2026-11-24 · **Status:** built; follows [032](032-bank-verbs-and-places.md) on the owner's word («think it through until it is right, decide yourself»)
+**Date:** 2026-11-24 · **Status:** built; follows [032](032-bank-verbs-and-places.md), thought through until it holds
 
 ## What was still missing, walked as a client
 

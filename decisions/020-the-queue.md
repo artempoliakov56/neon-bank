@@ -1,6 +1,6 @@
 # 020 — The queue
 
-**Date:** 2026-11-23 · **Status:** built; slice 4 of [013](013-back-office-plan.md), shown to the owner before slice 5
+**Date:** 2026-11-23 · **Status:** built; slice 4 of [013](013-back-office-plan.md), reviewed before slice 5
 
 ## Question
 

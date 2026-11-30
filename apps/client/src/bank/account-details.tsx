@@ -1,6 +1,6 @@
 /*
  * This account's details for a bank transfer, a copy icon right after each number (decisions 024, 032; an icon
- * beside the value since 2026-11-25, the owner: the word «Copy» far at the right read as a separate thing): on Add Money and in the
+ * beside the value since 2026-11-25: the word «Copy» far at the right read as a separate thing): on Add Money and in the
  * profile, the same rows. The numbers are invented and fail the ABA check (024).
  */
 import { useEffect, useState } from "react"

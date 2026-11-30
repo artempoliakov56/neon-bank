@@ -1,6 +1,6 @@
 # 024 — The bank, slice 2: the money model, Home, Add Money, History
 
-**Date:** 2026-11-23 · **Status:** built; slice 2 of [023](023-banking-after-verification.md); waits for the owner's look
+**Date:** 2026-11-23 · **Status:** built; slice 2 of [023](023-banking-after-verification.md); reviewed before slice 3
 
 ## Question
 
@@ -31,18 +31,18 @@ The account exists from the start, locked. The client app opens it through the m
 | Activities | raised block, «Activities» 18 semibold, «View all» grey pill, rows of 44 px marks, 16 semibold + 14 grey, the amount at the end | «Activity», «View All» as a new Button variant `tonal`; credits green, debits white, a failed one red and struck |
 | Bottom bar | five icons, the current lime | Home and History (Card joins in slice 4); `sticky` at the bottom, so on a phone, where the page scrolls, it stays in sight |
 
-- **Add Money** (not in the mockups), as the owner's look decided it (below): this account's details for a bank transfer from the client's own account at another bank (name, account number, routing number, bank, each number with Copy) and «Waiting for your transfer. It usually arrives in minutes.» **The prototype's convention:** $500.00 from «Example Bank» arrives by itself 3 seconds after the details are shown (Fill This Screen: at once), through the model's `top-up`, once per visit (the id is made when the screen opens); an alert says it arrived and the new balance, then Done. The details load through the prototype's server: a skeleton, an error with Try Again. The numbers are invented from the account's id: the account number starts with 90, the routing number with 99 (no US bank is given it) and fails the ABA check, as the card number fails Luhn; the self-test proves both.
+- **Add Money** (not in the mockups), as the look at the slice decided it (below): this account's details for a bank transfer from the client's own account at another bank (name, account number, routing number, bank, each number with Copy) and «Waiting for your transfer. It usually arrives in minutes.» **The prototype's convention:** $500.00 from «Example Bank» arrives by itself 3 seconds after the details are shown (Fill This Screen: at once), through the model's `top-up`, once per visit (the id is made when the screen opens); an alert says it arrived and the new balance, then Done. The details load through the prototype's server: a skeleton, an error with Try Again. The numbers are invented from the account's id: the account number starts with 90, the routing number with 99 (no US bank is given it) and fails the ABA check, as the card number fails Luhn; the self-test proves both.
 - **History**: newest first, grouped by day (Today, Yesterday, then the date in the phone's time zone); it loads through the prototype's server: a skeleton, an error with Try Again («Your money is safe; only the list could not be shown»), the list, or nothing yet with Add Money.
 - **Details**: the mark, the amount, Completed or Failed, then To / From / Shop, what, when, why it failed, the comment, the fee for a transfer, the reference. A failed amount is grey here, not struck: the badge says it.
 - **Jump to: Bank** in the prototype panel: Alex Morgan verified through the model, with the month of history.
 
 ### Kit (`packages/ui`)
 
-New: Avatar, ActionTile, BankCard, List / ListRow, BottomNav, AmountInput; Button `tonal`. Icons exported from the mockups in the owner's editor (the owner allowed it, 2026-11-23): Send, Wallet, Home filled, Star, Comment; drawn in the set's style where the mockups have none: Card, Receipt, Chevron right, Snowflake. Tokens: the eight gradient stops and the card face's roles (both themes the same: a card is an object), the step `4xl` 48/56 and the role `amount`; 503 token checks (10 new pairs and distinctions: dark ink on every gradient stop 4.5:1, card text on the face and on its shapes, the shapes seen on the card by ΔE).
+New: Avatar, ActionTile, BankCard, List / ListRow, BottomNav, AmountInput; Button `tonal`. Icons exported from my mockups in the Figma editor (2026-11-23): Send, Wallet, Home filled, Star, Comment; drawn in the set's style where the mockups have none: Card, Receipt, Chevron right, Snowflake. Tokens: the eight gradient stops and the card face's roles (both themes the same: a card is an object), the step `4xl` 48/56 and the role `amount`; 503 token checks (10 new pairs and distinctions: dark ink on every gradient stop 4.5:1, card text on the face and on its shapes, the shapes seen on the card by ΔE).
 
-## The owner's look, 2026-11-23
+## A look at the slice, 2026-11-23
 
-The first Add Money was a «test top-up»: an amount and a button, money from nowhere. The owner: «a strange function, where did you get it from». It was mine (023, the actions), made because a verified account opens with $0.00 and the mockups have no way for money to come in. Weighed with the owner:
+The first Add Money was a «test top-up»: an amount and a button, money from nowhere, which no bank has. It was mine (023, the actions), made because a verified account opens with $0.00 and the mockups have no way for money to come in. Weighed:
 
 | Way | For | Against |
 |---|---|---|
@@ -60,9 +60,9 @@ As 023 lists, and: the History action and tab use a drawn receipt, where the moc
 
 ## Checked
 
-`pnpm check`: 503 token checks, the application's 308, the bank's 76, eight breaks, every one caught. In the preview at 390 and 375: the locked Home, Operator answers → Verify opening it at once, History with Error and Try Again, a failed payment's details; no console error; nothing past the edge at 375. After the owner's look: Summary → Submit → Verify → the empty Home → Add Money → the details → $500.00 arrived, the balance $500.00.
+`pnpm check`: 503 token checks, the application's 308, the bank's 76, eight breaks, every one caught. In the preview at 390 and 375: the locked Home, Operator answers → Verify opening it at once, History with Error and Try Again, a failed payment's details; no console error; nothing past the edge at 375. After the look: Summary → Submit → Verify → the empty Home → Add Money → the details → $500.00 arrived, the balance $500.00.
 
-Browser checks added to `tools/check/client.mjs`: locked until verified; Add Money by bank transfer with its answers, Copy, and the money once per visit; History with its answers and a failed payment; the answer «Verify» now checks that the account opens. The first run, with the first Add Money: 334 of 334 behaviour checks (308 before). The run for the batch: see «Checked» in CONTEXT once the owner closes the batch. Not run for this slice: the demo (slice 5), the back-office (unchanged).
+Browser checks added to `tools/check/client.mjs`: locked until verified; Add Money by bank transfer with its answers, Copy, and the money once per visit; History with its answers and a failed payment; the answer «Verify» now checks that the account opens. The first run, with the first Add Money: 334 of 334 behaviour checks (308 before). The run for the batch: at the end of the bank (030). Not run for this slice: the demo (slice 5), the back-office (unchanged).
 
 ## Open
 

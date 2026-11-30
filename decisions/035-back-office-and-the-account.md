@@ -1,6 +1,6 @@
 # 035 — The back-office and the account: one client, a second loop
 
-**Date:** 2026-11-24 · **Status:** built at the owner's word («super, let's do it»: the account panel and alerts)
+**Date:** 2026-11-24 · **Status:** built (the account panel and alerts)
 
 ## Question
 

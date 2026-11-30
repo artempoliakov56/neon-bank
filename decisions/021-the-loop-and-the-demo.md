@@ -1,6 +1,6 @@
 # 021 — The loop closes: the client's answers and the demo
 
-**Date:** 2026-11-23 · **Status:** built; slice 5 of [013](013-back-office-plan.md); the deploy question waits for the owner
+**Date:** 2026-11-23 · **Status:** built; slice 5 of [013](013-back-office-plan.md); deployed by [010](010-deploy.md)
 
 ## Question
 
@@ -31,9 +31,9 @@ The client's words for the blocks and the answers; «Action needed», «Asked ag
 - **The 12 examples in the demo's queue:** their frozen time beside a real application would mix two clocks (point 7).
 - **Notifications on the phone (an e-mail, a push):** Home says it; a message would be one more screen without a new idea.
 
-## Open, for the owner
+## Open
 
-- **What is deployed** (013, Cost). Recommendation: **three Vercel projects from the one repository**: the demo (the whole loop), the back-office alone (the 12 hard cases, 120 in the queue, the server's errors: the demo's queue starts empty and shows none of them, point 7), the client (on a real phone). First recommended the demo and the client only; the owner asked why the back-office would not be seen, and the answer was that its hardest cases would not.
+- **What is deployed** (013, Cost). Recommendation: **three Vercel projects from the one repository**: the demo (the whole loop), the back-office alone (the 12 hard cases, 120 in the queue, the server's errors: the demo's queue starts empty and shows none of them, point 7), the client (on a real phone). First I planned the demo and the client only; but then the back-office's hardest cases would not be seen.
 - **The examples in the demo**, by shifting their times to the real moment, so the demo has both the hard cases and the live one: a next step, not built.
 - Whether a rejected client may try again later, and when (product).
 

@@ -1,6 +1,6 @@
 # 030 — The bank looked at as a whole
 
-**Date:** 2026-11-24 · **Status:** built. The owner, leaving: «think the UX through yourself, as logical and convenient as possible; look at the whole picture».
+**Date:** 2026-11-24 · **Status:** built. The aim: the UX as logical and convenient as possible, looked at as a whole.
 
 ## What a client meets, walked end to end
 

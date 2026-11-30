@@ -1,6 +1,6 @@
 # 017 — After the review of layout D: who decided, what stays approved, the viewer, one layout
 
-**Date:** 2026-11-23 · **Status:** built; the row mark of point 5 is generalised by [018](018-owner-look-at-slice-2.md); the owner answered the review point by point and left the rest to me («do it all yourself, I trust you»)
+**Date:** 2026-11-23 · **Status:** built; the row mark of point 5 is generalised by [018](018-second-look-at-slice-2.md); the review answered point by point
 
 ## Question
 
@@ -9,7 +9,7 @@ An independent review of layout D ([016](016-three-checks-and-reasons.md)) found
 ## Decision
 
 1. **Every decision names its operator** (`Operator` in `@neon/case`; `transition` refuses a decision without one). The signed-in operator is the first of `OPERATORS`, synthetic: «Signed in as Kai Example (OP-001)» in the header; the history says «by Name (id)» on every decision, the notice says who asked or rejected.
-2. **A request keeps what was approved** (`approved` on `request-info`; a part cannot be both approved and asked for). After the client sends again, only the parts asked for wait: the others start confirmed, «Approved earlier · Change», and their card says «Approved by …». One approval then verifies. The owner: «why all three, not only the needed one?»
+2. **A request keeps what was approved** (`approved` on `request-info`; a part cannot be both approved and asked for). After the client sends again, only the parts asked for wait: the others start confirmed, «Approved earlier · Change», and their card says «Approved by …». One approval then verifies: why approve all three again, not only the one asked for?
 3. **Change is allowed until the bar's button is pressed;** after it the case is closed and nothing reopens it. A confirmed Reject the client can fix says «To send again · Change», not «Rejected». (My call on review point 2.)
 4. **Approve over a found problem needs a comment** saying why (an expired document, a face that does not match): the placeholder says so, Confirm waits for it, the history keeps it. Without a problem the comment stays optional. (My call on point 4: a problem approved silently leaves no trace of why.)
 5. **The age beside a date of birth, «14/03/1994 (32)», and «Under 18» with a red mark** on the row when the document says under 18. It is also a problem of Personal Information, so point 4 applies. A new example, NB-00000012: 17 by the document, typed two years older.

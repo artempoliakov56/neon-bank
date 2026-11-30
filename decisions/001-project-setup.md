@@ -32,5 +32,5 @@ A monorepo means more setup on day one (workspace config, shared TypeScript and 
 
 ## Open
 
-- Remote repository and hosting accounts: set up by the owner.
+- Remote repository and hosting accounts: my own.
 - Custom domain: later.

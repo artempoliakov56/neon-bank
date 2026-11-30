@@ -1,7 +1,7 @@
 /*
  * Palette: primitives → semantic roles for the light and dark themes, and the rules every pair must pass.
  *
- * Decision 004 (from the owner's NEON BANK design system in Figma; replaces 002's colour roles):
+ * Decision 004 (from my NEON BANK design system in Figma; replaces 002's colour roles):
  *   lavender  — the action colour: primary buttons, checked controls, selected items;
  *   lime      — the brand accent and «done / valid»: field icons, caret, links, progress, step marks, a valid field;
  *   white     — focus (an active field, keyboard focus); near-black in the light theme;
@@ -77,7 +77,7 @@ export const PRIMITIVES = {
     'black-40': oklch(NEUTRAL_L[950], 0, 0, 0.4),
     'white-40': oklch(1, 0, 0, 0.4),
     // The client's frosted blocks at 80 % (decision 036): light, the card's white; dark, the card's grey 5 % darker
-    // (2026-11-30, the owner: the blocks read as plain opaque cards). Light keeps white: a darker block would sink
+    // (2026-11-30: the blocks read as plain opaque cards). Light keeps white: a darker block would sink
     // below its near-white page.
     'white-80': oklch(1, 0, 0, 0.8),
     'glass-dark-80': oklch(NEUTRAL_L[900] * 0.95, 0, 0, 0.8),
@@ -142,7 +142,7 @@ export const ROLES = [
   ['control.thumb', 'neutral.0', 'neutral.0', 'Thumb of a switch: white in both themes, as in the mockups'],
 
   // A field whose value is accepted. Dark: lime, as in the mockups. Light: green, because a lime dark enough for 3:1
-  // on white turns olive and reads like the near-black focus edge (owner review, 2026-11-22).
+  // on white turns olive and reads like the near-black focus edge (review, 2026-11-22).
   ['valid.edge', 'green.700', 'lime.100', 'Edge of a field whose value is accepted'],
 
   // Focus: white in dark (an active field, keyboard focus), near-black in light.

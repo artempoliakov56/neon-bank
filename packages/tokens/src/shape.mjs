@@ -65,7 +65,7 @@ export const BORDER = { field: 1, button: 2 };
 export const FIELD_FLOAT = { label: 16, gap: 4, value: 20 };
 
 // Backdrop blur (decision 036): behind the client's glass blocks, so a 1 px background line spreads to a faint
-// shimmer. On the 4 px grid like every size. 64 since 2026-11-30 (was 16: the owner saw no blur at all, the lines
+// shimmer. On the 4 px grid like every size. 64 since 2026-11-30 (was 16: no blur was seen at all, the lines
 // only dimmed).
 export const BLUR = { glass: 64 };
 

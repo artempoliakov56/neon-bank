@@ -1,5 +1,5 @@
 /*
- * The decision under one part (decision 016, the owner's scheme): four rows that are always there, so nothing
+ * The decision under one part (decision 016): four rows that are always there, so nothing
  * changes height or place in any state: Approve / Reject, the reason, the comment, the button.
  *   - the reason is enabled only with Reject and required then (a dependent field is disabled, not hidden: rules, 6);
  *     several can be ticked; one that closes the application stands alone (decision 019);
@@ -41,7 +41,7 @@ export function PartDecision({ part, answers, onChange, onConfirm, sending = fal
   const { choice, confirmed } = answer
   const title = optionLabel(PARTS, part)
   const verifies = !confirmed && confirmOutcome(answers, part, clock(), operator, problems) !== null
-  // A Reject the client can fix is not a rejection: the card says what will happen (the owner's review, point 2).
+  // A Reject the client can fix is not a rejection: the card says what will happen (the review, point 2).
   const approved = choice === "approve"
   const mark = approved ? (answer.earlier ? "Approved earlier" : "Approved") : sendsBack(answer) ? "To send again" : "Rejected"
 

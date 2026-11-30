@@ -1,14 +1,14 @@
 # 019 — Slice 3: several reasons per part; the server's answers on the application screen
 
-**Date:** 2026-11-23 · **Status:** built; slice 3 of [013](013-back-office-plan.md), shown to the owner before slice 4
+**Date:** 2026-11-23 · **Status:** built; slice 3 of [013](013-back-office-plan.md), reviewed before slice 4
 
 ## Question
 
-Three things the screen of [016](016-three-checks-and-reasons.md)–[018](018-owner-look-at-slice-2.md) did not do: a part with two faults (a blurred document and a typo) had one reason; a decision was taken at once, as if no server could fail; the page was there before it could have been loaded.
+Three things the screen of [016](016-three-checks-and-reasons.md)–[018](018-second-look-at-slice-2.md) did not do: a part with two faults (a blurred document and a typo) had one reason; a decision was taken at once, as if no server could fail; the page was there before it could have been loaded.
 
 ## Decision
 
-1. **Several reasons per part, ticked in the same field.** Reason became a multiple Select (the owner, 2026-11-23: «let's try»): a box at the start of each row, the list stays open while rows are ticked, Escape or a click outside closes it. The closed field says the first reason in the list's order and «+N»: its height never changes, so nothing moves (016, point 9). The client's texts and the blocks to send again are the union of the reasons; the bar shows them all.
+1. **Several reasons per part, ticked in the same field.** Reason became a multiple Select (2026-11-23): a box at the start of each row, the list stays open while rows are ticked, Escape or a click outside closes it. The closed field says the first reason in the list's order and «+N»: its height never changes, so nothing moves (016, point 9). The client's texts and the blocks to send again are the union of the reasons; the bar shows them all.
 2. **A reason that closes the application stands alone.** Ticking one clears the others; ticking a reason to send again clears it (`pickReasons` in `review.ts`). A rejection names one cause, and a mixture of «forged» and «blurred» would say two things to the history and to the client. Clearing at once is clearer than a mixture that one of them silently wins.
 3. **Reasons go in the list's order, not the order they were ticked;** the field, the bar and the history say them alike. The part's one comment goes with its first reason, so the history says it once. (The browser check found the history in the order of ticking.)
 4. **The prototype's server**, as in the client (012): one switch, «Server answers: Success · Error · No response», in a thin strip above the product, for opening a case and for sending a decision. An answer comes after 0.9 s, No response after 2.5 s. The switch is kept for the tab (sessionStorage), so a reload opens a case with Error. The strip takes about 36 px from the top; it is not the product, so the browser checks measure the first screen below it (it first failed cases 3, 9 and 11 at 1440 and 1680 by 7 to 23 px).

@@ -1,10 +1,10 @@
 # 012 — Motion, a scanner like the prototype, tools for trying the flow
 
-**Date:** 2026-11-22 · **Status:** built on the owner's five requests; the details were delegated and await the owner's look
+**Date:** 2026-11-22 · **Status:** built
 
 ## Question
 
-The owner asked for: task cards that work as a whole, like option cards; autofill for trying the flow; the mockups' camera icon; document scanning with the mockup's photo, focusing like the Figma prototype and a photo that takes itself; animated background lines, transitions and logo.
+Five things were missing: task cards that work as a whole, like option cards; autofill for trying the flow; the mockups' camera icon; document scanning with the mockup's photo, focusing like the Figma prototype and a photo that takes itself; animated background lines, transitions and logo.
 
 ## Decision
 
@@ -29,12 +29,12 @@ The owner asked for: task cards that work as a whole, like option cards; autofil
 - **The photo as it is:** against «synthetic data only» (rules), see point 5.
 - **Editing the fields on that card:** that would be a forged ID card of a real state.
 - **An animation library:** CSS does all of it.
-- **A spark circling the O:** built first, removed on 2026-11-22: the owner did not like it.
+- **A spark circling the O:** built first, removed on 2026-11-22 after a look at it moving.
 - **Exit animations:** they delay every step and the flow's state would have to keep two screens.
 
 ## Open
 
-- Where the table photo and the camera picture come from and their licences: settled on 2026-11-25. The owner: the pictures in the repository were made here, with the mockups only as a reference; they do not look like the Figma ones, so there is no licence to clear.
+- Where the table photo and the camera picture come from and their licences: settled on 2026-11-25: the pictures in the repository were made for it, with the mockups only as a reference; they do not look like the Figma ones, so there is no licence to clear.
 - A pause control inside the product for endless motion (WCAG 2.2.2): today the system setting and the prototype's switch stop it.
 - Speed on a real phone, Safari and Firefox: not measured.
 - The client bundle passed 500 kB (174 kB gzip): split the verification flow when the back-office arrives.

@@ -2,11 +2,11 @@
 
 *Amended by [032](032-bank-verbs-and-places.md): Home's buttons are verbs (Add Money, Send, Request), the bar holds places (Home, Card, Profile), History is a screen from See All.*
 
-**Date:** 2026-11-23 · **Status:** accepted on 2026-11-23: the owner took all four recommendations («принимаю все четыре»); slice 1 of the bank
+**Date:** 2026-11-23 · **Status:** accepted on 2026-11-23 with all four recommendations; slice 1 of the bank
 
 ## Question
 
-Verification ends today on a Home that says «Verified» and nothing else. What does it unlock, so the case shows why a bank verifies at all? The owner: banking from the mockups' P2P section, perhaps a card; «a case to be proud of in a portfolio».
+Verification ends today on a Home that says «Verified» and nothing else. What does it unlock, so the case shows why a bank verifies at all? My answer: banking from the mockups' P2P section, perhaps a card; a case worth showing in a portfolio.
 
 ## What the mockups have
 
@@ -84,8 +84,8 @@ BankCard (the white card: number masked or shown, balance, expiry, frozen), Acti
 
 1. **This plan.**
 2. **Home, Add Money, History, Details:** the gate, the card, the actions, the empty and the full history.
-3. **Send:** recipient (search, favourites, recents, wrong characters, nobody found), amount (balance and limit errors while typing), Confirm, the result for Success, Error and No response; phone linking if the owner keeps it (question 2).
-4. **The card**, if the owner agrees (question 1).
+3. **Send:** recipient (search, favourites, recents, wrong characters, nobody found), amount (balance and limit errors while typing), Confirm, the result for Success, Error and No response; phone linking if it stays (question 2).
+4. **The card**, if it is kept (question 1).
 5. **The demo:** the phone's Home opens when the back-office verifies.
 
 ## Kept different from the mockups
@@ -109,7 +109,7 @@ BankCard (the white card: number masked or shown, balance, expiry, frozen), Acti
 - **Real card numbers, IBANs with real check digits:** numbers are invented and masked; a typed card number is matched against the directory only.
 - **Money in the back-office:** the operator reviews identity, not payments; a payments console is a product of its own.
 
-## The owner's answers, 2026-11-23
+## The answers, 2026-11-23
 
 All four as recommended: the card tab (slice 4); phone linking and Find friends inside slice 3; a Confirm sheet; Add Money, Send, Card, History.
 
@@ -129,4 +129,4 @@ Three model files and their self-test, about eight kit parts, eight to ten scree
 - What a rejected client sees on Home: the account stays locked (021 «Open»: whether one may try again).
 - Notifications (the bell): not built.
 - Currencies other than USD, cards from other banks: not built.
-- **Request money** (the mockups' Request button; Revolut, Monzo, Wise and PayPal have it): a flow of its own, left for after the card (024, the owner's look).
+- **Request money** (the mockups' Request button; Revolut, Monzo, Wise and PayPal have it): a flow of its own, left for after the card (024, the look at slice 2).

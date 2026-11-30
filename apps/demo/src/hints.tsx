@@ -1,5 +1,5 @@
 /*
- * The demo's hints (decision 036, reshaped by the owner: «a hint at the right moment», not a tour of steps). Only
+ * The demo's hints (decision 036, reshaped: «a hint at the right moment», not a tour of steps). Only
  * where something happened and the next move is not obvious, above all where the story crosses between the phone
  * and the back-office. Each reads the page's one store and both documents (the back-office is in this page, the
  * phone in its frame) and shows while its moment holds, until «Got It» or until the person does the thing.
@@ -40,7 +40,7 @@ function phoneHas(label: string) {
   return Boolean(doc && [...doc.querySelectorAll("button")].some((b) => b.textContent?.trim() === label))
 }
 
-// A hint on the phone points at its next move on the screen the client is on (2026-11-25, the owner): still on the
+// A hint on the phone points at its next move on the screen the client is on (2026-11-25): still on the
 // screen after sending, at Go to Home with words of its own; on Home, at the move itself.
 const HINTS: Hint<State>[] = [
   {
@@ -75,7 +75,7 @@ const HINTS: Hint<State>[] = [
     instance: (s) => String(s.phone?.history.length ?? 0),
   },
   {
-    // On the phone, at Request (036, the owner: «everything through the app, the hints lead through the app»): the
+    // On the phone, at Request (036: «everything through the app, the hints lead through the app»): the
     // second loop is a contact paying a request, which the bank's monitoring checks. No button in the hint.
     id: "verified-home", title: "Verified",
     why: "The client's bank account is open. Go to Home on the phone to use it.",

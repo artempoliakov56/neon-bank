@@ -1,6 +1,6 @@
 # 013 — The back-office: what it is and the order of building it
 
-**Date:** 2026-11-22 · **Status:** accepted by the owner on 2026-11-22; slices 1–5 are built ([014](014-application-model.md), [015](015-application-screen-layouts.md), [019](019-slice-3-reasons-and-server.md), [020](020-the-queue.md), [021](021-the-loop-and-the-demo.md)); points 3–4 amended by [016](016-three-checks-and-reasons.md)
+**Date:** 2026-11-22 · **Status:** accepted on 2026-11-22; slices 1–5 are built ([014](014-application-model.md), [015](015-application-screen-layouts.md), [019](019-slice-3-reasons-and-server.md), [020](020-the-queue.md), [021](021-the-loop-and-the-demo.md)); points 3–4 amended by [016](016-three-checks-and-reasons.md)
 
 ## Question
 
@@ -37,12 +37,12 @@ What the code says today:
 6. **The demo is one app (`apps/demo`)** with the phone and the console over one store in memory. Each app also runs alone on fixtures.
 7. **Light theme, density M,** S inside the table and the filter bar.
 
-## Slices, each shown to the owner before the next
+## Slices, each reviewed before the next
 
 | # | Slice | Done when |
 |---|---|---|
 | 1 | `packages/case`; the client's Submit creates an application | the flow works as before; the application holds every field of Check Your Details |
-| 2 | The application screen: 2–3 layout variants with the same cases | the owner has chosen one |
+| 2 | The application screen: 2–3 layout variants with the same cases | one is chosen |
 | 3 | The chosen screen and its decisions; missing kit parts (textarea, alert, toast) | each transition works by mouse and keyboard, with Error and No response |
 | 4 | The queue; the kit's table | checked at 1440, 768 and 375, with typical, edge and empty data |
 | 5 | The client's results and the demo | send → request more → send again → verify, in one window without a reload |
@@ -58,7 +58,7 @@ The five questions, the two-sided reason, requests by block, the order of slices
 - **Two deployed apps talking through localStorage or BroadcastChannel:** works only on one origin, and the client stores nothing today (010).
 - **A server:** accounts, storage and upkeep for a prototype with synthetic data.
 - **Roles, assignment, a second approver, analytics:** more screens that do not make the loop clearer.
-- **New data in the client now** (phone, occupation, purpose of the account, expected turnover, US person, details for PEP): the audit lists them, but the first loop works without them. The owner decides after slice 3.
+- **New data in the client now** (phone, occupation, purpose of the account, expected turnover, US person, details for PEP): the audit lists them, but the first loop works without them. Decided after slice 3.
 
 ## Cost and risks
 

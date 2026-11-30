@@ -1,5 +1,5 @@
 /*
- * The demo's hints (decision 036, the owner: «a hint at the right moment», not a tour) in the production build,
+ * The demo's hints (decision 036: «a hint at the right moment», not a tour) in the production build,
  * walked through the whole story with real mouse events: nothing at the start, where nothing has happened; each of
  * the six hints appears when its moment comes, pointing at its target with a ring that lets clicks through and
  * taking no focus; «Got It» closes one for the visit; one goes by itself when the person does the thing; «Hide Tips»
@@ -64,7 +64,7 @@ const ringInPhone = (label) => ringAround(`(() => {
   const b = [...f.contentDocument.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(label)})?.getBoundingClientRect()
   return b && { x: fr.x + b.x * k, y: fr.y + b.y * k, width: b.width * k, height: b.height * k, getBoundingClientRect() { return this } }
 })()`)
-/** The card is inside the window, wholly: a ring alone is no hint (036, the owner's screenshot). */
+/** The card is inside the window, wholly: a ring alone is no hint (036, from a screenshot). */
 const cardInSight = () => p.eval("(c => Boolean(c) && (b => b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight && b.right <= innerWidth)(c.getBoundingClientRect()))(document.querySelector('[data-slot=coachmark]'))")
 const gotIt = () => press("top", "[...document.querySelectorAll('[data-slot=coachmark] button')].find(b => b.textContent === 'Got It')")
 const BOX = (part) => `document.querySelector('[data-part=${part}]')`
@@ -126,7 +126,7 @@ try {
   await press("phone", button("Send Again")); await phoneScreen("Nice Job!")
   r.ok("sent again: the hint went by itself, none in its place", await none(1200))
 
-  // 3. Verified: the bank opened; the hint stands at the phone's Request, with no button of its own (036, the owner:
+  // 3. Verified: the bank opened; the hint stands at the phone's Request, with no button of its own (036:
   // «everything through the app»).
   await press("top", "[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Applications'))")
   await p.until("document.getElementById('queue-count')", 8000, "the queue"); await settle()
@@ -192,7 +192,7 @@ try {
   await press("top", button("Clear")); await sleep(1300)
   r.ok("cleared: the story told, no hint left", await none(1200))
 
-  // A second paid request while the operator sits on the cleared alert (036, the owner: «the page you are on should
+  // A second paid request while the operator sits on the cleared alert (036: «the page you are on should
   // update»): no banner and no hint; this page opens again with both payments and the decision bar.
   await requestFromContact()
   await p.until("document.querySelectorAll('[data-payment]').length === 2", 12000, "the second payment on the open page")

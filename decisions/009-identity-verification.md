@@ -47,7 +47,7 @@ Account Created → Verify Your Identity ─┬─ Identity Document: Choose You
 - The switch sets the next answer: it never changes a result already on screen.
 - Date of birth has no `bday` autofill: browsers give 1994-03-14 and the DD/MM/YYYY mask would garble it.
 
-**Different from the mockups on purpose:** Next and Done stay enabled and show what is missing (confirmed by the owner, 2026-11-22); drawn document and face instead of photos; no illustration of iOS settings in the camera dialog.
+**Different from the mockups on purpose:** Next and Done stay enabled and show what is missing (2026-11-22); drawn document and face instead of photos; no illustration of iOS settings in the camera dialog.
 
 *Amended by [decision 012](012-motion-scanner-prototype-tools.md): the scanner shows the mockup's photo with a specimen card and takes the photo itself; task cards are clickable whole; autofill and the prototype panel.*
 

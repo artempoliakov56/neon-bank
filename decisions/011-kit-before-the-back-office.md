@@ -1,6 +1,6 @@
 # 011 — The kit made ready for the back-office
 
-**Date:** 2026-11-22 · **Status:** accepted (the owner: fix the shared layer before the back-office, screens after)
+**Date:** 2026-11-22 · **Status:** accepted (the shared layer is fixed before the back-office, screens after)
 
 ## Question
 

@@ -4,7 +4,7 @@
  * «Balance», the balance and the expiry. The card network's logo of the mockups (VISA) is a real brand: the bank's
  * name stands there instead.
  * The number is masked to its last four; a card not yet issued shows four groups of dots and says so.
- * With `details` (the Card tab, 2026-11-30, the owner: «as bank apps do», no separate block of details): the full
+ * With `details` (the Card tab, 2026-11-30: «as bank apps do», no separate block of details): the full
  * number in a frame with a copy icon (a 44 px target; a check for two seconds), the expiry, and a CVV button that
  * shows the code until pressed again or the screen hides it. The eye hides amounts, never the number.
  * Frozen: the face turns grey with a snowflake and the word, never only a colour (rules 3).

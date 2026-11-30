@@ -1,8 +1,8 @@
 /*
- * Viewer — pictures shown large, one at a time, over the page (decision 016, the owner: every file can be enlarged,
+ * Viewer — pictures shown large, one at a time, over the page (decision 016: every file can be enlarged,
  * several in one block are paged). Ours, on Base UI Dialog: focus is trapped while open and returns to the
  * thumbnail; Escape closes; ← and → page, as the buttons at the sides; «2 of 6» says where you are.
- * Zoom (+ and −, keys + − 0) in steps of ZOOMS and a quarter turn (key r), the owner's review: a photographed
+ * Zoom (+ and −, keys + − 0) in steps of ZOOMS and a quarter turn (key r), the review: a photographed
  * document lies sideways and its small print needs a closer look. Both start afresh on every picture.
  * A picture fills the frame and keeps its proportions (an svg's viewBox letterboxes itself). The frame is measured,
  * so the zoomed picture can be scrolled: a spacer as large as the zoomed frame, the picture centred on it, turned.
@@ -134,7 +134,7 @@ function Viewer({ items, index, onIndexChange }: {
             <div className="relative flex min-h-0 flex-1 flex-col gap-3">
               <div className="flex min-h-0 flex-1 rounded-(--nb-field-radius) bg-surface-inset p-2">
                 {/* At 100 % nothing scrolls: a spacer the frame's own size, under a scrollbar, would make the scrollbar
-                    narrow the frame, the frame shrink the spacer and the scrollbar go, again and again (the owner: the
+                    narrow the frame, the frame shrink the spacer and the scrollbar go, again and again (the
                     picture jumped). The spacer then simply fills the frame; only a zoomed picture scrolls. */}
                 <div ref={setFrame} data-zoom={zoom} data-turns={view.turns} className={cn("relative min-h-0 flex-1", zoom === 1 ? "overflow-hidden" : "overflow-auto")}>
                   <div className={cn("relative", zoom === 1 && "size-full")} style={zoom === 1 ? undefined : spread}>

@@ -32,7 +32,7 @@ function ComparisonList({ sources, items, collapseSame, className }: {
       <dl data-slot="comparison-list" className={cn("flex flex-col", className)}>
         {items.map(({ label, value, reference, differs, marks }) => (
           <div key={label} data-differs={differs || undefined} className="grid grid-cols-[minmax(min-content,2fr)_minmax(0,3fr)] gap-x-2 border-b border-line-subtle py-1 text-sm last:border-b-0">
-            {/* The marks always on their own line under the label: beside it they wrapped by the width, now beside, now under (the owner). */}
+            {/* The marks always on their own line under the label: beside it they wrapped by the width, now beside, now under. */}
             <dt className="flex min-w-0 flex-col gap-0.5 text-fg-secondary">
               {label}
               {(differs || marks?.length) && (

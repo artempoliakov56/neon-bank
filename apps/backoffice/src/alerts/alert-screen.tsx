@@ -7,7 +7,7 @@
  *     note required, the client reads what still works); a restriction is lifted with a note. «The client will
  *     read» says what reaches the phone; the note never does.
  *   - Sent through the prototype's server (019): the buttons wait; a failure says so with Try Again.
- *   - One case per account and rule (036, the owner: «the page you are on should update; it even has a history»):
+ *   - One case per account and rule (036: «the page you are on should update; it even has a history»):
  *     every payment of the case is listed, a new one joins it while the page is open and its history says so; a
  *     cleared case opens again and the decision bar returns; a restricted one is kept restricted or lifted.
  */

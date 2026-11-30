@@ -11,7 +11,7 @@
  * the frame's place and scale). It is measured every frame while shown, and on a timer for a page that gets no
  * frames, so the card follows scrolling and layout; while there is nothing to point at, the card waits hidden.
  *
- * Hints (the owner, 036: «a hint in the right moment», not a tour of steps): a list of moments, each with `when`,
+ * Hints (036: «a hint in the right moment», not a tour of steps): a list of moments, each with `when`,
  * read from the app's state a few times a second. A hint shows while its moment holds, one at a time (the first in
  * the list), until «Got It» or until the moment passes (the person did the thing); then it does not come back in
  * this visit. A moment may come again for something new (a second alert): `instance` names what it is about, and

@@ -207,7 +207,7 @@ try {
   r.ok("under 18: a red mark in the row", await p.eval("[...document.querySelectorAll('dt')].some(d => d.textContent.includes('Date of birth') && d.querySelector('[data-mark=error]')?.textContent === 'Under 18')"))
   await shot("d8-under-age")
 
-  // A finding about a row is marked in that row, amber for one to look into, and not said again above the list (the owner, 2026-11-23).
+  // A finding about a row is marked in that row, amber for one to look into, and not said again above the list (2026-11-23).
   const marks = () => p.eval("[...document.querySelectorAll('dt')].filter(d => d.querySelector('[data-mark]')).map(d => d.firstChild.textContent + ':' + [...d.querySelectorAll('[data-mark]')].map(m => m.dataset.mark + ' ' + m.textContent).join())")
   const above = () => p.eval("[...document.querySelectorAll('[data-parts] section ul li')].map(li => li.textContent)")
   await open(6)
@@ -341,7 +341,7 @@ try {
     r.ok(`keys ${w}: focus on the result`, await focusOnResult())
   }
 
-  // The owner's remark: every control stands where it stood, in every state.
+  // Every control stands where it stood, in every state.
   // Approve; where a problem was found the comment is required (017, 4), so it is typed: one more state that must not move.
   const approve = async (part) => {
     await choose(part, "Approve")
@@ -508,7 +508,7 @@ try {
   await press("document.querySelector('footer [data-slot=alert] button')")
   r.ok("sending: Try Again verifies", (await status()) === "Verified", await status())
 
-  // The page stays where it is after a decision (036, 2026-11-30, the owner on a phone: Confirm threw the page up by
+  // The page stays where it is after a decision (036, 2026-11-30, on a phone: Confirm threw the page up by
   // hundreds of pixels and the focus fell to the page). Real presses; the card of the press keeps its head in place.
   const where = (selector) => p.eval(`(() => { const e = ${selector}; return e ? Math.round(e.getBoundingClientRect().top) : null })()`)
   const focused = () => p.eval("(e => e === document.body ? 'BODY' : e.tagName + (e.getAttribute('role') ? '[' + e.getAttribute('role') + ']' : '') + ' ' + e.textContent.trim().slice(0, 40))(document.activeElement)")

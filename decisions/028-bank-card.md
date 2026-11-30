@@ -1,6 +1,6 @@
 # 028 — The bank, slice 4: the card
 
-**Date:** 2026-11-24 · **Status:** built; slice 4 of [023](023-banking-after-verification.md) (the owner: yes to a Card tab)
+**Date:** 2026-11-24 · **Status:** built; slice 4 of [023](023-banking-after-verification.md) (a Card tab, as 023 answered)
 
 ## Decision
 

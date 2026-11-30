@@ -6,7 +6,7 @@
  *     (2026-11-25); Need more info waits for the client; Closed is verified or rejected; All.
  *   - What was found: the screen's own findings (checks.ts), judged as the application screen judges them.
  *   - Search: name, number or e-mail; capitals, spaces and accents do not matter («sintetica» finds «Sintética»).
- *   - Order: newest first by default (036, the owner: new things come in at the top, as in Alerts), the shortest
+ *   - Order: newest first by default (036: new things come in at the top, as in Alerts), the shortest
  *     wait first; «Waiting» turned once gives the oldest first, a KYC team's usual first-in, first-out; or by name.
  *     «Waiting» means for the operator, for the client, or since the decision, as the status says.
  */

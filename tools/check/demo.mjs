@@ -62,7 +62,7 @@ try {
   r.ok("the queue starts with the scene, three in review, the newest first (036)", (await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()")) === "NB-00000001,NB-00000005,NB-00000002", await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()"))
   r.ok("the examples at this moment: as in the scene, case 2 waited 3 days, at the bottom", await p.eval("(r => r.dataset.case === 'NB-00000002' && r.innerText.includes('3 days'))([...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).at(-1))"))
   r.ok("two sides, each said", await p.eval("(t => t.includes('Client app') && t.includes('What the customer sees') && t.includes('Back-office') && t.includes('operator sees'))(document.body.innerText)"))
-  // Auto-fill is off at the start (the owner, 022); on, the registration fills itself.
+  // Auto-fill is off at the start (022); on, the registration fills itself.
   r.ok("auto-fill is off from the start", await p.eval("document.querySelector('[aria-label^=\"The phone\"] [role=switch]').getAttribute('aria-checked') === 'false'"))
   r.ok("Fill This Screen is the first control", await p.eval("document.querySelector('[aria-label^=\"The phone\"] button').textContent === 'Fill This Screen'"))
   await press("top", "document.querySelector('[aria-label^=\"The phone\"] [role=switch]')")
@@ -104,7 +104,7 @@ try {
   await p.until("document.querySelector('footer[data-decision]')", 8000, "the case"); await settle()
   r.ok("a case opens at the back-office's top or where it stood, never at the phone", await p.eval("(b => { const t = document.querySelector('[data-backoffice-top]').getBoundingClientRect().top; return b && (b.top < 0 ? Math.abs(t) <= 1 : Math.abs(scrollY - b.y) <= 1) })(window.__before)"), await p.eval("JSON.stringify({ before: window.__before, y: scrollY })"))
   r.ok("a case opens in the page, the store kept", (await p.eval("location.search")) === `?case=${id}` && (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
-  // The case lays itself out by its window, not the page (036, the owner: «very cramped»): in a window beside the
+  // The case lays itself out by its window, not the page (036: «very cramped»): in a window beside the
   // phone no label wraps or runs into its value; caught on 2b5923d at 1300 («Citizenship»).
   for (const width of [1300, 1680]) {
     await p.size(width, 1200); await sleep(400)

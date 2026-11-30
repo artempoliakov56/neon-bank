@@ -327,7 +327,7 @@ await test("bank: a fixed screen, glass blocks, faces", async (p) => {
   r.ok("glass: no backdrop root between the block and the lines", looks.roots.length === 0, looks.roots.join(" | "))
   r.ok("glass: its fill lets the lines through (not opaque)", /\/ 0\.8\)|, 0\.8\)/.test(looks.fill), looks.fill)
   const marks = await p.eval("[...document.querySelectorAll('section[aria-labelledby=history-title] [data-slot=list-row]')].map(r => r.querySelector('.truncate.text-base').textContent + ':' + (r.querySelector('[data-slot=avatar]').hasAttribute('data-face') ? 'face' : r.querySelector('[data-slot=avatar]').textContent))")
-  // About half the contacts set a picture (036, the owner: «not everyone has one»): Sam does, Mateo has initials.
+  // About half the contacts set a picture (036: «not everyone has one»): Sam does, Mateo has initials.
   r.ok("faces: some people a face, some their initials, a shop its letters", marks.some((m) => m === "Sam Okafor:face") && marks.some((m) => m === "Mateo Lindqvist:ML") && marks.some((m) => m === "Nightjar Coffee:NC"), marks.join())
   r.ok("faces: two people, two faces", await p.eval("(s => s.size >= 2)(new Set([...document.querySelectorAll('[data-slot=avatar][data-face] svg')].map(s => s.innerHTML.replace(/face[^\"#)]*/g, ''))))"))
   // The client starts without a picture and chooses one in Profile (036).

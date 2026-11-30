@@ -1,10 +1,10 @@
 # 027 — The bank, slice 3: Send
 
-**Date:** 2026-11-24 · **Status:** built; slice 3 of [023](023-banking-after-verification.md); waits for the owner's look
+**Date:** 2026-11-24 · **Status:** built; slice 3 of [023](023-banking-after-verification.md); reviewed before slice 4
 
 ## Decision
 
-The mockups' P2P flow (3.2–3.8), with the owner's answers of 023 (phone linking inside Send, a Confirm sheet):
+The mockups' P2P flow (3.2–3.8), with the answers of 023 (phone linking inside Send, a Confirm sheet):
 
 | Screen | From the mockups | Mine |
 |---|---|---|

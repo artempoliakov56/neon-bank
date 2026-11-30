@@ -37,13 +37,13 @@ window.neonStore = store
 // What the scene started with: the hints tell the phone's application from them (036).
 const SCENE_IDS = new Set(startingApplications.map((a) => a.id))
 
-// Tips always show (the owner, 2026-11-25: no «Hide Tips»); `?tips=off` is for the browser checks' own walk.
+// Tips always show (2026-11-25: no «Hide Tips»); `?tips=off` is for the browser checks' own walk.
 const TIPS = new URLSearchParams(window.location.search).get("tips") !== "off"
 
 const PHONE = { width: 390, height: 844 }
 
 /**
- * The phone scaled to fill the window's height, its controls in sight under it (the owner, 2026-11-25: «as large as
+ * The phone scaled to fill the window's height, its controls in sight under it (2026-11-25: «as large as
  * the screen allows, Auto-fill still visible, for any screen»), counted from the sticky top, not from under the page's
  * header (2026-11-30). The controls' own height is measured, not guessed;
  * between half and 1.25 of the phone's size. The controls take the phone's width.
@@ -56,9 +56,9 @@ function Phone({ controls }: { controls: PhoneControls | null }) {
   const [stickTop, setStickTop] = useState(16)
   useEffect(() => {
     const fit = () => {
-      // Only the first row, Fill This Screen, must be in sight (the owner, 2026-11-25); Auto-fill and Jump to lie under it.
+      // Only the first row, Fill This Screen, must be in sight (2026-11-25); Auto-fill and Jump to lie under it.
       const below = (panel.current?.querySelector<HTMLElement>("[data-fill-row]")?.offsetHeight ?? 56) + 12 + 16
-      // Sized as if the page's header were already scrolled away (the owner, 2026-11-30): the column sticks 16 px from
+      // Sized as if the page's header were already scrolled away (2026-11-30): the column sticks 16 px from
       // the top, and there the phone and Fill This Screen fill the window. Unscrolled, the header pushes them down.
       const byHeight = (window.innerHeight - 16 - below) / PHONE.height
       const byWidth = (document.documentElement.clientWidth - 32) / PHONE.width // a narrow window: never past its edge
@@ -100,7 +100,7 @@ function PhoneFrame({ box, scale }: { box: RefObject<HTMLDivElement | null>; sca
 
 /** Under the phone: the client's prototype controls, so nobody has to type every field (022). */
 function PhoneControlsPanel({ controls }: { controls: PhoneControls | null }) {
-  // Three rows, each one thing (the owner: Jump to beside Auto-fill, wrapping, looked strange); Fill This Screen first.
+  // Three rows, each one thing (Jump to beside Auto-fill, wrapping, looked strange); Fill This Screen first.
   return (
     <div role="group" aria-label="The phone's prototype controls" data-density="s" className="flex w-full flex-col divide-y divide-line-subtle rounded-(--nb-radius-block) bg-surface-card shadow-card">
       <div data-fill-row className="px-3 py-2.5">
@@ -186,7 +186,7 @@ function Demo() {
         </Side>
         <Side name="Back-office" who="What the bank's operator sees" label="The back-office" className="flex w-full min-w-0 flex-1 flex-col gap-3">
           {/* A window of its own; clipped, not hidden: `overflow: hidden` would make it the scroll box, and the decision
-              bar would stick to its bottom, far down the page, instead of the window's (the owner, 2026-11-23). */}
+              bar would stick to its bottom, far down the page, instead of the window's (2026-11-23). */}
           <div className="overflow-clip rounded-(--nb-radius-block) bg-surface-page shadow-card ring-1 ring-line-subtle">
             <BackOffice store={store} />
           </div>

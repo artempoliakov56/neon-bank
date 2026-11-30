@@ -1,8 +1,8 @@
 # 036 — Polish and a guided tour: the plan
 
-**Date:** 2026-11-24 · **Status:** built («Built» below); the owner's eleven remarks after looking at the whole demo. Built in one go, items 1–10 first (one batch, one commit), then the tour (11) on top of the new layout (a commit of its own).
+**Date:** 2026-11-24 · **Status:** built («Built» below); eleven remarks after looking at the whole demo. Built in one go, items 1–10 first (one batch, one commit), then the tour (11) on top of the new layout (a commit of its own).
 
-## The owner's remarks and what is done for each
+## The remarks and what is done for each
 
 ### 1. Texts longer than 2–3 lines, shortened without losing meaning
 
@@ -10,7 +10,7 @@ Audit every user-facing string in `apps/client`, `apps/backoffice`, `apps/demo` 
 
 ### 2. CVC → CVV
 
-Why it was CVC: «CVC» is Mastercard's name (Card Validation Code), «CVV» Visa's (Card Verification Value); our card shows no network, and «CVC» came from the generic term. Most apps and people say CVV, and the owner asks for it. Rename everywhere: the label on the Card screen, the model's `Card.cvc` → `cvv` (and its uses, the self-test, the browser check that reads «CVC»).
+Why it was CVC: «CVC» is Mastercard's name (Card Validation Code), «CVV» Visa's (Card Verification Value); our card shows no network, and «CVC» came from the generic term. Most apps and people say CVV. Rename everywhere: the label on the Card screen, the model's `Card.cvc` → `cvv` (and its uses, the self-test, the browser check that reads «CVC»).
 
 ### 3. Personal Information in the back-office: fewer rows
 
@@ -34,7 +34,7 @@ On a phone (and in the demo's iframe, which is phone-sized) the page scrolls and
 
 ### 8. One block radius; blocks of frosted glass
 
-Blocks have different radii (the bank card 8, cards `radius-block`). Every block in the client takes `radius-block`, the bank card too (a departure from 3.1.1's 8, the owner's call). The client's blocks become glass: the card fill at 80 % with a blur behind, so the green lines of the background show through faintly. Done as tokens and a kit variant, never by hand: a role `surface.glass` (the card fill at 80 % alpha, both themes), a blur token, `Card variant="glass"` used by the client's blocks; the contrast checks get text on glass over the page and over a line (the lines are 40 % white, decision 008).
+Blocks have different radii (the bank card 8, cards `radius-block`). Every block in the client takes `radius-block`, the bank card too (a departure from 3.1.1's 8, my call). The client's blocks become glass: the card fill at 80 % with a blur behind, so the green lines of the background show through faintly. Done as tokens and a kit variant, never by hand: a role `surface.glass` (the card fill at 80 % alpha, both themes), a blur token, `Card variant="glass"` used by the client's blocks; the contrast checks get text on glass over the page and over a line (the lines are 40 % white, decision 008).
 
 ### 9. Applications and Alerts as folder tabs in the content
 
@@ -123,7 +123,7 @@ The client's `main` is the screen's height (`h-dvh`, 844 in the frame) and clips
 
 - **Tokens:** `surface.glass` (the card fill at 80 %: white in light, `neutral.900` in dark), `decor.line` (the background lines' 40 %, which were an inline opacity) and `blur.glass` 16 px (`--nb-blur-glass`, Tailwind `backdrop-blur-glass`; Tailwind's own blur sizes removed like its palette).
 - **Checks:** text, secondary text, lime text and both money colours on glass over the page, over a line and over the full lime of the spark, all as if the blur did nothing (the worst case: a browser without `backdrop-filter`): 15 pairs × 2 themes. Three failed at first, all money: light credits 4.35 over a line and 3.77 over the spark, debits 4.44 and 4.31 over the spark. Fixed in the values, not the check: `money.positive` light `green.700` → `green.800`, `money.negative` light `red.700` → `red.800`, dark `red.400` → `red.300` (debits in red are only failed payments). «Glass vs page» is checked in dark; in light, white on near-white, the card shadow carries it, as for the card. Self-test: glass at 6 % and a blur off the grid are caught. 530 of 530.
-- **Kit:** `Card variant="glass"`; the bank card takes `radius-block` (16 in L; the mockups' 3.1.1 draws 8, the owner's call).
+- **Kit:** `Card variant="glass"`; the bank card takes `radius-block` (16 in L; the mockups' 3.1.1 draws 8, my call).
 - **Client:** every block on a screen is glass: the bank's cards, Home's status and alerts, History's days, the transaction's details, Add Money's details, Check Your Details' blocks and the camera switch (the last two were `outlined` and `filled`, now glass: one kind of block on the page). Blocks inside a sheet keep `outlined`: they sit on the sheet, not on the lines, and are smaller than it.
 - New browser checks: the bank card and History share one radius, History blurs (`blur(16px)`) and its fill is not opaque.
 - Watch: `backdrop-filter` over the moving lines re-blurs every frame; smooth in Chrome here, not measured on a phone.
@@ -132,7 +132,7 @@ The client's `main` is the screen's height (`h-dvh`, 844 in the frame) and clips
 
 `FolderTabs` in the kit: links in a `nav` with `aria-current="page"` (each is a page with its own address), the chosen one on the card's fill joining the block below (a strip of the card's fill covers the hairline), the other on the panel fill behind; they start at the block's padding, so its corner stays round; a count beside a label with its words for a screen reader. The back-office's `SectionTabs` (shell) places them on every page at the same spot, 8 px under the bar, in S: on the queue and Alerts joined to the list's card; on a case and an alert joined to its header, now on the card's fill on both. At the right of the tabs stand the page's facts (above them when narrow): the queue's and Alerts' counts, a case's number, waiting time, document and e-mail, an alert's client, number and opening. The app bar keeps the product and the operator. The pages' headings stay for screen readers (`sr-only`) on the lists: the chosen tab names the page.
 
-**My call, after the browser run:** the first version put the tabs in M with the page's padding above them and kept the case header as it was (the way back a button beside the name, the facts on a second row). The run found the cost: every Confirm of cases 3 and 9 and the documents of case 8 below the first screen at 1680 and 1920 (up to 58 px), against the promise of 015/017. So the tabs are the way back now (the Applications tab returns to the queue as it was left, as the button did; the Alerts tab to the list), the buttons «All Applications» and «All Alerts» beside the titles went, the facts moved to the tabs' row and the header is the title's one row. The page under the bar is 1 px taller than before 036, and case 3 at 1680 ends 5 px above the fold (it was 2). Not taken: the tabs inside the app bar's row (no height at all, but the owner asked for them out of the bar).
+**My call, after the browser run:** the first version put the tabs in M with the page's padding above them and kept the case header as it was (the way back a button beside the name, the facts on a second row). The run found the cost: every Confirm of cases 3 and 9 and the documents of case 8 below the first screen at 1680 and 1920 (up to 58 px), against the promise of 015/017. So the tabs are the way back now (the Applications tab returns to the queue as it was left, as the button did; the Alerts tab to the list), the buttons «All Applications» and «All Alerts» beside the titles went, the facts moved to the tabs' row and the header is the title's one row. The page under the bar is 1 px taller than before 036, and case 3 at 1680 ends 5 px above the fold (it was 2). Not taken: the tabs inside the app bar's row (no height at all, but they belong out of the bar).
 
 New browser checks (queue): the tabs in the page, not the bar; the chosen one touching its card with its fill; the same tabs on a case with Applications marked; Alerts opened from them; the Applications tab back to the queue as it was left (the demo's walk uses it too).
 
@@ -162,17 +162,17 @@ One run of the changed apps and the kit's sheets (`pnpm check:browser client bac
 
 Not checked: a real phone (the fixed screen with the keyboard, the blur's cost on a phone's GPU), Safari and Firefox, a screen reader on the tour.
 
-## After the owner's look at the batch (2026-11-25)
+## After a look at the batch (2026-11-25)
 
 ### 12. The queue: the newest on top
 
-The owner: «It's strange that new alerts come in at the top of their list and applications at the bottom of theirs. Let's make everything new come in at the top.» The queue's default order was «in review, waited longest first» (020), so the phone's application landed at the bottom while Alerts put the newest first.
+New alerts came in at the top of their list and applications at the bottom of theirs: everything new should come in at the top. The queue's default order was «in review, waited longest first» (020), so the phone's application landed at the bottom while Alerts put the newest first.
 
 **Done:** the queue's default is the newest first (the shortest wait first: «Waiting» ascending, `DEFAULT_QUERY`), like Alerts; Closed shows the newest decision first. **The trade-off:** a KYC team usually works first in, first out; that view is one press on «Waiting» (`?dir=descending`), and switching back to «Waiting» from the name sort gives the default again. The model's self-test states the new order (23 rules); the queue's browser check reads it and the one press for FIFO; the demo's reads the scene newest first, case 2 at the bottom.
 
 ### 11, reshaped: hints at moments, not a tour
 
-The owner: «I meant the guided tour to appear at the right moment. You made it as steps, and that's wrong: not every screen needs a hint. And instead of a Skip button, better a "Got it" button. For example, you go through the app, get to having sent your documents, and a hint pops up explaining that now you need to approve the documents in the back-office to go on exploring the app.»
+A tour of numbered steps was wrong: not every screen needs a hint. A hint should come at the right moment and close with Got It rather than Skip. For example: the documents are sent, and a hint explains that now they are approved in the back-office to go on through the app.
 
 So the numbered tour of «Built: item 11» above is replaced:
 
@@ -191,19 +191,19 @@ So the numbered tour of «Built: item 11» above is replaced:
 
 **Checked:** `pnpm check` green (the queue's 23 rules with the new order); one browser run of what changed (`queue demo hints`), first time through: the queue **68 of 68**, the demo **32 of 32**, the hints **20 of 20**. The back-office's own screens did not change in this round (its strip and App are back to before the tour), so its check was not run again.
 
-## After the owner's look at 8683a31 (2026-11-25)
+## After a look at 8683a31 (2026-11-25)
 
 ### 13. «The documents' screen got worse: very cramped»
 
-The owner's screenshot of the application screen in the demo: labels broken over two and three lines («Middle / name», «Name / on the / proof»), «Citizenship» running into its value, the decision squeezed.
+A screenshot of the application screen in the demo: labels broken over two and three lines («Middle / name», «Name / on the / proof»), «Citizenship» running into its value, the decision squeezed.
 
-**What it was:** not 036. The same build of 2b5923d (before 036), at the same width, is as cramped: the screen chose its columns by the window's width (`xl:` at 1280), and in the demo it is a window of about 1024 beside the phone inside a 1440 page, so it put two columns of 484 into it; at 1300 «Citizenship» and «Consent to biometric processing» ran into their values. The owner saw it now because they looked closely.
+**What it was:** not 036. The same build of 2b5923d (before 036), at the same width, is as cramped: the screen chose its columns by the window's width (`xl:` at 1280), and in the demo it is a window of about 1024 beside the phone inside a 1440 page, so it put two columns of 484 into it; at 1300 «Citizenship» and «Consent to biometric processing» ran into their values. It showed only on a close look.
 
 **Done:** the application's screen and the alert's lay themselves out by their own width (`@container/case`, `@container/alert`; the same thresholds, 40, 48, 80 and 87.5 rem), so in the demo's window the three checks stand one under another, each with its pictures beside its data, every label on one line. Alone in a browser the screen behaves as before (its width is the window's; in a browser that shows a scrollbar, a window of exactly 1280 now gets one column, 15 px short of two). The kit's ComparisonList keeps its label column no narrower than the label's longest word (`minmax(min-content, 2fr)`), so a label wraps between words and never runs into its value.
 
 **Checks that would have caught it** (each caught the old build when tried on it at 1300): the demo's walk opens the case at 1300 and 1680 and finds no label on two lines and none into its value; the application screen's check finds no label into its value at every one of its six widths.
 
-### 2, again. «Why did you make a button under the app instead of hints on the screen?»
+### 2, again. Hints on the screen, not a button under the app
 
 Their screenshot: the ring around «Receive a Large Transfer» under the phone, no card. The card was there, below the window: its target was below the fold, and Base UI let the card follow its anchor out of sight. **Done:** the card stays in the window (`sticky`); the moment «verified» stands on the phone itself, and the next move is a button in the hint, «Receive a Large Transfer» («The bank opened. Try it on the phone, or receive a large transfer and watch monitoring.»). The control under the phone stays, for doing it again. A hint may carry its next move (`action` in the kit's `Hints`). The hints' check now also asks that every card it meets is wholly inside the window.
 
@@ -211,7 +211,7 @@ Their screenshot: the ring around «Receive a Large Transfer» under the phone, 
 
 The operator sat on the old alert's address; the new review for the same client opened elsewhere and nothing on that screen said so. **Done:** an alert's screen says at the top when the same client has a newer alert waiting for a decision: «A new alert for Alex Morgan · Large money in: $12,000.00 from … », with Open. The hint of the moment «an alert» belongs to each alert (`instance`: a moment may come again for something new and is then a hint of its own) and points wherever the operator is: the row on the list, this banner's Open on an older alert, else the Alerts tab. The hints' check walks it: Clear, a second transfer, the banner, the hint at Open, the new alert opened.
 
-### 10, again. «I don't like that I have a picture from the start; contacts shouldn't all have one, it looks unnatural»
+### 10, again. Not every contact has a picture
 
 **Done:** the client starts with their initial on Home and in Profile; Profile has «Add Photo» → a sheet «Choose a Photo» with six generated faces (the same six for the same client), then «Change Photo» and «Remove Photo»; the choice lives in the app's memory, as the rest of the prototype. Contacts: half of the six named ones set a picture (`face` in the directory: Sam Okafor, Priya Raman, Lena Fischer); the rest show their initials. New client checks: no picture at first, six faces to choose, the choice on Home and in Profile, removed again; Mateo Lindqvist by his initials beside Sam's face.
 
@@ -222,13 +222,13 @@ The operator sat on the old alert's address; the new review for the same client 
 - **The demo, 1:** at 1300 × 1200 the phone stands at full size and the back-office's window is 839 wide; there «Consent to biometric processing» wrapped between its words (into nothing). The label is now «Biometric consent»: shorter, and it says the same.
 - **The application screen, 1:** «focus on the result» after a request sent by keys at 375, the timing seen in 035 and twice in this decision. Not the check this time: the screen moved the focus one frame after the press, and sometimes that frame came before React had drawn the bar's result, so the focus fell to the bar being replaced. The focus now moves in an effect after the decision is drawn.
 
-## The owner's corrections after 8683a31 (2026-11-25)
+## Corrections after 8683a31 (2026-11-25)
 
 Two answers of the round above were rejected; both are redone.
 
 ### 2, a third time. No «Receive a Large Transfer» anywhere
 
-The owner: «there should be no such button at all; you must do everything through the app, and the hints must lead you through the app». Their choice of the way in: a contact pays a request.
+No such button at all: everything goes through the app, and the hints lead through it. The way in: a contact pays a request.
 
 **Done:**
 
@@ -239,7 +239,7 @@ The owner: «there should be no such button at all; you must do everything throu
 
 ### 3, again. No banner «A new alert for …»: one review per account and rule, as a case
 
-The owner: «the page you are on should update; it even has a history that should update».
+The page one is on should update; it even has a history that should update.
 
 **Done, in the model** (`monitoring.ts`, `account.ts`): a review is a case of one rule on one account. `transactions: string[]` (oldest first) replaces `transaction`; `last` is its newest payment's moment. A payment that trips a rule joins that rule's review if there is one (`joinReviews`), with a history entry `payment` (`reopened` when it was cleared); never two reviews for one account and rule.
 
@@ -251,27 +251,27 @@ The owner: «the page you are on should update; it even has a history that shoul
 
 **Self-test** (the bank's, 134 now): a second hit joins the open review (one review, both payments, the history «opened, payment»); a hit on a cleared one opens it again; while asked it stays asked; while restricted it stays restricted and waits, Keep Restricted ends the wait, restricting again without news is refused; two rules stay two reviews; Jonas's example has two alerts, one per rule, one payment each. A new break, «a second review for one rule», is caught.
 
-### Checks of this round, short (the owner: no long runs)
+### Checks of this round, short (no long runs)
 
-`pnpm check` green. The demo built with `pnpm turbo run build --filter=@neon/demo --force` (turbo reuses the demo's build when only back-office or client sources change). Then only `tools/check/demo.mjs` and `tools/check/hints.mjs`, each walking the new path by real events: Request $5,000 from a contact, paid, the alert, ask, answer, decide (the demo: restrict, then lift; the hints: clear), a second paid request, the same alert page open again with both payments, the bar back, no banner, one row in Alerts with «2 payments». Results: the demo **43 of 43**, the hints **25 of 25**. On the way the demo's walk stopped twice, both times the check, not the app: the first visit to Request opens the sheet «Find Friends Faster», which the click on a contact only closed (the walk now presses Skip for Now); on the second request two toasts («Answer sent», «… paid your request») lay over the first contact (the walk now chooses a contact not under a toast). The toasts staying until closed and covering the list is worth the owner's look.
+`pnpm check` green. The demo built with `pnpm turbo run build --filter=@neon/demo --force` (turbo reuses the demo's build when only back-office or client sources change). Then only `tools/check/demo.mjs` and `tools/check/hints.mjs`, each walking the new path by real events: Request $5,000 from a contact, paid, the alert, ask, answer, decide (the demo: restrict, then lift; the hints: clear), a second paid request, the same alert page open again with both payments, the bar back, no banner, one row in Alerts with «2 payments». Results: the demo **43 of 43**, the hints **25 of 25**. On the way the demo's walk stopped twice, both times the check, not the app: the first visit to Request opens the sheet «Find Friends Faster», which the click on a contact only closed (the walk now presses Skip for Now); on the second request two toasts («Answer sent», «… paid your request») lay over the first contact (the walk now chooses a contact not under a toast). The toasts staying until closed and covering the list is worth another look.
 
 **Not run in this round:** `backoffice.mjs` (the application screen and the queue) and `client.mjs`. The alert's screen and the client's bank changed (the payments list, the table's row, «Keep Restricted», the asked text); the demo's walk covers them inside the demo only, not at the back-office's own widths or the client alone.
 
 ### Two more remarks the same day
 
-- **«In an alert or an application I cannot get back to the list, only by the tab, which is not natural.»** Done: «← Applications» / «← Alerts» first in the item's header (`BackLink` in `shell.tsx`), also while the case loads; the queue's link keeps its filters and page.
+- **In an alert or an application there was no way back to the list but the tab, which is not natural.** Done: «← Applications» / «← Alerts» first in the item's header (`BackLink` in `shell.tsx`), also while the case loads; the queue's link keeps its filters and page.
 - **«The phone bigger, as much of the screen as it can, Auto-fill still visible, for any screen.»** Done: the phone scales to the window's height minus its controls' measured height (was: never above 1, a fixed 120 px left under it), from half to 1.25 of its size, and never wider than a narrow window; the controls take its width. At 1680 × 1050 the phone and all its controls fill the height. A window under about 900 px tall keeps the phone at half size and the controls' bottom row below the fold.
-- **The frozen card** (asked, not changed): freezing stops card payments (they are kept as failed), not transfers; Send and Request go on, as in real banks. The owner first wanted transfers blocked as well, with a way to ask support; my answer: a frozen card is the client's own switch (no one to appeal to), while the bank's restriction is where the client is stuck. The owner agreed («I like your proposal»). **Done:** the freeze texts say so («Card payments are declined until you unfreeze it. Transfers still work.»); and **Contact Support on a restriction**: the banner over Home has Contact Support → «Ask Us to Look Again» (why, up to 140 characters) → the model's `review-appeal` (once per operator decision), a history entry «The client asks for a review» with their words; the case waits for the operator again (Keep Restricted or Lift; the badge «Restricted, client asks for review»); the phone says «We have your request …». A demo hint «The client asks for a review» at the decision. The bank's self-test: 140 (says why, only on a restriction, once per decision, kept or lifted).
-- **The phone, again.** The owner: the phone got smaller and the controls did not fit; only Fill This Screen must be in sight («I said Auto-fill by mistake»), Auto-fill and Jump to under it, not removed. Done: the scale keeps the phone and the Fill This Screen row in the window; the column sticks by its bottom when it is taller than the window, so Auto-fill and Jump to are reached by scrolling. At 1900 × 995 the phone is 355 px wide (it was about 270). Jump to's buttons wrap on a narrow screen.
+- **The frozen card** (asked, not changed): freezing stops card payments (they are kept as failed), not transfers; Send and Request go on, as in real banks. I first meant to block transfers as well, with a way to ask support; but a frozen card is the client's own switch (no one to appeal to), while the bank's restriction is where the client is stuck. **Done:** the freeze texts say so («Card payments are declined until you unfreeze it. Transfers still work.»); and **Contact Support on a restriction**: the banner over Home has Contact Support → «Ask Us to Look Again» (why, up to 140 characters) → the model's `review-appeal` (once per operator decision), a history entry «The client asks for a review» with their words; the case waits for the operator again (Keep Restricted or Lift; the badge «Restricted, client asks for review»); the phone says «We have your request …». A demo hint «The client asks for a review» at the decision. The bank's self-test: 140 (says why, only on a restriction, once per decision, kept or lifted).
+- **The phone, again.** The phone got smaller and the controls did not fit; only Fill This Screen must be in sight, Auto-fill and Jump to under it, not removed. Done: the scale keeps the phone and the Fill This Screen row in the window; the column sticks by its bottom when it is taller than the window, so Auto-fill and Jump to are reached by scrolling. At 1900 × 995 the phone is 355 px wide (it was about 270). Jump to's buttons wrap on a narrow screen.
 - **No «Hide Tips».** The tips always show; `?tips=off` in the URL turns them off for the browser checks' own walk (the demo's).
 
 Checks after these: `pnpm check`; the demo **45 of 45** (with Contact Support walked: the request in the history, Keep Restricted offered, the phone's «We have your request»), the hints **22 of 22** (the Hide/Show part removed). The walk now closes the phone's toasts on Home before a request: a toast closing under the pointer let the click through to Back.
 
 ### «After the approval the phone's steps do not change, and the hint shows on this screen»
 
-The owner: the screen after sending («Nice Job!») kept its steps as they were sent while the back-office decided, and the «bank opened» hint stood over it, where there is nothing to do; it belongs after Go to Home, or on both screens with different words. Accepted my proposal («sounds great»):
+The screen after sending («Nice Job!») kept its steps as they were sent while the back-office decided, and the «bank opened» hint stood over it, where there is nothing to do; it belongs after Go to Home, or on both screens with different words. The fix:
 
-- **The screen after sending follows the application** (`InReview` takes a `Verdict` read live from the store): in review — as before; verified — «You're Verified!», every step done («Documents checked»); asked again — «One More Step», «We need again: the face check …»; rejected — «We Could Not Verify You», the second step failed. Go to Home stays. The success mark stays the same picture for all four (a look for the owner: rejected under a tick).
+- **The screen after sending follows the application** (`InReview` takes a `Verdict` read live from the store): in review — as before; verified — «You're Verified!», every step done («Documents checked»); asked again — «One More Step», «We need again: the face check …»; rejected — «We Could Not Verify You», the second step failed. Go to Home stays. The success mark stays the same picture for all four (to look at again: rejected under a tick).
 - **A phone hint points at the next move on the screen the client is on:** still on that screen, at Go to Home with words of its own («Verified. The client's bank account is open. Go to Home on the phone to use it.»; asked: «The bank asks for a few things again. Go to Home on the phone to see what.»); on Home, at Request or Send Again as before. Two moments each (`verified-home` → `verified`, `asked-home` → `asked`).
 
 Checks: `pnpm check`; the demo 45 of 45; the hints **26 of 26** (the screen changes on each decision, each hint first at Go to Home, then at its move).
@@ -283,11 +283,11 @@ Checks: `pnpm check`; the demo 45 of 45; the hints **26 of 26** (the screen chan
 `pnpm check` green; looked at in the dev server at 1680 × 1050. The browser checks were not run again.
 
 
-## The owner's next remarks (2026-11-25, evening)
+## Next remarks (2026-11-25, evening)
 
 ### The result mark, as a vector, in the outcome's colour
 
-The owner: rebuild the big mark of the result screens; «the waves» around it should take the colour of the icon inside and move like waves; keep the confetti. The mockups' component («check_icon / big», 100 px) is a filled centre of 60 and two rings of 80 and 100 (#4D4D4D and #262626 over #111111, which read as white at about 24 % and 10 %).
+Rebuild the big mark of the result screens; «the waves» around it should take the colour of the icon inside and move like waves; keep the confetti. The mockups' component («check_icon / big», 100 px) is a filled centre of 60 and two rings of 80 and 100 (#4D4D4D and #262626 over #111111, which read as white at about 24 % and 10 %).
 
 **Done:** `ResultMark` in the kit, drawn as SVG from the mockups' sizes: the centre in the outcome's fill, two waves in the same colour at 24 % and 10 % (`result.*-wave-near/far`, six roles from new alpha primitives of lime, lavender and red; decorative, not checked). Success: lime with the mockups' check; asked again: lavender, the action's colour, with the «again» arrow; rejected: red with a cross. The waves swell and settle, the outer a beat later; asked again slower; rejected still (nothing to celebrate). The old picture (`success-check.svg`) and the brand-coloured ripples are gone; the confetti stays as it was (it was already a vector).
 
@@ -305,7 +305,7 @@ Base UI pauses a toast's timer while its window has no focus; the demo's phone i
 
 ### Contact Support for a rejected application
 
-The owner: a client who was not verified is told to contact support, and nothing lets them. Chosen from three options (the others: Start Again, or only the texts): **as for the bank's alerts.**
+A client who was not verified is told to contact support, and nothing lets them. Chosen from three options (the others: Start Again, or only the texts): **as for the bank's alerts.**
 
 - **Model** (`transitions.ts`): `appeal` by the client, once, right after a rejection (`mayAppeal`), at most 280 characters; then `reopen` (→ In review, the three checks again) or `keep-rejected` (an internal note; final, no second request) by the operator, only while a request waits (`appealWaiting`). The self-test: the table with three new rows, and nine rules of the flow (342 checks).
 - **Phone:** the status card of a rejection says «If you think this is a mistake, ask us to look again» with Contact Support → «Ask Us to Look Again» (the same screen as for a restricted account, now one component) → «We have your request and will answer here within a working day»; kept: «We looked at your application again. The decision stands.»
@@ -318,19 +318,19 @@ Checks: `pnpm check` (the case 342, the bank 140, tokens 530); browser: the queu
 
 The demo, the back-office and the client are live on Vercel (`neon-bank-demo`, `neon-bank-backoffice`, `neon-bank-client`, `.vercel.app`, noindex), each push to `main` deploying all three; the README links them. The first CI run failed in setup (`actions/setup-node@v5` calls pnpm for its own cache before Corepack is on: `package-manager-cache: false`); the second passed everything on Linux, the browser checks included, so they are now a gate (025).
 
-From the list of UI points I keep for the owner, the three they took:
+From my list of UI points, the three taken:
 
 - **The small tonal buttons read as tags:** Show / Hide Details and Change Limit (was «Change») are the card's block buttons under their content (secondary); See All is a link in History's head, with its chevron; Cancel of a request is a small secondary button beside Pay.
 - **The queue's «Waiting» for a rejection the client asked to look at again** counts from the request, not the day of the rejection; after Reopen the wait starts at the reopening.
 - **The client alone** has Reopen and Keep Rejected in the prototype panel's «Operator answers» while a request waits, so the path works without the demo.
 
-Left on the list: a slow breath for the rejected mark's waves (the owner to decide).
+Left on the list: a slow breath for the rejected mark's waves (open).
 
-## After the owner's look at the buttons (2026-11-30)
+## After a look at the buttons (2026-11-30)
 
 ### The small buttons back, told apart from tags
 
-The owner: the block buttons look right only for Change Limit; bring the small ones back. Why they read as tags was in the tokens, not the size: the tonal button used `tag.fill` and `tag.on-fill`, the same grey fill, the same ink and the same pill as `Badge` «tag». Two components drawing one role pair look like one component.
+The block buttons looked right only for Change Limit, so the small ones came back. Why they read as tags was in the tokens, not the size: the tonal button used `tag.fill` and `tag.on-fill`, the same grey fill, the same ink and the same pill as `Badge` «tag». Two components drawing one role pair look like one component.
 
 **Done:**
 
@@ -344,7 +344,7 @@ The owner: the block buttons look right only for Change Limit; bring the small o
 
 ### The demo's phone larger by the header's height
 
-The owner: the phone can be as much larger as the page's header is tall. The scale took the window's height minus everything above the phone (the header and the scroll), so it was sized for the unscrolled page. **Done:** it is sized from the column's sticky top (16 px), as if the header were already scrolled away: scrolled, the column stands 16 px from the top, and the phone with Fill This Screen fills the window. Unscrolled, the header pushes them down and Fill This Screen is below the fold until the first scroll.
+The phone could be as much larger as the page's header is tall. The scale took the window's height minus everything above the phone (the header and the scroll), so it was sized for the unscrolled page. **Done:** it is sized from the column's sticky top (16 px), as if the header were already scrolled away: scrolled, the column stands 16 px from the top, and the phone with Fill This Screen fills the window. Unscrolled, the header pushes them down and Fill This Screen is below the fold until the first scroll.
 
 - The column now sticks at 16 px whenever the phone and Fill This Screen fit (was: by its bottom whenever the column was taller than the window, which slid the top of the phone off the screen while the back-office scrolled). Auto-fill and Jump to come into sight at the end of the page, where the column leaves with its side. A window too short even for the half-size phone keeps the bottom stick.
 - Measured, scrolled past the header: 1440 × 900, the phone 291 → 371 px wide, Fill This Screen ends at 884 of 900; 1920 × 1080, 395 → 454 px, at 1064 of 1080.
@@ -352,7 +352,7 @@ The owner: the phone can be as much larger as the page's header is tall. The sca
 
 ### The back-office no longer throws the page after a decision
 
-The owner, on a phone: after Confirm the page jumped up by hundreds of pixels. Two causes, both on the decision that closes the case (the third approval, or the bar's request or rejection):
+On a phone, after Confirm the page jumped up by hundreds of pixels. Two causes, both on the decision that closes the case (the third approval, or the bar's request or rejection):
 
 - **Every card loses its decision at once** (four rows each), so all that stood above the card pressed got shorter and the card moved up under the finger; the pressed button was gone and the focus fell to the page.
 - **The focus then went to the bar's status with a plain `focus()`.** The bar is sticky at the bottom; focusing it scrolls the page to it.
@@ -366,16 +366,16 @@ The owner, on a phone: after Confirm the page jumped up by hundreds of pixels. T
 
 ### Five more on the client (2026-11-30)
 
-From the owner's walk through the live client at about 390 wide:
+From a walk through the live client at about 390 wide:
 
 - **A skeleton while a part loads.** The bank and the verification load apart from the first screens (031); on a first visit straight to the bank, Home or Card was an empty page for about a second, only the background lines. Suspense now shows the coming screen in the kit's Skeleton, laid out with the Screen's own bar and padding: Home's greeting, card, three actions and History; a tab's title over the card or over blocks; anything else a title and two blocks (`screen-skeleton.tsx`, eager, so it never waits itself). Read once as «Loading…».
 - **A request's note readable.** «Asks you · Your…» and «Requested · …» were cut: the amount and Pay / Cancel stood side by side and took the width. The amount now stands over its button, and the row's detail may take two lines (`detailLines` on the kit's `ListRow`; a note is up to 140 characters, so not unlimited).
-- **No year on this year's dates.** «28 Nov» for the current year, «28 Nov 2025» for another, from the client's one formatter (`dayLabel`, `whenLong`): History, Home's rows, a payment's details, «Last transfer» in Send. The back-office keeps its full dates (`22/11/2026, 12:00 UTC`): an operator's record names its year. Spending's «Spent in November 2026» is a month title, not from this formatter: left for the owner.
+- **No year on this year's dates.** «28 Nov» for the current year, «28 Nov 2025» for another, from the client's one formatter (`dayLabel`, `whenLong`): History, Home's rows, a payment's details, «Last transfer» in Send. The back-office keeps its full dates (`22/11/2026, 12:00 UTC`): an operator's record names its year. Spending's «Spent in November 2026» is a month title, not from this formatter: left as it is.
 - **The card's eye.** It hides every amount in the app, yet it was a pale 20 px glyph. Now a 44 px target round a 32 px chip in the card's chip grey with the card's ink (a new rule: the ink on the chip at least 3:1, it is 14:1), labelled «Hide amounts» / «Show amounts».
 - **The lines stay in the content.** They ran through «9:41» and seemed to go on under the tabs. They are now clipped to the content (under the status bar and above the bottom bar and the home indicator, wherever these are drawn) with a 24 px fade at both edges; the drawing keeps the phone's coordinates.
 - The client's browser check: the eye's size and name, no current year in History, a request's note not cut on one line, the lines above the bottom bar.
 
-### Ten from my pass of Spending, Profile and Send (2026-11-30, the owner took all)
+### Ten from my pass of Spending, Profile and Send (2026-11-30, all taken)
 
 - **Spending's title by the dates' rule:** «Spent in November» this year, «Spent in December 2025» another.
 - **A small kind never reads as none:** «<1%» where the share rounds to zero, and the bar keeps a sliver (2 %) whenever there is money in it; the bar's name says «less than 1%».
@@ -389,7 +389,7 @@ From the owner's walk through the live client at about 390 wide:
 - **Nothing runs under «9:41»:** the status bar has the page's fill, and the content fades in over 12 px under it as it scrolls (the lines were already clipped).
 - The client's browser check: the title without the year and no «0%» or empty bar; the badge clear of the initials; the routing number in threes, «Account holder», each copy icon 44 px; Recents with «Last sent» and no «+$», the card glyph, the long name not cut.
 
-## Five from the owner's walk through the live demo (2026-11-30)
+## Five from a walk through the live demo (2026-11-30)
 
 ### Large money in from $2,000.00
 
@@ -401,7 +401,7 @@ The Phone block had no action once a phone was linked. **Done:** **Change Phone*
 
 ### The card's details on the card
 
-The owner, showing another bank's card screen (the number in a frame with a copy icon, the expiry, a CVV button): no block of Card details. **Done** in the kit's `BankCard`, with `details` (the Card tab only):
+As other banks' card screens do (the number in a frame with a copy icon, the expiry, a CVV button): no block of Card details. **Done** in the kit's `BankCard`, with `details` (the Card tab only):
 
 - the full number, grouped, in a frame of the chip's grey (`card-face.chip`; the number on it is checked at 4.5:1, it is 14:1), the copy icon at its end with a 44 px target, a check for two seconds, the bare digits copied (as the account number in Profile);
 - under it the expiry («EX 10/30», read as «Expires») and **CVV** at the right, a 32 px pill in a 44 px target as the eye: pressed, it asks the prototype's server (Error and No response as before), shows the code in the pill and hides it after the same 30 seconds or on a second press;
@@ -411,7 +411,7 @@ The block «Card details» with Show / Hide Details is gone; the Card tab starts
 
 ### Glass that blurs
 
-The owner: the blur is hardly seen, the blocks read as opaque. **The cause was not the strength:** the fade under the status bar (`c164322`) was a `mask-image` on the scroll area, and a mask makes its element the *backdrop root* of everything inside: the glass blocks' `backdrop-filter` saw only the scroll area's own content, never the lines behind it, so the lines showed through the 80 % fill sharp, as through tinted plastic.
+The blur was hardly seen, the blocks read as opaque. **The cause was not the strength:** the fade under the status bar (`c164322`) was a `mask-image` on the scroll area, and a mask makes its element the *backdrop root* of everything inside: the glass blocks' `backdrop-filter` saw only the scroll area's own content, never the lines behind it, so the lines showed through the 80 % fill sharp, as through tinted plastic.
 
 **Done:**
 
@@ -419,7 +419,7 @@ The owner: the blur is hardly seen, the blocks read as opaque. **The cause was n
 - `blur.glass` 16 → 64 px, as asked; the dark fill 5 % darker (`alpha.glass-dark-80`: the card's grey at 0.95 of its lightness, 80 %). Light keeps white at 80 %: a darker block would sink below its near-white page.
 - Contrast on glass, dark, as if the blur did nothing (over the page, over a line, over the lime spark): every text and money colour passes, the lowest 5.76:1 (negative money over the spark), secondary 5.83:1; tokens 545 of 545.
 - Safari: Tailwind writes `-webkit-backdrop-filter` beside `backdrop-filter` (read in the served CSS).
-- Seen in the preview: a line now runs to a block's edge and dissolves under it into a faint glow, instead of crossing it sharp. At 64 px a 1 px line at 40 % leaves almost nothing inside the block; if the owner wants streaks to stay visible inside, the lever is the fill's opacity, not more blur.
+- Seen in the preview: a line now runs to a block's edge and dissolves under it into a faint glow, instead of crossing it sharp. At 64 px a 1 px line at 40 % leaves almost nothing inside the block; if streaks should stay visible inside, the lever is the fill's opacity, not more blur.
 
 ### The back-office no longer throws the demo to the phone
 
@@ -427,8 +427,8 @@ Opening an alert or an application in the demo jumped the page up to the phone: 
 
 ### No list of the card's payments on the Card tab
 
-The owner asked what «Card payments» on the Card tab was for, and noted that nothing in the flow makes a card payment: a card payment is the shop's request, and only the example month (Jump to: Bank) holds any. From sign-up the block always said «No card payments yet», and a button in the prototype to play a shop was more than the tab is worth. **Done:** the block is gone; the tab is the card, Freeze card and the monthly limit. Card payments stay in the model and in History (its Card filter) and Spending, where the example month shows them; decision 028's list of the tab no longer has them.
+«Card payments» on the Card tab had no purpose: nothing in the flow makes a card payment: a card payment is the shop's request, and only the example month (Jump to: Bank) holds any. From sign-up the block always said «No card payments yet», and a button in the prototype to play a shop was more than the tab is worth. **Done:** the block is gone; the tab is the card, Freeze card and the monthly limit. Card payments stay in the model and in History (its Card filter) and Spending, where the example month shows them; decision 028's list of the tab no longer has them.
 
 ### A picture opened in the viewer stands still
 
-The owner: an opened picture jumped, a horizontal scrollbar coming and going. **The cause:** at 100 % the viewer's spacer was exactly the frame's measured size inside a frame that could scroll; half a pixel of rounding showed a scrollbar, the scrollbar narrowed the frame, the measured frame shrank the spacer, the scrollbar went, and round again. **Done** in the kit's `Viewer`: at 100 % the frame does not scroll at all and the spacer simply fills it, the picture fitted to it; a scrollbar appears only once the picture is zoomed (150 % and up, where the spacer is larger than the frame either way). The back-office's browser check now also reads the scrollbar's width at 100 %, several times over: none.
+An opened picture jumped, a horizontal scrollbar coming and going. **The cause:** at 100 % the viewer's spacer was exactly the frame's measured size inside a frame that could scroll; half a pixel of rounding showed a scrollbar, the scrollbar narrowed the frame, the measured frame shrank the spacer, the scrollbar went, and round again. **Done** in the kit's `Viewer`: at 100 % the frame does not scroll at all and the spacer simply fills it, the picture fitted to it; a scrollbar appears only once the picture is zoomed (150 % and up, where the spacer is larger than the frame either way). The back-office's browser check now also reads the scrollbar's width at 100 %, several times over: none.

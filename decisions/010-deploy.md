@@ -14,7 +14,7 @@ How the client app is built and published from the private repository, the same 
 4. **Node 24:** `engines.node` is `24.x`, as `.nvmrc`. With `>=24` Vercel takes Node 26, which this project was never built on.
 5. **`noindex` on every response** for now: it is a prototype that looks like a bank and has password and document fields. The link works; search engines are asked not to list it. Remove when the case study is published, if wanted.
 
-## The owner's steps
+## Steps in the accounts
 
 1. Sign up at vercel.com with the personal GitHub account `artempoliakov56`, plan Hobby.
 2. Install the GitHub app with «Only select repositories» → `neon-bank`.
@@ -23,7 +23,7 @@ How the client app is built and published from the private repository, the same 
 5. Deploy. The other build settings come from `vercel.json`.
 6. Check in the build log: pnpm 12.21, Node 24, all token checks passed (449 on 2026-11-22). Open the production link in a private window.
 
-After that every push to `main` is a production deploy: a push needs the owner's yes for that reason too.
+After that every push to `main` is a production deploy, so `main` gets only finished batches.
 
 ## Checked
 
@@ -41,5 +41,5 @@ After that every push to `main` is a production deploy: a push needs the owner's
 ## Not taken and why
 
 - **Root Directory at the repository root:** not the documented way for a monorepo, and the back-office would compete for the same `vercel.json`.
-- **A visible «Concept prototype, not a real bank» note:** proposed for the public link; the owner chose to deploy without it (2026-11-22).
+- **A visible «Concept prototype, not a real bank» note:** considered for the public link; deployed without it (2026-11-22): the footer and the data already say so.
 - **The Vercel CLI:** a global install and a login on this machine; importing from GitHub needs neither.

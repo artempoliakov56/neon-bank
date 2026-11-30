@@ -1,10 +1,10 @@
 # 032 — The bank's structure: verbs on Home, places in the bar
 
-**Date:** 2026-11-24 · **Status:** built; reopens the actions and the bar of [023](023-banking-after-verification.md) at the owner's word
+**Date:** 2026-11-24 · **Status:** built; reopens the actions and the bar of [023](023-banking-after-verification.md) after a second look
 
-## The owner's remark
+## What was wrong
 
-«Think the functions through: the tabs repeat the buttons (History and Card). It all looks unconsidered. I asked to think the UX through. Compare with other banks: what is wrong with ours, what is missing.»
+The tabs repeated the buttons (History and Card), so the whole looked unconsidered. Compared with other banks: what is wrong with ours, what is missing?
 
 ## What was wrong
 

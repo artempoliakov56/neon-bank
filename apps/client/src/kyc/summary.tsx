@@ -168,7 +168,7 @@ export function Summary({ kyc, onBack, onEditDocument, onEditFace, onEditPersona
 }
 
 type Mark = "done" | "failed" | "working" | "pending"
-/** Where the application stands, as the client reads it on this screen (2026-11-25, the owner: «the steps must
+/** Where the application stands, as the client reads it on this screen (2026-11-25: «the steps must
  *  change when the back-office decides»). The status comes from the store; it changes while the screen is open. */
 export type Verdict = { status: "in-review" | "verified" | "need-info" | "rejected"; asked: Part[] }
 

@@ -1,10 +1,10 @@
-# 026 — The bank's slice 2 after the owner's look
+# 026 — The bank's slice 2 after a second look
 
 **Date:** 2026-11-24 · **Status:** built. (025 is the repository's shop window, on its own branch.)
 
-## The owner's remarks
+## What was wrong
 
-«In the History tab the content sits low; give the history a backing, the background makes the text hard to read.» And a review of Home with them, measured at 390 × 844 (notes of the shop-window session).
+In the History tab the content sat low, and without a backing the background made the text hard to read. With it, a review of Home, measured at 390 × 844.
 
 ## Decision
 
@@ -13,8 +13,8 @@
 3. **Home's Activity shows four rows, each with its day** under the amount (Today, Yesterday, 21 Nov 2026): five rows over a month read as today's, and the fifth was cut by the bottom bar.
 4. **Details do not repeat the title:** «What: Received» under «Money Received» is gone.
 
-The plan of 023 stands as accepted (the owner: «we already discussed what to do there»): the tiles and the bar are not reopened.
+The plan of 023 stands as accepted: the tiles and the bar are not reopened.
 
 ## Checked
 
-`pnpm check` and the client's types; in the preview: History's title at 62 px from the frame's top, twelve day blocks, Activity's four rows with their days. The browser checks run once at the end of the bank (the owner, 2026-11-24), not per slice.
+`pnpm check` and the client's types; in the preview: History's title at 62 px from the frame's top, twelve day blocks, Activity's four rows with their days. The browser checks run once at the end of the bank (2026-11-24), not per slice.

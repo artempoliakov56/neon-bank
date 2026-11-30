@@ -2,7 +2,7 @@
  * The prototype's controls (not the product): fill this screen with synthetic data, fill every screen by itself, the
  * server's answer, motion, and «Jump to». Under the phone frame on a wide screen; on a narrow one behind a
  * «Prototype» button, which also names the server's answer when it is not Success: hidden but in force, «No response»
- * read as a broken app (the owner, 2026-11-22).
+ * read as a broken app (2026-11-22).
  * «Bank» (decision 035): a large transfer in, and the back-office's decisions on a review, for the client alone.
  * «Operator answers» (decision 021): with an application in review, what the back-office could decide, so the
  * client's answers can be seen without the demo.

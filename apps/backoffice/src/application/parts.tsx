@@ -1,6 +1,6 @@
 /*
  * The parts of the application screen (decisions 015, 016): the case in memory, the header, the notice, what was
- * found, the history. Layouts A–C that also used them were deleted on 2026-11-23 (the owner); git keeps them.
+ * found, the history. Layouts A–C that also used them were deleted on 2026-11-23; git keeps them.
  */
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react"
 import { appealWaiting, clientReads, countryName, docTitle, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment, type Operator } from "@neon/case"
@@ -221,7 +221,7 @@ function details(entry: HistoryEntry): Detail[] {
   return rows
 }
 
-/** The case's history as a timeline (decision 022): before, loose lines of grey text (the owner: «looks bad»). */
+/** The case's history as a timeline (decision 022): before, loose lines of grey text («looks bad»). */
 export function History() {
   const { application } = useCase()
   return (

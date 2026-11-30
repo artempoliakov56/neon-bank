@@ -1,6 +1,6 @@
 # 015 — The application screen: layouts to choose from
 
-**Date:** 2026-11-22 · **Status:** slice 2 of [013](013-back-office-plan.md): D chosen and shaped with the owner ([016](016-three-checks-and-reasons.md)); A–C deleted on 2026-11-23 ([017](017-review-of-layout-d.md)), kept in git at `4c3c658`
+**Date:** 2026-11-22 · **Status:** slice 2 of [013](013-back-office-plan.md): D chosen and shaped ([016](016-three-checks-and-reasons.md)); A–C deleted on 2026-11-23 ([017](017-review-of-layout-d.md)), kept in git at `4c3c658`
 
 ## Question
 
@@ -33,14 +33,14 @@ Shown side by side at the time (`4c3c658`); since 017 the app has only D, at `?c
 
 **First recommendation: A.** The operator's main work is comparing a picture with data, and A keeps both in sight. From B it can take the questions as titles; C suits training new operators more than daily work.
 
-## The owner's look at A, B and C, and layout D
+## A look at A, B and C, and layout D
 
-The owner, 2026-11-22: none of the three is right. In A one has to switch to see all the documents; in B the photos take too much room; C has too many switches; and they want each document approved on its own rather than everything at once (the last is read from a message with a typo, to confirm).
+On 2026-11-22 none of the three was right. In A one has to switch to see all the documents; in B the photos take too much room; C has too many switches; and each document should be approved on its own rather than everything at once.
 
 **D. All Documents** answers each remark:
 
 - every document and both faces on one screen, small (at 1440 and 1280 on the first screen in all 11 examples);
-- a document opens large over the page (first: grew in place; the owner asked for every file enlarged and paged, 016);
+- a document opens large over the page (first: grew in place; then every file enlarged and paged, 016);
 - no switch and no step;
 - a value both sources agree on takes one line, only a difference takes two;
 - each of the five parts has Approve and Request Again. The answer follows from them: all approved → Verify; any to send again → Request Info with exactly those; Reject stays for the whole application.

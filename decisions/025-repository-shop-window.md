@@ -1,10 +1,10 @@
 # 025 — The repository as a shop window: README, CI, lint in the apps, three Vercel projects
 
-**Date:** 2026-11-23 · **Status:** built on a branch; CI and Vercel wait for the owner's push and accounts. First numbered 023; renumbered on 2026-11-24, because the bank after verification took 023 and 024 on `main` meanwhile.
+**Date:** 2026-11-23 · **Status:** built; merged into `main`, with CI and three Vercel projects. First numbered 023; renumbered on 2026-11-24, because the bank after verification took 023 and 024 on `main` meanwhile.
 
 ## Question
 
-The owner, 2026-11-23: the one GitHub repository should be «a case to be proud of». What does a visitor need to see and run, which checks run without this machine, and what has to happen before it goes public?
+2026-11-23: the one GitHub repository should be a case worth showing. What does a visitor need to see and run, which checks run without this machine, and what has to happen before it goes public?
 
 ## Decision
 
@@ -18,12 +18,12 @@ The owner, 2026-11-23: the one GitHub repository should be «a case to be proud 
 4. **Three Vercel projects from the one repository** (021's recommendation): the demo, the back-office, the client. Each has a `vercel.json` like the client's (010): install and build from the root with a frozen lockfile, `turbo run check lint build` for the app and what it depends on, one task at a time, `noindex` on every response. The demo imports the client's and the back-office's sources by path, so its build also runs their checks (`--filter=@neon/client --filter=@neon/backoffice`). The back-office needs no rewrites: it moves between the queue and a case through the query string only (`?case=NB-…`); the demo has two pages, `index.html` and `phone.html`, both in `dist`.
 5. **`docs/architecture.md` says what CI runs** (section 8) and how lint runs (section 4); the plans that are not built are marked as such.
 
-## The owner's steps
+## Before it is public
 
 **Before anything is public** (nothing of this was changed here):
 
-1. **The Figma file key** of the mockups was in a code comment, and the file opens for guests; the mockups hold the owner's name and e-mail in field values. **Done, 2026-11-25:** the key is out of the repository and its history; the case will link a clean copy of the mockups made for showing (the owner renames the file).
-2. **Commits are signed with a personal Gmail** as the author e-mail, in every commit since the first. Public, it can be read by anyone with `git log`. Options: leave it; or, before the first public push, switch the local identity to GitHub's `…@users.noreply.github.com` address for new commits (old ones keep theirs unless the history is rewritten, which changes every hash). Vercel Hobby wants the commit's author to be the account's owner (010): the noreply address of the same GitHub account counts as the account's. **Decided by the owner, 2026-11-24: the e-mail may stay public** («пусть будет мой эмэйл, ничего страшного»), in the commits and in the mockups alike; nothing to change.
+1. **The Figma file key** of the mockups was in a code comment, and the file opens for guests; the mockups hold my name and e-mail in field values. **Done, 2026-11-25:** the key is out of the repository and its history; the case will link a clean copy of the mockups made for showing.
+2. **Commits are signed with a personal Gmail** as the author e-mail, in every commit since the first. Public, it can be read by anyone with `git log`. Options: leave it; or, before the first public push, switch the local identity to GitHub's `…@users.noreply.github.com` address for new commits (old ones keep theirs unless the history is rewritten, which changes every hash). Vercel Hobby wants the commit's author to be the account's owner (010): the noreply address of the same GitHub account counts as the account's. **Decided on 2026-11-24: the e-mail may stay public**, in the commits and in the mockups alike; nothing to change.
 3. **Licences** of the table photo and the camera picture (012): **settled, 2026-11-25:** the pictures were made for this project, with the mockups only as a reference.
 4. **A licence for the repository:** there is none, so by default all rights are reserved and others may only look. For a portfolio that is a valid choice; if others may reuse the code, add one (MIT is the usual).
 5. **Working notes** stay out of the repository (2026-11-25): only the code, the docs and the decisions are published.

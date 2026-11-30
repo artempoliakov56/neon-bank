@@ -1,10 +1,10 @@
 # 006 — Field height: fields are taller than buttons where the label floats
 
-**Date:** 2026-11-22 · **Status:** accepted (owner, after comparing on screens 2.10.1–2.10.4)
+**Date:** 2026-11-22 · **Status:** accepted (after comparing on screens 2.10.1–2.10.4)
 
 ## Question
 
-A field without an icon carries its label inside (a floating label, decision 005, point 6): two lines in one box. At 48 px, the height of a touch button, the owner found label and value too tight. Keep 48, or make fields taller than buttons?
+A field without an icon carries its label inside (a floating label, decision 005, point 6): two lines in one box. At 48 px, the height of a touch button, label and value were too tight. Keep 48, or make fields taller than buttons?
 
 ## What was compared
 
@@ -43,4 +43,4 @@ The rule «a field and the button beside it share the size» (docs/rules.md, sec
 
 ## Open
 
-- **A field in one row with a button** (search + button, a code field + Resend): **settled by the owner, 2026-11-22:** the button's height (`field.row-height` → `control-h`: 32 · 40 · 48) and no floating label. `inRow` on Input and Select: a label becomes the placeholder and the accessible name; a chosen select shows the value alone, so its options must read by themselves («All countries», not «All»). Checked in six panels: equal heights, aligned, named, hover and focus visible.
+- **A field in one row with a button** (search + button, a code field + Resend): **settled on 2026-11-22:** the button's height (`field.row-height` → `control-h`: 32 · 40 · 48) and no floating label. `inRow` on Input and Select: a label becomes the placeholder and the accessible name; a chosen select shows the value alone, so its options must read by themselves («All countries», not «All»). Checked in six panels: equal heights, aligned, named, hover and focus visible.

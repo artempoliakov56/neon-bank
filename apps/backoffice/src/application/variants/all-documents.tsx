@@ -1,5 +1,5 @@
 /*
- * Variant D, All Documents, as the owner shaped it (decisions 015, 016): nothing behind a switch or a step, three
+ * Variant D, All Documents (decisions 015, 016): nothing behind a switch or a step, three
  * checks (Personal Information, Face Match, Proof of Address), each confirmed on its own.
  * One document a card: its pictures, then its data with the decision under it in one column. From 768 the pictures
  * stand at the left of the data; from 1200 the cards stand in two columns, Personal Information beside Face Match
@@ -216,7 +216,7 @@ export function AllDocuments() {
         <div className="flex gap-2 @min-[48rem]/case:flex-col">{sides.map((_, i) => thumb(i, "w-[calc(50%-var(--spacing))] @min-[48rem]/case:w-full"))}</div>
       )}
     />,
-    // One list, so every row has the same label column and a line under it (the owner: three lists were crooked).
+    // One list, so every row has the same label column and a line under it (three lists were crooked).
     <ComparisonList
       collapseSame
       sources={["Typed", "Document"]}
@@ -317,7 +317,7 @@ export function AllDocuments() {
       {/*
         The decision bar (022). Thin while nothing is ready: how many parts are confirmed. When there is something to
         send it rises from the bottom as a raised panel: what it does, what the client will read, the button, large.
-        It was a button at the end of a thin bar, easy to miss (the owner).
+        It was a button at the end of a thin bar, easy to miss.
       */}
       <footer ref={bar} aria-label="Decision" data-decision data-ready={(a.status === "in-review" && ready !== null) || undefined} className="sticky bottom-0 z-10">
         {a.status === "in-review" && (ready || failed) ? (

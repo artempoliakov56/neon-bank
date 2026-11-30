@@ -18,7 +18,7 @@ How the values are built and named in `packages/tokens`, so that both products r
 8. **Field text is 16 px in the touch density:** iOS zooms into any input set smaller.
 9. **Tailwind sees only our tokens.** `theme.css` removes Tailwind's default palette, radii, shadows, fonts and text sizes. Role names map to utilities as: `text.*` → `fg-*`, `border.*` → `line-*`, the rest as is (`text-fg-secondary`, `border-line-input`, `bg-surface-card`, `bg-action-primary`). A primitive cannot be used in a component, because no utility exists for it.
 10. **A self-test breaks one rule of each kind on purpose** (`src/selftest.mjs`) and fails if a check stays green. Part of `pnpm check`.
-11. **Keyboard focus has its own role, `focus.ring`** (added 2026-11-22, owner: «focus is not visible in dark and not obvious in light»): 3 px wide, 2 px off the control, checked at 4.5:1 on every surface (above the 3:1 minimum, because it must be obvious). Its colour follows the mockups (004): white in dark, near-black in light; the active field edge uses it too.
+11. **Keyboard focus has its own role, `focus.ring`** (added 2026-11-22: focus was not visible in dark and not obvious in light): 3 px wide, 2 px off the control, checked at 4.5:1 on every surface (above the 3:1 minimum, because it must be obvious). Its colour follows the mockups (004): white in dark, near-black in light; the active field edge uses it too.
 12. **The generated CSS is checked too** (`src/css-check.mjs`, added 2026-11-22): a variable that reads a theme or density variable is declared in every block of that theme or density (otherwise it inherits the default's finished value), and no variable reads itself. Both bugs reached the first Styles page with every value check green.
 
 ## Mine

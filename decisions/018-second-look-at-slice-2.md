@@ -1,10 +1,10 @@
-# 018 — The owner's look at slice 2: a finding is marked in its row
+# 018 — A second look at slice 2: a finding is marked in its row
 
-**Date:** 2026-11-23 · **Status:** built; the owner's remarks on layout D after the review ([017](017-review-of-layout-d.md)), added to as they come
+**Date:** 2026-11-23 · **Status:** built; remarks on layout D after the review ([017](017-review-of-layout-d.md))
 
 ## Question
 
-The owner, 2026-11-23: the badge «1 to look into» is fine, but the document does not show the amber warning it counts. Where does a finding stand on the card?
+On 2026-11-23 the badge «1 to look into» was fine, but the document did not show the amber warning it counted. Where does a finding stand on the card?
 
 ## What was there
 
@@ -30,11 +30,11 @@ A problem about a value (a difference, under 18) was a red mark in its row. Ever
    A difference keeps its «Differs» and needs no mark.
 3. **The line above the list stays for what has no row:** a blurred photo, a face that does not match. A finding is said once on a card. The phone's «What to Check» still lists them all, and the badge still counts them all.
 4. **Kit:** ComparisonList's `alert` (one red string, 017) became `marks`, each with a tone, `error` or `warning`.
-5. **The marks stand on their own line under the label,** «Differs» among them. Beside the label they wrapped by the width, so one width put them beside it and another half under it (the owner: «crooked»). Now one place on every width; a marked row is one line taller.
+5. **The marks stand on their own line under the label,** «Differs» among them. Beside the label they wrapped by the width, so one width put them beside it and another half under it (crooked). Now one place on every width; a marked row is one line taller.
 
 ## Calls of 017 accepted
 
-The owner, 2026-11-23, said yes to both of my calls in [017](017-review-of-layout-d.md): point 3 (Change until the bar's button is pressed, then the case is closed) and point 4 (approving over a found problem needs one comment per part, saying why for all its problems).
+On 2026-11-23 I settled both calls left open in [017](017-review-of-layout-d.md): point 3 (Change until the bar's button is pressed, then the case is closed) and point 4 (approving over a found problem needs one comment per part, saying why for all its problems).
 
 ## What is mine
 

@@ -526,7 +526,7 @@ export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onReques
 /**
  * Linking the phone on its own, from the profile (decision 033): the same three screens as inside Send, ending back
  * where it started with Done instead of the contacts. With `current` the same screens change the linked number
- * (2026-11-30, the owner: the Phone block had no action once linked).
+ * (2026-11-30: the Phone block had no action once linked).
  */
 export function PhoneLinking({ current, onBack, onLinked, onDone }: { current?: string; onBack: () => void; onLinked: (phone: string) => void; onDone: () => void }) {
   // The number linked when the flow began: once the new one is set, `current` is the new one.
