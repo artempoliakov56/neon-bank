@@ -6,6 +6,7 @@
  * document lies sideways and its small print needs a closer look. Both start afresh on every picture.
  * A picture fills the frame and keeps its proportions (an svg's viewBox letterboxes itself). The frame is measured,
  * so the zoomed picture can be scrolled: a spacer as large as the zoomed frame, the picture centred on it, turned.
+ * At 100 % the frame does not scroll at all (2026-11-30): the picture fits it, and a scrollbar appears only zoomed.
  */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
@@ -132,11 +133,14 @@ function Viewer({ items, index, onIndexChange }: {
             {/* The arrows stand at the sides of the picture from 640 up; on a phone they would cover it, so they go under it. */}
             <div className="relative flex min-h-0 flex-1 flex-col gap-3">
               <div className="flex min-h-0 flex-1 rounded-(--nb-field-radius) bg-surface-inset p-2">
-                <div ref={setFrame} data-zoom={zoom} data-turns={view.turns} className="relative min-h-0 flex-1 overflow-auto">
-                  <div className="relative" style={spread}>
+                {/* At 100 % nothing scrolls: a spacer the frame's own size, under a scrollbar, would make the scrollbar
+                    narrow the frame, the frame shrink the spacer and the scrollbar go, again and again (the owner: the
+                    picture jumped). The spacer then simply fills the frame; only a zoomed picture scrolls. */}
+                <div ref={setFrame} data-zoom={zoom} data-turns={view.turns} className={cn("relative min-h-0 flex-1", zoom === 1 ? "overflow-hidden" : "overflow-auto")}>
+                  <div className={cn("relative", zoom === 1 && "size-full")} style={zoom === 1 ? undefined : spread}>
                     <div
-                      className="absolute top-1/2 left-1/2 flex items-center justify-center [&_svg[data-slot=specimen]]:size-full"
-                      style={{ ...laid, transform: `translate(-50%, -50%) rotate(${view.turns * 90}deg)` }}
+                      className={cn("absolute top-1/2 left-1/2 flex items-center justify-center [&_svg[data-slot=specimen]]:size-full", zoom === 1 && !sideways && "size-full")}
+                      style={{ ...(zoom === 1 && !sideways ? {} : laid), transform:`translate(-50%, -50%) rotate(${view.turns * 90}deg)` }}
                     >
                       {item?.picture}
                     </div>

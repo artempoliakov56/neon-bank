@@ -428,3 +428,7 @@ Opening an alert or an application in the demo jumped the page up to the phone: 
 ### No list of the card's payments on the Card tab
 
 The owner asked what «Card payments» on the Card tab was for, and noted that nothing in the flow makes a card payment: a card payment is the shop's request, and only the example month (Jump to: Bank) holds any. From sign-up the block always said «No card payments yet», and a button in the prototype to play a shop was more than the tab is worth. **Done:** the block is gone; the tab is the card, Freeze card and the monthly limit. Card payments stay in the model and in History (its Card filter) and Spending, where the example month shows them; decision 028's list of the tab no longer has them.
+
+### A picture opened in the viewer stands still
+
+The owner: an opened picture jumped, a horizontal scrollbar coming and going. **The cause:** at 100 % the viewer's spacer was exactly the frame's measured size inside a frame that could scroll; half a pixel of rounding showed a scrollbar, the scrollbar narrowed the frame, the measured frame shrank the spacer, the scrollbar went, and round again. **Done** in the kit's `Viewer`: at 100 % the frame does not scroll at all and the spacer simply fills it, the picture fitted to it; a scrollbar appears only once the picture is zoomed (150 % and up, where the spacer is larger than the frame either way). The back-office's browser check now also reads the scrollbar's width at 100 %, several times over: none.

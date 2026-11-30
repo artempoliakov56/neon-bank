@@ -421,9 +421,12 @@ try {
       if (n === 2) await shot(`d7-viewer-frame-${w}`)
       // Zoom and a quarter turn (review, 11): the frame scrolls when zoomed, the turned picture stays in the frame.
       const FRAME = `${VIEWER}.querySelector('[data-zoom]')`
-      const look = () => p.eval(`(() => { const f = ${FRAME}, pic = f.querySelector('svg[data-slot=specimen]').getBoundingClientRect(), box = f.getBoundingClientRect(); return { zoom: f.dataset.zoom, turns: f.dataset.turns, scrolls: f.scrollWidth > f.clientWidth + 1 || f.scrollHeight > f.clientHeight + 1, inside: pic.left >= box.left - 1 && pic.right <= box.right + 1 && pic.top >= box.top - 1 && pic.bottom <= box.bottom + 1, said: [...${VIEWER}.querySelectorAll('[aria-live]')].map(e => e.textContent).join() } })()`)
+      const look = () => p.eval(`(() => { const f = ${FRAME}, pic = f.querySelector('svg[data-slot=specimen]').getBoundingClientRect(), box = f.getBoundingClientRect(); return { zoom: f.dataset.zoom, turns: f.dataset.turns, scrolls: f.scrollWidth > f.clientWidth + 1 || f.scrollHeight > f.clientHeight + 1, bar: f.offsetWidth - f.clientWidth + f.offsetHeight - f.clientHeight, inside: pic.left >= box.left - 1 && pic.right <= box.right + 1 && pic.top >= box.top - 1 && pic.bottom <= box.bottom + 1, said: [...${VIEWER}.querySelectorAll('[aria-live]')].map(e => e.textContent).join() } })()`)
       const tool = (name) => `${VIEWER}.querySelector('[aria-label="${name}"]')`
-      r.ok(`viewer ${w} case ${n}: at 100%, no scrolling`, (await look()).zoom === "1" && !(await look()).scrolls && (await look()).inside, JSON.stringify(await look()))
+      // No scrollbar at all, looked at several times: one that came and went made the picture jump (2026-11-30).
+      const still = []
+      for (let k = 0; k < 6; k++) { still.push((await look()).bar); await sleep(40) }
+      r.ok(`viewer ${w} case ${n}: at 100%, no scrolling and no scrollbar`, (await look()).zoom === "1" && !(await look()).scrolls && (await look()).inside && still.every((b) => b === 0), JSON.stringify({ ...(await look()), still }))
       await press(tool("Zoom in"))
       r.ok(`viewer ${w} case ${n}: Zoom in: 150%, the frame scrolls`, (await look()).zoom === "1.5" && (await look()).said === "150%" && (await look()).scrolls, JSON.stringify(await look()))
       await p.key("+"); await p.key("+"); await p.key("+"); await sleep(80)
