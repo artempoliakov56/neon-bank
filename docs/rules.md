@@ -106,7 +106,7 @@ Report findings in three groups: **errors** (fixed straight away), **UX improvem
 
 ## 8. Decisions and knowledge
 
-- **Decisions log:** `decisions/NNN-short-name.md`: date, status, context, options, decision, cost, open questions. A decision that changes a rule updates every document the rule lives in, in the same change.
+- **Decisions log:** `decisions/NNN-short-name.md`: date, status, context, options, decision, cost, open questions. A decision that changes a rule updates every document the rule lives in, in the same change. Written in the first person, in English; a remark that led to a change is kept as its reason, not as a quote of who made it. Code comments the same.
 - `decisions/` is not an archive but the rules in force: read the decision behind a rule before proposing an exception to it.
 - **Complexity budget:** a new document, pattern or script appears after the second repetition, not before. Tooling that outlived its use is removed.
 - Lessons are written down the same day they happen.
