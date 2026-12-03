@@ -227,10 +227,13 @@ function typeScale() {
   const step = Object.fromEntries(STEPS.map(([k, s, lh]) => [k, { s, lh }]));
   const weight = Object.fromEntries(WEIGHTS);
   const sample = {
-    display: '€12,480.50', heading: 'Verify your identity', 'title-lg': 'Application KYC-20320', title: 'Residence address',
+    display: '$12,480.50', amount: '$200.00', heading: 'Verify your identity', 'title-lg': 'Application KYC-20320', title: 'Residence address',
     body: 'We need a photo of your ID and a short video selfie.', 'body-sm': 'Document matches the selfie. Address proof is older than 3 months.',
-    label: 'Approve Application', caption: 'Uploaded 21 Nov 2026, 14:32', 'caption-strong': 'NEED MORE INFO',
+    label: 'Approve Application', button: 'Verify Identity', caption: 'Uploaded 21 Nov 2026, 14:32', 'caption-strong': 'NEED MORE INFO',
   };
+  // A role added without a sample showed «undefined» on the page (found 2026-12-01 in the case study's shots).
+  const missing = TYPE_ROLES.map(([role]) => role).filter((role) => !sample[role]);
+  if (missing.length) throw new Error(`styles page: no type sample for ${missing.join(', ')}`);
   return `<div class="type">${TYPE_ROLES.map(([role, s, w, what]) => `
     <div><div class="stack"><b class="mono">${role}</b><span class="muted mono">${step[s].s}/${step[s].lh} · ${weight[w]}</span></div>
     <div style="font-size:${step[s].s}px;line-height:${step[s].lh}px;font-weight:${weight[w]}">${esc(sample[role])}<div class="muted" style="font-size:12px;line-height:16px;font-weight:400">${esc(what)}</div></div></div>`).join('')}</div>`;
