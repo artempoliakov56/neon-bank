@@ -89,7 +89,8 @@ function NameFields({ p }: { p: string }) {
   )
 }
 
-function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m" | "l" }) {
+/** `board`: one theme and density alone, wide, in three columns and without its header (?board=dark-l). */
+function Panel({ theme, density, board = false }: { theme: "light" | "dark"; density: "s" | "m" | "l"; board?: boolean }) {
   const [agreed, setAgreed] = useState(false)
   const [country, setCountry] = useState<string | null>(null)
   const [doc, setDoc] = useState("id-card")
@@ -102,8 +103,15 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
   const [sort, setSort] = useState<"ascending" | "descending">("descending")
   const p = `${theme}-${density}`
   return (
-    <section data-theme={theme} data-density={density} className="flex min-w-0 flex-col gap-(--nb-section-gap) rounded-(--nb-radius-block) bg-surface-page p-(--nb-block-p) shadow-card">
-      <header className="flex items-baseline justify-between gap-2">
+    <section
+      data-theme={theme}
+      data-density={density}
+      data-board={board || undefined}
+      className={board
+        ? "columns-3 gap-x-12 bg-surface-page p-12 text-fg-primary *:mb-(--nb-section-gap) *:break-inside-avoid"
+        : "flex min-w-0 flex-col gap-(--nb-section-gap) rounded-(--nb-radius-block) bg-surface-page p-(--nb-block-p) shadow-card"}
+    >
+      <header className={board ? "hidden" : "flex items-baseline justify-between gap-2"}>
         <h2 className="text-base font-semibold">{theme === "light" ? "Light" : "Dark"} · density {density.toUpperCase()}</h2>
         <span className="text-xs text-fg-secondary">{theme === "dark" && density === "l" ? "client app" : theme === "light" && density === "m" ? "back-office" : ""}</span>
       </header>
@@ -294,7 +302,39 @@ function Panel({ theme, density }: { theme: "light" | "dark"; density: "s" | "m"
   )
 }
 
+/** The same controls in S, M and L side by side, to compare the densities (?board=densities-light). */
+function Densities({ theme }: { theme: "light" | "dark" }) {
+  return (
+    <section data-theme={theme} data-board className="flex gap-12 bg-surface-page p-12 text-fg-primary">
+      {(["s", "m", "l"] as const).map((density) => (
+        <div key={density} data-density={density} className="flex min-w-0 flex-1 flex-col gap-(--nb-section-gap)">
+          <p className="text-sm font-semibold text-fg-secondary">Density {density.toUpperCase()}</p>
+          {/* An icon, not a floating label: a floating label has no room in S (the panels leave it out of S too). */}
+          <Input id={`density-${theme}-${density}-email`} icon={<MailIcon />} aria-label="Email" defaultValue="alex.morgan@example.com" valid />
+          <Select inRow id={`density-${theme}-${density}-country`} label="Country of residence" items={COUNTRIES} value="Portugal" onValueChange={() => {}} />
+          <div className="flex flex-wrap gap-3">
+            <Button>Approve</Button>
+            <Button variant="secondary">Request Again</Button>
+          </div>
+          <Field orientation="horizontal">
+            <Checkbox id={`density-${theme}-${density}-terms`} checked onCheckedChange={() => {}} />
+            <FieldLabel htmlFor={`density-${theme}-${density}-terms`}>The details match the document</FieldLabel>
+          </Field>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+// ?board=dark-l: one panel alone, wide; ?board=densities-light: the densities side by side. Without it, all six panels.
+const BOARD = new URLSearchParams(window.location.search).get("board")
+
 export default function App() {
+  if (BOARD?.startsWith("densities-")) return <Densities theme={BOARD.endsWith("dark") ? "dark" : "light"} />
+  if (BOARD) {
+    const [theme, density] = BOARD.split("-") as ["light" | "dark", "s" | "m" | "l"]
+    return <main className="w-[1400px]"><Panel theme={theme} density={density} board /></main>
+  }
   return (
     <main className="mx-auto flex max-w-[1400px] flex-col gap-6 p-6">
       <h1 className="text-xl font-semibold">NEON BANK components</h1>
