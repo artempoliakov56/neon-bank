@@ -8,7 +8,7 @@ A made-up digital bank, built code-first as a design portfolio case: the identit
 
 > **Everything here is synthetic.** NEON BANK is not a real bank. Every person, document, address, e-mail and number in the apps, fixtures and pictures is invented (`example.com` addresses, documents marked SPECIMEN). Nothing is sent anywhere: the apps keep their data in the page's memory.
 
-![The demo: the client's phone beside the back-office, the operator has asked for the face check again](docs/images/demo.png)
+![The demo: the client's phone beside the back-office; the operator has asked for the face check again and the phone says so](docs/images/demo.png)
 
 ## What is in it
 
@@ -21,14 +21,26 @@ A made-up digital bank, built code-first as a design portfolio case: the identit
 
 Each app has a prototype strip or panel to reach any state without clicking through: Fill This Screen, Auto-fill, Jump to, the server's answers (Success, Error, No response), Loading and Error screens.
 
+On the phone: identity verification, then the bank it opens.
+
 <table>
   <tr>
-    <td width="26%"><img src="docs/images/client.png" alt="The client app: Create Your Account"></td>
-    <td><img src="docs/images/queue.png" alt="The back-office queue: twelve synthetic applications with what was found in each"></td>
+    <td width="25%"><img src="docs/images/client-scan.png" alt="Identity verification on the phone: the scanner finds a specimen ID card and takes the photo itself"></td>
+    <td width="25%"><img src="docs/images/bank-home.png" alt="The bank on the phone: Home with the card, the actions Add Money, Send and Request, requests and history"></td>
+    <td width="25%"><img src="docs/images/bank-send.png" alt="Send Money: $200.00 to a contact, with the most one transfer can be and its fee"></td>
+    <td width="25%"><img src="docs/images/bank-card.png" alt="The Card tab: an invented card number, the expiry and the CVV on the card, freeze and the monthly limit"></td>
   </tr>
 </table>
 
-![The application screen: personal information, face match and proof of address, each with Approve or Reject](docs/images/application.png)
+The back-office: the queue, an application, and an alert from the bank's monitoring.
+
+![The back-office queue: the applications in review, the newest first, what was found in each and how long each has waited](docs/images/queue.png)
+
+![The application screen: every document in sight, findings marked in their rows, three checks each with Approve or Reject, the history and the decision bar](docs/images/application.png)
+
+![Monitoring in the demo: a $2,000.00 payment from another customer opened an alert; the client has answered on the phone, and the operator sees what happened, the account and its history](docs/images/alert.png)
+
+The pictures are made by `pnpm shots` (`tools/shots`) from the live sites, at device scale 2.
 
 ## How it is built
 

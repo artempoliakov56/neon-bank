@@ -32,7 +32,8 @@ function chromePath() {
 export const CLIENT = `${REPO}/apps/client`
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2" }
+// UTF-8 said: the styles page has no meta charset, and without it «·» and «í» came out as mojibake.
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2" }
 export async function serveStatic(dir, port) {
   const root = resolve(dir)
   const server = createServer(async (req, res) => {
@@ -78,8 +79,9 @@ export async function serveHarness(port, pages) {
   return { url: `http://127.0.0.1:${port}/`, close: () => server.close() }
 }
 
-export async function launch(port) {
-  const profile = await mkdtemp(join(OUT, "chrome-"))
+/** `dir`: where the empty profile goes; the shots (tools/shots) keep theirs apart from the checks'. */
+export async function launch(port, dir = OUT) {
+  const profile = await mkdtemp(join(dir, "chrome-"))
   const child = spawn(chromePath(), [
     "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run",
     "--no-default-browser-check", "--disable-sync", "--disable-background-networking", "--disable-extensions",

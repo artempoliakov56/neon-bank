@@ -11,6 +11,7 @@
     "check": "turbo run check lint",
     "check:browser": "turbo run build && node tools/check/run.mjs",
     "dev": "turbo run dev",
+    "shots": "node tools/shots/shots.mjs",
     "lint": "turbo run lint"
   },
   "devDependencies": {

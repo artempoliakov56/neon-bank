@@ -32,6 +32,7 @@ neon-bank/
 ├─ tools/
 │  ├─ audit/         lint for raw values, grid, type scale, raw tags
 │  ├─ check/         headless browser: the back-office screen, the client flow, contact sheets
+│  ├─ shots/         the README's pictures, on the checks' driver
 │  └─ kb/            knowledge-base health and link checks
 └─ decisions/        decision records
 ```
@@ -97,6 +98,10 @@ Not caught: a look-alike component made of `div`s, text case, layout quality. Th
 - `sheets.mjs`: contact sheets of every example at each width from the pictures above, to look at by eye before showing a change.
 
 Ports are fixed (43xx, 93xx): run one at a time. A check is proved by breaking what it guards once: a green check that never failed proves nothing.
+
+## 5b. Pictures (`tools/shots`)
+
+`pnpm shots` takes the README's pictures with the same driver, at device scale 2, from the live sites by default or from the production builds with `--local` (decision [037](../decisions/037-shots.md)). `frames.mjs` is the one list: four walks and the eight pictures they reach, with their alt texts. Pictures go to `tools/shots/out` (ignored); `--readme` copies them into `docs/images`. Its ports (4390–4392, 9390) are its own, but it is a browser run all the same: not beside another one.
 
 ## 6. Storybook
 
