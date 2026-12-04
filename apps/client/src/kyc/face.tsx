@@ -12,6 +12,7 @@ import { CameraFrame } from "@neon/ui/components/camera"
 import { Checkbox } from "@neon/ui/components/checkbox"
 import { Field, FieldLabel } from "@neon/ui/components/field"
 import { FaceScanIcon } from "@neon/ui/components/icons"
+import { Progress } from "@neon/ui/components/progress"
 import { Spinner } from "@neon/ui/components/spinner"
 import { CameraScreen } from "@/camera-screen"
 import { FaceDrawing } from "@/kyc/illustrations"
@@ -98,17 +99,25 @@ export function FaceCheck({ onBack, onDone }: { onBack: () => void; onDone: () =
       instruction="Place your face inside the frame and follow the instructions below"
       footer={(state === "failed" || state === "offline") && <Button block onClick={retry}><FaceScanIcon aria-hidden className="size-6" />Try Again</Button>}
     >
-      <CameraFrame shape="face" found={state === "centring" || state === "moves" || state === "analyzing"}>
-        <div className="face-seek" data-out={state === "out" || state === "failed" || undefined} data-move={state === "moves" ? MOVE_KEYS[move] : undefined}>
-          <FaceDrawing className="h-73 w-56" />
+      {/* The frame takes the free height and stands in its middle; the status sits low, over the footer (2026-12-04). */}
+      <div className="flex w-full flex-1 flex-col items-center justify-center">
+        <CameraFrame shape="face" found={state === "centring" || state === "moves" || state === "analyzing"}>
+          <div className="face-seek" data-out={state === "out" || state === "failed" || undefined} data-move={state === "moves" ? MOVE_KEYS[move] : undefined}>
+            <FaceDrawing className="h-83 w-64" />
+          </div>
+        </CameraFrame>
+      </div>
+      <div className="flex w-full flex-col items-center gap-5">
+        {/* One height for every state, so nothing moves when the text changes. */}
+        <div role="status" className="flex min-h-16 flex-col items-center gap-2 text-center">
+          <p className="text-xl font-semibold">{text}</p>
+          {(state === "out" || state === "centring") && <p className="text-sm text-fg-secondary">Hold your phone at eye level, in good light</p>}
+          {state === "moves" && <p className="text-sm text-fg-secondary">Step {move + 1} of {MOVES.length}</p>}
+          {state === "analyzing" && <Spinner className="size-5" />}
+          {state === "failed" && <p className="text-sm text-fg-secondary">Make sure your face is lit evenly and fills the frame, then try again.</p>}
+          {state === "offline" && <p className="text-sm text-fg-secondary">{NO_CONNECTION}</p>}
         </div>
-      </CameraFrame>
-      <div role="status" className="flex flex-col items-center gap-2 text-center">
-        <p className="text-xl font-semibold">{text}</p>
-        {state === "moves" && <p className="text-sm text-fg-secondary">Step {move + 1} of {MOVES.length}</p>}
-        {state === "analyzing" && <Spinner className="size-5" />}
-        {state === "failed" && <p className="text-sm text-fg-secondary">Make sure your face is lit evenly and fills the frame, then try again.</p>}
-        {state === "offline" && <p className="text-sm text-fg-secondary">{NO_CONNECTION}</p>}
+        {state !== "failed" && state !== "offline" && <Progress aria-label="Face check progress" className="max-w-56" value={state === "moves" ? (move / MOVES.length) * 100 : state === "analyzing" ? 100 : 0} />}
       </div>
     </CameraScreen>
   )

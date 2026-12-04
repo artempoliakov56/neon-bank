@@ -57,7 +57,7 @@ function CameraFrame({ shape, found, children }: { shape: "document" | "face"; f
       data-found={found || undefined}
       className={cn(
         "ring-4 ring-line-input transition-colors data-found:ring-(--nb-step-done)",
-        shape === "document" ? "w-full rounded-(--nb-radius-block) p-2" : "flex h-83 w-61 shrink-0 items-end justify-center overflow-hidden rounded-full"
+        shape === "document" ? "w-full rounded-(--nb-radius-block) p-2" : "flex h-95 w-70 shrink-0 items-end justify-center overflow-hidden rounded-full"
       )}
     >
       {children}
