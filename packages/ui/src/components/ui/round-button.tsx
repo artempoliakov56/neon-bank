@@ -34,4 +34,31 @@ function RoundButton({ label, variant = "ring", children, className, ...props }:
   )
 }
 
-export { RoundButton }
+/**
+ * EdgeTab — an icon button stuck to the right edge of the screen, 20 × 44, inside the page's side margin so it covers
+ * no content (2026-12-04: the prototype's controls on a phone). `dot` marks a state other than the usual one; the
+ * label says which.
+ */
+function EdgeTab({ label, dot = false, children, className, ...props }: Omit<ButtonPrimitive.Props, "children" | "className"> & {
+  label: string
+  dot?: boolean
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <ButtonPrimitive
+      data-slot="edge-tab"
+      aria-label={label}
+      className={cn(
+        "relative flex h-11 w-5 items-center justify-center rounded-l-full bg-surface-panel text-fg-secondary ring-1 ring-line-input outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring [&_svg]:size-3.5",
+        className
+      )}
+      {...props}
+    >
+      {children}
+      {dot && <span aria-hidden className="absolute top-1 left-1.5 size-1.5 rounded-full bg-(--nb-color-warning-fill)" />}
+    </ButtonPrimitive>
+  )
+}
+
+export { EdgeTab, RoundButton }

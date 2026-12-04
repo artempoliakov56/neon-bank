@@ -8,10 +8,10 @@
  * client's answers can be seen without the demo.
  */
 import { useId, useState } from "react"
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { Button } from "@neon/ui/components/button"
 import { Dialog } from "@neon/ui/components/dialog"
 import { SlidersIcon } from "@neon/ui/components/icons"
+import { EdgeTab } from "@neon/ui/components/round-button"
 import { Switch } from "@neon/ui/components/switch"
 import type { JumpTarget } from "@/app"
 import { RESPONSES, type Response } from "@/prototype"
@@ -123,15 +123,14 @@ export function PrototypePanel(props: PanelProps) {
         * answer is not Success; the name says which. Not over the camera: the answer is chosen before the shot anyway.
         */}
       <div className="fixed top-1/2 right-0 z-40 -translate-y-1/2 in-[:root:has([data-camera])]:hidden sm:hidden">
-        <ButtonPrimitive
-          data-slot="prototype-tab"
-          aria-label={props.response === "success" ? "Prototype" : `Prototype: ${answer}`}
+        <EdgeTab
+          data-prototype-tab=""
+          label={props.response === "success" ? "Prototype" : `Prototype: ${answer}`}
+          dot={props.response !== "success"}
           onClick={() => setOpen(true)}
-          className="relative flex h-11 w-5 items-center justify-center rounded-l-full bg-surface-panel text-fg-secondary ring-1 ring-line-input outline-none hover:wash-hover active:wash-pressed focus-visible:focus-ring"
         >
-          <SlidersIcon className="size-3.5" />
-          {props.response !== "success" && <span aria-hidden className="absolute top-1 left-1.5 size-1.5 rounded-full bg-(--nb-color-warning-fill)" />}
-        </ButtonPrimitive>
+          <SlidersIcon />
+        </EdgeTab>
         <Dialog open={open} onOpenChange={setOpen} title="Prototype" description="Test controls, not part of the product. A made-up bank for a portfolio, synthetic data.">
           <Controls {...props} onDone={() => setOpen(false)} />
           <Button variant="secondary" onClick={() => setOpen(false)}>Close</Button>

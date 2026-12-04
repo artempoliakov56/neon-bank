@@ -55,12 +55,12 @@ for (const walk of walks) {
   const shoot = async (file, alt, { full = false, top = false } = {}) => {
     if (top) { await p.eval("scrollTo({ top: 0, behavior: 'instant' }); true"); await sleep(500) }
     await p.park(); await sleep(400)
-    await p.eval("[...document.querySelectorAll('[data-slot=prototype-tab]')].forEach(b => { b.parentElement.style.visibility = 'hidden' }); true")
+    await p.eval("[...document.querySelectorAll('[data-prototype-tab]')].forEach(b => { b.parentElement.style.visibility = 'hidden' }); true")
     const [w, h] = [p.width, p.height]
     if (full) { await size(w, Math.max(h, await p.eval("Math.ceil(document.documentElement.scrollHeight)"))); await sleep(500) }
     const shot = await p.send("Page.captureScreenshot", { format: "png" })
     if (full) await size(w, h)
-    await p.eval("[...document.querySelectorAll('[data-slot=prototype-tab]')].forEach(b => { b.parentElement.style.visibility = '' }); true")
+    await p.eval("[...document.querySelectorAll('[data-prototype-tab]')].forEach(b => { b.parentElement.style.visibility = '' }); true")
     writeFileSync(join(OUT, file), Buffer.from(shot.data, "base64"))
     if (readme) copyFileSync(join(OUT, file), join(IMAGES, file))
     console.log(`shot ${file}${readme ? " → docs/images" : ""}: ${alt}`)
