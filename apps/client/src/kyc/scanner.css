@@ -81,11 +81,17 @@
 /* Start: 693 × 1280 at -114, -58. */
 .scan[data-phase="searching"] .scan-photo {
   transform: translate(-113.7px, -69px) scale(0.698);
-  animation: scan-hand 800ms ease-in-out infinite alternate;
+  animation: scan-hand 800ms ease-in-out infinite;
 }
+/*
+ * The hand's sway moves `translate` and `rotate`, never `transform`: an animation on `transform` that ended with
+ * the search cancelled the transition into the frame, and the card jumped to its end in one frame (2026-12-04).
+ * One whole sway lasts as long as the search, so it is back at rest when the card starts to move.
+ */
 @keyframes scan-hand {
-  to {
-    transform: translate(-109px, -75px) scale(0.702) rotate(0.35deg);
+  50% {
+    translate: 4.7px -6px;
+    rotate: 0.35deg;
   }
 }
 
