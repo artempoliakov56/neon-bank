@@ -26,8 +26,9 @@ function Head({ look, coat }: { look: Look; coat: string }) {
   return (
     <>
       <path d="M18 262c4-58 36-84 84-84s80 26 84 84z" fill={coat} />
-      <path d="M78 150h48v38l-24 22-24-22z" fill={neck} />
+      {/* Long hair falls behind the neck: drawn over it, it hid the neck of one look only (2026-12-04). */}
       {long && <path d="M44 120c-6-62 22-96 58-96s64 34 58 96c-2 30-8 56-20 70H64c-12-14-18-40-20-70z" fill={hair} />}
+      <path d="M80 150h44v32l-22 12-22-12z" fill={neck} />
       <ellipse cx="102" cy="108" rx="42" ry="54" fill={skin} />
       <path d="M58 98c4-34 22-52 46-52 26 0 40 18 44 52-30-4-52-16-62-32-4 14-12 24-28 32z" fill={hair} />
     </>

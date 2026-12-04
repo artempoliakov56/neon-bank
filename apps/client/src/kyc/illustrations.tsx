@@ -6,6 +6,8 @@ export function FaceDrawing({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 200 260" role="img" aria-label="Drawn face in the frame" className={className}>
       <path d="M10 260c8-60 46-86 90-86s82 26 90 86z" className="fill-fg-placeholder" />
+      {/* A neck, as every person on the documents has (2026-12-04); it stays when the head turns. */}
+      <path d="M80 150h40v30H80z" className="fill-fg-placeholder" />
       <g className="face-head">
         <ellipse cx="100" cy="104" rx="52" ry="64" className="fill-fg-placeholder" />
         <g className="face-features">

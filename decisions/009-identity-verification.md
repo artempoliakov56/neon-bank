@@ -51,6 +51,8 @@ Account Created → Verify Your Identity ─┬─ Identity Document: Choose You
 
 *2026-12-04, Face Check:* the screen left a third of its height empty under the status. The oval is larger (280 × 380, was 244 × 332) and stands in the middle of the free height; the status sits low, above the footer, at one height for every state, with a hint while the face is being centred («Hold your phone at eye level, in good light») and a lime progress bar of the four moves under it (full while checking; gone when the check fails and Try Again takes its place).
 
+*2026-12-04, necks:* the long-haired look had no neck on the document and in the face frames (the hair was drawn over it), the face check's drawing had none at all, and the others' necks were long. Every drawn person now has the same short neck; long hair falls behind it.
+
 *Amended by [decision 012](012-motion-scanner-prototype-tools.md): the scanner shows the mockup's photo with a specimen card and takes the photo itself; task cards are clickable whole; autofill and the prototype panel.*
 
 ## Not taken and why
