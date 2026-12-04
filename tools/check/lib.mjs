@@ -233,7 +233,8 @@ async function newPage(port) {
   p.shot = async () => (await send("Page.captureScreenshot", { format: "png" })).data
   p.panel = async (name) => {
     if (await p.eval("innerWidth >= 640")) return p.click(name, { panel: true })
-    const opener = await p.eval("[...document.querySelectorAll('button')].find(b => b.getClientRects().length && /^Prototype/.test(b.textContent)).textContent")
+    // The narrow screen's tab names itself (and the server's answer) in its aria-label.
+    const opener = await p.eval("document.querySelector('[data-slot=prototype-tab]').getAttribute('aria-label')")
     await p.click(opener)
     await sleep(220)
     await p.click(name, { panel: true })

@@ -323,5 +323,19 @@ function SnowflakeIcon(props: IconProps) {
   )
 }
 
-export { CameraIcon, CopyIcon, ChartPieIcon, RequestIcon, SendIcon, WalletIcon, HomeFilledIcon, StarIcon, CommentIcon, CardIcon, ReceiptIcon, ChevronRightIcon, SnowflakeIcon, SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
+/** Sliders, filled: three tracks with their knobs (the prototype's controls on a phone). Mine, not the mockups'. */
+function SlidersIcon(props: IconProps) {
+  return (
+    <Svg viewBox="0 0 24 24" {...props}>
+      <rect x="5" y="3" width="2" height="18" rx="1" fill="currentColor" />
+      <rect x="11" y="3" width="2" height="18" rx="1" fill="currentColor" />
+      <rect x="17" y="3" width="2" height="18" rx="1" fill="currentColor" />
+      <circle cx="6" cy="15" r="3" fill="currentColor" />
+      <circle cx="12" cy="8" r="3" fill="currentColor" />
+      <circle cx="18" cy="13" r="3" fill="currentColor" />
+    </Svg>
+  )
+}
+
+export { SlidersIcon, CameraIcon, CopyIcon, ChartPieIcon, RequestIcon, SendIcon, WalletIcon, HomeFilledIcon, StarIcon, CommentIcon, CardIcon, ReceiptIcon, ChevronRightIcon, SnowflakeIcon, SearchIcon, MailIcon, KeyIcon, EyeIcon, EyeClosedIcon, ArrowBackIcon, CloseIcon, ChevronDownIcon, PlusIcon, MinusIcon, RotateIcon, CheckIcon, IdCardIcon, FaceScanIcon, PersonIcon, HomeIcon, InfoIcon, FaceIdIcon }
 export type { IconProps }
