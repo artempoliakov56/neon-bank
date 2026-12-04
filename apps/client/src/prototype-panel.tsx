@@ -198,7 +198,7 @@ export function PrototypePanel(props: PanelProps) {
         >
           <SlidersIcon />
         </EdgeTab>
-        <Dialog open={open} onOpenChange={setOpen} title="Prototype" description="Demo controls. All data is made up.">
+        <Dialog open={open} onOpenChange={setOpen} title="Demo controls">
           <DialogControls {...props} onDone={() => setOpen(false)} />
           <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
         </Dialog>
