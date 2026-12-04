@@ -2,7 +2,7 @@
  * Motion of the client app (decision 012): the neon runs along the background lines and lights the O of the logo,
  * screens arrive in the direction of travel, small things confirm what happened. Times and the curve are tokens.
  * Transforms and opacity only, so nothing moves the layout. `backwards`, not `both`: a finished animation leaves no
- * transform behind. Stops for `prefers-reduced-motion` and for the prototype's Motion switch (end of file).
+ * transform behind. Stops for `prefers-reduced-motion` (end of file).
  */
 
 /* ---------- background lines ---------- */
@@ -271,7 +271,7 @@
   transform: scaleY(1.7);
 }
 
-/* ---------- less motion: the system setting or the Motion switch ---------- */
+/* ---------- less motion: the system setting (the prototype's Motion switch was removed 2026-12-04) ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -289,16 +289,4 @@
   .scan [data-glint] {
     display: none;
   }
-}
-[data-motion="off"] *,
-[data-motion="off"] *::before,
-[data-motion="off"] *::after {
-  animation-duration: 1ms !important;
-  animation-delay: 0ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 1ms !important;
-  transition-delay: 0ms !important;
-}
-[data-motion="off"] :is(.lines-spark, .scan-flash, .scan-beam, .scan [data-glint]) {
-  display: none;
 }

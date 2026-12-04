@@ -145,7 +145,6 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
   const [autoPay, setAutoPay] = useState<string[]>([])
   const [phoneEl, setPhoneEl] = useState<HTMLElement | null>(null)
 
-  const [motion, setMotion] = useState(true)
   const [auto, setAuto] = useState(autoFill)
   const [fill, setFill] = useState<(() => void) | null>(null)
   const register = useCallback((fn: () => void) => {
@@ -155,9 +154,6 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
 
   // The verification flow and the bank load right after the first paint (decision 031).
   useEffect(() => { preload() }, [])
-  useEffect(() => {
-    document.documentElement.dataset.motion = motion ? "on" : "off"
-  }, [motion])
   // Auto-fill waits for the screen to arrive, so it is seen filling.
   useEffect(() => {
     if (!auto || !fill) return
@@ -430,8 +426,6 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
             fill={fill}
             auto={auto}
             onAuto={setAuto}
-            motion={motion}
-            onMotion={setMotion}
             response={response}
             onResponse={setResponse}
             onJump={jump}

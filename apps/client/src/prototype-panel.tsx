@@ -1,6 +1,6 @@
 /*
  * The prototype's controls (not the product): fill this screen with synthetic data, fill every screen by itself, the
- * server's answer, motion, and «Jump to». Under the phone frame on a wide screen; on a narrow one behind a
+ * server's answer and «Jump to». Under the phone frame on a wide screen; on a narrow one behind a
  * «Prototype» button, which also names the server's answer when it is not Success: hidden but in force, «No response»
  * read as a broken app (2026-11-22).
  * «Bank» (decision 035): a large transfer in, and the back-office's decisions on a review, for the client alone.
@@ -29,8 +29,6 @@ type PanelProps = {
   fill: (() => void) | null
   auto: boolean
   onAuto: (on: boolean) => void
-  motion: boolean
-  onMotion: (on: boolean) => void
   response: Response
   onResponse: (r: Response) => void
   onJump: (to: JumpTarget) => void
@@ -61,7 +59,7 @@ const ANSWERS: [OperatorAnswer, string][] = [
   ["keep-rejected", "Keep Rejected"],
 ]
 
-function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onAnswer, answers, onReview, onLift, onDone }: PanelProps & { onDone?: () => void }) {
+function Controls({ fill, auto, onAuto, response, onResponse, onJump, onAnswer, answers, onReview, onLift, onDone }: PanelProps & { onDone?: () => void }) {
   const id = useId()
   const row = "flex flex-wrap items-center justify-center gap-2"
   return (
@@ -70,8 +68,6 @@ function Controls({ fill, auto, onAuto, motion, onMotion, response, onResponse, 
         <Button disabled={!fill} onClick={() => { fill?.(); onDone?.() }}>Fill This Screen</Button>
         <span id={`${id}-auto`} className="text-sm text-fg-secondary">Auto-fill</span>
         <Switch aria-labelledby={`${id}-auto`} checked={auto} onCheckedChange={onAuto} />
-        <span id={`${id}-motion`} className="text-sm text-fg-secondary">Motion</span>
-        <Switch aria-labelledby={`${id}-motion`} checked={motion} onCheckedChange={onMotion} />
       </div>
       <div className={row}>
         <span className="text-sm text-fg-secondary">Server answers</span>
@@ -137,13 +133,12 @@ function SwitchRow({ name, hint, checked, onChange }: { name: string; hint: stri
  * the next line, away from its name): this screen and its switches, the server's answer as one choice, the
  * decisions that fit now, then the places to jump to.
  */
-function DialogControls({ fill, auto, onAuto, motion, onMotion, response, onResponse, onJump, onAnswer, answers, onReview, onLift, onDone }: PanelProps & { onDone: () => void }) {
+function DialogControls({ fill, auto, onAuto, response, onResponse, onJump, onAnswer, answers, onReview, onLift, onDone }: PanelProps & { onDone: () => void }) {
   return (
     <div className="flex flex-col gap-5 text-left">
       <Group title="This screen">
         <Button block disabled={!fill} onClick={() => { fill?.(); onDone() }}>Fill This Screen</Button>
         <SwitchRow name="Auto-fill" hint="Fill every screen as it opens" checked={auto} onChange={onAuto} />
-        <SwitchRow name="Motion" hint="Animations and transitions" checked={motion} onChange={onMotion} />
       </Group>
       <Group title="Server answers">
         <Segmented label="Server answers" items={RESPONSES.map(([value, label]) => ({ value, label }))} value={response} onValueChange={onResponse} />
@@ -203,7 +198,7 @@ export function PrototypePanel(props: PanelProps) {
         >
           <SlidersIcon />
         </EdgeTab>
-        <Dialog open={open} onOpenChange={setOpen} title="Prototype" description="Test controls, not part of the product. A made-up bank for a portfolio, synthetic data.">
+        <Dialog open={open} onOpenChange={setOpen} title="Prototype" description="Demo controls. All data is made up.">
           <DialogControls {...props} onDone={() => setOpen(false)} />
           <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
         </Dialog>
