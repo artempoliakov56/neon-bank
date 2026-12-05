@@ -1,8 +1,8 @@
 /*
- * Table — shadcn/ui's Table restyled with @neon/tokens (decision 020). Our changes to the library file:
+ * Table — shadcn/ui's Table restyled with @neon/tokens. Our changes to the library file:
  *   - a real <table> in a wrapper that scrolls sideways inside itself, never the page (rules, section 5);
  *   - rows on `border.subtle` lines, the header in the secondary text at caption size, no zebra;
- *   - the header row as tall as a control of the block's density (`--nb-control-h`; S in the back-office, 013);
+ *   - the header row as tall as a control of the block's density (`--nb-control-h`; S in the back-office);
  *   - a row that opens something is a link in its first cell, stretched over the row (`TableRowLink`), so the whole
  *     row is a target and Tab stops once per row; hover is the kit's wash, the focus ring goes round the row;
  *   - `TableSort`: a header that sorts is a button with the direction in `aria-sort` and an arrow beside its words.

@@ -1,6 +1,6 @@
 /*
  * The scanner's scene (kyc/scene.tsx): numbers of the mockup's frames and prototype, in the mockup's own 390 × 844
- * coordinates. A picture with its motion, so sizes by hand are here and nowhere else (decision 012).
+ * coordinates. A picture with its motion, so sizes by hand are here and nowhere else.
  */
 .scan {
   position: absolute;

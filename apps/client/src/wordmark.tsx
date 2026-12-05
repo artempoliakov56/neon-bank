@@ -1,7 +1,7 @@
 /*
- * The mockups' wordmark (their vectors, decision 008), inline so it can come alive: the letters rise, the O lights
- * like a neon tube and keeps breathing, the current turns the last N lime (motion.css,
- * decision 012). Paths taken once from the exported SVG.
+ * The mockups' wordmark (their vectors), inline so it can come alive: the letters rise, the O lights
+ * like a neon tube and keeps breathing, the current turns the last N lime (motion.css).
+ * Paths taken once from the exported SVG.
  */
 import { useId } from "react"
 

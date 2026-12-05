@@ -1,7 +1,7 @@
 /*
- * @neon/case — one application for both apps (decision 014). No React, no browser, no storage.
+ * @neon/case — one application for both apps. No React, no browser, no storage.
  * The examples have their own entry (`@neon/case/examples`), so the client's bundle does not carry them.
- * The account and its money (decision 023): `money.ts`, `directory.ts`, `account.ts`; a month of history for the
+ * The account and its money: `money.ts`, `directory.ts`, `account.ts`; a month of history for the
  * prototype in `@neon/case/bank-examples`.
  */
 export * from "./application.ts"

@@ -1,5 +1,5 @@
 /*
- * Toast — ours, not a shadcn file (decision 033), on Base UI Toast: news that comes to the client while they do
+ * Toast — ours, not a shadcn file, on Base UI Toast: news that comes to the client while they do
  * something else («Jordan Rivers paid your request»). At the top of its `container` (the phone's screen), on the
  * pop-up surface, a mark in its tone and the words: success and info leave after 5 s, an error stays until closed
  * (rules 6: the reason has to be read). Announced to screen readers by Base UI; Close is a button with its name.

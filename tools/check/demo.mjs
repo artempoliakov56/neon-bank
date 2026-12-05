@@ -1,10 +1,10 @@
 /*
- * The demo (decisions 021, 022, 036) in its production build: the scene's five examples at the start, three in review; Auto-fill off,
+ * The demo in its production build: the scene's five examples at the start, three in review; Auto-fill off,
  * then on and filling the registration; then the whole loop in one page, without a reload, with real mouse and
  * key events: the phone sends → the queue shows it → the operator asks for the face again → the phone says so, in
  * the preset's words and without the operator's note → the phone redoes only the face and sends again → the queue
  * says «Sent again», only the face waits → one approval verifies → the phone says Verified. Then the second loop,
- * through the app only (036): Request $2,000 from a contact → paid → the alert → ask → answer → restrict → lift → a
+ * through the app only: Request $2,000 from a contact → paid → the alert → ask → answer → restrict → lift → a
  * second paid request joins the same case on the open page, both payments listed, one row in Alerts. Pictures in
  * tools/check/out/demo. Build first: pnpm build.
  */
@@ -57,12 +57,12 @@ try {
   await p.goto(`${site.url}?tips=off`)
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
   await settle()
-  // The hints (036) are walked in hints.mjs: this walk opens the demo with ?tips=off and presses on its own.
+  // The hints are walked in hints.mjs: this walk opens the demo with ?tips=off and presses on its own.
   r.ok("no Hide Tips button (2026-11-25)", !(await p.eval("Boolean(document.querySelector('header button[data-tips]'))")))
-  r.ok("the queue starts with the scene, three in review, the newest first (036)", (await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()")) === "NB-00000001,NB-00000005,NB-00000002", await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()"))
+  r.ok("the queue starts with the scene, three in review, the newest first", (await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()")) === "NB-00000001,NB-00000005,NB-00000002", await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()"))
   r.ok("the examples at this moment: as in the scene, case 2 waited 3 days, at the bottom", await p.eval("(r => r.dataset.case === 'NB-00000002' && r.innerText.includes('3 days'))([...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).at(-1))"))
   r.ok("two sides, each said", await p.eval("(t => t.includes('Client app') && t.includes('What the customer sees') && t.includes('Back-office') && t.includes('operator sees'))(document.body.innerText)"))
-  // Auto-fill is off at the start (022); on, the registration fills itself.
+  // Auto-fill is off at the start; on, the registration fills itself.
   r.ok("auto-fill is off from the start", await p.eval("document.querySelector('[aria-label^=\"The phone\"] [role=switch]').getAttribute('aria-checked') === 'false'"))
   r.ok("Fill This Screen is the first control", await p.eval("document.querySelector('[aria-label^=\"The phone\"] button').textContent === 'Fill This Screen'"))
   await press("top", "document.querySelector('[aria-label^=\"The phone\"] [role=switch]')")
@@ -73,7 +73,7 @@ try {
   // Off, so the walk below presses what it means to press.
   await press("top", "document.querySelector('[aria-label^=\"The phone\"] [role=switch]')")
   r.ok("auto-fill turns off", await p.eval("document.querySelector('[aria-label^=\"The phone\"] [role=switch]').getAttribute('aria-checked') === 'false'"))
-  // Sized as if the header were scrolled away (036, 2026-11-30): scrolled past it, the column stands 16 px from the top
+  // Sized as if the header were scrolled away (2026-11-30): scrolled past it, the column stands 16 px from the top
   // and the phone with Fill This Screen fills the window, to within the 16 px under it.
   await p.eval("(c => scrollTo({ top: c.getBoundingClientRect().top + scrollY - 16, behavior: 'instant' }))(document.querySelector('[data-fill-row]').closest('.xl\\\\:sticky')); true"); await sleep(250)
   r.ok("the phone fills the height once the header is scrolled away, Fill This Screen in sight, beside the console", await p.eval("(f => { const fill = document.querySelector('[data-fill-row]').getBoundingClientRect().bottom; return f.getBoundingClientRect().width >= 390 * 0.5 && Math.round(f.getBoundingClientRect().top) <= 24 && fill <= innerHeight && (f.getBoundingClientRect().width >= 390 * 1.25 - 1 || fill >= innerHeight - 24) && f.getBoundingClientRect().right < document.querySelector('section[aria-label=\"The back-office\"]').getBoundingClientRect().left })(document.querySelector('iframe'))"), await p.eval("JSON.stringify([document.querySelector('iframe').getBoundingClientRect(), document.querySelector('[data-fill-row]').getBoundingClientRect().bottom, innerHeight])"))
@@ -104,7 +104,7 @@ try {
   await p.until("document.querySelector('footer[data-decision]')", 8000, "the case"); await settle()
   r.ok("a case opens at the back-office's top or where it stood, never at the phone", await p.eval("(b => { const t = document.querySelector('[data-backoffice-top]').getBoundingClientRect().top; return b && (b.top < 0 ? Math.abs(t) <= 1 : Math.abs(scrollY - b.y) <= 1) })(window.__before)"), await p.eval("JSON.stringify({ before: window.__before, y: scrollY })"))
   r.ok("a case opens in the page, the store kept", (await p.eval("location.search")) === `?case=${id}` && (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
-  // The case lays itself out by its window, not the page (036: «very cramped»): in a window beside the
+  // The case lays itself out by its window, not the page («very cramped»): in a window beside the
   // phone no label wraps or runs into its value; caught on 2b5923d at 1300 («Citizenship»).
   for (const width of [1300, 1680]) {
     await p.size(width, 1200); await sleep(400)
@@ -152,16 +152,16 @@ try {
   await p.until("document.querySelector('footer[data-decision]')", 8000); await settle()
   await choose("face", "Approve"); await confirm("face"); await sleep(200)
   r.ok("one approval verifies", (await status()) === "Verified", await status())
-  // Verified opens the client's account at once (decision 029): the card issued, Add Money and Send enabled.
+  // Verified opens the client's account at once: the card issued, Add Money and Send enabled.
   await p.until(`${FRAME}.querySelector('[data-slot=bank-card]')?.getAttribute('aria-label').includes('ending')`, 5000, "the account opened")
   r.ok("verified: the phone's bank opens", await p.eval(`!${FRAME}.querySelector('[data-slot=action-tile][data-tone=add]').disabled && !${FRAME}.querySelector('[data-slot=action-tile][data-tone=send]').disabled && !${FRAME}.querySelector('[aria-label="Account status"]')`))
   r.ok("the whole loop in one page load", (await p.eval("performance.getEntriesByType('navigation').length")) === 1)
   await shot("demo-3-verified")
 
-  // The second loop (decisions 035, 036), through the app only: the client asks a contact for $2,000 (Request), the
+  // The second loop, through the app only: the client asks a contact for $2,000 (Request), the
   // contact pays it, the bank's alert, the source of funds asked and answered, restricted, lifted; a second paid
   // request joins the same case, on the page the operator has open.
-  r.ok("no «Receive a Large Transfer» anywhere (036)", !(await p.eval(`[document, ${FRAME}].some(d => d.body.innerText.includes('Receive a Large Transfer'))`)))
+  r.ok("no «Receive a Large Transfer» anywhere", !(await p.eval(`[document, ${FRAME}].some(d => d.body.innerText.includes('Receive a Large Transfer'))`)))
   const alertsBadge = () => p.eval("Number(document.querySelector('nav[aria-label=Sections] a[href=\"?alerts\"]').innerText.replace(/\\D/g, '') || 0)")
   async function requestFromContact() {
     // Toasts stay until closed: closed on Home first (a closing toast lets a click through to Back), one by one, as a person would, so they cover no contact.
@@ -207,7 +207,7 @@ try {
   await p.until("[...document.querySelectorAll('footer button')].some(b => b.textContent.trim() === 'Lift Restriction')", 5000, "restricted")
   await p.until(`${FRAME}.querySelector('[data-slot=action-tile][data-tone=request]')?.disabled`, 5000, "the phone's Request disabled")
   r.ok("restricted: the phone cannot request", true)
-  // The client asks support to look again (036): Contact Support on the phone, the request in the alert's history.
+  // The client asks support to look again: Contact Support on the phone, the request in the alert's history.
   await press("phone", button("DOC", "Contact Support"))
   await phoneScreen("Ask Us to Look Again")
   await press("phone", "DOC.getElementById('appeal-note')"); await p.type("I sold my car")
@@ -220,7 +220,7 @@ try {
   await p.until("document.querySelector('footer[aria-label=Decision]').innerText.includes('Cleared')", 5000, "lifted, cleared")
   r.ok("lifted: the phone has nothing to answer", !(await p.eval(`Boolean(${FRAME}.querySelector('[aria-label="Action needed"]'))`)))
   await shot("demo-4-alert-cleared")
-  // A second paid request: the same case opens again, on the page that is open (036: no banner, no second alert).
+  // A second paid request: the same case opens again, on the page that is open (no banner, no second alert).
   await requestFromContact()
   await p.until("document.querySelectorAll('[data-payment]').length === 2", 12000, "the second payment on the open page")
   r.ok("again: the same page, both payments, the decision bar back", (await p.eval("location.search")) === alertUrl && (await p.eval("[...document.querySelectorAll('footer button')].some(b => b.textContent.trim() === 'Clear')")) && (await status()) === "Needs a decision", await status())

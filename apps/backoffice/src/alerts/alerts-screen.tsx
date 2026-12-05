@@ -1,7 +1,7 @@
 /*
- * Alerts (decision 035): the second section of the back-office. A review per row: the client, what happened, the
+ * Alerts: the second section of the back-office. A review per row: the client, what happened, the
  * rule in words, when, its state; the ones that wait for a decision first. «Needs a decision» or All. A row opens
- * the alert's screen. On a phone the same rows one under another, as the queue (020).
+ * the alert's screen. On a phone the same rows one under another, as the queue.
  */
 import { useState } from "react"
 import { useHeld, useAccounts, useScreenLoad, useStore } from "../prototype.tsx"

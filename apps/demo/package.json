@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "NEON BANK demo: the client's phone beside the back-office, over one store in memory (decision 021).",
+  "description": "NEON BANK demo: the client's phone beside the back-office, over one store in memory.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

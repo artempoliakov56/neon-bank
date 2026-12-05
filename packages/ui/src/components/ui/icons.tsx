@@ -1,7 +1,7 @@
 /*
  * Icons — the NEON BANK mockups' own set (page «components» of the mockups), not Lucide:
  * filled shapes where the mockups fill them. Paths are the exported vectors; every colour is `currentColor`, so the
- * colour comes from the text colour of the place (a lime field icon: `text-(color:--nb-field-icon)`). Decision 008.
+ * colour comes from the text colour of the place (a lime field icon: `text-(color:--nb-field-icon)`).
  * Size: 24 by default, `className="size-…"` to change. Decorative by default (`aria-hidden`); a button that holds
  * only an icon names itself with `aria-label`.
  * Generated once from the exported SVGs; edit here from now on.
@@ -139,7 +139,7 @@ function CopyIcon(props: IconProps) {
   )
 }
 
-/** A magnifier (search a list). Drawn here, not in the mockups: Lucide's search at the plus's weight (decision 020). */
+/** A magnifier (search a list). Drawn here, not in the mockups: Lucide's search at the plus's weight. */
 function SearchIcon(props: IconProps) {
   return (
     <Svg viewBox="0 0 24 24" {...props}>
@@ -218,7 +218,7 @@ function InfoIcon(props: IconProps) {
 }
 
 /*
- * The bank's icons (decision 023). Exported from the mockups in my Figma editor on 2026-11-23 (coordinates rounded to
+ * The bank's icons. Exported from the mockups in my Figma editor on 2026-11-23 (coordinates rounded to
  * 0.01): Send, Wallet, the filled home of the bottom bar, the star, the comment. Drawn here in the set's filled style,
  * because the mockups have none: Card, Receipt, Chevron right, Snowflake.
  */

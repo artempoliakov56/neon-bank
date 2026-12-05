@@ -1,10 +1,10 @@
 /*
- * What may happen to an application (decision 013, points 2–4):
+ * What may happen to an application:
  *   In review → Verified · Need more info · Rejected;  Need more info → In review, when the client sends again.
  *   Rejected: the client may ask once to look again (appeal); the operator reopens it (→ In review) or keeps the
  *   rejection, which is then final (2026-11-25: Contact Support, as for the bank's alerts).
  * A pure function: the time comes from the caller, the application passed in is never changed. A request and a
- * rejection always carry a preset; which blocks are asked for follows from the presets (decision 016).
+ * rejection always carry a preset; which blocks are asked for follows from the presets.
  */
 import { BLOCKS, type Application, type Blocks, type HistoryEntry, type Operator, type PartComment, type Reason, type Status } from "./application.ts"
 import type { Moment } from "./dates.ts"

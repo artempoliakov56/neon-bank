@@ -1,5 +1,5 @@
 /*
- * The phone's page of the demo (decision 021): the client app, embedded, over the store of the page around it.
+ * The phone's page of the demo: the client app, embedded, over the store of the page around it.
  * Sending puts the client's application in the store; every change there (the operator's decision) draws the client
  * again, so Home shows the answer at once. Opened alone, it has a store of its own and works as the client does.
  */

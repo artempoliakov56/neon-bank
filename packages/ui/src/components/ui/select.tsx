@@ -5,14 +5,14 @@
  *     index.css); a chevron at the end turns over while the list is open;
  *   - named by a floating label, as a field without an icon: on the value's place while empty, a 12/16 caption over
  *     the value once chosen;
- *   - `inRow`: in one row with a button it has the button's height and shows the value alone (decision 006);
+ *   - `inRow`: in one row with a button it has the button's height and shows the value alone;
  *   - the list is a popover under the field, rows as tall as a button (48 in L), the chosen row marked with a lime
  *     check; it never covers the field (`alignItemWithTrigger={false}`) and keeps the theme and density of the
  *     block it was opened from;
  *   - items with a `group` are listed under its name, e.g. reasons to send again and reasons that close a case;
- *     what follows them without a group («Other») is set apart by a line (decision 016);
+ *     what follows them without a group («Other») is set apart by a line;
  *   - `multiple`: several values, each row with a box like Checkbox's at its start; the list stays open while rows
- *     are ticked; the field shows the first value and «+N», so it keeps its height (decision 019).
+ *     are ticked; the field shows the first value and «+N», so it keeps its height.
  */
 import { Fragment, useRef, useState } from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"

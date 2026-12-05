@@ -1,7 +1,7 @@
 /*
  * Prototype switches (docs/architecture.md, section 5): one global switch for how the server answers the next
  * action, the same on every screen. Screens ask `respond()` and get the answer after a short delay, as from a network.
- * An answer never reaches a screen that was left: Back while Submit was running still sent the details (decision 014).
+ * An answer never reaches a screen that was left: Back while Submit was running still sent the details.
  */
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef } from "react"
 

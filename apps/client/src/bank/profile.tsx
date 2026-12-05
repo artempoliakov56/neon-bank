@@ -1,8 +1,8 @@
 /*
- * Profile (decision 032; the mockups' last tab): who the client is, the state of the verification, the account's
+ * Profile (the mockups' last tab): who the client is, the state of the verification, the account's
  * details for a bank transfer, the linked phone, the limits, and Log Out, which every bank has and ours did not.
- * A tab: its title in the top bar (026). Shown before verification too, so a client who waits can still log out.
- * The picture (036: not set from the start): initials until the client chooses one of a few generated
+ * A tab: its title in the top bar. Shown before verification too, so a client who waits can still log out.
+ * The picture (not set from the start): initials until the client chooses one of a few generated
  * faces in a sheet; Change Photo and Remove Photo after. The way in is the picture itself with a camera badge
  * (2026-11-25: the «Add Photo» button covered the name and e-mail), as most apps do.
  */
@@ -100,7 +100,7 @@ export function Profile({ name, email, phone, account, application, photo, onPho
           <CardContent>
             <DetailList
               items={[
-                // One figure a row (036): «Each day $10,000.00, $7,083.12 left today» read as one muddle.
+                // One figure a row: «Each day $10,000.00, $7,083.12 left today» read as one muddle.
                 ["Per transfer", formatMoney(account.limits.perTransfer)],
                 ["Per day", formatMoney(account.limits.perDay)],
                 ["Left to send today", formatMoney(Math.max(0, account.limits.perDay - sentOn(account, now)))],

@@ -1,5 +1,5 @@
 /*
- * Thumbnail — a small picture that opens the Viewer when pressed (decision 016; it used to grow in place, which
+ * Thumbnail — a small picture that opens the Viewer when pressed (it used to grow in place, which
  * moved the card and could not page). Ours, on Base UI Button: one tab stop, the label names the picture.
  */
 import type { ReactNode } from "react"

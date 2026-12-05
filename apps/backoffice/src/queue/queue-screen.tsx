@@ -1,6 +1,6 @@
 /*
- * The queue (decision 020, slice 4 of 013; newest first since 036): who is waiting, and who has waited longest (the operator's first
- * question). One table in S under a toolbar in S (013); on a phone the same rows as a list. A row opens its case;
+ * The queue, newest first: who is waiting, and who has waited longest (the operator's first
+ * question). One table in S under a toolbar in S; on a phone the same rows as a list. A row opens its case;
  * the query stays in the URL, so Back returns to the same view. States: loading (skeleton rows), an error with
  * Try Again, no applications at all, none in this status, none matching the search.
  */
@@ -59,12 +59,12 @@ const documentOf = ({ application: a }: Row) => `${docTitle(a.document.type)}, $
 
 export function QueueScreen({ missing }: { missing?: string }) {
   const held = useHeld()
-  // Another data set asks the server again; in the demo a change in the store is news, not a new load (021).
+  // Another data set asks the server again; in the demo a change in the store is news, not a new load.
   const source = useStore() ? "store" : held
   const { now } = useTime()
   const [query, setQuery] = useState<Query>(() => readQuery(new URLSearchParams(window.location.search)))
 
-  // The «Screen» switch says the state at once; Try Again or another data set loads again (022).
+  // The «Screen» switch says the state at once; Try Again or another data set loads again.
   const { state, again } = useScreenLoad(source)
 
   // The query in the URL (Back from a case returns to it) and for the case screen's link back.
@@ -94,7 +94,7 @@ export function QueueScreen({ missing }: { missing?: string }) {
       <AppBar />
       <main className="flex flex-1 px-(--nb-page-px) pt-2 pb-(--nb-page-px)">
         <div className="mx-auto flex w-full max-w-400 min-w-0 flex-col gap-(--nb-section-gap)">
-          {/* The chosen tab names the page (036); the heading stays for a screen reader. */}
+          {/* The chosen tab names the page; the heading stays for a screen reader. */}
           <h1 className="sr-only">Applications</h1>
           {missing && (
             <Alert tone="info" title={`There is no application ${missing}`}>
@@ -272,7 +272,7 @@ function Body({ now, state, retry, held, shown, query, filtered, change, sortBy,
   )
 }
 
-/** The queue's empty states on the kit's EmptyState (022), with their one action in S. */
+/** The queue's empty states on the kit's EmptyState, with their one action in S. */
 function Empty({ title, text, action, tone }: { title: string; text: string; action?: ReactNode; tone?: "search" }) {
   return (
     <EmptyState tone={tone} title={title} actions={action && <span data-density="s">{action}</span>}>

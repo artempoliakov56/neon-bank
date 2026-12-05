@@ -1,10 +1,10 @@
 /*
- * Sheet — ours, not a shadcn file (decision 027): the mockups' bottom sheet (3.2.1 «Find friends faster!»), on Base
+ * Sheet — ours, not a shadcn file: the mockups' bottom sheet (3.2.1 «Find friends faster!»), on Base
  * UI Dialog. Rounded top, a grabber, a centred title, the text, the content, the actions stacked full width (the
  * primary first). It rises from the bottom of its `container` (the phone's screen; without one, the window) over a
  * dimmed page; Escape, a tap outside and Cancel close it, focus is trapped and returns. Rules section 6: below
  * 640 px a dialog is a sheet; in the client app every pop-up is.
- * A swipe down from the grabber closes it (decision 031): the sheet follows the finger and closes past a quarter of
+ * A swipe down from the grabber closes it: the sheet follows the finger and closes past a quarter of
  * its height or 80 px, else springs back.
  */
 import { useRef, useState, type PointerEvent, type ReactNode } from "react"

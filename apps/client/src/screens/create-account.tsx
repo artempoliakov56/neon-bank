@@ -5,7 +5,7 @@
  * Mine (UX audit): the consents — Terms of Use and Privacy Policy required, unticked; marketing optional, unticked —
  * instead of two footer links; real error texts; the server's «email taken» answer; the title says what the screen
  * does («Create Your Account», not «Password creation»).
- * Look measured from the mockup (decision 008): the mockups' icons, 8 px strength bar, rules 16 px with 16 px marks.
+ * Look measured from the mockup: the mockups' icons, 8 px strength bar, rules 16 px with 16 px marks.
  */
 import { useState } from "react"
 import { Button } from "@neon/ui/components/button"

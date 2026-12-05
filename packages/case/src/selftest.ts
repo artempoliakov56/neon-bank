@@ -12,7 +12,7 @@ import { clientReads, PARTS, REJECT_PRESETS, REJECT_TEXTS, REQUEST_PRESETS, REQU
 import { codeFrom, COUNTRIES, docTypesFor, sideCount } from "./reference.ts"
 import { appealWaiting, mayAppeal, openRequest, transition, TRANSITIONS, type Action } from "./transitions.ts"
 
-// Written out again on purpose, not read from TRANSITIONS: this is decision 013, point 2.
+// Written out again on purpose, not read from TRANSITIONS: this is.
 const ALLOWED = [
   "in-review verify verified",
   "in-review request-info need-info",

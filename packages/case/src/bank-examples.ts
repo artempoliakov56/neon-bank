@@ -1,5 +1,5 @@
 /*
- * A verified account with a month of history, for «Jump to: Bank» (decision 023). Built through `move` itself, one
+ * A verified account with a month of history, for «Jump to: Bank». Built through `move` itself, one
  * action at a time, so an example can never hold what the model forbids: a refused step throws.
  * Times count back from `now`, so the history is always «the last 30 days». Edges: a large credit ($12,345.67), a
  * failed card payment, a comment of the longest kind, a person known only by a card ending, a long name.
@@ -29,12 +29,12 @@ const STEPS: Step[] = [
   [11, 10, { type: "unfreeze" }],
   [8, 16, { type: "receive", amount: 65_00, from: "P-002", comment: "For the taxi on Friday, thank you again for sorting it all out at the last minute when the trains stopped and nobody knew what to do next!" }],
   [5, 11, { type: "send", amount: 514_00, to: "P-003", comment: "Rent share, December" }],
-  // A large transfer to someone never paid before (035): the bank's second rule opens a review.
+  // A large transfer to someone never paid before: the bank's second rule opens a review.
   [3, 15, { type: "send", amount: 2_600_00, to: "P-007", comment: "Deposit for the flat" }],
   [2, 13, { type: "card-payment", amount: 5_20, merchant: M("M-001") }],
-  // A request still waiting (032): Sam owes half of a dinner.
+  // A request still waiting: Sam owes half of a dinner.
   [1, 20, { type: "request", amount: 18_50, from: "P-002", note: "Half of the dinner" }],
-  // And one the other way (033): Priya asks the client for their half of a taxi.
+  // And one the other way: Priya asks the client for their half of a taxi.
   [1, 22, { type: "request-in", amount: 12_40, from: "P-003", note: "Your half of the taxi" }],
   [0, 0, { type: "send", amount: 25_00, to: "P-004", comment: "Lunch" }],
 ]
@@ -58,6 +58,6 @@ export function exampleAccount(owner: string, now: Moment, id = "A-EXAMPLE"): Ac
   return account
 }
 
-/** The accounts the verified applications opened (035), for the back-office alone and the demo's start. */
+/** The accounts the verified applications opened, for the back-office alone and the demo's start. */
 export const accountsFor = (applications: Application[], now: Moment): Account[] =>
   applications.filter((a) => a.status === "verified").map((a) => exampleAccount(a.email, now, `A-${a.id}`))

@@ -1,5 +1,5 @@
 /*
- * Motion of the client app (decision 012): the neon runs along the background lines and lights the O of the logo,
+ * Motion of the client app: the neon runs along the background lines and lights the O of the logo,
  * screens arrive in the direction of travel, small things confirm what happened. Times and the curve are tokens.
  * Transforms and opacity only, so nothing moves the layout. `backwards`, not `both`: a finished animation leaves no
  * transform behind. Stops for `prefers-reduced-motion` (end of file).

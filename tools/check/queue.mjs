@@ -1,5 +1,5 @@
 /*
- * The back-office's queue (decision 020) in its production build: at 1440, 768 and 375 with Typical, Many and None
+ * The back-office's queue in its production build: at 1440, 768 and 375 with Typical, Many and None
  * data; nothing past an edge; the order; search, filters, pages; a case and back to the same view; the server's
  * Error; the keyboard. Pictures in tools/check/out/queue. Build first: pnpm build.
  */
@@ -82,7 +82,7 @@ try {
       r.ok(`${at}: the table fits, no scroll inside it`, m.inner <= 0, `${m.inner} px`)
       if (data === "Typical") {
         const shown = await ids()
-        r.ok(`${at}: nine in review, the newest first (036)`, shown.length === 9 && shown[0] === "NB-00000006" && shown.at(-1) === "NB-00000002", shown.join())
+        r.ok(`${at}: nine in review, the newest first`, shown.length === 9 && shown[0] === "NB-00000006" && shown.at(-1) === "NB-00000002", shown.join())
         r.ok(`${at}: one view, the table or the list`, await p.eval(`document.querySelectorAll('[data-case]').length === 9 * 2 && [...document.querySelectorAll('table, main ul[aria-label]')].filter(e => e.getClientRects().length).length === 1`))
       }
       if (data === "Many") r.ok(`${at}: pages of 25`, (await count()) === "1–25 of 90" && (await ids()).length === 25, await count())
@@ -117,7 +117,7 @@ try {
   r.ok("the sorted header says so", (await p.eval("[...document.querySelectorAll('th')].find(t => t.textContent.startsWith('Applicant')).getAttribute('aria-sort')")) === "ascending")
   await press("[...document.querySelectorAll('th button')].find(b => b.textContent.startsWith('Applicant'))")
   r.ok("by name again: Z to A", (await p.eval("document.querySelector('tbody [data-slot=table-row-link]').textContent")) === "Robin Fiction")
-  // Newest first by default (036); first in, first out is one press on «Waiting».
+  // Newest first by default; first in, first out is one press on «Waiting».
   await open()
   await press("[...document.querySelectorAll('th button')].find(b => b.textContent.startsWith('Waiting'))")
   r.ok("Waiting turned once: waited longest first, said in the URL", (await ids())[0] === "NB-00000002" && (await p.eval("location.search")) === "?dir=descending", `${(await ids())[0]} ${await p.eval("location.search")}`)
@@ -135,8 +135,8 @@ try {
   await p.goto(`${QUEUE}?case=${second}`); await p.until("document.querySelector('footer[data-decision]')", 8000)
   await press("[...document.querySelectorAll('nav[aria-label=Sections] a')].find(a => a.textContent.startsWith('Applications'))")
   await p.until("document.getElementById('queue-count')", 8000, "the queue after the link"); await sleep(150)
-  r.ok("the Applications tab in the case: back to the view it was opened from (036)", (await count()) === "26–50 of 90", await count())
-  // The sections as folder tabs in the page (036): out of the app bar, the chosen one joined to its card, the same
+  r.ok("the Applications tab in the case: back to the view it was opened from", (await count()) === "26–50 of 90", await count())
+  // The sections as folder tabs in the page: out of the app bar, the chosen one joined to its card, the same
   // tabs on a case with Applications marked, Alerts one click away.
   const tabs = () => p.eval("(n => n && { inMain: Boolean(n.closest('main')), current: n.querySelector('[aria-current=page]')?.textContent ?? '', labels: [...n.querySelectorAll('a')].map(a => a.firstChild.textContent).join() })(document.querySelector('nav[aria-label=Sections]'))")
   await open()
@@ -152,7 +152,7 @@ try {
   await open("?case=NB-99999999")
   r.ok("an unknown case: said, and the queue under it", (await text()).includes("There is no application NB-99999999") && (await ids()).length > 0)
 
-  // The screen's state (022): at once, without a reload.
+  // The screen's state: at once, without a reload.
   await p.eval("window.__kept = true")
   await strip("States", "Loading"); await sleep(600)
   r.ok("Loading: skeleton rows while chosen, said once", await p.eval("document.querySelectorAll('[data-slot=skeleton]').length > 4 && document.querySelector('main [role=status]')?.textContent === 'Loading the applications…'"))

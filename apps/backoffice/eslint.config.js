@@ -15,7 +15,7 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
     rules: { "react-refresh/only-export-components": "off" },
   },
-  // Found when lint was added (decision 025), on purpose in the code and left until that code is next changed:
+  // Found when lint was added, on purpose in the code and left until that code is next changed:
   // the States switch resets the screen to its skeleton at once; the queue's rows are judged once a minute.
   { files: ["src/prototype.tsx"], rules: { "react-hooks/set-state-in-effect": "off" } },
   { files: ["src/queue/queue-screen.tsx"], rules: { "react-hooks/use-memo": "off", "react-hooks/exhaustive-deps": "off" } },

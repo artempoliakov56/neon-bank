@@ -1,5 +1,5 @@
 /*
- * The two overview screens of verification, as in the mockups (decision 009):
+ * The two overview screens of verification, as in the mockups:
  *   Verify Your Identity — mockups 2.1.1 / 2.5.1 / 2.7.1 «Let's continue!»: a card for the document and one for the
  *     face check, «Scan» until done, then the card turns lime and offers «Retake»; Continue once both are done;
  *     «Skip» at the top right becomes «Later» (UX audit: say what skipping means — the account stays limited);

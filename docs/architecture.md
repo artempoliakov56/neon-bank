@@ -1,6 +1,6 @@
 # NEON BANK: architecture and mechanisms
 
-How the project is built and what keeps it consistent. Rules live in [rules.md](rules.md); this file is the machinery behind them. Decisions behind the choices: [decisions/](../decisions/). Parts not built yet say so.
+How the project is built and what keeps it consistent. Rules live in [rules.md](rules.md); this file is the machinery behind them. Parts not built yet say so.
 
 ---
 
@@ -15,7 +15,6 @@ Everything is edited in one place and generated everywhere else. Generated files
 | Components | `packages/ui/src/components/ui` (library files with our edits commented, and our own parts) | the package, the kit playground |
 | Screens | `apps/client`, `apps/backoffice` | the live apps, the demo, screenshots |
 | Rules for people building screens | `docs/rules.md` | — |
-| Decisions | `decisions/NNN-*.md` | — |
 
 ## 2. Repository layout
 
@@ -28,14 +27,13 @@ neon-bank/
 ├─ apps/
 │  ├─ client/        KYC and the bank, a mobile web app (in a phone frame on desktop)
 │  ├─ backoffice/    operator console: queue, application screen, decisions, alerts, history
-│  └─ demo/          both apps side by side, one shared state; the client in an iframe (decision 014)
+│  └─ demo/          both apps side by side, one shared state; the client in an iframe
 ├─ tools/
 │  ├─ check/         headless browser: the application screen, the queue, the client, the demo and its hints, contact sheets
 │  └─ shots/         the README's pictures, on the checks' driver
-└─ decisions/        decision records
 ```
 
-pnpm workspaces + Turborepo, Vite, React, TypeScript, Tailwind v4. Not built yet: the code audit (`tools/audit`, section 4) and Storybook (section 6). Hosting: three Vercel projects from this repository, the demo, the back-office and the client, each configured by its `vercel.json` (decisions [010](../decisions/010-deploy.md), [025](../decisions/025-repository-shop-window.md)); live at the addresses in the README.
+pnpm workspaces + Turborepo, Vite, React, TypeScript, Tailwind v4. Not built yet: the code audit (`tools/audit`, section 4) and Storybook (section 6). Hosting: three Vercel projects from this repository, the demo, the back-office and the client, each configured by its `vercel.json`; live at the addresses in the README.
 
 ## 3. Value scripts with built-in checks
 
@@ -62,7 +60,7 @@ Each value script writes its tokens and **exits with an error on the first broke
 
 ## 4. Code checks
 
-**Built:** TypeScript in every package and app (`tsc` in each `check`), and **ESLint** in the kit and the three apps: the same config in each (`eslint.config.js`: JS and TypeScript recommended, the rules of hooks, Vite's fast refresh), `eslint . --max-warnings 0`, a `lint` task in Turborepo that `pnpm check` runs (`turbo run check lint`; alone: `pnpm lint`). A rule switched off for one file says why in the config and in [025](../decisions/025-repository-shop-window.md); whoever next changes that file makes the rule hold and deletes the line.
+**Built:** TypeScript in every package and app (`tsc` in each `check`), and **ESLint** in the kit and the three apps: the same config in each (`eslint.config.js`: JS and TypeScript recommended, the rules of hooks, Vite's fast refresh), `eslint . --max-warnings 0`, a `lint` task in Turborepo that `pnpm check` runs (`turbo run check lint`; alone: `pnpm lint`). A rule switched off for one file says why in the config; whoever next changes that file makes the rule hold and deletes the line.
 
 **Planned, not built (`tools/audit`):** run in the build and in CI, each failing with file and line:
 
@@ -101,7 +99,7 @@ Ports are fixed (43xx, 93xx): run one at a time. A check is proved by breaking w
 
 ## 5b. Pictures (`tools/shots`)
 
-`pnpm shots` takes the README's pictures with the same driver, at device scale 2, from the live sites by default or from the production builds with `--local` (decision [037](../decisions/037-shots.md)). `frames.mjs` is the one list: four walks and the eight pictures they reach, with their alt texts. Pictures go to `tools/shots/out` (ignored); `--readme` copies them into `docs/images`. Its ports (4390–4392, 9390) are its own, but it is a browser run all the same: not beside another one.
+`pnpm shots` takes the README's pictures with the same driver, at device scale 2, from the live sites by default or from the production builds with `--local`. `frames.mjs` is the one list: four walks and the eight pictures they reach, with their alt texts. Pictures go to `tools/shots/out` (ignored); `--readme` copies them into `docs/images`. Its ports (4390–4392, 9390) are its own, but it is a browser run all the same: not beside another one.
 
 ## 6. The kit playground, and Storybook later
 
@@ -115,17 +113,17 @@ Ports are fixed (43xx, 93xx): run one at a time. A check is proved by breaking w
 - Dialogs open from their own button, not `defaultOpen`: an open overlay would dim the Interaction row.
 - A state cell must actually differ from Default: check by eye.
 
-## 7. Decision records
+## 7. How a screen is designed
 
-**Decision record template:** date · status · question / context · what was studied · decision · **what is mine** (invented, not from a source) · **not taken and why** · cost · open.
+**Before it is built, a decision is written down:** the question, what was studied, the decision, **what is mine** (invented, not from a source), **what was not taken and why**, the cost, what is still open. The records are working notes and stay out of this repository.
 
-**How a screen is designed:** sources looked at with eyes (screenshots, not just text) → a table «from the brief / from the mockup / mine» → the 3–5 questions its user asks, in the order they ask them (= the order of blocks on the page; a block that answers none is extra) → data inventory with edge values → 2–3 variants with the same states side by side → the chosen one becomes the screen → the eight-question self-review.
+**The steps:** sources looked at with eyes (screenshots, not just text) → a table «from the brief / from the mockup / mine» → the 3–5 questions its user asks, in the order they ask them (= the order of blocks on the page; a block that answers none is extra) → data inventory with edge values → 2–3 variants with the same states side by side → the chosen one becomes the screen → the eight-question self-review.
 
 ## 8. CI (GitHub Actions)
 
-`.github/workflows/check.yml`, on every push and pull request, on Ubuntu 24.04 (decision [025](../decisions/025-repository-shop-window.md)):
+`.github/workflows/check.yml`, on every push and pull request, on Ubuntu 24.04:
 
-1. **check:** Node from `.nvmrc`, pnpm from `packageManager` through Corepack, the pnpm store cached by the lockfile, `pnpm install --frozen-lockfile`, then `pnpm check --concurrency=1`: the token scripts and their self-test, TypeScript, the self-tests of the case model, the queue and the application screen, lint, and the builds the checks depend on. One task at a time, as on Vercel (decision 010, point 2). A failure fails the run.
+1. **check:** Node from `.nvmrc`, pnpm from `packageManager` through Corepack, the pnpm store cached by the lockfile, `pnpm install --frozen-lockfile`, then `pnpm check --concurrency=1`: the token scripts and their self-test, TypeScript, the self-tests of the case model, the queue and the application screen, lint, and the builds the checks depend on. One task at a time, as on Vercel. A failure fails the run.
 2. **browser:** after check, `pnpm check:browser` in the runner's Chrome (`CHROME_PATH=/usr/bin/google-chrome`); `tools/check/out`'s pictures and logs are kept as the artifact «browser-check-pictures» for 14 days. A failure fails the run, as in the first job.
 
 The README's badge shows the workflow's last result on `main`. Planned, not built: `tools/audit`, Storybook's build, axe, deploy previews from CI (Vercel builds on its own, each `vercel.json` running `turbo run check lint build` for its app).

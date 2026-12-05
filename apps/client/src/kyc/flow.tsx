@@ -1,14 +1,14 @@
 /*
- * Identity verification, slice 2 of the client flow (decision 009). The mockups' order, with the UX audit's steps
+ * Identity verification, slice 2 of the client flow. The mockups' order, with the UX audit's steps
  * put inside it:
  *   Verify Your Identity (hub) → document: choose → camera access (once) → scan → check the photo → [back side]
  *                              → face: consent → face check
  *   → Documents Received → Personal Data (hub) → Personal Information → Background Information; Residence Address
  *   → Check Your Details → In Review.
- * Edits from «Check Your Details» come back to it. The steps are a typed state, as in app.tsx (decision 007).
+ * Edits from «Check Your Details» come back to it. The steps are a typed state, as in app.tsx.
  * A document being chosen or scanned is a draft: it replaces the scanned one only when its last photo is accepted,
  * so going back never leaves a document in the details that was not scanned.
- * Submit hands what was given to the app, which makes the application of it (decision 014).
+ * Submit hands what was given to the app, which makes the application of it.
  */
 import { useState } from "react"
 import { codeFrom, COUNTRIES, scanSpecimen, sideCount, type Block, type DocType, type Side } from "@neon/case"
@@ -43,7 +43,7 @@ export type KycStart = "hub" | "personal-hub" | "summary"
 export function KycFlow({ initial, start, asked, verdict, onExit, onLater, onSubmit, onHome }: {
   /** The sent application's status, live from the store, for the screen after sending. */
   verdict?: Verdict
-  /** Sending again (decision 021): the blocks the bank asked for. The flow opens at «Send Again» with only those to redo. */
+  /** Sending again: the blocks the bank asked for. The flow opens at «Send Again» with only those to redo. */
   asked?: Block[]
   /** Where to open (the prototype's «Jump to»); by default where the client left off. */
   start?: KycStart

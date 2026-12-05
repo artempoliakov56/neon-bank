@@ -1,6 +1,6 @@
 /*
- * The mockups' two background lines (decision 008), inline so they can move: each draws itself in, drifts on its own
- * rhythm, and a lime pulse runs along it like current in a neon tube (motion.css, decision 012).
+ * The mockups' two background lines, inline so they can move: each draws itself in, drifts on its own
+ * rhythm, and a lime pulse runs along it like current in a neon tube (motion.css).
  * They stay in the content (2026-11-30): clipped under the status bar and above the bottom bar (and the home
  * indicator), with a short fade at both edges, so no line runs through «9:41» or seems to go on under the tabs.
  * The drawing keeps the phone's coordinates: the clip moves, the lines do not.

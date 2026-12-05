@@ -1,5 +1,5 @@
 /*
- * What shows while a part of the client is still loading (decision 031 loads the bank and the verification apart):
+ * What shows while a part of the client is still loading (the bank and the verification load apart):
  * the coming screen's blocks in the kit's Skeleton, laid out with the Screen's own bar and padding (2026-11-30: the
  * first Home and the first Card were an empty page for about a second, only the lines). Shaped like what arrives, so
  * nothing jumps: the bank's Home (the greeting, the card, three actions, History), a tab's title over the card or

@@ -1,10 +1,10 @@
 /*
- * The bank's reviews as the client meets them (decision 035): never the rule's name, never the operator's note.
+ * The bank's reviews as the client meets them: never the rule's name, never the operator's note.
  *   - asked: «Action needed», what to tell and why, Answer → Source of Funds;
  *   - answered: «We are checking your answer»;
  *   - restricted: a banner over Home, what still works and what is paused, and Contact Support: the client asks the
- *     bank to look again (036), in their own words; once per decision, then «We have your request».
- * Source of Funds: where the money came from (the list of the background question, 009), a document, a note; sent
+ *     bank to look again, in their own words; once per decision, then «We have your request».
+ * Source of Funds: where the money came from (the list of the background question), a document, a note; sent
  * through the prototype's server and the model's `review-answer`.
  */
 import { useState } from "react"
@@ -21,7 +21,7 @@ import { useToast } from "@neon/ui/components/toast"
 import { NO_CONNECTION, useAutofill, useRespond } from "@/prototype"
 import { Screen } from "@/screen"
 
-// One case may hold several payments (036): asked about them all.
+// One case may hold several payments: asked about them all.
 const amountOf = caseAmount
 
 /** Over Home: a restriction first, then what the bank asks, then what it is checking. */
@@ -119,7 +119,7 @@ export function SourceOfFunds({ account, review, onAccount, onBack, onDone }: { 
   )
 }
 
-/** Contact Support on a restriction (036): why the bank should look again, sent to the review the operator decides. */
+/** Contact Support on a restriction: why the bank should look again, sent to the review the operator decides. */
 export function AskForReview({ account, review, onAccount, onBack, onDone }: { account: Account; review: Review; onAccount: (a: Account) => void; onBack: () => void; onDone: () => void }) {
   return (
     <AskToLookAgain

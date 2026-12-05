@@ -1,12 +1,12 @@
 /*
- * The queue (decision 020) as plain logic: which applications show, in what order, on which page. Pure, with a
+ * The queue as plain logic: which applications show, in what order, on which page. Pure, with a
  * self-test; the screen only draws what this returns. The query lives in the URL, so a case opened from the queue
  * and Back returns to the same filter, search, order and page.
  *   - Status: In review by default, the operator's work, with a rejection the client asked to look at again
  *     (2026-11-25); Need more info waits for the client; Closed is verified or rejected; All.
  *   - What was found: the screen's own findings (checks.ts), judged as the application screen judges them.
  *   - Search: name, number or e-mail; capitals, spaces and accents do not matter («sintetica» finds «Sintética»).
- *   - Order: newest first by default (036: new things come in at the top, as in Alerts), the shortest
+ *   - Order: newest first by default (new things come in at the top, as in Alerts), the shortest
  *     wait first; «Waiting» turned once gives the oldest first, a KYC team's usual first-in, first-out; or by name.
  *     «Waiting» means for the operator, for the client, or since the decision, as the status says.
  */
@@ -32,7 +32,7 @@ export const FOUND_FILTERS: { value: FoundFilter; label: string }[] = [
 export type Sort = "waiting" | "name"
 export type Direction = "ascending" | "descending"
 export type Query = { status: StatusFilter; found: FoundFilter; search: string; sort: Sort; direction: Direction; page: number }
-// «Waiting» ascending is the shortest wait first: the newest on top (036).
+// «Waiting» ascending is the shortest wait first: the newest on top.
 export const DEFAULT_QUERY: Query = { status: "in-review", found: "any", search: "", sort: "waiting", direction: "ascending", page: 1 }
 export const PAGE_SIZE = 25
 

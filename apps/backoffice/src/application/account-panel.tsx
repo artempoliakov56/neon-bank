@@ -1,5 +1,5 @@
 /*
- * The account the verdict opened (decision 035), on a verified application: when it opened, the balance, the card,
+ * The account the verdict opened, on a verified application: when it opened, the balance, the card,
  * a restriction, the last transactions, and the bank's alerts on it with links. Shown only once there is an account;
  * the operator reads it, decisions on it are made on the alert's screen.
  */

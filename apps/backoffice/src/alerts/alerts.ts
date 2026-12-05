@@ -1,6 +1,6 @@
 /*
- * Alerts (decision 035): the bank's reviews of transactions, with the client they belong to. Pure: rows from the
- * accounts and the applications; the screens draw them. One row per case (036): a review holds every payment that
+ * Alerts: the bank's reviews of transactions, with the client they belong to. Pure: rows from the
+ * accounts and the applications; the screens draw them. One row per case: a review holds every payment that
  * tripped its rule on that account; the row shows the newest.
  */
 import { casePayments, formatMoney, needsDecision, restrictedWithNews, waitingAppeal, partyName, RULES, type Account, type Application, type Review, type ReviewStatus, type Transaction } from "@neon/case"

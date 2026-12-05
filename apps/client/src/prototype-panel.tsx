@@ -3,8 +3,8 @@
  * server's answer and «Jump to». Under the phone frame on a wide screen; on a narrow one behind a
  * «Prototype» button, which also names the server's answer when it is not Success: hidden but in force, «No response»
  * read as a broken app (2026-11-22).
- * «Bank» (decision 035): a large transfer in, and the back-office's decisions on a review, for the client alone.
- * «Operator answers» (decision 021): with an application in review, what the back-office could decide, so the
+ * «Bank»: a large transfer in, and the back-office's decisions on a review, for the client alone.
+ * «Operator answers»: with an application in review, what the back-office could decide, so the
  * client's answers can be seen without the demo.
  */
 import { useId, useState, type ReactNode } from "react"
@@ -36,7 +36,7 @@ type PanelProps = {
   onAnswer: ((answer: OperatorAnswer) => void) | null
   /** Which answers fit the application now: a decision in review, or a reply to a request for a review. */
   answers: OperatorAnswer[]
-  /** With a review the bank decides on: what the back-office could do with it (035), for the client alone. */
+  /** With a review the bank decides on: what the back-office could do with it, for the client alone. */
   onReview: ((decision: ReviewAnswerKind) => void) | null
   /** Lift a restriction, for the client alone. */
   onLift: (() => void) | null

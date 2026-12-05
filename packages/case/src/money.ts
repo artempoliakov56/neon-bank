@@ -1,5 +1,5 @@
 /*
- * Money as the bank counts it (decision 023): integer cents, never floats (0.1 + 0.2 is not 0.3 in floating point).
+ * Money as the bank counts it: integer cents, never floats (0.1 + 0.2 is not 0.3 in floating point).
  * One currency, US dollars, as the mockups. Typed text becomes cents here and cents become text here, nowhere else.
  */
 

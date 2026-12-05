@@ -1,5 +1,5 @@
 /*
- * Alert — shadcn/ui's Alert restyled with @neon/tokens (decision 019). Our changes to the library file: a tone
+ * Alert — shadcn/ui's Alert restyled with @neon/tokens. Our changes to the library file: a tone
  * instead of «destructive», each on its own fill token (`{tone}.fill`, the badges' fill) with its mark in words'
  * company: a red cross for error, a check for success, the info sign in amber or blue otherwise (never colour alone,
  * rules, section 3); the text stays the primary colour on every fill; one optional action at the end, such as

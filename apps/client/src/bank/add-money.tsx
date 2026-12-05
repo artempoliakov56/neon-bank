@@ -1,5 +1,5 @@
 /*
- * Add Money (decision 024): how a new account is really topped up, by a bank transfer from the client's own account
+ * Add Money: how a new account is really topped up, by a bank transfer from the client's own account
  * at another bank. The screen gives this account's details to copy, and says it is waiting.
  * The prototype's convention, said in the decision: the transfer arrives by itself a few seconds after the details
  * are shown ($500.00 from «Example Bank»), so whoever clicks through never meets a dead end; Fill This Screen makes
@@ -38,7 +38,7 @@ export function AddMoney({ account, holder, onBack, onAdded, onDone }: {
     setState("loading")
     setState((await respond()) === "success" ? "ready" : "error")
   }, [respond])
-  // Once, as the screen opens; Try Again asks again (the switch changes the next answer only, decision 009).
+  // Once, as the screen opens; Try Again asks again (the switch changes the next answer only).
   useEffect(() => {
     let gone = false
     void respond().then((answer) => { if (!gone) setState(answer === "success" ? "ready" : "error") })
@@ -89,7 +89,7 @@ export function AddMoney({ account, holder, onBack, onAdded, onDone }: {
               <AccountDetails accountId={account.id} holder={holder} />
             </CardContent>
             {!arrived && (
-              // On the card, not on the bare background, whose lines would cross it (decision 026).
+              // On the card, not on the bare background, whose lines would cross it.
               <CardContent>
                 <p role="status" className="flex items-center gap-2 text-sm text-fg-secondary">
                   <Spinner />

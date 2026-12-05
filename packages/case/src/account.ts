@@ -1,5 +1,5 @@
 /*
- * The client's account (decision 023): locked until the application is verified, then open with a card.
+ * The client's account: locked until the application is verified, then open with a card.
  *
  * The ledger is only appended to, and **the balance is derived from it**, never stored beside it: two numbers that
  * must agree eventually do not. `move` is a pure function and the only way money moves (as `transition` is for the
@@ -42,7 +42,7 @@ export type Card = {
 }
 
 /**
- * Money asked between customers (decisions 032, 033). Not money until paid: kept apart from the ledger, so the
+ * Money asked between customers. Not money until paid: kept apart from the ledger, so the
  * balance never counts it. `out`: the client asked `from` to pay them (waiting → paid, the money arriving as a
  * received transfer, or cancelled). `in`: `from` asks the client to pay (waiting → paid, sent through the same
  * checks as any transfer, or declined).
@@ -71,7 +71,7 @@ export type Account = {
   card: Card | null
   ledger: Transaction[]
   requests: MoneyRequest[]
-  /** The bank's reviews of transactions (decision 035), opened by the rules when a transaction is recorded. */
+  /** The bank's reviews of transactions, opened by the rules when a transaction is recorded. */
   reviews: Review[]
   /** Set by an operator from a review: sending, requests and card payments stop; money still comes in. */
   restriction: { at: Moment; review: string } | null
@@ -100,11 +100,11 @@ export type MoneyAction =
   | { type: "request-in"; id: string; at: Moment; amount: Cents; from: string; note: string }
   | { type: "request-pay"; id: string; request: string; at: Moment }
   | { type: "request-decline"; request: string; at: Moment }
-  /** The bank on a review (035): every step names its operator and keeps an internal note. */
+  /** The bank on a review: every step names its operator and keeps an internal note. */
   | { type: "review-clear" | "review-ask" | "review-restrict" | "review-lift"; review: string; at: Moment; by: Operator; note: string }
   /** The client answers «where did the money come from». */
   | { type: "review-answer"; review: string; at: Moment; answer: ReviewAnswer }
-  /** The client asks support to look again at a restriction (036): once per operator decision. */
+  /** The client asks support to look again at a restriction: once per operator decision. */
   | { type: "review-appeal"; review: string; at: Moment; note: string }
 
 /** Why a move was refused: a code for the screen to place the message, and the message. */
@@ -175,7 +175,7 @@ export function luhnDigit(body: string) {
 export const passesLuhn = (number: string) => luhnDigit(number.slice(0, -1)) === Number(number.at(-1))
 
 /**
- * Where another bank sends money to this account (decision 024): a 12-digit account number and a 9-digit routing
+ * Where another bank sends money to this account: a 12-digit account number and a 9-digit routing
  * number, invented from the account's id. The routing number starts with 99, which no US bank is given, and its
  * last digit is chosen to fail the ABA check: neither can be a real bank's.
  */
@@ -214,14 +214,14 @@ export function move(account: Account, action: MoneyAction): MoveResult {
 
   const record = (t: Omit<Transaction, "fee" | "comment" | "failure"> & Partial<Transaction>): MoveResult => {
     const transaction: Transaction = { fee: 0, comment: "", failure: "", ...t }
-    // Monitoring (035): the rules judge it against the account before it; a hit joins the rule's review or opens one (036).
+    // Monitoring: the rules judge it against the account before it; a hit joins the rule's review or opens one.
     const reviews = joinReviews(account.reviews, transaction, rulesHit(account, transaction))
     return { ok: true, account: { ...account, ledger: [...account.ledger, transaction], reviews }, transaction }
   }
   const withCard = (change: Partial<Card>): MoveResult =>
     account.card ? { ok: true, account: { ...account, card: { ...account.card, ...change } } } : refuse("no-card", "There is no card on this account.")
 
-  // A restricted account (035) still receives and adds money; it does not send, ask or pay by card.
+  // A restricted account still receives and adds money; it does not send, ask or pay by card.
   const RESTRICTED = "Your account is restricted while we review recent activity."
   if (account.restriction && (action.type === "send" || action.type === "request" || action.type === "request-pay")) return refuse("restricted", RESTRICTED)
 
@@ -321,7 +321,7 @@ export function move(account: Account, action: MoneyAction): MoveResult {
       const r = account.reviews.find((x) => x.id === action.review)
       if (!r) return refuse("no-review", "There is no such review.")
       // Which step may follow which: the bank decides on an open or answered review; the client answers an asked one;
-      // only a restriction is lifted, or kept (restricted again) when a new payment joined it (036).
+      // only a restriction is lifted, or kept (restricted again) when a new payment joined it.
       const allowed: Record<typeof action.type, ReviewStatus[]> = {
         "review-clear": ["open", "answered"],
         "review-ask": ["open", "answered"],
@@ -373,7 +373,7 @@ export function recentPeople(account: Account) {
 export const lastWith = (account: Account, personId: string) =>
   [...account.ledger].reverse().find((t) => t.party.kind === "person" && t.party.id === personId && t.status === "completed")
 
-/** What was spent in a calendar month (UTC, as the limits count it), by what it went on (decision 034). */
+/** What was spent in a calendar month (UTC, as the limits count it), by what it went on. */
 export type SpendingLine = { category: string; amount: Cents; count: number }
 
 /** The month of a moment: «2026-11». */

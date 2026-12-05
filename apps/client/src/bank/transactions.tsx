@@ -1,5 +1,5 @@
 /*
- * Transactions as a list and as one (decision 023): rows for Home and History, and the details screen.
+ * Transactions as a list and as one: rows for Home and History, and the details screen.
  * Built from the kit's List, ListRow, Avatar and DetailList.
  */
 import { formatMoney, type MoneyRequest, type Transaction } from "@neon/case"
@@ -13,7 +13,7 @@ import { AMOUNT_CLASS, dayInSentence, dayLabel, DETAILS_TITLE, markOf, nameFor, 
 import { Screen } from "@/screen"
 
 /** `dated`: a short date under each amount, where rows of different days stand together (Home's History). */
-/** `hidden`: amounts as dots, when the client hid the balance (032). */
+/** `hidden`: amounts as dots, when the client hid the balance. */
 export function TransactionList({ items, onOpen, dated = false, hidden = false }: { items: Transaction[]; onOpen: (t: Transaction) => void; dated?: boolean; hidden?: boolean }) {
   return (
     <List>
@@ -40,7 +40,7 @@ export function TransactionList({ items, onOpen, dated = false, hidden = false }
   )
 }
 
-/** `onSendTo`: a transfer with a person offers to send them money again (decision 030). */
+/** `onSendTo`: a transfer with a person offers to send them money again. */
 export function TransactionDetails({ transaction: t, request, onBack, onSendTo }: { transaction: Transaction; request?: MoneyRequest; onBack: () => void; onSendTo?: (personId: string) => void }) {
   const person = t.party.kind === "person" ? t.party : null
   const amount = rowAmount(t)
@@ -59,7 +59,7 @@ export function TransactionDetails({ transaction: t, request, onBack, onSendTo }
             items={[
               [party, nameFor(t)],
               ["When", whenLong(t.at)],
-              // A payment that settled a request says whose request it was (033).
+              // A payment that settled a request says whose request it was.
               ...(request ? [["Request", request.direction === "out" ? `You asked for it ${dayInSentence(request.at)}` : `${nameFor(t)} asked for it ${dayInSentence(request.at)}`] as [string, string]] : []),
               ...(t.failure ? [["Why it failed", t.failure] as [string, string]] : []),
               ...(t.comment ? [["Comment", t.comment] as [string, string]] : []),

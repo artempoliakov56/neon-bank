@@ -147,7 +147,7 @@ for (const d of DENSITIES) {
   block(selector, [
     `/* ${DENSITY_USE[d]} */`,
     ...DENSITY.map(([k, , ...v]) => `--nb-${k}: ${v[DENSITIES.indexOf(d)]}px;`),
-    // A caption inside a field needs two lines: none in S (decision 006).
+    // A caption inside a field needs two lines: none in S.
     `--nb-field-caption: ${d === 's' ? 'none' : 'block'};`,
     `--nb-field-text: ${stepOf[FIELD_TEXT[d]].s}px;`,
     `--nb-button-text: ${stepOf[BUTTON_TEXT[d]].s}px;`,

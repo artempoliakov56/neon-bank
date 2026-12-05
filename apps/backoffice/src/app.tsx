@@ -1,11 +1,11 @@
 /*
- * The back-office (decisions 013, 015, 016, 020, 035): the queue, the application screen at `?case=NB-…`, the alerts
+ * The back-office: the queue, the application screen at `?case=NB-…`, the alerts
  * at `?alerts` and one at `?alert=RV-…`. No network,
  * nothing stored but the prototype's switches and the queue's view for the tab.
  * The examples are a scene frozen at EXAMPLES_NOW; their clock runs on from it, so a decision is dated a few seconds
  * after it, not at it. An application from the client (the demo, slice 5) will run on the real clock.
- * The prototype's strip on top says how the server answers and what it holds (decisions 019, 020).
- * `store`: the demo's one store (decision 021); the page then moves between the queue and a case without loading.
+ * The prototype's strip on top says how the server answers and what it holds.
+ * `store`: the demo's one store; the page then moves between the queue and a case without loading.
  */
 import type { Store } from "@neon/case"
 import { OPERATORS } from "@neon/case/examples"
@@ -31,7 +31,7 @@ function Page() {
   const held = useHeld()
   const { now, clock } = useTime()
   const search = new URLSearchParams(useSearch())
-  // Alerts (035): the second section, and one alert.
+  // Alerts: the second section, and one alert.
   const alert = search.get("alert")
   if (alert !== null) return <AlertScreen key={alert} id={alert} />
   if (search.has("alerts")) return <AlertsScreen />

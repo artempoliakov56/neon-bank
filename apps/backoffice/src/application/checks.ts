@@ -1,5 +1,5 @@
 /*
- * What the screen says about an application, as plain logic (decision 015): what to look at and why, per block.
+ * What the screen says about an application, as plain logic: what to look at and why, per block.
  * Every «why» is derived from the data here and nowhere else. These are the prototype's checks, not a bank's rules.
  */
 import { countryName, formatDay, GENDERS, optionLabel, yearsBetween, type Address, type Application, type Block, type Day, type Moment, type Personal } from "@neon/case"

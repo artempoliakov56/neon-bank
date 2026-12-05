@@ -16,7 +16,7 @@ concurrency:
 
 env:
   TURBO_TELEMETRY_DISABLED: "1"
-  # pnpm comes from package.json's packageManager through Corepack, as on Vercel (decision 010).
+  # pnpm comes from package.json's packageManager through Corepack, as on Vercel.
   COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
 
 jobs:
@@ -40,7 +40,7 @@ jobs:
           key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: pnpm-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
-      # One task at a time, as on Vercel: tokens#check rewrites tokens/dist while others could read it (decision 010).
+      # One task at a time, as on Vercel: tokens#check rewrites tokens/dist while others could read it.
       - run: pnpm check --concurrency=1
 
   browser:
@@ -48,7 +48,7 @@ jobs:
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    # A gate since its first green run on Linux (2026-11-25, decision 025): every check passed there as on Windows.
+    # A gate since its first green run on Linux (2026-11-25): every check passed there as on Windows.
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

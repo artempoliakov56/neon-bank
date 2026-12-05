@@ -1,13 +1,13 @@
 /*
- * One alert (decision 035): what happened, what the bank already knows from the verification, the account, the
+ * One alert: what happened, what the bank already knows from the verification, the account, the
  * client's answer, the history, and the decision.
  *   - «What the bank knows» puts the payment beside the client's own words at verification: the main source of
  *     funds they declared, residence, PEP. A salary earner receiving $12,345.67 from a stranger is the question.
  *   - The decision: Clear; Ask for Source of Funds (the client reads it on the phone); Restrict Account (an internal
  *     note required, the client reads what still works); a restriction is lifted with a note. «The client will
  *     read» says what reaches the phone; the note never does.
- *   - Sent through the prototype's server (019): the buttons wait; a failure says so with Try Again.
- *   - One case per account and rule (036: «the page you are on should update; it even has a history»):
+ *   - Sent through the prototype's server: the buttons wait; a failure says so with Try Again.
+ *   - One case per account and rule («the page you are on should update; it even has a history»):
  *     every payment of the case is listed, a new one joins it while the page is open and its history says so; a
  *     cleared case opens again and the decision bar returns; a restricted one is kept restricted or lifted.
  */
@@ -50,7 +50,7 @@ export function AlertScreen({ id }: { id: string }) {
   const [failed, setFailed] = useState<{ type: MoneyAction["type"]; message: string } | null>(null)
   const row = alertRows(accounts, held).find((r) => r.review.id === id)
 
-  // After a decision the pressed button is gone (036, 2026-11-30: the focus fell to the page and, on a phone, the page
+  // After a decision the pressed button is gone (the focus fell to the page and, on a phone, the page
   // jumped). The card in sight stays where it stood, and the focus goes to what the bar says now, without scrolling.
   const footer = useRef<HTMLElement>(null)
   const after = useRef<{ card: HTMLElement | null; top: number; retry?: boolean } | null>(null)
@@ -117,7 +117,7 @@ export function AlertScreen({ id }: { id: string }) {
   return (
     <div className="@container/alert flex min-h-dvh flex-col bg-surface-page">
       <AppBar />
-      {/* As a case's (036): the Alerts tab is the way back, the facts at the right of the tabs, the title one row. */}
+      {/* As a case's: the Alerts tab is the way back, the facts at the right of the tabs, the title one row. */}
       <SectionTabs section="alerts" className="px-(--nb-page-px) pt-2" aside={`${name} · ${r.id} · opened ${formatMoment(r.at)}`} />
       <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
         <BackLink to="alerts" />
@@ -126,7 +126,7 @@ export function AlertScreen({ id }: { id: string }) {
         <Badge variant={statusOf(r).tone}>{statusOf(r).label}</Badge>
       </header>
 
-      {/* Its own width decides the columns, not the window's: in the demo it is a window beside the phone (036). */}
+      {/* Its own width decides the columns, not the window's: in the demo it is a window beside the phone. */}
       <main className="mx-auto grid w-full max-w-400 flex-1 grid-cols-1 gap-(--nb-section-gap) p-(--nb-page-px) @min-[80rem]/alert:grid-cols-2 @min-[80rem]/alert:items-start">
         <div className="flex min-w-0 flex-col gap-(--nb-section-gap)">
           <Card as="section" aria-labelledby="what">
@@ -138,7 +138,7 @@ export function AlertScreen({ id }: { id: string }) {
                   ["Payments", payments.length > 1 ? `${payments.length}, ${formatMoney(payments.reduce((sum, x) => sum + x.amount, 0))} in all` : "1"],
                 ]}
               />
-              {/* Every payment of the case, the newest first: a new one joins here while the page is open (036). */}
+              {/* Every payment of the case, the newest first: a new one joins here while the page is open. */}
               <ul aria-label="The case's payments" className="flex flex-col divide-y divide-line-subtle border-t border-line-subtle">
                 {[...payments].reverse().map((x) => (
                   <li key={x.id} data-payment={x.id} className="py-2">

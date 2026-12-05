@@ -1,13 +1,13 @@
 /*
- * The prototype's switches (decisions 019, 020, 022), kept for the tab (sessionStorage), so a reload keeps them:
+ * The prototype's switches, kept for the tab (sessionStorage), so a reload keeps them:
  *   - «States» (first «Prototype · Screen»; two words in a row read oddly): the state of the open screen, at once (rules, section 5: states are switches): Ready; Loading, the
  *     skeleton for as long as it is chosen; Error, the screen did not load, with Try Again. One error: for the one who
  *     looks, «an error» and «no answer» of a page are the same screen (2026-11-23).
- *   - Sending a decision answers Success. Its Error and No response (019: the alert in the bar, Try Again) have no
+ *   - Sending a decision answers Success. Its Error and No response (the alert in the bar, Try Again) have no
  *     switch: a second one was noise for someone who looks for the first time (2026-11-23). The browser
  *     checks reach them through `nb-backoffice-response` in sessionStorage.
  *   - «Data»: what the server holds: the 12 examples, 120 with a generated crowd, or none (the empty queue).
- * In the demo (decision 021) the store holds the applications instead: «Data» is gone, the store is what there is.
+ * In the demo the store holds the applications instead: «Data» is gone, the store is what there is.
  * The client has a server switch of its own in its `prototype.tsx`, for its own requests.
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
@@ -62,7 +62,7 @@ type Prototype = {
   data: DataSet
   setData: (d: DataSet) => void
   store?: Store
-  /** Where the accounts are (035): the demo's store, or, alone, one of the back-office's own over the examples. */
+  /** Where the accounts are: the demo's store, or, alone, one of the back-office's own over the examples. */
   accounts: Store
 }
 // Alone, the verified examples' accounts, built by the model at the scene's moment, in a store of the page's own.
@@ -93,7 +93,7 @@ export function useHeld() {
   return live ?? HELD[data]
 }
 
-/** The clients' accounts (035), kept current, and the store their decisions go to. */
+/** The clients' accounts, kept current, and the store their decisions go to. */
 export function useAccounts() {
   const { accounts } = useContext(PrototypeContext)
   return { accounts: useSyncExternalStore(accounts.subscribe, accounts.accounts), apply: accounts.applyAccount }
@@ -104,7 +104,7 @@ export const useStore = () => useContext(PrototypeContext).store
 
 /*
  * Time. Alone, the examples are a scene frozen at EXAMPLES_NOW: findings and waiting are judged then, and a decision
- * is dated by a clock that runs on from it. In the demo (021) the applications come from the phone with the real
+ * is dated by a clock that runs on from it. In the demo the applications come from the phone with the real
  * time, so both are the real clock.
  */
 const opened = Date.now()

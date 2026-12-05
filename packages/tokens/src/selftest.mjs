@@ -14,7 +14,7 @@ const cases = [
   ['secondary text too light in light theme', () => swap(ROLES, 'text.secondary', 1, 'neutral.400'), checkPalette, 'contrast · light'],
   ['placeholder as light as disabled in dark theme', () => swap(ROLES, 'text.placeholder', 2, 'neutral.650'), checkPalette, 'order · dark'],
   ['card the same fill as the panel', () => swap(ROLES, 'surface.card', 1, 'neutral.75'), checkPalette, 'distinct · light'],
-  // Glass made too thin (036): the lime under a dark block shows through the text.
+  // Glass made too thin: the lime under a dark block shows through the text.
   ['glass at 6 % in dark', () => swap(ROLES, 'surface.glass', 2, 'alpha.white-6'), checkPalette, 'contrast · dark'],
   ['blur of the glass off the grid', () => { const was = BLUR.glass; BLUR.glass = was - 1; return () => (BLUR.glass = was); }, checkShape, 'shape'],
   ['density s copied from m', () => swap(DENSITY, 'control-h', 2, 40), checkShape, 'shape'],

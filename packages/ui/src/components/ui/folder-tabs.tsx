@@ -1,5 +1,5 @@
 /*
- * FolderTabs — ours, not a shadcn file (decision 036): the sections of a page as folder tabs standing on the card
+ * FolderTabs — ours, not a shadcn file: the sections of a page as folder tabs standing on the card
  * they switch. The chosen tab has the card's fill and joins the card below it (a strip of the card's fill covers the
  * hairline between them); the others sit behind, on the panel fill, in secondary text. Each tab is a page with its
  * own address, so they are links with `aria-current="page"`, inside a `nav`, not an ARIA tablist: Back, a new tab

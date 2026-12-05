@@ -8,13 +8,13 @@
  *     shows only its placeholder; without one, `label` floats — it sits where the placeholder would be while the
  *     field is empty and idle, and moves up as a small caption once the field is active or has a value;
  *   - `inRow`: the field stands in one row with a button (search, filters): the button's height, no floating label —
- *     a `label` becomes the placeholder and the accessible name (decision 006);
+ *     a `label` becomes the placeholder and the accessible name;
  *   - `onClear` shows a clear button while the field is active and has a value;
  *   - a password field shows a show/hide button at the end (screens 1.2.x, 1.3.x); `aria-pressed` says its state;
- *   - sizes from the density; fields are taller than buttons in M and L (field-h, decision 006); 16 px text in the touch density (iOS zooms into smaller inputs) — decision 003;
- *   - `valid`: the value is accepted (lime edge in dark, green in light) — decision 004; error is `aria-invalid`;
- *   - lime icon and caret, as in the mockups; disabled is one grey (the placeholder too, decision 016), never opacity;
- *   - icons are the mockups' own set (./icons, decision 008), 24 px as in the mockups: the leading icon, the eye
+ *   - sizes from the density; fields are taller than buttons in M and L (field-h); 16 px text in the touch density (iOS zooms into smaller inputs);
+ *   - `valid`: the value is accepted (lime edge in dark, green in light) — error is `aria-invalid`;
+ *   - lime icon and caret, as in the mockups; disabled is one grey (the placeholder too), never opacity;
+ *   - icons are the mockups' own set (./icons), 24 px as in the mockups: the leading icon, the eye
  *     (closed while the password is hidden), the clear cross.
  */
 import * as React from "react"

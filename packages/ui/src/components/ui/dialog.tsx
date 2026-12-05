@@ -2,7 +2,7 @@
  * Dialog — Base UI Dialog in NEON BANK roles (the mockups' `modal_window`, screen 2.3.2 «How to Grant Permission»):
  * a popover-filled card centred over a dimmed page, title, text, content, and the actions in a row at the bottom.
  * Ours, not a shadcn file. Focus is trapped while open and returns to the trigger; Escape and the backdrop close it.
- * It keeps the theme and density of the place it is written in (decision 011).
+ * It keeps the theme and density of the place it is written in.
  */
 import { useCallback, useState, type ReactNode } from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"

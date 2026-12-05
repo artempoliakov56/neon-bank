@@ -1,5 +1,5 @@
 /*
- * The two big parts of the client load apart from the first screens (decision 031): identity verification (the
+ * The two big parts of the client load apart from the first screens: identity verification (the
  * scanner, the face check, the forms) and the bank. The first paint carries only registration and log in. Both
  * parts are fetched right after the first paint (`preload`), but on a first visit straight to the bank
  * a screen may still wait for about a second: Suspense then shows the coming screen's skeleton (`screen-skeleton.tsx`).

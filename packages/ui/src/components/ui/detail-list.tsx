@@ -1,7 +1,7 @@
 /*
  * DetailList — what was given, as label over value: the client's «Check Your Details», the operator's view of the
  * same data. A real <dl>; the value's size comes from the density; an empty value is a dash.
- * `inline`: label beside value, small, for details under something else (a timeline's event, decision 022).
+ * `inline`: label beside value, small, for details under something else (a timeline's event).
  */
 import type { ReactNode } from "react"
 import { cn } from "cn"

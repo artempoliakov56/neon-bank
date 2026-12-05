@@ -8,7 +8,7 @@ Rules for whoever builds this project. The machinery behind the rules (value scr
 
 - **Code is the truth.** Tokens in `packages/tokens`, components in `packages/ui`, screens in `apps/*`.
 - **Figma is a reference for look, flow and behaviour, never for values.** What a screen contains, which states it has and how it behaves can come from the mockups. Colours, sizes, radii and type come only from the token sources.
-- **Code wins silently, the canon wins explicitly.** Code is the truth about what exists; a decision is the truth about what should exist. Moving away from the code needs a record in `decisions/` with its cost: how many places disagree, whether a new component is needed, whether we migrate or live with the gap.
+- **Code wins silently, the canon wins explicitly.** Code is the truth about what exists; a decision is the truth about what should exist. Moving away from the code needs a written decision with its cost: how many places disagree, whether a new component is needed, whether we migrate or live with the gap.
 
 ## 2. Tokens
 
@@ -30,7 +30,7 @@ Rules for whoever builds this project. The machinery behind the rules (value scr
 - **Disabled is one grey from the palette**, never the control at half opacity (a faded accent still reads as an accent). No `opacity-*` except 0 and 100.
 - **Spacing on a 4 px grid**, radii too. Inside a block the gaps are smaller than the gap to its neighbours; a card is always rounder than its controls.
 - **Type scale only, nothing below 12 px.** Digits of one width (`tabular-nums`) wherever amounts and IDs line up.
-- **Icons: the mockups' set** (`components/ui/icons.tsx`, decision 008), Lucide for what it lacks; sizes 12 · 16 · 20 · 24, larger only where the mockups draw the icon larger (an option card, a camera bar, Face ID); an icon takes the colour of the text beside it (`currentColor`). A bigger touch target grows the button, not the icon.
+- **Icons: the mockups' set** (`components/ui/icons.tsx`), Lucide for what it lacks; sizes 12 · 16 · 20 · 24, larger only where the mockups draw the icon larger (an option card, a camera bar, Face ID); an icon takes the colour of the text beside it (`currentColor`). A bigger touch target grows the button, not the icon.
 - **Status always comes with a word or an icon**, never colour alone.
 - **Every interactive component has its states:** default · hover · focus · disabled · error (buttons also pressed · loading), seen in the kit playground in every theme and density. A state must actually look different from Default: check it by eye.
 
@@ -46,7 +46,7 @@ The build fails on the first broken rule. A rule we only describe in words is fo
 | Token values | a size or radius off the 4 px grid, densities out of order, a type step below 12 px, a role missing in a theme |
 | Types | TypeScript errors in the kit and the apps |
 | Lint | ESLint warnings or errors in the kit and the apps |
-| Application rules | a status change, request or reason that decisions 013 and 014 do not allow; a broken synthetic example |
+| Application rules | a status change, request or reason the application model does not allow; a broken synthetic example |
 
 **Planned, not built** (`tools/audit`, [architecture](architecture.md), section 4); until then these hold by review:
 
@@ -67,7 +67,7 @@ The build fails on the first broken rule. A rule we only describe in words is fo
 - **States are switches, not copies.** The prototype controls switch a screen's state (Ready · Loading · Error), the server's next answer (Success · Error · No response) and, where a list can be long or empty, its data (Typical · Many · None), instead of duplicated frames.
 - **Data is synthetic and pushes the edges:** very long names, empty fields shown as «—», large amounts (`1,234,567.89`), many rows. Never real e-mails, phones, card numbers or ID numbers; a masked card shows invented digits (`•••• 4821`).
 - **Responsive:** checked at 1920 · 1680 · 1440 · 1280 · 768 · 375 (back-office) and 375 · 430 (client app), both themes. No horizontal page scroll at any width.
-- **Density is set by the block, not the screen.** Three densities, each designed whole ([decision 003](../decisions/003-tokens.md)): **M** is the back-office default; a dense block (filter bar, table toolbar, a narrow side panel full of fields, controls inside table rows) switches itself to **S** with `data-density="s"`; the client app is **L** (touch). Never mix sizes inside one block. Fields are taller than buttons in M and L, because a floating label needs two lines (field 48 / 56, button 40 / 48, [decision 006](../decisions/006-field-height.md)); a field in one row with a button has no floating label and shares the button's size (`inRow` on Input and Select).
+- **Density is set by the block, not the screen.** Three densities, each designed whole: **M** is the back-office default; a dense block (filter bar, table toolbar, a narrow side panel full of fields, controls inside table rows) switches itself to **S** with `data-density="s"`; the client app is **L** (touch). Never mix sizes inside one block. Fields are taller than buttons in M and L, because a floating label needs two lines (field 48 / 56, button 40 / 48); a field in one row with a button has no floating label and shares the button's size (`inRow` on Input and Select).
 - **Variants before the screen:** for anything disputable, 2–3 variants side by side with the same states (normal · problem · in progress · phone). The chosen one becomes the screen; the rest are recorded in its decision under «Not taken and why».
 - **English only** in the interface. **Title Case** for titles, tabs, buttons and menu items («Verify Identity»); **sentence case** for labels, hints and messages («Date of birth»). Type the case in the text itself, no CSS transforms.
 
@@ -87,7 +87,7 @@ The build fails on the first broken rule. A rule we only describe in words is fo
 **Actions**
 - One primary button per block. Disabled until the form is complete and valid.
 - While a request runs, the button is disabled with a spinner as its last child; its label does not change. The result comes as a toast.
-- **Confirm only what cannot be undone or touches many records.** Title: a question with a verb and its object («Reject this application?»). Text: what exactly happens. Buttons: the verb and Cancel. Never «Are you sure?», never «OK». A decision made in place (a choice, then its own Confirm that says what happens) needs no dialog ([016](../decisions/016-three-checks-and-reasons.md)).
+- **Confirm only what cannot be undone or touches many records.** Title: a question with a verb and its object («Reject this application?»). Text: what exactly happens. Buttons: the verb and Cancel. Never «Are you sure?», never «OK». A decision made in place (a choice, then its own Confirm that says what happens) needs no dialog.
 
 **Notifications**
 - Success and info toasts leave after 5 s; **error and warning toasts stay until closed** — the reason has to be read.
@@ -113,8 +113,8 @@ Report findings in three groups: **errors** (fixed straight away), **UX improvem
 
 ## 8. Decisions and knowledge
 
-- **Decisions log:** `decisions/NNN-short-name.md`: date, status, context, options, decision, cost, open questions. A decision that changes a rule updates every document the rule lives in, in the same change. Written in the first person, in English; a remark that led to a change is kept as its reason, not as a quote of who made it. Code comments the same.
-- `decisions/` is not an archive but the rules in force: read the decision behind a rule before proposing an exception to it.
+- **Every significant decision is written down** before it is built: context, options, decision, cost, open questions. A decision that changes a rule updates every document the rule lives in, in the same change. The records are working notes, kept out of this repository.
+- **Code comments say why,** in English, on their own: a remark that led to a change is kept as its reason, not as a quote of who made it.
 - **Complexity budget:** a new document, pattern or script appears after the second repetition, not before. Tooling that outlived its use is removed.
 
 ## 9. Habits for checks and code

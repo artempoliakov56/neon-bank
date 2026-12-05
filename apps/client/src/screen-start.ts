@@ -11,7 +11,7 @@ export function useScreenStart<T extends HTMLElement>() {
     root.current?.parentElement?.scrollTo(0, 0) // the phone frame's scroll container
     window.scrollTo(0, 0) // on a phone the page itself scrolls
     // In the demo the phone is a frame beside the console: a screen that changes there (an answer arrived) must not
-    // take the focus from the operator's field. It takes it only while the phone has it (decision 021, from 014).
+    // take the focus from the operator's field. It takes it only while the phone has it.
     if (window.parent === window || document.hasFocus()) root.current?.querySelector("h1")?.focus({ preventScroll: true })
   }, [])
   return root

@@ -1,6 +1,6 @@
 /*
  * @neon/ui styles. Tailwind v4 sees only the NEON BANK tokens: theme.css removes Tailwind's default palette, radii,
- * shadows and text sizes (decision 003), so a component can only be styled with roles and component tokens.
+ * shadows and text sizes, so a component can only be styled with roles and component tokens.
  */
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -12,7 +12,7 @@
 /* Dark is a data-theme attribute (or the .dark class) on any ancestor, not only on <html>. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
-/* Hover and pressed are washes laid over whatever fill is there (decision 003, point 4). */
+/* Hover and pressed are washes laid over whatever fill is there. */
 @utility wash-hover {
   background-image: linear-gradient(var(--nb-color-state-hover), var(--nb-color-state-hover));
 }
@@ -26,7 +26,7 @@
   background-image: linear-gradient(var(--nb-color-state-fill-pressed), var(--nb-color-state-fill-pressed));
 }
 
-/* The coachmark's ring breathes out and back (decision 036): motion tokens; none for reduced motion (the class
+/* The coachmark's ring breathes out and back: motion tokens; none for reduced motion (the class
    carries motion-reduce:animate-none). */
 @keyframes coachmark-ring {
   50% {
@@ -37,7 +37,7 @@
   animation: coachmark-ring calc(var(--nb-motion-slow) * 3) var(--nb-ease-out) infinite;
 }
 
-/* Keyboard focus: one ring for every control (decision 003, point 11). */
+/* Keyboard focus: one ring for every control. */
 @utility focus-ring {
   outline: var(--nb-focus-width) solid var(--nb-focus-ring);
   outline-offset: var(--nb-focus-offset);
@@ -45,7 +45,7 @@
 
 @layer components {
   /*
-   * Field edge by state, in the order the mockups give them precedence (decision 004): rest → valid → active → error.
+   * Field edge by state, in the order the mockups give them precedence: rest → valid → active → error.
    * Kept here and not in utilities, because the order of the rules is the meaning: an active field shows white even
    * when its value is valid, and an error wins over everything.
    */
@@ -132,7 +132,7 @@
     color: var(--nb-button-disabled-fg);
   }
 
-  /* A chosen select in S shows the value alone: 32 px has no room for the caption (decision 006). */
+  /* A chosen select in S shows the value alone: 32 px has no room for the caption. */
   [data-slot="select-label"][data-chosen] {
     display: var(--nb-field-caption);
   }
@@ -185,7 +185,7 @@
     translate: calc(var(--nb-switch-w) - var(--nb-switch-knob) - 4px);
   }
 
-  /* A task card's button covers the whole card: one control, one tab stop (decision 012). */
+  /* A task card's button covers the whole card: one control, one tab stop. */
   [data-slot="task-card"] [data-slot="button"]::after {
     content: "";
     position: absolute;
@@ -234,7 +234,7 @@
   }
   /*
    * Digits of one width only where numbers line up (code cells, timers, amounts, tables: the `tabular-nums` class).
-   * Set on the whole page, Inter's tabular figures also widen the hyphen («6 - digit», «utility - bill»; decision 008).
+   * Set on the whole page, Inter's tabular figures also widen the hyphen («6 - digit», «utility - bill»).
    */
   html {
     font-family: var(--nb-font-sans);

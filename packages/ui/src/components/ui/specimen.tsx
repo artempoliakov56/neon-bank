@@ -1,8 +1,8 @@
 /*
  * Specimen pictures, drawn and never photographed: a document of no country, the face of its invented holder, a
  * utility bill of no company. «SPECIMEN» is across each (rules: synthetic data only). Both apps draw from here,
- * so what the client scans is what the operator sees (decisions 012, 015).
- * Pictures of physical things: their colours are their own and do not follow the theme (decision 008, point 1).
+ * so what the client scans is what the operator sees.
+ * Pictures of physical things: their colours are their own and do not follow the theme.
  * Plain props, so the kit does not depend on @neon/case.
  */
 import { useId } from "react"
@@ -36,7 +36,7 @@ function Head({ look, coat }: { look: Look; coat: string }) {
   )
 }
 
-/** A face check's move. The document's own picture has no features, as before: the client draws it (decision 012). */
+/** A face check's move. The document's own picture has no features, as before: the client draws it. */
 type Move = "straight" | "left" | "right" | "smile"
 const MOVE_SHIFT: Record<Move, number> = { straight: 0, left: -12, right: 12, smile: 0 }
 

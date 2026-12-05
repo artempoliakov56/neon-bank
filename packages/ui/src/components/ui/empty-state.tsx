@@ -1,5 +1,5 @@
 /*
- * EmptyState — ours, not a shadcn file (decision 022): a place that has nothing to show, or could not show it,
+ * EmptyState — ours, not a shadcn file: a place that has nothing to show, or could not show it,
  * says so in the middle of where the content would be: a round mark, a title, what to do, the actions. The tone is
  * the mark's: neutral (nothing here yet, nothing matches) or error (it did not load); the title says it in words.
  * Before it, an error was a strip on an empty page («looks bad»).

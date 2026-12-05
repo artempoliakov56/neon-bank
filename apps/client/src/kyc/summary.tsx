@@ -1,10 +1,10 @@
 /*
- * Check Your Details — mine (UX audit, decision 009): everything given, in blocks, each with Edit, before sending;
+ * Check Your Details — mine (UX audit): everything given, in blocks, each with Edit, before sending;
  * «the information I have provided is true» (mockup 2.11.1) is confirmed here, once, over all of it.
  * In Review — mockup 2.15.1 «Nice job! Personal data submitted», drawn as the success screen, with what happens next
  * as three steps (UX audit: the mockups give no status after submitting).
- * Home moved to the bank (bank/home.tsx, decision 023); the application's status stands there until it is verified.
- * Send Again (021) is this same screen with only the asked blocks to redo: each says «Asked again» until it is redone,
+ * Home moved to the bank (bank/home.tsx); the application's status stands there until it is verified.
+ * Send Again is this same screen with only the asked blocks to redo: each says «Asked again» until it is redone,
  * and the button waits for all of them.
  */
 import { useRef, useState } from "react"

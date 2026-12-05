@@ -79,10 +79,6 @@ pnpm check:browser    # headless Chrome: every case at six widths, every state, 
 - `pnpm check` runs the token scripts (545 rules), TypeScript, the self-tests of the case model, the queue and the application screen, and ESLint in every app and the kit. It runs in [GitHub Actions](.github/workflows/check.yml) on every push and pull request.
 - `pnpm check:browser` drives the production builds in headless Chrome over the DevTools protocol, without a test framework: 2,091 checks of the application screen (nothing past an edge, nothing moves when a state changes, every outcome of the three checks), 68 of the queue, 46 of the demo's whole loop, 26 of its hints, and 411 of the client's flow and bank. Chrome comes from `CHROME_PATH` or its usual place; pictures land in `tools/check/out`. `pnpm check:browser backoffice` runs one app's checks.
 
-## Decision records
-
-Every significant decision is written down in [decisions/](decisions/): 37 short records of what the question was, what I chose, what I rejected and why. A good one to start with is [016](decisions/016-three-checks-and-reasons.md), how three checks decide an application.
-
 ## Requirements
 
 Node.js 24 (`.nvmrc`) and pnpm 12 through Corepack (`corepack enable`; the version comes from `packageManager` in `package.json`).

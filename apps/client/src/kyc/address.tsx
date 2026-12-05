@@ -1,5 +1,5 @@
 /*
- * Current Residence Address (mockups 2.13.1–2.13.4), decision 009.
+ * Current Residence Address (mockups 2.13.1–2.13.4).
  * From the mockups: «Please use only Latin characters», address line 1 and 2, town, region, postcode, a «Utility
  * bill» attachment with a plus, «Done».
  * Mine: line 2 and region are optional and say so; the country comes from Background Information and can be

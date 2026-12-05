@@ -1,12 +1,12 @@
 /*
- * The decision under one part (decision 016): four rows that are always there, so nothing
+ * The decision under one part: four rows that are always there, so nothing
  * changes height or place in any state: Approve / Reject, the reason, the comment, the button.
  *   - the reason is enabled only with Reject and required then (a dependent field is disabled, not hidden: rules, 6);
- *     several can be ticked; one that closes the application stands alone (decision 019);
+ *     several can be ticked; one that closes the application stands alone;
  *   - the comment is always there, internal, required only for «Other»;
  *   - Confirm marks the part and turns into Change in the same place; the third approval says it verifies.
  * Sending a request or a rejection is the bar's button, with what the client will read beside it.
- * While a decision is being sent (decision 019) every control of the case waits; the Confirm that sends shows the
+ * While a decision is being sent every control of the case waits; the Confirm that sends shows the
  * spinner, its label unchanged (rules, section 6).
  */
 import type { MouseEvent } from "react"

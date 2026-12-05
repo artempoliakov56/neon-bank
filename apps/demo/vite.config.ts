@@ -1,5 +1,5 @@
 /*
- * Two pages on one origin (decision 021, the iframe of 014): index.html is the console with the store, phone.html the
+ * Two pages on one origin (the phone is an iframe): index.html is the console with the store, phone.html the
  * client in the phone frame, which reaches the store through its parent. The client's own `@/` alias is kept, and
  * React is one copy for the three apps' sources.
  */

@@ -2,15 +2,15 @@
  * Button — shadcn/ui (base-nova, Base UI) restyled with @neon/tokens component tokens.
  * Our changes to the library file:
  *   - variants: primary (lavender), secondary (edge; pressed turns into the inverse fill, as in the mockups),
- *     destructive, ghost, link — decision 004; action, the mockups' lime text action without underline — decision 011;
- *     tonal, the mockups' grey pill «View all» on Home — decision 023; since 036 its own fill, a step off the tag's,
+ *     destructive, ghost, link — action, the mockups' lime text action without underline;
+ *     tonal, the mockups' grey pill «View all» on Home — its own fill, a step off the tag's,
  *     and the action's lavender text, so it does not read as a tag;
- *   - size from the block's density (`data-density`), not fixed heights — decision 003, point 6; the pill radius and
+ *   - size from the block's density (`data-density`), not fixed heights — the pill radius and
  *     the 2 px edge come from tokens;
  *   - hover and pressed are washes; disabled is one grey fill, never opacity; focus uses the shared ring;
  *   - `loading`: disabled while a request runs, spinner as the last child, label unchanged (docs/rules.md, section 6);
  *   - the fill runs under the transparent edge (bg-clip-border): clipped to the padding, a 48 px button looked 44;
- *   - text: semibold, 16 px in the touch density (L) and 14 px in S and M (`--nb-button-text`, decision 008).
+ *   - text: semibold, 16 px in the touch density (L) and 14 px in S and M (`--nb-button-text`).
  */
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"

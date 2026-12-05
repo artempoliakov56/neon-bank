@@ -3,7 +3,7 @@
  * screens 2.1.1 and 2.7.1): a field-filled card with a quiet edge, an optional 40 px icon, a title and a line under it, and a
  * round mark at the top right — an empty ring, or a lime disc with a check once chosen, when the card's edge turns
  * lime too. Base UI RadioGroup and Radio underneath, so arrow keys move the choice and it is announced as a radio.
- * Ours, not a shadcn file. The empty ring is the control edge (3:1), as the checkbox's (decision 008).
+ * Ours, not a shadcn file. The empty ring is the control edge (3:1), as the checkbox's.
  */
 import type { ReactNode } from "react"
 import { Radio } from "@base-ui/react/radio"

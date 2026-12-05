@@ -1,5 +1,5 @@
 /*
- * The parts of the application screen (decisions 015, 016): the case in memory, the header, the notice, what was
+ * The parts of the application screen: the case in memory, the header, the notice, what was
  * found, the history. Layouts A–C that also used them were deleted on 2026-11-23; git keeps them.
  */
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react"
@@ -32,7 +32,7 @@ const CaseContext = createContext<Case | null>(null)
 
 /** One case in memory: a decision goes through the model's `transition` and nowhere else. */
 export function CaseProvider({ application: initial, now, clock, operator, children }: { application: Application; now: Moment; clock: () => Moment; operator: Operator; children: ReactNode }) {
-  // In the demo the store holds the case (decision 021): the client may send again while it is open.
+  // In the demo the store holds the case: the client may send again while it is open.
   const store = useStore()
   const live = useSyncExternalStore(store?.subscribe ?? (() => () => {}), () => store?.get(initial.id))
   const [local, setLocal] = useState(initial)
@@ -83,9 +83,9 @@ export function CaseHeader() {
   return (
     <>
     <AppBar />
-    {/* The tabs (036) are the way back to the queue as it was left, so the button beside the name went; the case's
+    {/* The tabs are the way back to the queue as it was left, so the button beside the name went; the case's
         facts stand at the right of the tabs, as the queue's counts do; the header is the name's one row. Together
-        they cost the page no height: every document and Confirm stays on the first screen (015, 017). */}
+        they cost the page no height: every document and Confirm stays on the first screen. */}
     <SectionTabs
       section="applications"
       className="px-(--nb-page-px) pt-2"
@@ -221,7 +221,7 @@ function details(entry: HistoryEntry): Detail[] {
   return rows
 }
 
-/** The case's history as a timeline (decision 022): before, loose lines of grey text («looks bad»). */
+/** The case's history as a timeline: before, loose lines of grey text («looks bad»). */
 export function History() {
   const { application } = useCase()
   return (

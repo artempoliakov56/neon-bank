@@ -1,5 +1,5 @@
 /*
- * Personal information (mockups 2.10.1–2.10.4) and Background Information (2.11.1), decision 009.
+ * Personal information (mockups 2.10.1–2.10.4) and Background Information (2.11.1).
  * From the mockups: name, middle name «if applicable», last name, gender and date of birth; country of residence,
  * country of the passport, «politically exposed person»; fields with floating labels, errors under them, «Next» and
  * «Done» at the bottom.

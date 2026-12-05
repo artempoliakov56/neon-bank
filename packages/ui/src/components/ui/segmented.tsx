@@ -1,5 +1,5 @@
 /*
- * Segmented — ours, not a shadcn file (decision 032): one choice of a few, side by side, as filters on a list
+ * Segmented — ours, not a shadcn file: one choice of a few, side by side, as filters on a list
  * (History: All · Money In · Money Out · Card). Base UI ToggleGroup with one value; the chosen one is lavender
  * (`action.primary`, as a primary button), the rest the tag's neutral fill. Arrow keys move between them.
  */

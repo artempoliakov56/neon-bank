@@ -1,5 +1,5 @@
 /*
- * What the client sends (decision 014): the forms' text turns into the codes, ISO days and plain data of @neon/case,
+ * What the client sends: the forms' text turns into the codes, ISO days and plain data of @neon/case,
  * here and nowhere else. A missing part throws: an incomplete application must never look like a sent one.
  */
 import { codeFrom, COUNTRIES, createApplication, dayFromTyped, faceFrames, FUNDS, GENDERS, readSpecimenProof, type Application } from "@neon/case"
@@ -20,7 +20,7 @@ export function toApplication(kyc: Kyc, email: string, confirmedAt: string): App
       email,
       confirmedAt,
       document,
-      // The face check asks for the four moves; the prototype keeps a frame of each (decision 016).
+      // The face check asks for the four moves; the prototype keeps a frame of each.
       face: { consentAt: faceConsentAt, checkedAt: faceCheckedAt, image: "specimen", frames: faceFrames("specimen") },
       personal: {
         firstName: p.firstName.trim(),

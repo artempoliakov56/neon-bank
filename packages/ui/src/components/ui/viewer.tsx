@@ -1,5 +1,5 @@
 /*
- * Viewer — pictures shown large, one at a time, over the page (decision 016: every file can be enlarged,
+ * Viewer — pictures shown large, one at a time, over the page (every file can be enlarged,
  * several in one block are paged). Ours, on Base UI Dialog: focus is trapped while open and returns to the
  * thumbnail; Escape closes; ← and → page, as the buttons at the sides; «2 of 6» says where you are.
  * Zoom (+ and −, keys + − 0) in steps of ZOOMS and a quarter turn (key r), the review: a photographed

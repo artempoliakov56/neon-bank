@@ -1,5 +1,5 @@
 /*
- * Why an application is sent back or rejected (decision 016). The operator picks a preset; what the client reads
+ * Why an application is sent back or rejected. The operator picks a preset; what the client reads
  * and which blocks are redone follow from it, so neither is typed and neither can disagree with the reason.
  * A preset's label is the operator's and never reaches the client: a suspicion gets a neutral text.
  * Order in each list: the commonest first, «Other» last. Nobody publishes shares, so the order is a judgement.

@@ -1,13 +1,13 @@
 /*
- * Send (decision 027, mockups 3.2–3.8): choose a recipient, the amount and a comment, confirm, the result.
+ * Send (mockups 3.2–3.8): choose a recipient, the amount and a comment, confirm, the result.
  *   - Choose Recipient (3.6): search by name, phone or the card's last 4; Favorites with stars, Recents with the last
  *     amount, and Contacts once the phone is linked. Signs that are no name or number say so (3.6.2); nobody found
- *     says so. Each list on a raised block (026).
+ *     says so. Each list on a raised block.
  *   - Find friends (3.2.1): a sheet, once, the first time Choose Recipient opens without a linked phone; then Link
  *     Your Phone (3.3), the code (3.4, any 6 digits in the prototype) and Phone Linked (3.5).
  *   - Send Money (3.7): the recipient, the amount as 3.7 draws it, «Transfer fee: $0.00», a comment. A wrong amount
  *     says why while typed, in the model's own words: the amount is tried on `move` without being kept.
- *   - Confirm (023, mine): a sheet that says to whom, how much, the fee and that it cannot be cancelled.
+ *   - Confirm: a sheet that says to whom, how much, the fee and that it cannot be cancelled.
  *   - The server's answers: Error says nothing left the account; No response says to try again, and Try Again sends
  *     the same transfer id, which the model accepts only once. Success (3.8): the success screen, View Receipt, Done.
  */
@@ -51,7 +51,7 @@ const TEST_PHONE = { code: "+1", number: "2025550177" }
 /** Fill This Screen on Change Your Phone: another test number, so it is never the one linked now. */
 const TEST_PHONE_NEW = { code: "+1", number: "2025550143" }
 
-/** Send money, or ask for it (decision 032): the same people, the same steps, different words and model actions. */
+/** Send money, or ask for it: the same people, the same steps, different words and model actions. */
 export type Mode = "send" | "request"
 
 type Step = { at: "requested"; request: MoneyRequest } | { at: "recipient" } | { at: "phone" } | { at: "code"; phone: string } | { at: "linked" } | { at: "amount"; to: string } | { at: "done"; transaction: Transaction }
@@ -182,7 +182,7 @@ function ChooseRecipient({ account, phone, offered, onOffered, favourites, onFav
   )
 }
 
-/** The number, then a code (023). `current`: the number linked now, when the client changes it from Profile. */
+/** The number, then a code. `current`: the number linked now, when the client changes it from Profile. */
 function LinkPhone({ current, onBack, onSent }: { current?: string; onBack: () => void; onSent: (phone: string) => void }) {
   const respond = useRespond()
   const [code, setCode] = useState<string | null>("+1")
@@ -323,7 +323,7 @@ function SendMoney({ account, to, favourites, onFavourite, onBack, onSent, onAdd
         </CardContent>
       </Card>
       {balance(account) === 0 && (
-        // Nothing to send yet: said before any typing, with the way to fix it (decision 030).
+        // Nothing to send yet: said before any typing, with the way to fix it.
         <Alert tone="info" title="Your balance is $0.00" action={<Button variant="action" onClick={onAddMoney}>Add Money</Button>}>
           Add money to your account first.
         </Alert>
@@ -378,7 +378,7 @@ function SendMoney({ account, to, favourites, onFavourite, onBack, onSent, onAdd
 }
 
 /**
- * Request Money (decision 032): the amount and a note, the model's own words when the amount cannot be asked, a
+ * Request Money: the amount and a note, the model's own words when the amount cannot be asked, a
  * confirm sheet that says what the other side gets, and the server's answers. The id is made once, kept through Try
  * Again, so a request is never asked twice.
  */
@@ -465,7 +465,7 @@ function RequestMoney({ account, from, favourites, onFavourite, onBack, onReques
   )
 }
 
-/** `to`: start at the amount for this person (Send Money from a transfer's details, decision 030). */
+/** `to`: start at the amount for this person (Send Money from a transfer's details). */
 export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onRequested?: (account: Account, request: MoneyRequest) => void }) {
   const mode = props.mode ?? "send"
   const [step, setStep] = useState<Step>(props.to ? { at: "amount", to: props.to } : { at: "recipient" })
@@ -475,7 +475,7 @@ export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onReques
   if (step.at === "phone") return <LinkPhone onBack={() => setStep({ at: "recipient" })} onSent={(phone) => setStep({ at: "code", phone })} />
   if (step.at === "code") return <PhoneCode phone={step.phone} onBack={() => setStep({ at: "phone" })} onVerified={() => { onPhone(step.phone); setStep({ at: "linked" }) }} />
   if (step.at === "linked") {
-    // Everyone named in the phone's contacts who banks here; they show under Favorites, Recents or Contacts (030).
+    // Everyone named in the phone's contacts who banks here; they show under Favorites, Recents or Contacts.
     const found = PEOPLE.filter((p) => p.name !== "").length
     return (
       <SuccessScreen
@@ -524,7 +524,7 @@ export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onReques
 }
 
 /**
- * Linking the phone on its own, from the profile (decision 033): the same three screens as inside Send, ending back
+ * Linking the phone on its own, from the profile: the same three screens as inside Send, ending back
  * where it started with Done instead of the contacts. With `current` the same screens change the linked number
  * (2026-11-30: the Phone block had no action once linked).
  */

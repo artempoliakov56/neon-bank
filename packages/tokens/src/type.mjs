@@ -1,9 +1,9 @@
 /*
  * Type: one short scale, named roles, weights.
  *
- * Inter Variable throughout (to confirm against the mockups, decision 002 «Open»). Nothing below 12 px. Line heights
+ * Inter Variable throughout (to confirm against the mockups). Nothing below 12 px. Line heights
  * on the 4 px grid. Digits of one width (tabular-nums) where numbers line up: code cells, timers, amounts, tables (not on
- * the whole page: Inter's tabular figures widen the hyphen, decision 008).
+ * the whole page: Inter's tabular figures widen the hyphen).
  * In the touch density field text is 16 px: iOS zooms into any input set smaller.
  */
 
@@ -19,9 +19,9 @@ export const STEPS = [
   ['base', 16, 24],
   ['lg', 18, 28],
   ['xl', 20, 28],
-  ['2xl', 24, 36], // 150 % as in the mockups' screen titles (decision 008)
+  ['2xl', 24, 36], // 150 % as in the mockups' screen titles
   ['3xl', 32, 40],
-  ['4xl', 48, 56], // the amount being typed, measured from the mockups' «$200.00» (decision 023)
+  ['4xl', 48, 56], // the amount being typed, measured from the mockups' «$200.00»
 ];
 
 export const WEIGHTS = [
@@ -48,7 +48,7 @@ export const ROLES = [
 // Text size inside fields, by density
 export const FIELD_TEXT = { s: 'sm', m: 'sm', l: 'base' };
 
-// Button text size by density: 16 px on touch screens, as in the mockups (decision 008); weight is semibold everywhere.
+// Button text size by density: 16 px on touch screens, as in the mockups; weight is semibold everywhere.
 export const BUTTON_TEXT = { s: 'sm', m: 'sm', l: 'base' };
 
 // Hint and error text under a field, by density: [step, weight]. Touch screens use the mockups' 14 px semibold.

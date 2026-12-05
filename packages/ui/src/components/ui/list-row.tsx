@@ -1,5 +1,5 @@
 /*
- * ListRow — ours, not a shadcn file (decision 023): one line of a list, as the mockups' activities and contacts
+ * ListRow — ours, not a shadcn file: one line of a list, as the mockups' activities and contacts
  * (3.1.1, 3.6.1): a 44 px mark at the start, a title of 16 semibold and a line of 14 under it, and what belongs at the
  * end (an amount). A control of its own (a star) is `action`, beside the row's button, not inside it. A row that
  * opens something is a button over its whole width; one that only shows is not.

@@ -2,8 +2,8 @@
  * Card — shadcn/ui restyled with @neon/tokens.
  * Our changes to the library file: surface.card with the card shadow (a hairline in dark) instead of a translucent ring;
  * padding and radius from the density (card.padding, card.radius); title semibold; description and footer in roles;
- * variants `outlined` and `filled`, the mockups' field-filled blocks (decision 011); `as` for a section and a heading;
- * `glass`, the client's blocks (decision 036): the card fill at 80 % (`surface.glass`) over a backdrop blur
+ * variants `outlined` and `filled`, the mockups' field-filled blocks; `as` for a section and a heading;
+ * `glass`, the client's blocks: the card fill at 80 % (`surface.glass`) over a backdrop blur
  * (`blur.glass`), so the background lines show faintly, with the card's radius, padding and hairline.
  */
 import * as React from "react"

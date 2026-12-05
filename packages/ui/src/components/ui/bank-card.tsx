@@ -1,6 +1,6 @@
 /*
- * BankCard — ours, not a shadcn file (decision 023): the mockups' white card on Home (3.1.1), 342 × 176 at 390,
- * 24 px inside, the radius of every block (decision 036; the mockups draw 8). The issuer at the top left, the chip at the right, two pale shapes behind; the number,
+ * BankCard — ours, not a shadcn file: the mockups' white card on Home (3.1.1), 342 × 176 at 390,
+ * 24 px inside, the radius of every block (the mockups draw 8). The issuer at the top left, the chip at the right, two pale shapes behind; the number,
  * «Balance», the balance and the expiry. The card network's logo of the mockups (VISA) is a real brand: the bank's
  * name stands there instead.
  * The number is masked to its last four; a card not yet issued shows four groups of dots and says so.
@@ -28,7 +28,7 @@ function BankCard({ number, details, balance, expires, frozen = false, note, onO
   frozen?: boolean
   /** A line in place of the expiry, e.g. why there is no card yet. */
   note?: ReactNode
-  /** The whole card opens the card's screen (Home, decision 032): one button stretched over it, not a nested one. */
+  /** The whole card opens the card's screen (Home): one button stretched over it, not a nested one. */
   onOpen?: () => void
   /** The balance as dots, with an eye beside «Balance» that shows or hides it (Revolut, N26). */
   balanceHidden?: boolean

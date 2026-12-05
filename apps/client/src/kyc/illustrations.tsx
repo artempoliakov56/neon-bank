@@ -1,6 +1,6 @@
 /*
  * The drawn face of the face check, never a photo of a person (the mockups use a stock face; this repository keeps
- * synthetic data only). Colours are roles. Head, features and smile move separately (motion.css, decision 012).
+ * synthetic data only). Colours are roles. Head, features and smile move separately (motion.css).
  */
 export function FaceDrawing({ className }: { className?: string }) {
   return (

@@ -1,8 +1,8 @@
 /*
- * The bank's Home (decisions 023, 032; mockup 3.1.1): the greeting, the card (it opens the Card tab; an eye hides
+ * The bank's Home (mockup 3.1.1): the greeting, the card (it opens the Card tab; an eye hides
  * the balance), three verbs (Add Money, Send, Request), the requests still waiting and the last transactions, See All.
  * The same screen before and after verification: until the application is verified the account is locked, the card is not issued, the actions are disabled and the row says why, and the
- * status of the application (decision 021) stands above the history with its button.
+ * status of the application stands above the history with its button.
  */
 import { appealWaiting, balance, clientReads, formatMoney, mayAppeal, openRequest, type Account, type Application, type Review, type Transaction } from "@neon/case"
 import { ActionTile } from "@neon/ui/components/action-tile"
@@ -27,7 +27,7 @@ const STATUS = {
   rejected: { badge: "Not verified", tone: "error", text: "" },
 } as const
 
-/** The application's status while the account is locked (decision 021), with what to do next. */
+/** The application's status while the account is locked, with what to do next. */
 export function StatusCard({ application, onContinue, onSendAgain, onAppeal }: { application: Application | null; onContinue: () => void; onSendAgain: () => void; onAppeal?: () => void }) {
   const status = application?.status ?? "not-started"
   if (status === "verified") return null
@@ -90,11 +90,11 @@ export function StatusCard({ application, onContinue, onSendAgain, onAppeal }: {
 
 export function BankHome({ name, seed, account, application, hidden, onToggleHidden, onContinue, onSendAgain, onAppealApplication, onAddMoney, onSend, onRequest, onAccount, onAnswerReview, onAppealReview, onHistory, onCard, onOpen }: {
   name: string
-  /** The client's picture, when they chose one in Profile (036); without it, the initial. */
+  /** The client's picture, when they chose one in Profile; without it, the initial. */
   seed?: string
   account: Account
   application: Application | null
-  /** The balance and the amounts as dots (the eye on the card, decision 032). */
+  /** The balance and the amounts as dots (the eye on the card). */
   hidden: boolean
   onToggleHidden: () => void
   onContinue: () => void
@@ -104,21 +104,21 @@ export function BankHome({ name, seed, account, application, hidden, onToggleHid
   onAddMoney: () => void
   onSend: () => void
   onRequest: () => void
-  /** Requests are paid, declined and cancelled on Home, through the model (033). */
+  /** Requests are paid, declined and cancelled on Home, through the model. */
   onAccount: (a: Account) => void
-  /** The bank asks where money came from (035): the answer's screen. */
+  /** The bank asks where money came from: the answer's screen. */
   onAnswerReview: (r: Review) => void
-  /** A restricted account: ask support to look again (036). */
+  /** A restricted account: ask support to look again. */
   onAppealReview: (r: Review) => void
   onHistory: () => void
   onCard: () => void
   onOpen: (t: Transaction) => void
 }) {
   const open = account.status === "open"
-  // The bank restricted the account from a review (035): money still comes in, nothing goes out.
+  // The bank restricted the account from a review: money still comes in, nothing goes out.
   const restricted = Boolean(account.restriction)
   const waiting = account.requests.filter((r) => r.status === "waiting").reverse()
-  // Four rows at most, requests first: the last ends above the bottom bar on a 844 high screen (026).
+  // Four rows at most, requests first: the last ends above the bottom bar on a 844 high screen.
   const recent = account.ledger.slice(-Math.max(1, 4 - waiting.length))
   return (
     <Screen
@@ -144,7 +144,7 @@ export function BankHome({ name, seed, account, application, hidden, onToggleHid
         balanceHidden={hidden}
         onToggleBalance={onToggleHidden}
       />
-      {/* Verbs only (032): what one does. The card and the history are places, reached from the card and «See All». */}
+      {/* Verbs only: what one does. The card and the history are places, reached from the card and «See All». */}
       <div className="flex flex-col gap-2">
         <div className="flex justify-around">
           <ActionTile tone="add" label="Add Money" icon={<WalletIcon />} disabled={!open} onClick={onAddMoney} />

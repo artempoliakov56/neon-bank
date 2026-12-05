@@ -1,4 +1,4 @@
-/* The bank's screens, one chunk loaded apart from the first screens (decision 031, `parts.ts`). */
+/* The bank's screens, one chunk loaded apart from the first screens (`parts.ts`). */
 export { AddMoney } from "@/bank/add-money"
 export { CardScreen } from "@/bank/card"
 export { History } from "@/bank/history"

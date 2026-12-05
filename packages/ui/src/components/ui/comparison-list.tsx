@@ -3,8 +3,8 @@
  * the document. A difference is said with a word and a mark, never colour alone (rules, section 3). Ours, not a
  * shadcn file. A real <dl>, not a table: in a narrow block (under 28rem) the two values stand one under the other,
  * each with the name of its source. `collapseSame` shows a value both sources agree on once, in one line: only a
- * difference takes room (decision 015). The label column is never narrower than the label's longest word, so a
- * label wraps between words and never runs into its value («Citizenship», 036).
+ * difference takes room. The label column is never narrower than the label's longest word, so a
+ * label wraps between words and never runs into its value («Citizenship»).
  */
 import { cn } from "cn"
 import { InfoIcon } from "./icons"

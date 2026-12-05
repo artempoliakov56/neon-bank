@@ -1,5 +1,5 @@
 /*
- * Opening an application (decisions 019, 022): before the page, a skeleton of it as it will stand, so nothing jumps
+ * Opening an application: before the page, a skeleton of it as it will stand, so nothing jumps
  * when it arrives; or the error, with Try Again and the way back to the list. The prototype's «Screen» switch says
  * which, at once.
  */
@@ -16,7 +16,7 @@ export function Opening({ id, children }: { id: string; children: ReactNode }) {
   const { state, again } = useScreenLoad()
   if (state === "ready") return children
   if (state === "loading") return <CaseSkeleton />
-  // Inside the application's own frame: the bar, the way back, then the error where the case would be (022).
+  // Inside the application's own frame: the bar, the way back, then the error where the case would be.
   return (
     <div className="flex min-h-dvh flex-col bg-surface-page">
       <AppBar />
@@ -45,7 +45,7 @@ export function Opening({ id, children }: { id: string; children: ReactNode }) {
   )
 }
 
-/** The case header before the case is there: the number, as it will stand; the Applications tab is the way back (036). */
+/** The case header before the case is there: the number, as it will stand; the Applications tab is the way back. */
 function BackRow({ id }: { id: string }) {
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-subtle bg-surface-card px-(--nb-page-px) py-2">
@@ -72,7 +72,7 @@ function CaseSkeleton() {
   )
   return (
     <div className="@container/case flex min-h-dvh flex-col bg-surface-page">
-      {/* The bar and the way back are there at once: only the case is coming (022). The widths are the screen's (036). */}
+      {/* The bar and the way back are there at once: only the case is coming. The widths are the screen's. */}
       <AppBar />
       <SectionTabs section="applications" className="px-(--nb-page-px) pt-2" />
       <div aria-busy="true" className="flex flex-1 flex-col">

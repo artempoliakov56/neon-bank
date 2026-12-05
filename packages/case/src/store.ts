@@ -1,6 +1,6 @@
 /*
- * The demo's one store (decisions 021, 035): the applications and the accounts in memory, shared by the client and
- * the back-office in one page. A value and its listeners, no library (014: «one value in memory is enough until the
+ * The demo's one store: the applications and the accounts in memory, shared by the client and
+ * the back-office in one page. A value and its listeners, no library («one value in memory is enough until the
  * demo»). Every change of an application goes through `transition`, every change of an account through `move`, so
  * the store cannot hold a state the models do not allow.
  * The client puts its own application and account (`upsert`, `putAccount`); the operator's decisions and the
@@ -18,7 +18,7 @@ export type Store = {
   upsert: (application: Application) => void
   /** Moves one application by the model; a refused move changes nothing and says why. */
   apply: (id: string, action: Action) => { ok: true } | { ok: false; error: string }
-  /** All accounts, by the order they came (035). */
+  /** All accounts, by the order they came. */
   accounts: () => Account[]
   /** The account of a client, by the e-mail it belongs to. */
   account: (owner: string) => Account | undefined

@@ -1,5 +1,5 @@
 /*
- * Requests on Home (decisions 032, 033), both ways, the ones that need the client first:
+ * Requests on Home, both ways, the ones that need the client first:
  *   - asked of the client («Priya Raman asks you · Your half of the taxi»): Pay opens a sheet that says to whom, how
  *     much, the balance after and that it cannot be undone; Pay sends through every check of a transfer, Decline
  *     says no. The model's own words when it cannot be paid (the balance, the limits).

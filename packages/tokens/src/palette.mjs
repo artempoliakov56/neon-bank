@@ -1,7 +1,7 @@
 /*
  * Palette: primitives → semantic roles for the light and dark themes, and the rules every pair must pass.
  *
- * Decision 004 (from my NEON BANK design system in Figma; replaces 002's colour roles):
+ * The colour roles, from my NEON BANK design system in Figma:
  *   lavender  — the action colour: primary buttons, checked controls, selected items;
  *   lime      — the brand accent and «done / valid»: field icons, caret, links, progress, step marks, a valid field;
  *   white     — focus (an active field, keyboard focus); near-black in the light theme;
@@ -52,7 +52,7 @@ export const PRIMITIVES = {
   green: ramp(153, 0.17, 0.72, { 500: oklch(0.679, 0.173, 152.8) }), // green.500 = #0DB561
   amber: ramp(75, 0.17, 0.82),
   red: ramp(30, 0.2, 0.6),
-  // The four gradients of the mockups' round actions (colours page, «gradients»), exact (decision 023).
+  // The four gradients of the mockups' round actions (colours page, «gradients»), exact.
   pastel: {
     'pink': oklch(0.787, 0.15, 311.6), // #D99CFF
     'pink-light': oklch(0.908, 0.068, 336.2), // #FFD0F2
@@ -73,10 +73,10 @@ export const PRIMITIVES = {
     'black-64': oklch(0, 0, 0, 0.64),
     'white-6': oklch(1, 0, 0, 0.06),
     'white-10': oklch(1, 0, 0, 0.1),
-    // The background lines of the mockups: the text colour at 40 % (decision 008).
+    // The background lines of the mockups: the text colour at 40 %.
     'black-40': oklch(NEUTRAL_L[950], 0, 0, 0.4),
     'white-40': oklch(1, 0, 0, 0.4),
-    // The client's frosted blocks at 80 % (decision 036): light, the card's white; dark, the card's grey 5 % darker
+    // The client's frosted blocks at 80 %: light, the card's white; dark, the card's grey 5 % darker
     // (2026-11-30: the blocks read as plain opaque cards). Light keeps white: a darker block would sink
     // below its near-white page.
     'white-80': oklch(1, 0, 0, 0.8),
@@ -101,7 +101,7 @@ export const ROLES = [
   ['surface.field', 'neutral.0', 'neutral.875', 'Input fill, the same on every layer (dark: #262626)'],
   ['surface.skeleton', 'neutral.100', 'neutral.800', 'Loading placeholder'],
   ['surface.overlay', 'alpha.black-48', 'alpha.black-64', 'Dims the page under a dialog or sheet'],
-  // The client's blocks (decision 036): a fill at 80 % over a blur (`blur.glass`), so the lines show through, blurred.
+  // The client's blocks: a fill at 80 % over a blur (`blur.glass`), so the lines show through, blurred.
   ['surface.glass', 'alpha.white-80', 'alpha.glass-dark-80', 'Frosted block of the client app: a fill at 80 %, dark a step under the card'],
   ['decor.line', 'alpha.black-40', 'alpha.white-40', 'The background lines of the client app (decorative)'],
 
@@ -125,7 +125,7 @@ export const ROLES = [
   ['action.secondary-border', 'neutral.550', 'neutral.0', 'Secondary button edge (dark: white, so the button does not sink into the page)'],
   ['action.inverse', 'neutral.950', 'neutral.0', 'Pressed secondary button: the inverse fill (dark: white)'],
   ['action.on-inverse', 'neutral.0', 'neutral.950', 'Text on the inverse fill'],
-  // A small button in a block's head or a row (036, 2026-11-30): it shared the tag's grey fill and ink and read as a
+  // A small button in a block's head or a row (2026-11-30): it shared the tag's grey fill and ink and read as a
   // label. Its fill is a step off the tag's, and its text is the action's lavender: a tag is grey on grey, a button speaks
   // in the colour of acting. Light: the pale lavender fades on grey, so the ramp's dark step.
   ['action.tonal', 'neutral.75', 'neutral.800', 'Small tonal button fill: a step lighter than a tag'],
@@ -135,7 +135,7 @@ export const ROLES = [
   ['brand.fill', 'lime.100', 'lime.100', 'Lime as a fill: progress, a done step, the success check (#F2FF53)'],
   ['brand.on-fill', 'neutral.950', 'neutral.950', 'Ink on the lime fill'],
   ['brand.strong', 'lime.800', 'lime.100', 'Lime as a line or text: links, field icons, caret, a valid field edge'],
-  // A checked checkbox or radio is lime in the mockups (decision 008). On white the pale lime would vanish, so light
+  // A checked checkbox or radio is lime in the mockups. On white the pale lime would vanish, so light
   // takes the olive step of brand.strong with a white mark.
   ['control.checked', 'lime.800', 'lime.100', 'Checked checkbox or radio fill (dark: lime, as in the mockups)'],
   ['control.on-checked', 'neutral.0', 'neutral.950', 'Mark on a checked checkbox or radio'],
@@ -184,11 +184,11 @@ export const ROLES = [
   ['error.on-fill', 'red.800', 'red.200', 'Text on the error fill'],
 
   // Money: credited and debited amounts. Were the success / error text's values; one step further from the ground
-  // since the client's rows sit on glass over the lines and the lime spark (decision 036).
+  // since the client's rows sit on glass over the lines and the lime spark.
   ['money.positive', 'green.800', 'green.300', 'Credited amount'],
   ['money.negative', 'red.800', 'red.300', 'Debited amount'],
 
-  // The bank (decision 023). The round actions keep the mockups' gradients in both themes, with dark ink.
+  // The bank. The round actions keep the mockups' gradients in both themes, with dark ink.
   ['tile.add-from', 'pastel.mint', 'pastel.mint', 'Add Money action, gradient start (#9CFFC3)'],
   ['tile.add-to', 'pastel.mint-blue', 'pastel.mint-blue', 'Add Money action, gradient end (#9FDCFF)'],
   ['tile.send-from', 'pastel.pink', 'pastel.pink', 'Send action, gradient start (#D99CFF)'],
@@ -291,11 +291,11 @@ export const PAIRS = [
   ['tag.on-fill', 'tag.fill', 4.5, 'tag / chip'],
   ...on('money.positive', 4.5, 'credited amount', ['surface.card', 'surface.inset', 'surface.panel']),
   ...on('money.negative', 4.5, 'debited amount', ['surface.card', 'surface.inset', 'surface.panel']),
-  // Text on glass (036), as if the blur did nothing: over the page, over a line, over the full lime of the spark
+  // Text on glass, as if the blur did nothing: over the page, over a line, over the full lime of the spark
   // that runs along it. The blur only makes the ground quieter than these.
   ...['text.primary', 'text.secondary', 'brand.strong', 'money.positive', 'money.negative'].flatMap((fg) =>
     ['surface.glass@surface.page', 'surface.glass@decor.line@surface.page', 'surface.glass@brand.strong@surface.page'].map((g) => [fg, g, 4.5, `${fg.split('.')[1]} on glass ${g.includes('decor') ? 'over a line' : g.includes('brand') ? 'over the spark' : 'over the page'}`])),
-  // The bank (decision 023)
+  // The bank
   ...['add', 'send', 'request'].flatMap((t) => [
     ['tile.ink', `tile.${t}-from`, 4.5, `${t} action icon, gradient start`],
     ['tile.ink', `tile.${t}-to`, 4.5, `${t} action icon, gradient end`],
@@ -351,7 +351,7 @@ export const DISTINCT = [
   ['action.tonal', 'surface.glass@surface.page', 'tonal button vs glass block', ['dark']],
   ['action.on-tonal', 'tag.on-fill', 'tonal button text vs tag text', undefined, { deltaE: 20 }],
   // Light: white on near-white, as the card on the page; the card shadow carries it.
-  ['surface.glass@surface.page', 'surface.page', 'glass block vs page (036)', ['dark']],
+  ['surface.glass@surface.page', 'surface.page', 'glass block vs page', ['dark']],
   ['action.primary', 'surface.card', 'primary fill vs card', undefined, 1.6], // the largest coloured area must not fade into the page
   ['brand.fill', 'surface.card', 'lime fill vs card'],
   // The bank: the card and the actions stand out from the dark page; the shapes are seen on the card.

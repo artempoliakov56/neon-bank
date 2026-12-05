@@ -1,7 +1,7 @@
 /*
- * Avatar — ours, not a shadcn file (decisions 023, 036): the round mark that stands for a person, a shop or a top-up.
+ * Avatar — ours, not a shadcn file: the round mark that stands for a person, a shop or a top-up.
  * 44 px in a list row, as the mockups' contacts; 48 px in a header. The mockups' photos are of real people, so a
- * person gets a generated face instead (036): a small SVG drawn from a `seed` (the person's id), the same face for
+ * person gets a generated face instead: a small SVG drawn from a `seed` (the person's id), the same face for
  * the same seed every time. It is built from parts (the background's gradient and its direction, a head of four
  * shapes, seven kinds of hair, four of eyes, four mouths, glasses now and then) on the mockups' pastel gradients,
  * the round actions' own tokens (`tile.*`), with the features in their ink (`tile.ink`, 4.5:1 on every pastel by the

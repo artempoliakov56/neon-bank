@@ -244,7 +244,7 @@ function Panel({ theme, density, board = false }: { theme: "light" | "dark"; den
         </Table>
       </Card>
 
-      {/* Decision 036: folder tabs on the card they switch, faces from a seed, a glass block. */}
+      {/* Folder tabs on the card they switch, faces from a seed, a glass block. */}
       <div className="flex flex-col">
         <FolderTabs label={`Sections, ${theme} ${density}`} onNavigate={(e) => e.preventDefault()} items={[{ href: "#a", label: "Applications", current: true }, { href: "#b", label: "Alerts", current: false, count: 2, countLabel: "2 need a decision" }]} />
         <Card className="gap-2">

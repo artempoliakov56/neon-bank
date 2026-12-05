@@ -12,7 +12,7 @@
 // [token, what it is for, s, m, l] in px
 export const DENSITY = [
   ['control-h', 'Height of buttons, and of fields that sit in one row with a button', 32, 40, 48],
-  // Taller than control-h in M and L: a floating label and the value need two lines inside (decision 006, chosen
+  // Taller than control-h in M and L: a floating label and the value need two lines inside (chosen
   // after comparing 48 and 56 on screens 2.10.x). In S fields take their label outside, so they match buttons.
   ['field-h', 'Height of fields and selects', 32, 48, 56],
   ['control-px', 'Side padding of a text button', 12, 16, 24],
@@ -21,11 +21,11 @@ export const DENSITY = [
   ['block-p', 'Padding of a card or block, the same on every side', 12, 16, 20],
   ['section-gap', 'Between cards, blocks and columns', 12, 16, 20],
   ['stack-gap', 'Between the fields of a form', 8, 12, 16],
-  // L as in the mockups' touch fields and code cells (8), the same as M (decision 008).
+  // L as in the mockups' touch fields and code cells (8), the same as M.
   ['radius-control', 'Radius of fields, selects, menu items', 4, 8, 8],
   ['option-p', 'Padding of an option card, task card and outlined card', 8, 12, 16],
   ['option-icon', 'Icon of an option or task card', 24, 32, 40],
-  // A switch follows the density; L is the mockups' toggle (decision 011). The thumb has 2 px around it.
+  // A switch follows the density; L is the mockups' toggle. The thumb has 2 px around it.
   ['switch-h', 'Switch height', 20, 24, 32],
   ['switch-w', 'Switch width', 36, 44, 52],
   ['switch-knob', 'Switch thumb size (its colour is switch.thumb)', 16, 20, 28],
@@ -33,7 +33,7 @@ export const DENSITY = [
 ];
 export const DENSITIES = ['s', 'm', 'l'];
 // Rows that may keep one value across two neighbouring densities (still never smaller in a looser one): the mockups'
-// touch fields are rounded like the back-office ones (decision 008).
+// touch fields are rounded like the back-office ones.
 const MAY_REPEAT = ['radius-control'];
 export const DENSITY_USE = {
   s: 'Dense back-office blocks: filter bars, table toolbars, controls inside table rows',
@@ -47,7 +47,7 @@ export const RADIUS = [
   ['full', 9999, 'Buttons, chips, avatars, switches: the brand pill'],
 ];
 
-// Motion (decision 012): times in ms and curves. `camera` is the mockups' prototype: Smart Animate, 1.6 s, ease out.
+// Motion: times in ms and curves. `camera` is the mockups' prototype: Smart Animate, 1.6 s, ease out.
 export const MOTION = { fast: 160, base: 320, slow: 640, camera: 1600 };
 export const EASE = { out: 'cubic-bezier(0.22, 1, 0.36, 1)', spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)', camera: 'cubic-bezier(0, 0, 0.58, 1)' };
 
@@ -64,7 +64,7 @@ export const BORDER = { field: 1, button: 2 };
 // a fixed gap between them; what is left of the field height is split evenly above and below.
 export const FIELD_FLOAT = { label: 16, gap: 4, value: 20 };
 
-// Backdrop blur (decision 036): behind the client's glass blocks, so a 1 px background line spreads to a faint
+// Backdrop blur: behind the client's glass blocks, so a 1 px background line spreads to a faint
 // shimmer. On the 4 px grid like every size. 64 since 2026-11-30 (was 16: no blur was seen at all, the lines
 // only dimmed).
 export const BLUR = { glass: 64 };
@@ -79,7 +79,7 @@ export function checkShape(checks) {
   const g = 'shape';
   for (const [k, , ...values] of DENSITY) {
     values.forEach((v, i) => checks.expect(g, `${k} ${DENSITIES[i]} on the 4 px grid`, v % 4 === 0, `${v}`));
-    if (MAY_REPEAT.includes(k)) checks.expect(g, `${k}: s ≤ m ≤ l and s < l (decision 008)`, values[0] <= values[1] && values[1] <= values[2] && values[0] < values[2], values.join(' ≤ '));
+    if (MAY_REPEAT.includes(k)) checks.expect(g, `${k}: s ≤ m ≤ l and s < l`, values[0] <= values[1] && values[1] <= values[2] && values[0] < values[2], values.join(' ≤ '));
     else checks.expect(g, `${k}: s < m < l (each density designed, not copied)`, values[0] < values[1] && values[1] < values[2], values.join(' < '));
   }
   checks.expect(g, 'control-h s ≥ 24 (WCAG 2.5.8 target size)', at('control-h', 's') >= 24, `${at('control-h', 's')}`);

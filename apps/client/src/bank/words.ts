@@ -1,5 +1,5 @@
 /*
- * How the client app says a transaction (decision 023): who, what, how much, which way, when. The amounts and the
+ * How the client app says a transaction: who, what, how much, which way, when. The amounts and the
  * balance come from @neon/case; only the words and the dates are the screen's.
  */
 import { effect, formatMoney, initials, partyName, type Party, type Transaction } from "@neon/case"
@@ -37,7 +37,7 @@ export function rowAmount(t: Transaction) {
 export const AMOUNT_CLASS = { credit: "text-money-positive", debit: "text-fg-primary", failed: "text-money-negative line-through" } as const
 
 /**
- * The round mark of a party (036): a person who set a picture gets their generated face (the kit's Avatar, seeded by
+ * The round mark of a party: a person who set a picture gets their generated face (the kit's Avatar, seeded by
  * their id), another their initials; a customer known only by a card ending gets a card glyph, a shop its letters, a top-up «+».
  */
 export const markOf = (party: Party) =>

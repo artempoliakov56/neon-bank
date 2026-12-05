@@ -1,9 +1,9 @@
 /*
- * The back-office's frame (decisions 022, 035, 036). The bar on every page holds the product and who is signed in.
- * The two sections, Applications and Alerts, moved out of it into the page (036): folder tabs (the kit's FolderTabs)
+ * The back-office's frame. The bar on every page holds the product and who is signed in.
+ * The two sections, Applications and Alerts, moved out of it into the page: folder tabs (the kit's FolderTabs)
  * standing on the block they switch, at the same place on every page: on the lists they join the list's card, on a
  * case or an alert its header, the current section marked, Alerts with how many wait for a decision. In S, 8 px under
- * the bar: a case keeps every document and Confirm on the first screen (015, 017), so the tabs cost it no height;
+ * the bar: a case keeps every document and Confirm on the first screen, so the tabs cost it no height;
  * the Applications and Alerts tabs are also the way back, in place of the buttons beside the title.
  */
 import type { ReactNode } from "react"

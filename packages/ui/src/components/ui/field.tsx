@@ -1,7 +1,7 @@
 /*
  * Field — shadcn/ui restyled with @neon/tokens.
  * Our changes to the library file: gaps from the density (stack-gap); hint and error under the field take their size
- * from the density (`--nb-hint-*`: 12/16 in S and M, the mockups' 14/20 semibold in L, decision 008), the error
+ * from the density (`--nb-hint-*`: 12/16 in S and M, the mockups' 14/20 semibold in L), the error
  * replaces the hint and is error.text; disabled is text.disabled, never opacity; the choice-card styles with
  * translucent primary fills are removed (no opacity tints in this system).
  */

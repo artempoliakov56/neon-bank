@@ -1,6 +1,6 @@
 /*
- * The prototype's other side (decisions 032, 033): a contact pays what the client asked of them, a few seconds later,
- * as Add Money's transfer arrives by itself (024). Through the model, once; a cancelled request is never paid. The
+ * The prototype's other side: a contact pays what the client asked of them, a few seconds later,
+ * as Add Money's transfer arrives by itself. Through the model, once; a cancelled request is never paid. The
  * client hears it as a toast wherever they are in the bank. Draws nothing itself.
  */
 import { useEffect, useRef } from "react"

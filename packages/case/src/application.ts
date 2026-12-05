@@ -1,5 +1,5 @@
 /*
- * The application: what the client sent and what has happened to it since (decisions 013, 014).
+ * The application: what the client sent and what has happened to it since.
  * Plain data only, no `File` and no class: it has to pass between apps and frames as it is.
  */
 import type { Day, Moment } from "./dates.ts"
@@ -31,7 +31,7 @@ export type IdentityDocument = {
   photos: { side: Side; image: DocumentImage }[]
 }
 
-/** The moves of the client's face check, in their order (decision 016: the frames are kept as evidence). */
+/** The moves of the client's face check, in their order (the frames are kept as evidence). */
 export type FaceMove = "straight" | "left" | "right" | "smile"
 export const FACE_MOVES: FaceMove[] = ["straight", "left", "right", "smile"]
 
@@ -58,7 +58,7 @@ export type AddressLines = {
   country: CountryCode
 }
 
-/** What was read from the proof of address, to compare with the typed address (decision 015). */
+/** What was read from the proof of address, to compare with the typed address. */
 export type ProofReading = { holder: string; address: AddressLines; issued: Day }
 
 /** The file's description, never the file. `mediaType` is empty when the browser did not know it. */
@@ -86,7 +86,7 @@ export type Reason<Code extends string> = { preset: Code; note: string }
 /** An internal comment on a part that was approved, e.g. why a found difference is no problem. */
 export type PartComment = { part: Part; text: string }
 
-/** Who made a decision: the operator signed in to the back-office (decision 016). Synthetic in this project. */
+/** Who made a decision: the operator signed in to the back-office. Synthetic in this project. */
 export type Operator = { id: string; name: string }
 
 export type HistoryEntry =

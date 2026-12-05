@@ -211,13 +211,13 @@ const underAge = sent({
 export const EXAMPLES: Application[] = [typical, differs, longest, exposed, expired, shortest, namesake, waitingForClient, resent, verified, rejected, underAge]
 
 /**
- * The demo's opening scene (decision 036): a few to open, not twelve. Three in review (one clean, one where what was
+ * The demo's opening scene: a few to open, not twelve. Three in review (one clean, one where what was
  * typed differs, one with an expired document), one waiting for the client, and Jonas Pavyzdys, verified, whose
- * account carries the two example alerts (035). The back-office alone keeps all twelve.
+ * account carries the two example alerts. The back-office alone keeps all twelve.
  */
 export const SCENE: Application[] = [typical, differs, expired, waitingForClient, verified]
 
-/* ---------- a long queue (decision 020): the same builder, many people ---------- */
+/* ---------- a long queue: the same builder, many people ---------- */
 
 const FIRST = ["Ada", "Ben", "Cleo", "Dan", "Eli", "Fay", "Gus", "Hana", "Ivo", "Jade", "Kit", "Lior", "Mila", "Nils", "Oona", "Pia", "Quin", "Rui", "Sora", "Teo"]
 const LAST = ["Example", "Sample", "Specimen", "Placeholder", "Muster", "Esempio", "Ejemplo", "Przykład", "Pavyzdys", "Voorbeeld", "Mustermann", "Fiction", "Testa", "Probe", "Demo", "Mock"]
@@ -238,7 +238,7 @@ export const CROWD: Application[] = Array.from({ length: 108 }, (_, k) => {
     id, minutesAgo, email: `${first}.${last}.${n}@example.com`.toLowerCase().replace("ł", "l"),
     person: { firstName: first, middleName: n % 6 === 0 ? "Example" : "", lastName: last, gender: (["female", "male", "unspecified"] as const)[n % 3], dateOfBirth: `${1950 + (n % 50)}-0${1 + (n % 9)}-1${n % 9}` },
     country, type, number: `SP-${String(n).padStart(6, "0")}`,
-    // A few that expire soon or are politically exposed: the queue's flags; tax elsewhere is data, no flag (036).
+    // A few that expire soon or are politically exposed: the queue's flags; tax elsewhere is data, no flag.
     expires: n % 13 === 0 ? "2026-12-10" : undefined,
     background: { pep: n % 23 === 0, taxCountry: n % 19 === 0 ? "CY" : country, funds: n % 29 === 0 ? "other" : "salary" },
     street: `${n} Example Street`, city, postcode: String(10000 + n),
@@ -249,7 +249,7 @@ export const CROWD: Application[] = Array.from({ length: 108 }, (_, k) => {
   return application
 })
 
-/* ---------- the examples at another moment (decision 022) ---------- */
+/* ---------- the examples at another moment ---------- */
 
 const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/
@@ -257,7 +257,7 @@ const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/
 /**
  * The examples as if the scene were `to` instead of EXAMPLES_NOW: every moment moves by the same time and every day
  * by the same whole days, and an age stays the same, so every finding stays as it was (an expiry still «today», 17
- * still 17, a bill still 3 months old). For the demo, whose applications come with the real time (021).
+ * still 17, a bill still 3 months old). For the demo, whose applications come with the real time.
  */
 export function examplesAt(to: Moment, applications: Application[] = EXAMPLES): Application[] {
   const ms = Date.parse(to) - Date.parse(EXAMPLES_NOW)

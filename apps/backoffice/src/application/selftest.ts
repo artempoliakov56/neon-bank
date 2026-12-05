@@ -45,7 +45,7 @@ const CASES: [string, Application, string[]][] = [
   ["another holder", { ...clean, personal: clean.personal, document: { ...clean.document, read: { ...clean.document.read, lastName: "Other" } } }, ["Last name differs from the document", "The proof names another person"]],
   ["a passport of another country", { ...byId(5), background: { ...byId(5).background, citizenship: "DE" } }, ["Expired on 21/11/2026", "Citizenship differs from the document's country"]],
   ["a permit of another country", { ...byId(4), background: { ...byId(4).background, pep: false, funds: "salary", taxCountry: "PT" } }, []],
-  // Tax is for reporting, not identity (036): paying it elsewhere is no finding.
+  // Tax is for reporting, not identity: paying it elsewhere is no finding.
   ["tax paid in another country", { ...byId(4), background: { ...byId(4).background, pep: false, funds: "salary", taxCountry: "CY" } }, []],
   ["under 18 by the document, typed older", byId(12), ["Date of birth differs from the document", "Under 18 by the document"]],
   ["case and spaces are not a difference", { ...clean, personal: { ...clean.personal, lastName: "  MORGAN " } }, []],
@@ -61,7 +61,7 @@ for (const [what, application, expected] of CASES) {
 }
 console.log(`screen checks: ${CASES.length - failed} of ${CASES.length} cases say exactly what they should`)
 
-/* ---------- the three checks add up (decision 016) ---------- */
+/* ---------- the three checks add up ---------- */
 
 const BY = OPERATORS[0]!
 const answer = (choice: Answer["choice"], reason: string | string[] | null = null, note = "", confirmed = true): Answer => ({

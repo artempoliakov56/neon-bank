@@ -1,5 +1,5 @@
 /*
- * Variant D, All Documents (decisions 015, 016): nothing behind a switch or a step, three
+ * Variant D, All Documents: nothing behind a switch or a step, three
  * checks (Personal Information, Face Match, Proof of Address), each confirmed on its own.
  * One document a card: its pictures, then its data with the decision under it in one column. From 768 the pictures
  * stand at the left of the data; from 1200 the cards stand in two columns, Personal Information beside Face Match
@@ -7,7 +7,7 @@
  * has the same four rows in every state, so nothing moves.
  * Every picture opens large in the Viewer and pages within its card. Confirm marks a part; the third approval
  * verifies; a request or a rejection is sent by the button in the bar, with what the client will read beside it.
- * A decision goes through the prototype's server (decision 019): while it is sent every control waits; if it is not
+ * A decision goes through the prototype's server: while it is sent every control waits; if it is not
  * sent, an alert in the bar says so with Try Again, and the answers stay as they were.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
@@ -30,7 +30,7 @@ import { NO_CONNECTION, useRespond, type Response } from "../../prototype.tsx"
 
 /* The card's areas. One column: title, pictures, data, decision. From 768 the pictures take a fixed column at the left.
    Every width here is the screen's own (`@container/case`), not the window's: in the demo the back-office is a
-   window about 1024 wide inside a 1440 page, and the page's breakpoints put two squeezed columns in it (036). */
+   window about 1024 wide inside a 1440 page, and the page's breakpoints put two squeezed columns in it. */
 const CARD = [
   "grid min-w-0 grid-cols-1 gap-x-5 gap-y-3 px-(--card-spacing) [grid-template-areas:'head'_'media'_'text'_'act']",
   "@min-[48rem]/case:grid-cols-[14.5rem_minmax(0,1fr)] @min-[48rem]/case:grid-rows-[auto_1fr_auto] @min-[48rem]/case:[grid-template-areas:'head_text'_'media_text'_'media_act']",
@@ -50,7 +50,7 @@ function PartCard({ part, answers, media, children, decision }: { part: Part; an
   return (
     <Card as="section" aria-label={label} data-part-card={part} className={CARD}>
       <CardContent className="flex min-w-0 flex-wrap items-start justify-between gap-2 px-0 [grid-area:head]">
-        {/* Takes the focus after a decision from this card closed the case: its badge says what happened (036). */}
+        {/* Takes the focus after a decision from this card closed the case: its badge says what happened. */}
         <CardTitle as="h2" tabIndex={-1} className="outline-none focus-visible:focus-ring">{label}</CardTitle>
         <span className="flex flex-wrap gap-2 empty:hidden">
           {!open && answer.confirmed && <Badge variant={answer.choice === "approve" ? "success" : "error"}>{answer.choice === "approve" ? "Approved" : "Not approved"}</Badge>}
@@ -105,7 +105,7 @@ const sendLabel = (action: Extract<Action, { type: "request-info" | "reject" }>,
 export function AllDocuments() {
   const { application: a, now, clock, operator, decide, found } = useCase()
   const [answers, setAnswers] = useState(() => startingAnswers(a))
-  // In the demo the client may send again while the case is open (decision 021): the check then starts again, with
+  // In the demo the client may send again while the case is open: the check then starts again, with
   // what was approved before. Only a resend does this; the operator's own decisions keep the screen as it is.
   const [seen, setSeen] = useState(a.history.length)
   if (seen !== a.history.length) {
@@ -115,9 +115,9 @@ export function AllDocuments() {
   const status = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLElement>(null)
   // Set when a decision went: where the focus goes once the screen that shows it is drawn, not a frame after the press
-  // (a frame was sometimes too early and the focus fell to the bar being replaced: 035, 036).
+  // (a frame was sometimes too early and the focus fell to the bar being replaced).
   const focusResult = useRef<Part | "bar" | null>(null)
-  // The card that stays in place while a decision closes the case and every card loses its decision (036, 2026-11-30:
+  // The card that stays in place while a decision closes the case and every card loses its decision (2026-11-30:
   // on a phone the page jumped by hundreds of pixels and the focus fell to the page).
   const anchor = useRef<{ card: HTMLElement; top: number } | null>(null)
   function keepInPlace(from: Part | "bar") {
@@ -309,13 +309,13 @@ export function AllDocuments() {
               {address}
             </div>
           </div>
-          {/* What the verdict opened (035): the account, its alerts. */}
+          {/* What the verdict opened: the account, its alerts. */}
           <AccountPanel application={a} />
           <History />
         </div>
       </main>
       {/*
-        The decision bar (022). Thin while nothing is ready: how many parts are confirmed. When there is something to
+        The decision bar. Thin while nothing is ready: how many parts are confirmed. When there is something to
         send it rises from the bottom as a raised panel: what it does, what the client will read, the button, large.
         It was a button at the end of a thin bar, easy to miss.
       */}

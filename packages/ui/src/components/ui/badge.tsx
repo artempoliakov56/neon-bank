@@ -1,7 +1,7 @@
 /*
  * Badge — shadcn/ui (Base UI useRender) restyled with @neon/tokens.
  * Our changes to the library file: variants are statuses (info, success, warning, error) and a neutral tag, each a
- * fill with its own ink (decision 004); status always comes with a word, never colour alone; pill radius, 24 px.
+ * fill with its own ink; status always comes with a word, never colour alone; pill radius, 24 px.
  */
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"

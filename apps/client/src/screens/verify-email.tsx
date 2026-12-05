@@ -3,7 +3,7 @@
  * From the mockup: six code cells with lime edges once filled, a lime «resend» action, one primary action.
  * Mine (UX audit): where the code went (the masked email), a resend timer, real error texts with attempts left.
  * The numeric keypad in the mockup is the phone's own keyboard (inputmode="numeric"), not drawn.
- * Look measured from the mockup (decision 008): the lede in white 16, the resend action lime semibold above «Verify».
+ * Look measured from the mockup: the lede in white 16, the resend action lime semibold above «Verify».
  */
 import { useEffect, useState } from "react"
 import { Button } from "@neon/ui/components/button"

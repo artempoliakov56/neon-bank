@@ -1,5 +1,5 @@
 /*
- * Moving between the queue and a case without loading the page again (decision 021): in the demo the page holds the
+ * Moving between the queue and a case without loading the page again: in the demo the page holds the
  * one store in memory, and a reload would empty it. A link keeps its href (a new tab, a copied link still work);
  * a plain click is taken over: the address changes with `pushState`, Back and Forward come as `popstate`.
  * A new page opens at the back-office's top, only if that top is above the window (2026-11-30: in the demo

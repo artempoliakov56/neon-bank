@@ -1,6 +1,6 @@
 /*
  * A pop-up is rendered into <body>, so it would take the page's theme and density instead of those of the block it
- * was opened from: a light list in a dark panel, 40 px rows in a dense toolbar (decision 011). Each pop-up copies
+ * was opened from: a light list in a dark panel, 40 px rows in a dense toolbar. Each pop-up copies
  * both from its trigger.
  */
 type Surroundings = { "data-theme"?: string; "data-density"?: string }

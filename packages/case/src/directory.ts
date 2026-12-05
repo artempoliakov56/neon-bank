@@ -1,6 +1,6 @@
 /*
- * Who money can go to or come from (decision 023): the NEON BANK customers the prototype knows, the shops in the
- * examples, and the client's own account at another bank, which tops this one up by a bank transfer (024).
+ * Who money can go to or come from: the NEON BANK customers the prototype knows, the shops in the
+ * examples, and the client's own account at another bank, which tops this one up by a bank transfer.
  * All invented: names nobody has, `example.com` addresses, phone numbers from the range kept for fiction
  * (555-0100 to 555-0199), card endings that belong to no card. Initials stand for faces:
  * the mockups' photos are of real people.
@@ -16,11 +16,11 @@ export type Person = {
   phone: string
   /** The last four digits of their NEON BANK card. */
   cardEnd: string
-  /** Whether they set a picture (a generated face, 036): about half do, as in anyone's contacts; the rest show initials. */
+  /** Whether they set a picture (a generated face): about half do, as in anyone's contacts; the rest show initials. */
   face?: boolean
 }
 export type Merchant = { kind: "merchant"; id: string; name: string; category: string }
-/** The client's own account at another bank, where a top-up comes from (decision 024). */
+/** The client's own account at another bank, where a top-up comes from. */
 export type TopUpSource = { kind: "top-up"; id: "own-bank"; name: string }
 export type Party = Person | Merchant | TopUpSource
 

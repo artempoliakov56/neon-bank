@@ -1,12 +1,12 @@
 /*
- * The demo (decisions 021, 022, slice 5 of 013): the client's phone beside the back-office, over one store in memory.
- * The phone is a frame of its own document (014): its motion, breakpoints and focus are its own. The store lives on
+ * The demo: the client's phone beside the back-office, over one store in memory.
+ * The phone is a frame of its own document: its motion, breakpoints and focus are its own. The store lives on
  * this window, where the phone's page reaches it; nothing is stored and nothing leaves the page, so a reload starts
- * the scene again. It starts with five of the examples (036: three in review, one for the client, one verified) moved to
+ * the scene again. It starts with five of the examples (three in review, one for the client, one verified) moved to
  * this moment, so the queue has cases to open without a crowd; the
  * phone's application joins them when it is sent.
- * Two sides, each said in words above it: the client's app, the bank's back-office in a window of its own (022).
- * Hints at the moments where the story crosses between the two sides (036, ./hints.tsx); always on.
+ * Two sides, each said in words above it: the client's app, the bank's back-office in a window of its own.
+ * Hints at the moments where the story crosses between the two sides (./hints.tsx); always on.
  */
 import { StrictMode, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { createRoot } from "react-dom/client"
@@ -29,12 +29,12 @@ declare global {
   }
 }
 
-// The scene's five examples (036) moved to this moment, and the account their verified client opened (035).
+// The scene's five examples moved to this moment, and the account their verified client opened.
 const startedAt = new Date().toISOString()
 const startingApplications = examplesAt(startedAt, SCENE)
 const store = createStore(startingApplications, accountsFor(startingApplications, startedAt))
 window.neonStore = store
-// What the scene started with: the hints tell the phone's application from them (036).
+// What the scene started with: the hints tell the phone's application from them.
 const SCENE_IDS = new Set(startingApplications.map((a) => a.id))
 
 // Tips always show (2026-11-25: no «Hide Tips»); `?tips=off` is for the browser checks' own walk.
@@ -98,7 +98,7 @@ function PhoneFrame({ box, scale }: { box: RefObject<HTMLDivElement | null>; sca
   )
 }
 
-/** Under the phone: the client's prototype controls, so nobody has to type every field (022). */
+/** Under the phone: the client's prototype controls, so nobody has to type every field. */
 function PhoneControlsPanel({ controls }: { controls: PhoneControls | null }) {
   // Three rows, each one thing (Jump to beside Auto-fill, wrapping, looked strange); Fill This Screen first.
   return (
@@ -143,11 +143,11 @@ function Side({ name, who, label, className, children }: { name: string; who: st
   )
 }
 
-// The fourth, the bank (decision 029): verified, the client's account opens on the phone at once.
+// The fourth, the bank: verified, the client's account opens on the phone at once.
 const STEPS = ["The client sends", "The operator decides", "The client sees the answer", "Verified: the bank opens"]
 
 function Demo() {
-  // The phone hands its prototype controls here: the panel under it shows them, a hint may press one (036).
+  // The phone hands its prototype controls here: the panel under it shows them, a hint may press one.
   const [controls, setControls] = useState<PhoneControls | null>(null)
   useEffect(() => {
     window.neonPhone = (next) => setControls(next)
@@ -161,7 +161,7 @@ function Demo() {
         <div className="flex min-w-0 flex-col gap-0.5">
           <h1 className="text-base font-semibold">NEON BANK · Demo</h1>
           <p className="text-sm text-fg-secondary">One application, two apps, one store in this page. Nothing leaves it.</p>
-          {/* The owner: a small mark that the whole thing is made up (022). */}
+          {/* A small mark that the whole thing is made up. */}
           <p className="text-xs text-fg-secondary">A made-up bank for a design portfolio: every person, document and address is synthetic.</p>
         </div>
         <ol aria-label="The scene" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">

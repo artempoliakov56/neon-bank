@@ -1,6 +1,6 @@
 /*
- * History (decisions 023, 026, 032): every transaction, newest first, grouped by day, each day on a raised block.
- * A screen reached from Home's «See All», with Back, not a tab (032: the bar holds places, the history belongs to
+ * History: every transaction, newest first, grouped by day, each day on a raised block.
+ * A screen reached from Home's «See All», with Back, not a tab (the bar holds places, the history belongs to
  * Home). Filters as other banks have them: All · Money In · Money Out · Card. It loads through the prototype's
  * server: skeleton rows, an error with Try Again, the list, nothing yet, or nothing for this filter.
  */
@@ -39,7 +39,7 @@ export function History({ account, hidden, onBack, onOpen, onAddMoney }: { accou
     const answer = await respond()
     setState(answer === "success" ? "ready" : "error")
   }, [respond])
-  // Once, as the screen opens; Try Again asks again. The switch changes the next answer only (decision 009).
+  // Once, as the screen opens; Try Again asks again. The switch changes the next answer only.
   useEffect(() => {
     let gone = false
     void respond().then((answer) => { if (!gone) setState(answer === "success" ? "ready" : "error") })
@@ -78,7 +78,7 @@ export function History({ account, hidden, onBack, onOpen, onAddMoney }: { accou
           <EmptyState tone="search" title="Nothing here">No transactions of this kind yet.</EmptyState>
         ) : (
           byDay(shown).map((group) => (
-            // Each day on the raised surface of Home's Activity: the background's lines never cross the text (026).
+            // Each day on the raised surface of Home's Activity: the background's lines never cross the text.
             <Card variant="glass" key={group.day} as="section" aria-label={group.day} className="gap-1">
               <CardContent className="flex flex-col gap-1">
                 <h2 className="text-sm text-fg-secondary">{group.day}</h2>

@@ -1,5 +1,5 @@
 /*
- * Identity document, step by step (decision 009):
+ * Identity document, step by step:
  *   Choose Your Document — issuing country, then the document type (UX audit: the mockups go straight to a scanner
  *     that does not know what it is looking for);
  *   Camera Access — mockups 2.2.1 / 2.3.2: a card with a switch; if access is refused, a dialog says how to allow it;

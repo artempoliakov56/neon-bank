@@ -1,13 +1,13 @@
 /*
- * Monitoring (decision 035): verification goes on after the verdict. When `move` records a completed transaction,
+ * Monitoring: verification goes on after the verdict. When `move` records a completed transaction,
  * the rules below may open a review of it. A review is the bank's: the operator clears it, asks the client where the
  * money came from, or restricts the account; the client answers. Every operator step names its operator and keeps
- * an internal note the client never reads (as the application's, 014).
+ * an internal note the client never reads (as the application's).
  *
  *   open ──clear──► cleared        open ──ask──► asked ──answer (client)──► answered ──clear / ask / restrict──► …
  *   open ──restrict──► restricted ──lift──► cleared
  *
- * One review per account and rule, as a case (036): a second payment that trips the same rule joins the review
+ * One review per account and rule, as a case: a second payment that trips the same rule joins the review
  * already there, with a history entry, instead of opening another. A cleared one goes back to open (the operator
  * decides again); an open, asked or answered one keeps its status; a restricted one stays restricted, the
  * restriction in force, and the operator decides on it again (it waits as an open one does).
@@ -38,7 +38,7 @@ export type ReviewEntry =
   | { type: "answer"; at: Moment }
   /** Another payment tripped the same rule and joined the case; `reopened` when it was cleared before. */
   | { type: "payment"; at: Moment; transaction: string; reopened: boolean }
-  /** The client of a restricted account asks support for a review of the decision (036): their own words. */
+  /** The client of a restricted account asks support for a review of the decision: their own words. */
   | { type: "appeal"; at: Moment; note: string }
 
 /** What the client sent when asked: the source from the background question's list, a note, a document. */

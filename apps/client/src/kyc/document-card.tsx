@@ -1,7 +1,7 @@
 /*
  * The specimen document lying on the table of the scanner's scene: the kit's drawing (the same one the operator
- * sees, decision 015) with the invented Alex Morgan on it (rules: synthetic data only). It stands where the
- * mockup's photo has a template of a real state's ID card (decision 012).
+ * sees) with the invented Alex Morgan on it (rules: synthetic data only). It stands where the
+ * mockup's photo has a template of a real state's ID card.
  */
 import { SPECIMEN_CARD, SpecimenCard, type SpecimenDocument } from "@neon/ui/components/specimen"
 import { docTitle, formatDay, SPECIMEN, type DocType } from "@neon/case"

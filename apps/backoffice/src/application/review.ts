@@ -1,11 +1,11 @@
 /*
- * What the three checks add up to (decision 016), as plain logic: the status is never set by hand, it follows.
+ * What the three checks add up to, as plain logic: the status is never set by hand, it follows.
  *   Confirm marks a part. The third approval verifies by itself. A request or a rejection is sent by its own button
  *   (2026-11-23): a rejection as soon as a final reason is confirmed, the other parts still open to
  *   check; a request once all three are confirmed, so the client is asked once.
  * Every decision names its operator. A request keeps the parts approved, so after the client sends again only the
  * parts asked for wait for a check («why all three, not only the needed one?»).
- * A Reject has one reason or more (decision 019): reasons the client can fix go together; a reason that closes the
+ * A Reject has one reason or more: reasons the client can fix go together; a reason that closes the
  * application stands alone, so ticking one clears the others.
  */
 import { clientReads, openRequest, PARTS, REJECT_PRESETS, REQUEST_PRESETS, type Action, type Application, type Moment, type Operator, type Part, type PartComment } from "@neon/case"

@@ -1,4 +1,4 @@
-/* The evidence of an application, drawn from its data: photos of the document, the two faces, the bill (decision 015). */
+/* The evidence of an application, drawn from its data: photos of the document, the two faces, the bill. */
 import type { ReactNode } from "react"
 import { countryName, formatDay, type Application, type FaceMove, type Side } from "@neon/case"
 import { SpecimenBill, SpecimenFace, SpecimenPhoto, SpecimenPortrait } from "@neon/ui/components/specimen"

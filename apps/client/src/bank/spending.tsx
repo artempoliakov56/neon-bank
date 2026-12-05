@@ -1,8 +1,8 @@
 /*
- * Spending (decision 034; the mockups' fourth tab, the pie chart): where the money went in a month, as banks show it
+ * Spending (the mockups' fourth tab, the pie chart): where the money went in a month, as banks show it
  * (Revolut Analytics, Monzo Trends). The month's total, then each kind of spending with its share as a bar (the
  * kit's Progress, no chart library), then the biggest payments. Money in and failed payments do not count. The months
- * that have any activity, newest first. A tab: the title in the top bar (026).
+ * that have any activity, newest first. A tab: the title in the top bar.
  */
 import { useState } from "react"
 import { formatMoney, monthsWithActivity, spendingIn, type Account, type Transaction } from "@neon/case"
@@ -15,7 +15,7 @@ import { Screen } from "@/screen"
 
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
 const MONTH_THIS_YEAR = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" })
-/** «November» in the current year, «December 2025» in another: the dates' rule (036, 2026-11-30). */
+/** «November» in the current year, «December 2025» in another: the dates' rule (2026-11-30). */
 const monthName = (m: string) => (m.slice(0, 4) === String(new Date().getUTCFullYear()) ? MONTH_THIS_YEAR : MONTH).format(new Date(`${m}-01T00:00:00Z`))
 /** A share of the month: «<1%» for a kind that has money but rounds to nothing, so it never reads as none. */
 const shareText = (amount: number, share: number) => (amount > 0 && share < 1 ? "<1%" : `${share}%`)

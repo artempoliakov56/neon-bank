@@ -1,11 +1,11 @@
 /*
- * Screen layout of the client app, measured from the mockups (decision 008):
+ * Screen layout of the client app, measured from the mockups:
  *   - a 72 px top bar with the back button (a 24 px ring, 44 px to tap) and an optional action on the right («Skip»);
  *   - the content: 32 px under the bar, screen padding at the sides, 16 px between blocks; the title is the regular
  *     24/36 heading;
  *   - the actions pinned to the bottom over a fade into the page, 16 px apart, 24 px from the bottom edge.
- *   - the bank (decision 023): `lead` in place of Back (the greeting on Home) and a `tight` top for Home.
- *   - a fixed screen (decision 036): the actions stick to the bottom of the scroll container, so it keeps their
+ *   - the bank: `lead` in place of Back (the greeting on Home) and a `tight` top for Home.
+ *   - a fixed screen: the actions stick to the bottom of the scroll container, so it keeps their
  *     height as scroll padding, and a field reached by Tab scrolls above them, not under them.
  * Layout only; every control inside comes from the kit.
  */
@@ -16,14 +16,14 @@ import { markBack, useEnterDirection, useScreenStart } from "@/screen-start"
 
 export function Screen({ onBack, lead, tight = false, aside, title, barTitle, lede, children, actions, className }: {
   onBack?: () => void
-  /** What stands at the left of the top bar instead of Back: the greeting on the bank's Home (decision 023). */
+  /** What stands at the left of the top bar instead of Back: the greeting on the bank's Home. */
   lead?: ReactNode
   /** 12 px under the bar instead of 32: Home, where the card follows the greeting (3.1.1). */
   tight?: boolean
   /** Action at the right of the top bar, e.g. «Skip». */
   aside?: ReactNode
   title?: string
-  /** The title small and centred in the top bar, as the mockups' P2P screens draw it (3.6, 3.7; decision 031). */
+  /** The title small and centred in the top bar, as the mockups' P2P screens draw it (3.6, 3.7). */
   barTitle?: string
   lede?: ReactNode
   children?: ReactNode

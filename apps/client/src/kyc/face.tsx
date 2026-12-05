@@ -1,5 +1,5 @@
 /*
- * Face check (decision 009):
+ * Face check:
  *   Before the Face Check — mine (UX audit): what is taken, why, how long it is kept, and an explicit consent to
  *     processing biometric data; the mockups go straight to the camera;
  *   Face Check — mockups 2.6.1 / 2.6.2: an oval frame over the camera, one instruction at a time («Look straight»,

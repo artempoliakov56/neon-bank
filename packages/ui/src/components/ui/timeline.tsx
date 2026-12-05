@@ -1,5 +1,5 @@
 /*
- * Timeline — ours, not a shadcn file (decision 022): what happened, in order, on one line down the left. Each item
+ * Timeline — ours, not a shadcn file: what happened, in order, on one line down the left. Each item
  * has a dot in its tone on the line, a title, a quiet line under it (when, by whom) and its details. The tone is
  * never alone: the title says what happened (rules, section 3). A real <ol>: the order is the meaning.
  */

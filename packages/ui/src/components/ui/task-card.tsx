@@ -4,7 +4,7 @@
  * it, a round mark at the top right, and the card's action at the bottom. Done: the edge and the mark turn lime and
  * the action becomes secondary («Retake», «Edit»). Ours, not a shadcn file. Not a button itself: the action inside
  * is, so the card reads as a group with a status; its hit area is stretched over the whole card (index.css), so a
- * click anywhere on the card works, like on an option card, with one tab stop (decision 012).
+ * click anywhere on the card works, like on an option card, with one tab stop.
  */
 import type { ReactNode } from "react"
 import { cn } from "cn"

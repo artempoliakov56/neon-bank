@@ -1,5 +1,5 @@
 /*
- * The demo's hints (decision 036, reshaped: «a hint at the right moment», not a tour of steps). Only
+ * The demo's hints (reshaped: «a hint at the right moment», not a tour of steps). Only
  * where something happened and the next move is not obvious, above all where the story crosses between the phone
  * and the back-office. Each reads the page's one store and both documents (the back-office is in this page, the
  * phone in its frame) and shows while its moment holds, until «Got It» or until the person does the thing.
@@ -11,7 +11,7 @@ type State = {
   /** The phone's application: the one in the store that the scene did not start with. */
   phone?: Application
   search: string
-  /** The review the bank's monitoring opened on the phone's account, the newest: one case per rule (036). */
+  /** The review the bank's monitoring opened on the phone's account, the newest: one case per rule. */
   alert?: Review
 }
 
@@ -75,7 +75,7 @@ const HINTS: Hint<State>[] = [
     instance: (s) => String(s.phone?.history.length ?? 0),
   },
   {
-    // On the phone, at Request (036: «everything through the app, the hints lead through the app»): the
+    // On the phone, at Request («everything through the app, the hints lead through the app»): the
     // second loop is a contact paying a request, which the bank's monitoring checks. No button in the hint.
     id: "verified-home", title: "Verified",
     why: "The client's bank account is open. Go to Home on the phone to use it.",
@@ -89,7 +89,7 @@ const HINTS: Hint<State>[] = [
     when: (s) => s.phone?.status === "verified" && !s.alert && !phoneHas("Go to Home"),
   },
   {
-    // Phone → back-office again: the alert is in another section than the one on screen. One case per rule (036): a
+    // Phone → back-office again: the alert is in another section than the one on screen. One case per rule: a
     // payment that reopens it is a moment of its own, so the hint comes again; on the alert's own page it does not,
     // the page updates itself.
     id: "alert", title: "Monitoring flagged it",
@@ -114,7 +114,7 @@ const HINTS: Hint<State>[] = [
     instance: (s) => s.alert?.id ?? "",
   },
   {
-    // Phone → back-office: the client of a restricted account asked support to look again (036).
+    // Phone → back-office: the client of a restricted account asked support to look again.
     id: "appeal", title: "The client asks for a review",
     why: "Their words are in the history. Keep the restriction or lift it.",
     target: (s) => (s.alert && query(s).get("alert") === s.alert.id ? visible("footer[aria-label=Decision]") : tab("Alerts")), side: "top",

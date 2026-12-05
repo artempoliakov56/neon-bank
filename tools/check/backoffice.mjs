@@ -1,7 +1,7 @@
 /*
- * The back-office's application screen (decisions 015, 016) in its production build: every example at every width,
+ * The back-office's application screen in its production build: every example at every width,
  * nothing moves between states, the three checks add up, the viewer; several reasons, the server's Error and No
- * response for opening and sending (019). Pictures in tools/check/out/backoffice.
+ * response for opening and sending. Pictures in tools/check/out/backoffice.
  * Build first: pnpm build.
  */
 import { mkdirSync, writeFileSync } from "node:fs"
@@ -17,7 +17,7 @@ const r = report()
 const p = await chrome.page()
 await p.reduced(true)
 
-// The prototype's server answers after a delay (decision 019): a page opens after its skeleton, a decision is sent
+// The prototype's server answers after a delay: a page opens after its skeleton, a decision is sent
 // after its spinner. Every press waits until nothing is busy.
 const settle = () => p.until("!document.querySelector('[aria-busy=true]')", 8000, "nothing busy")
 const open = async (n) => {
@@ -66,7 +66,7 @@ const body = () => p.eval("document.body.innerText")
 const SEND = "document.querySelector('footer[data-decision] button[data-slot=button]')"
 const send = () => p.eval(`(() => { const b = ${SEND}; return b ? { label: b.textContent, variant: b.dataset.variant } : null })()`)
 const status = () => p.eval("document.querySelector('header [data-slot=badge]')?.textContent ?? document.querySelector('header').innerText")
-// Waited for (up to 2 s): the focus moves after the answer is drawn; read at once it failed one run in three (035, 036).
+// Waited for (up to 2 s): the focus moves after the answer is drawn; read at once it failed one run in three.
 const focusOnResult = async () => {
   try {
     await p.until("document.activeElement.getAttribute('role') === 'status'", 2000)
@@ -91,7 +91,7 @@ try {
           return b.width && b.right > e.closest('[data-slot=card]').getBoundingClientRect().right + 0.5
         }).map(e => e.tagName + ' ' + e.textContent.slice(0, 30))
         const pics = [...document.querySelectorAll('[data-slot=thumbnail], figure')].map(e => e.getBoundingClientRect())
-        // The prototype's strip is not the product: the first screen is measured below it (decision 019).
+        // The prototype's strip is not the product: the first screen is measured below it.
         const strip = document.querySelector('aside[aria-label=Prototype]')?.getBoundingClientRect().height ?? 0
         const boxes = [...document.querySelectorAll('[data-part]')]
         const torn = [...document.querySelectorAll('[data-parts] dd, [data-parts] dd > span, [data-parts] dt')].flatMap(e => [...e.childNodes].filter(t => t.nodeType === 3).flatMap(t => [...t.textContent.matchAll(/[^\\s-]+/g)].filter(m => {
@@ -111,7 +111,7 @@ try {
       r.ok(`${at}: nothing chosen, Confirm waits`, m.waiting)
       r.ok(`${at}: approved before a resend, only in case 9`, m.earlier === (n === 9 ? 2 : 0), String(m.earlier))
       r.ok(`${at}: no word torn`, m.torn.length === 0, m.torn.join())
-      // A label never runs into its value (036: «Citizenship» did, in the demo's narrower window).
+      // A label never runs into its value («Citizenship» did, in the demo's narrower window).
       const into = await p.eval(`[...document.querySelectorAll('[data-parts] dt')].filter(d => { const v = d.nextElementSibling?.getBoundingClientRect(); const t = document.createRange(); t.selectNodeContents(d); return v && [...t.getClientRects()].some(x => x.right > v.left + 0.5) }).map(d => d.textContent)`)
       r.ok(`${at}: no label runs into its value`, into.length === 0, into.join())
       if (false) {
@@ -126,7 +126,7 @@ try {
         r.ok(`${at}: decisions on one line`, same.lines < 1 && same.confirms < 1, JSON.stringify(same))
       }
       // At 1440 a case with a notice above its cards (8 waits, 9 sent again, 11 rejected) may end below the first screen:
-      // the price of the app bar (decision 022), said, not counted.
+      // the price of the app bar, said, not counted.
       const noticed = [8, 9, 11].includes(n)
       if (w >= 1440 && !(w === 1440 && noticed)) r.ok(`${at}: every document on the first screen`, m.pics)
       else if (w === 1440 && noticed && !m.pics) console.log(`${at}: a document is below the first screen (a notice above the cards)`)
@@ -154,7 +154,7 @@ try {
   await confirm("address"); await sleep(150)
   r.ok("three approved: Verified", (await status()) === "Verified", await status())
   r.ok("Verified: no controls left", await p.eval("!document.querySelector('[data-part]')"))
-  // Verified from a card: the focus on that card's title, its badge says what happened (036, 2026-11-30).
+  // Verified from a card: the focus on that card's title, its badge says what happened (2026-11-30).
   r.ok("Verified: focus on the card that verified", await p.eval("document.activeElement.matches('[data-part-card=address] h2')"), await p.eval("document.activeElement.outerHTML.slice(0, 80)"))
   r.ok("Verified: in the history, with its operator", /Verified\n22\/11\/2026, 12:0\d UTC · Kai Example \(OP-001\)/.test(await body()), await body())
 
@@ -214,7 +214,7 @@ try {
   r.ok("to look into: expiring today is amber in its row", JSON.stringify(await marks()) === JSON.stringify(["Expires:warning Today"]), JSON.stringify(await marks()))
   r.ok("to look into: not said again above the list", (await above()).length === 0, JSON.stringify(await above()))
   await open(4)
-  // Tax residence and Tax ID left the card (036): nobody checks them against a document.
+  // Tax residence and Tax ID left the card: nobody checks them against a document.
   r.ok("to look into: two amber rows, no tax row", JSON.stringify(await marks()) === JSON.stringify(["Source of funds:warning To look into", "Politically exposed:warning To look into"]) && !(await p.eval("[...document.querySelectorAll('dt')].some(d => d.textContent.startsWith('Tax'))")), JSON.stringify(await marks()))
   await open(5)
   r.ok("expired: red in its row", JSON.stringify(await marks()) === JSON.stringify(["Expires:error Expired"]), JSON.stringify(await marks()))
@@ -342,7 +342,7 @@ try {
   }
 
   // Every control stands where it stood, in every state.
-  // Approve; where a problem was found the comment is required (017, 4), so it is typed: one more state that must not move.
+  // Approve; where a problem was found the comment is required (4), so it is typed: one more state that must not move.
   const approve = async (part) => {
     await choose(part, "Approve")
     if (await p.eval(`${BOX(part)}.querySelector('input[aria-required]') !== null && ${BOX(part)}.querySelector('[data-slot=input] input').value === ''`)) {
@@ -354,7 +354,7 @@ try {
   const PLACES = "JSON.stringify([...document.querySelectorAll('[data-parts] [data-slot=card], [data-part] label, [data-part] [data-slot=select-trigger], [data-part] [data-slot=input], [data-part] button[data-slot=button]')].map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top + scrollY, b.width, b.height].map(Math.round) }))"
   for (const [w, h] of [[1440, 900], [1280, 800], [768, 1024], [375, 812]]) {
     await p.size(w, h)
-    // Case 9 is left out: two of its parts start approved (017), so its sequence is checked on its own above.
+    // Case 9 is left out: two of its parts start approved, so its sequence is checked on its own above.
     for (const n of [1, 2, 3, 4, 5, 6, 7]) {
       for (const [part, last, long] of [["face", "address", "Not the document's holder"], ["personal", "face", "Sanctions, duplicate or other risk"], ["address", "personal", "Old, unreadable or wrong type"]]) {
         await open(n)
@@ -446,7 +446,7 @@ try {
       r.ok(`viewer ${w} case ${n}: nothing moved behind it`, await p.eval("document.documentElement.scrollWidth <= innerWidth"))
     }
   }
-  // Slice 3 (decision 019): several reasons, a closing one alone; the server's Error and No response.
+  // Slice 3: several reasons, a closing one alone; the server's Error and No response.
   await p.size(1440, 900)
   const ticked = (part) => p.eval(`${BOX(part)}.querySelector('[data-slot=select-value]')?.textContent ?? ''`)
   const tick = async (part, label) => {
@@ -475,13 +475,13 @@ try {
   r.ok("several reasons: both in the history", await p.eval("[...document.querySelectorAll('[data-slot=timeline-item] dt')].some(dt => dt.textContent === 'Reason' && dt.nextElementSibling.textContent === 'Document unreadable or not valid; Details differ from the document')"))
 
   const inGroup = (group, label) => `[...document.querySelectorAll('aside[aria-label=Prototype] [role=group]')].find(g => document.getElementById(g.getAttribute('aria-labelledby')).textContent === ${JSON.stringify(group)}).querySelector('button') && [...[...document.querySelectorAll('aside[aria-label=Prototype] [role=group]')].find(g => document.getElementById(g.getAttribute('aria-labelledby')).textContent === ${JSON.stringify(group)}).querySelectorAll('button')].find(b => b.textContent === ${JSON.stringify(label)})`
-  // One switch (022): «Screen», the open screen at once. A send's answer has no switch: set here, read when pressed.
+  // One switch: «Screen», the open screen at once. A send's answer has no switch: set here, read when pressed.
   const screen = (label) => tap(inGroup("States", label))
   const server = (label) => p.eval(`sessionStorage.setItem('nb-backoffice-response', ${JSON.stringify(label === "Success" ? "success" : label === "Error" ? "error" : "no-response")}); true`)
   r.ok("the strip has one switch, States", await p.eval("document.querySelectorAll('aside[aria-label=Prototype] [role=group]').length === 2 && !document.querySelector('aside[aria-label=Prototype]').innerText.includes('Sending')"))
   await screen("Loading")
   // Not p.goto: it waits for a heading, and the skeleton has none.
-  // The page loads first (a slow start failed this once, 036), then it must still be the skeleton 1.2 s later.
+  // The page loads first (a slow start failed this once), then it must still be the skeleton 1.2 s later.
   await p.eval(`location.href = "${site.url}index.html?case=NB-00000006"; true`)
   await p.until("document.querySelector('[role=status]')?.textContent === 'Loading the application…'", 6000, "the skeleton"); await sleep(1200)
   r.ok("opening, Loading: the skeleton stays while chosen, said once to a screen reader", await p.eval("document.querySelectorAll('[data-slot=skeleton]').length > 5 && document.querySelector('[role=status]')?.textContent === 'Loading the application…'"))
@@ -508,7 +508,7 @@ try {
   await press("document.querySelector('footer [data-slot=alert] button')")
   r.ok("sending: Try Again verifies", (await status()) === "Verified", await status())
 
-  // The page stays where it is after a decision (036, 2026-11-30, on a phone: Confirm threw the page up by
+  // The page stays where it is after a decision (on a phone: Confirm threw the page up by
   // hundreds of pixels and the focus fell to the page). Real presses; the card of the press keeps its head in place.
   const where = (selector) => p.eval(`(() => { const e = ${selector}; return e ? Math.round(e.getBoundingClientRect().top) : null })()`)
   const focused = () => p.eval("(e => e === document.body ? 'BODY' : e.tagName + (e.getAttribute('role') ? '[' + e.getAttribute('role') + ']' : '') + ' ' + e.textContent.trim().slice(0, 40))(document.activeElement)")

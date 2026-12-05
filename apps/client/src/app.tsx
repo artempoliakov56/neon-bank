@@ -1,10 +1,10 @@
 /*
- * The client app: registration (decision 007), identity verification (decision 009) and a minimal home.
+ * The client app: registration, identity verification and a minimal home.
  * On a phone it fills the screen. On a wider screen it sits in a 390 × 844 phone frame, as the mockups draw it: the
  * status bar and the home indicator are drawn only there (a real phone has its own), with the prototype switches
- * under the frame. The thin background lines of the mockups lie behind every screen (decision 008).
- * Submit creates the application of @neon/case, kept here in memory and handed to `onApplication` (decision 014).
- * The answer (decision 021): Home shows the newest version of the client's application, from `latest` when the demo
+ * under the frame. The thin background lines of the mockups lie behind every screen.
+ * Submit creates the application of @neon/case, kept here in memory and handed to `onApplication`.
+ * The answer: Home shows the newest version of the client's application, from `latest` when the demo
  * gives it (the operator's decision), or from the prototype panel's «Operator answers» alone. Send Again sends
  * `resend` with exactly the blocks asked for, through the model. `embedded`: in the demo's phone frame, without the
  * panel and the drawn phone (the demo draws both).
@@ -59,7 +59,7 @@ type Step =
 /** Where «Jump to» can start: the start, a part of verification, or a verified account with a month of history. */
 export type JumpTarget = "welcome" | KycStart | "bank"
 
-// The bar holds places, Home's buttons verbs (decision 032): the mockups' home, wallet, chart (034) and profile.
+// The bar holds places, Home's buttons verbs: the mockups' home, wallet, chart and profile.
 const NAV = [
   { id: "home", label: "Home", icon: <HomeFilledIcon /> },
   { id: "card", label: "Card", icon: <CardIcon /> },
@@ -68,8 +68,8 @@ const NAV = [
 ]
 const TABS = ["home", "card", "spending", "profile"] as const
 
-// The prototype's operator, invented, as the back-office's first (decision 017); not imported from the examples, so
-// the client's bundle does not carry them (014).
+// The prototype's operator, invented, as the back-office's first; not imported from the examples, so
+// the client's bundle does not carry them.
 const OPERATOR = { id: "OP-001", name: "Kai Example" }
 
 /** What «Operator answers» decides: the face and the address asked again, or a neutral rejection. */
@@ -82,7 +82,7 @@ function operatorAnswer(answer: OperatorAnswer): Action {
   return { type: "request-info", at, by: OPERATOR, approved: ["personal"], reasons: [{ preset: "face-unclear", note: "" }, { preset: "proof-not-valid", note: "" }] }
 }
 
-/** The prototype's controls a page around the phone can show, since the embedded phone has no panel (014, 021). */
+/** The prototype's controls a page around the phone can show, since the embedded phone has no panel. */
 export type PhoneControls = {
   fill: (() => void) | null
   jump: (to: JumpTarget) => void
@@ -104,9 +104,9 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
   latest?: (id: string) => Application | undefined
   embedded?: boolean
   onControls?: (controls: PhoneControls) => void
-  /** Auto-fill on from the start: the demo, where nobody should have to type (decision 022). */
+  /** Auto-fill on from the start: the demo, where nobody should have to type. */
   autoFill?: boolean
-  /** The demo's store (035): the client's account as the bank holds it, the operator's decisions in it. */
+  /** The demo's store: the client's account as the bank holds it, the operator's decisions in it. */
   accountOf?: (owner: string) => Account | undefined
   /** Every change of the client's account, for the store. */
   onAccount?: (account: Account) => void
@@ -121,9 +121,9 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
   // Whose account it is: known once the e-mail is verified or the client has logged in.
   const [email, setEmail] = useState("")
   const [application, setApplication] = useState<Application | null>(null)
-  // The account exists from the start and stays locked until the application is verified (decision 023).
+  // The account exists from the start and stays locked until the application is verified.
   const [ownAccount, setOwnAccount] = useState<Account>(() => newAccount("A-0001", ""))
-  // The store's version wins, as for the application: it holds the operator's decisions on reviews (035).
+  // The store's version wins, as for the application: it holds the operator's decisions on reviews.
   const account = (ownAccount.owner && accountOf?.(ownAccount.owner)) || ownAccount
   const accountNow = useRef(account)
   useLayoutEffect(() => { accountNow.current = account })
@@ -134,13 +134,13 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
     setOwnAccount(value)
     onAccount?.(value)
   }, [onAccount])
-  // Send (decision 027): the linked phone, whether Find friends was offered, the stars; kept between visits.
+  // Send: the linked phone, whether Find friends was offered, the stars; kept between visits.
   const [phone, setPhone] = useState<string | null>(null)
   const [offered, setOffered] = useState(false)
   const [favourites, setFavourites] = useState<string[]>(FAVOURITES)
-  // The eye on the card (032), and the requests this client made, which the prototype has paid a few seconds later.
+  // The eye on the card, and the requests this client made, which the prototype has paid a few seconds later.
   const [hidden, setHidden] = useState(false)
-  // The client's picture (036): none at first; chosen in Profile from a few generated faces, or removed there.
+  // The client's picture: none at first; chosen in Profile from a few generated faces, or removed there.
   const [photo, setPhoto] = useState<string | null>(null)
   const [autoPay, setAutoPay] = useState<string[]>([])
   const [phoneEl, setPhoneEl] = useState<HTMLElement | null>(null)
@@ -152,7 +152,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
     return () => setFill((now) => (now === fn ? null : now))
   }, [])
 
-  // The verification flow and the bank load right after the first paint (decision 031).
+  // The verification flow and the bank load right after the first paint.
   useEffect(() => { preload() }, [])
   // Auto-fill waits for the screen to arrive, so it is seen filling.
   useEffect(() => {
@@ -165,7 +165,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
   const current = application ? (latest?.(application.id) ?? application) : null
   const firstName = (k: Kyc | null) => k?.personal?.firstName ?? ""
 
-  // The gate (decision 023): the moment the application is verified, here or by the demo's operator, the account
+  // The gate: the moment the application is verified, here or by the demo's operator, the account
   // opens, once, through the model.
   const verified = current?.status === "verified"
   useEffect(() => {
@@ -220,7 +220,7 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
     setPhoto(null)
     setAutoPay([])
     if (to === "bank") {
-      // A verified client with a month of history (decision 023): the application verified through the model, the
+      // A verified client with a month of history: the application verified through the model, the
       // account built by the model's own moves.
       const done = doneAll(now)
       const verifiedNow = transition(toApplication(done, TEST_LOGIN.email, now), { type: "verify", at: now, by: OPERATOR })
@@ -242,10 +242,10 @@ export function App({ onApplication, latest, accountOf, onAccount, embedded = fa
   }
 
   // Every render: «Fill This Screen» follows the screen, and «Jump to» starts the next run.
-  // No «Receive a Large Transfer» (036): the bank's monitoring is reached through the app, a contact paying a request.
+  // No «Receive a Large Transfer»: the bank's monitoring is reached through the app, a contact paying a request.
   useEffect(() => onControls?.({ fill, jump, auto, setAuto }))
 
-  // For the client alone (035): the newest review the bank decides on, and its decisions from the panel.
+  // For the client alone: the newest review the bank decides on, and its decisions from the panel.
   const deciding = [...account.reviews].reverse().find(needsDecision)
   function decideReview(type: "review-clear" | "review-ask" | "review-restrict" | "review-lift") {
     const target = type === "review-lift" ? account.reviews.find((r) => r.id === account.restriction?.review) : deciding

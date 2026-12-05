@@ -15,7 +15,7 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
     rules: { "react-refresh/only-export-components": "off" },
   },
-  // Found when lint was added (decision 025), on purpose in the code and left until that code is next changed:
+  // Found when lint was added, on purpose in the code and left until that code is next changed:
   // App hands its prototype controls to the page after every render, so the effect has no dependency list.
   { files: ["src/app.tsx"], rules: { "react-hooks/exhaustive-deps": "off" } },
 ])

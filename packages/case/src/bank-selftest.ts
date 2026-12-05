@@ -1,5 +1,5 @@
 /*
- * Checks of the money rules (decision 023), then the same checks against the model broken on purpose: each break
+ * Checks of the money rules, then the same checks against the model broken on purpose: each break
  * must be caught, or the check is worth nothing (as selftest.ts for the application).
  *
  *   node src/bank-selftest.ts   (part of `pnpm check`)
@@ -149,7 +149,7 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
   const ledger = exampleAccount(OWNER, NOW)
   expect("recent people: newest first, each once", recentPeople(ledger).map((t) => (t.party as { id: string }).id).join() === "P-004,P-007,P-003,P-002,P-006,P-005,P-001")
 
-  // Requests (032): not money until paid; paid once; cancelled stays cancelled.
+  // Requests: not money until paid; paid once; cancelled stays cancelled.
   const asked = mv(funded, { type: "request", id: "R-1", at: NOW, amount: 25_00, from: "P-002", note: "Dinner" })
   expect("request: kept apart, the balance unchanged", asked.ok && asked.account.requests.length === 1 && balance(asked.account) === balance(funded))
   refusedAs("request: from oneself", mv(jordans, { type: "request", id: "R-2", at: NOW, amount: 1_00, from: "P-001", note: "" }), "self")
@@ -167,7 +167,7 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
   }
   expect("examples: a request waiting each way", ledger.requests.some((q) => q.status === "waiting" && q.direction === "out") && ledger.requests.some((q) => q.status === "waiting" && q.direction === "in"))
 
-  // Spending (034): money out by what it went on; failed payments and money in do not count.
+  // Spending: money out by what it went on; failed payments and money in do not count.
   const spentOne = coffee(funded, "SP-1")
   const spentTwo = spentOne.ok ? send(spentOne.account, 30_00, "SP-2") : spentOne
   const spentFail = spentTwo.ok ? coffee(ok(mv(spentTwo.account, { type: "freeze", at: NOW })), "SP-3", 9_99) : spentTwo
@@ -178,7 +178,7 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
     expect("spending: another month is empty", spendingIn(spentFail.account, "2001-01").total === 0)
   } else expect("spending: the setup moves", false)
 
-  // Monitoring (035): the rules open reviews; the bank clears, asks or restricts; the client answers.
+  // Monitoring: the rules open reviews; the bank clears, asks or restricts; the client answers.
   const OPR = { id: "OP-T", name: "Test Operator" }
   const big = mv(funded, { type: "receive", id: "T-BIG", at: NOW, amount: 2_000_00, from: "P-005", comment: "" })
   const review = big.ok ? big.account.reviews.find((x) => x.transactions.includes("T-BIG")) : undefined
@@ -188,7 +188,7 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
   expect("monitoring: every threshold under one transfer's limit", Object.values(RULES).every((r) => r.threshold < LIMITS.perTransfer))
   expect("monitoring: the rule's words say its threshold", Object.values(RULES).every((r) => r.explain.startsWith(formatMoney(r.threshold))))
   expect("monitoring: a large top-up opens none", (() => { const r = mv(funded, { type: "top-up", id: "T-TU", at: NOW, amount: 9_000_00 }); return r.ok && r.account.reviews.length === 0 })())
-  // One review per account and rule, as a case (036).
+  // One review per account and rule, as a case.
   const receive = (a: Account, id: string) => mv(a, { type: "receive", id, at: LATER, amount: 5_000_00, from: "P-002", comment: "" })
   const oneRule = (a: Account) => a.reviews.filter((x) => x.rule === "large-in").length === 1
   if (big.ok && review) {
@@ -213,7 +213,7 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
       if (kept.ok) refusedAs("case: restricting again without news", mv(kept.account, { type: "review-restrict", review: review.id, at: LATER, by: OPR, note: "Again" }), "review-state")
     }
     if (held.ok) refusedAs("case: restricting again without news", mv(held.account, { type: "review-restrict", review: review.id, at: LATER, by: OPR, note: "Again" }), "review-state")
-    // The client asks support to look again at a restriction (036).
+    // The client asks support to look again at a restriction.
     if (held.ok) {
       const appeal = (a: Account, note = "I sold my car, the contract is attached") => mv(a, { type: "review-appeal", review: review.id, at: LATER, note })
       refusedAs("appeal: says why", appeal(held.account, "  "), "note")
@@ -273,7 +273,7 @@ function checks(mv: Move, parse: Parse, detailsOf: Details = accountDetails) {
   expect("examples: the large credit is under review", ledger.reviews.some((x) => x.rule === "large-in" && x.status === "open"))
   expect("examples: two alerts, one a rule, one payment each", ledger.reviews.length === 2 && new Set(ledger.reviews.map((x) => x.rule)).size === 2 && ledger.reviews.every((x) => x.transactions.length === 1))
 
-  // Asked to pay (033): paid through every check of a transfer, once; or declined. Each side settles only its own kind.
+  // Asked to pay: paid through every check of a transfer, once; or declined. Each side settles only its own kind.
   const owed = mv(funded, { type: "request-in", id: "RI-1", at: NOW, amount: 40_00, from: "P-003", note: "Taxi" })
   if (owed.ok) {
     expect("asked to pay: nothing moves yet", balance(owed.account) === balance(funded))

@@ -1,8 +1,8 @@
 /*
  * Progress — shadcn/ui (Base UI Progress) restyled with @neon/tokens.
- * Our changes to the library file: an 8 px pill as in the mockups (decision 008); the track is the quiet edge colour
+ * Our changes to the library file: an 8 px pill as in the mockups; the track is the quiet edge colour
  * (`progress.track`, #4D4D4D in dark), the bar is lime (`step.done`, the
- * brand accent for «done», decision 004), as under the password field and in the step bar of the mockups; the
+ * brand accent for «done»), as under the password field and in the step bar of the mockups; the
  * label and value parts are left to the screen.
  */
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
