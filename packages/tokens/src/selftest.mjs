@@ -18,15 +18,15 @@ const cases = [
   ['glass at 6 % in dark', () => swap(ROLES, 'surface.glass', 2, 'alpha.white-6'), checkPalette, 'contrast · dark'],
   ['blur of the glass off the grid', () => { const was = BLUR.glass; BLUR.glass = was - 1; return () => (BLUR.glass = was); }, checkShape, 'shape'],
   ['density s copied from m', () => swap(DENSITY, 'control-h', 2, 40), checkShape, 'shape'],
-  // The complaint of 2026-11-22: label and value too tight in a 48 px field.
+  // Label and value too tight in a 48 px field.
   ['touch field too low for a floating label', () => swap(DENSITY, 'field-h', 4, 48), checkShape, 'shape'],
   ['label glued to the value', () => { FIELD_FLOAT.gap = 2; return () => (FIELD_FLOAT.gap = 4); }, checkShape, 'shape'],
   ['text size below 12 px', () => swap(STEPS, 'xs', 1, 11), checkType, 'type'],
-  // The bug of 2026-11-22: a component token declared once on :root, reading a theme variable.
+  // A component token declared once on :root, reading a theme variable.
   ['component token declared on :root only', () => () => {}, (c) => checkCss(BROKEN_CSS, c), 'css'],
   // The bug of the same day: a component token named like the shape token it reads.
   ['a variable that reads itself', () => () => {}, (c) => checkCss(':root { --nb-field-px: var(--nb-field-px); }', c), 'css'],
-  // The bug of 2026-11-22: a size token and a colour token with one variable name.
+  // A size token and a colour token with one variable name.
   ['a size and a colour under one name', () => () => {}, (c) => checkCss('[data-theme="dark"] { --nb-switch-thumb: white; } [data-density="l"] { --nb-switch-thumb: 28px; }', c), 'css'],
 ];
 

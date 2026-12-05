@@ -31,7 +31,7 @@ export function checkCss(text, checks) {
     }
   }
   // A variable that reads itself, directly or around a loop, is invalid and the browser drops it silently
-  // (2026-11-22: the component token field.px became `--nb-field-px: var(--nb-field-px)`; fields lost their padding).
+  // (the component token field.px became `--nb-field-px: var(--nb-field-px)`; fields lost their padding).
   const graph = new Map();
   for (const b of blocks) for (const d of b.decls) {
     const refs = [...d.value.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]);
@@ -49,7 +49,7 @@ export function checkCss(text, checks) {
   checks.expect('css', 'no variable reads itself (a cycle is dropped by the browser without a word)', cycles.length === 0, cycles.length ? cycles.join(', ') : `${graph.size} variables, no cycles`);
 
   // One name, one meaning. A colour and a size under one name override each other and no value check sees it
-  // (2026-11-22: the size token switch-thumb and the colour token switch.thumb both became --nb-switch-thumb).
+  // (the size token switch-thumb and the colour token switch.thumb both became --nb-switch-thumb).
   const kinds = new Map();
   const twice = new Set();
   for (const b of blocks) {

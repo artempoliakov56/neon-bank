@@ -245,7 +245,7 @@
   }
   /*
    * An element that switches the theme sets its own text colour: `color` set on body is inherited as the finished
-   * light value, not as the variable (2026-11-22: headings vanished in dark panels).
+   * light value, not as the variable (headings vanished in dark panels).
    */
   [data-theme],
   .dark {

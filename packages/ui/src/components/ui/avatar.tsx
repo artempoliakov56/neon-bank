@@ -128,7 +128,7 @@ function Face({ seed }: { seed: string }) {
 
 function Avatar({ initials = "", seed, card = false, label, size = "md", className }: {
   initials?: string
-  /** A customer known only by a card ending: a card glyph instead of a lone «•» (2026-11-30). */
+  /** A customer known only by a card ending: a card glyph instead of a lone «•». */
   card?: boolean
   /** A person: their face is drawn from this (their id). Without it, the initials. */
   seed?: string
@@ -156,14 +156,14 @@ function Avatar({ initials = "", seed, card = false, label, size = "md", classNa
 }
 
 /**
- * The picture as the way to change it (2026-11-25): the avatar is the button, a camera badge at its corner says so,
+ * The picture as the way to change it: the avatar is the button, a camera badge at its corner says so,
  * as most apps do; the label names the action («Add Photo», «Change Photo»).
  */
 function AvatarButton({ label, onClick, ...avatar }: Parameters<typeof Avatar>[0] & { label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} data-slot="avatar-button" className="relative shrink-0 rounded-full outline-none focus-visible:focus-ring">
       <Avatar {...avatar} />
-      {/* At the circle's edge, clear of the initials (2026-11-30: at -1 / size 6 it covered the M of «AM»). */}
+      {/* At the circle's edge, clear of the initials (at -1 / size 6 it covered the M of «AM»). */}
       <span aria-hidden className="absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-full bg-(--nb-color-action-primary) text-(color:--nb-color-action-on-primary) ring-2 ring-(--nb-color-surface-card)">
         <CameraIcon className="size-3.5" />
       </span>

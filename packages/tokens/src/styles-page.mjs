@@ -231,7 +231,7 @@ function typeScale() {
     body: 'We need a photo of your ID and a short video selfie.', 'body-sm': 'Document matches the selfie. Address proof is older than 3 months.',
     label: 'Approve Application', button: 'Verify Identity', caption: 'Uploaded 21 Nov 2026, 14:32', 'caption-strong': 'NEED MORE INFO',
   };
-  // A role added without a sample showed «undefined» on the page (found 2026-12-01 in the case study's shots).
+  // A role added without a sample would show «undefined» on the page.
   const missing = TYPE_ROLES.map(([role]) => role).filter((role) => !sample[role]);
   if (missing.length) throw new Error(`styles page: no type sample for ${missing.join(', ')}`);
   return `<div class="type">${TYPE_ROLES.map(([role, s, w, what]) => `

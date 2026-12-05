@@ -96,7 +96,7 @@ export type HistoryEntry =
   | { type: "request-info"; at: Moment; by: Operator; blocks: Block[]; reasons: Reason<RequestPreset>[]; approved: Part[]; comments?: PartComment[] }
   | { type: "reject"; at: Moment; by: Operator; reason: Reason<RejectPreset>; comments?: PartComment[] }
   | { type: "resend"; at: Moment; blocks: Block[] }
-  /** The client asks the bank to look again at a rejection (2026-11-25): their own words, once per rejection. */
+  /** The client asks the bank to look again at a rejection: their own words, once per rejection. */
   | { type: "appeal"; at: Moment; note: string }
   /** The operator, on the client's request: opened again for review, or the rejection kept (an internal note). */
   | { type: "reopen"; at: Moment; by: Operator; note: string }

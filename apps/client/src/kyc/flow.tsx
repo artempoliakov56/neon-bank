@@ -1,5 +1,5 @@
 /*
- * Identity verification, slice 2 of the client flow. The mockups' order, with the UX audit's steps
+ * Identity verification. The mockups' order, with the UX audit's steps
  * put inside it:
  *   Verify Your Identity (hub) → document: choose → camera access (once) → scan → check the photo → [back side]
  *                              → face: consent → face check

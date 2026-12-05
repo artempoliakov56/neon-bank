@@ -58,7 +58,7 @@ try {
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
   await settle()
   // The hints are walked in hints.mjs: this walk opens the demo with ?tips=off and presses on its own.
-  r.ok("no Hide Tips button (2026-11-25)", !(await p.eval("Boolean(document.querySelector('header button[data-tips]'))")))
+  r.ok("no Hide Tips button", !(await p.eval("Boolean(document.querySelector('header button[data-tips]'))")))
   r.ok("the queue starts with the scene, three in review, the newest first", (await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()")) === "NB-00000001,NB-00000005,NB-00000002", await p.eval("[...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).map(e => e.dataset.case).join()"))
   r.ok("the examples at this moment: as in the scene, case 2 waited 3 days, at the bottom", await p.eval("(r => r.dataset.case === 'NB-00000002' && r.innerText.includes('3 days'))([...document.querySelectorAll('[data-case]')].filter(e => e.getClientRects().length).at(-1))"))
   r.ok("two sides, each said", await p.eval("(t => t.includes('Client app') && t.includes('What the customer sees') && t.includes('Back-office') && t.includes('operator sees'))(document.body.innerText)"))
@@ -73,7 +73,7 @@ try {
   // Off, so the walk below presses what it means to press.
   await press("top", "document.querySelector('[aria-label^=\"The phone\"] [role=switch]')")
   r.ok("auto-fill turns off", await p.eval("document.querySelector('[aria-label^=\"The phone\"] [role=switch]').getAttribute('aria-checked') === 'false'"))
-  // Sized as if the header were scrolled away (2026-11-30): scrolled past it, the column stands 16 px from the top
+  // Sized as if the header were scrolled away: scrolled past it, the column stands 16 px from the top
   // and the phone with Fill This Screen fills the window, to within the 16 px under it.
   await p.eval("(c => scrollTo({ top: c.getBoundingClientRect().top + scrollY - 16, behavior: 'instant' }))(document.querySelector('[data-fill-row]').closest('.xl\\\\:sticky')); true"); await sleep(250)
   r.ok("the phone fills the height once the header is scrolled away, Fill This Screen in sight, beside the console", await p.eval("(f => { const fill = document.querySelector('[data-fill-row]').getBoundingClientRect().bottom; return f.getBoundingClientRect().width >= 390 * 0.5 && Math.round(f.getBoundingClientRect().top) <= 24 && fill <= innerHeight && (f.getBoundingClientRect().width >= 390 * 1.25 - 1 || fill >= innerHeight - 24) && f.getBoundingClientRect().right < document.querySelector('section[aria-label=\"The back-office\"]').getBoundingClientRect().left })(document.querySelector('iframe'))"), await p.eval("JSON.stringify([document.querySelector('iframe').getBoundingClientRect(), document.querySelector('[data-fill-row]').getBoundingClientRect().bottom, innerHeight])"))
@@ -98,7 +98,7 @@ try {
 
   // The operator asks for the face again, with a note the client must never read.
   // Where the page stood at the click: a new page opens at the back-office's top only when that top is above the
-  // window, never by throwing the whole demo up to the phone (2026-11-30).
+  // window, never by throwing the whole demo up to the phone.
   await p.eval("addEventListener('click', () => { window.__before = { y: scrollY, top: document.querySelector('[data-backoffice-top]').getBoundingClientRect().top } }, { capture: true, once: true }); true")
   await press("top", `document.querySelector('[data-case="${id}"] [data-slot=table-row-link]')`)
   await p.until("document.querySelector('footer[data-decision]')", 8000, "the case"); await settle()

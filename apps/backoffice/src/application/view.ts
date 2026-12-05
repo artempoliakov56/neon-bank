@@ -11,7 +11,7 @@ export const BLOCK_TITLE: Record<Block, string> = {
   background: "Background and Risk",
 }
 
-/** The operator's questions, in the order they ask them (layouts A–C were built on them). */
+/** The operator's questions, in the order they ask them. */
 export const REVIEW: { block: Block; question: string }[] = [
   { block: "document", question: "Is the document genuine, readable and in date?" },
   { block: "face", question: "Is it the same person?" },
@@ -20,7 +20,7 @@ export const REVIEW: { block: Block; question: string }[] = [
   { block: "background", question: "Is there a risk to look into?" },
 ]
 
-/** The status as the back-office shows it: a rejection with the client's request waiting reads as such (2026-11-25). */
+/** The status as the back-office shows it: a rejection with the client's request waiting reads as such. */
 export const statusOf = (a: Application) => (appealWaiting(a) ? { label: "Asks for review", tone: "warning" as const } : STATUS[a.status])
 
 export const STATUS: Record<Status, { label: string; tone: "info" | "warning" | "success" | "error" }> = {

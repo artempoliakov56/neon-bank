@@ -154,7 +154,7 @@ function checkRules(move: typeof transition) {
     expect(`${block}: a second request replaces the first`, again.ok && same(openRequest(again.application)?.blocks, [second]))
   }
 
-  // The client asks to look again at a rejection (2026-11-25): once; the operator reopens or keeps it, then final.
+  // The client asks to look again at a rejection: once; the operator reopens or keeps it, then final.
   const rejected = move(fresh, { type: "reject", at: AT, by: OP, reason: { preset: "forged", note: "" } } as Action)
   if (rejected.ok) {
     const r = rejected.application

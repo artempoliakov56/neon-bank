@@ -129,7 +129,7 @@ function ChooseRecipient({ account, phone, offered, onOffered, favourites, onFav
   const contacts = phone ? match(PEOPLE.filter((p) => !favourites.includes(p.id) && !recentIds.includes(p.id))) : []
   const nobody = query.trim() !== "" && !problem && fav.length + rec.length + contacts.length === 0
   // A list to send to says what was last sent and when, never money received: a green «+$12,345.67» there read as
-  // «you got this» (2026-11-30). Someone who only paid the client shows how to reach them.
+  // «you got this». Someone who only paid the client shows how to reach them.
   const last = (p: Person) => {
     const sent = [...account.ledger].reverse().find((t) => t.kind === "sent" && t.status === "completed" && t.party.kind === "person" && t.party.id === p.id)
     if (sent) return `Last sent ${formatMoney(sent.amount)} · ${dayLabel(sent.at)}`
@@ -526,7 +526,7 @@ export function SendFlow(props: SendProps & { to?: string; mode?: Mode; onReques
 /**
  * Linking the phone on its own, from the profile: the same three screens as inside Send, ending back
  * where it started with Done instead of the contacts. With `current` the same screens change the linked number
- * (2026-11-30: the Phone block had no action once linked).
+ * (the Phone block had no action once linked).
  */
 export function PhoneLinking({ current, onBack, onLinked, onDone }: { current?: string; onBack: () => void; onLinked: (phone: string) => void; onDone: () => void }) {
   // The number linked when the flow began: once the new one is set, `current` is the new one.

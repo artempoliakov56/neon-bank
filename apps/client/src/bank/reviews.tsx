@@ -138,7 +138,7 @@ export function AskForReview({ account, review, onAccount, onBack, onDone }: { a
 }
 
 /**
- * «Ask Us to Look Again» (2026-11-25): the client's own words to the bank about a decision, for a restricted account
+ * «Ask Us to Look Again»: the client's own words to the bank about a decision, for a restricted account
  * and for a rejected application alike. `onSend` records it and answers an error or null.
  */
 export function AskToLookAgain({ lede, max, onSend, onBack, onDone }: { lede: string; max: number; onSend: (note: string) => string | null; onBack: () => void; onDone: () => void }) {

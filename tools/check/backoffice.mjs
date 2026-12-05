@@ -154,7 +154,7 @@ try {
   await confirm("address"); await sleep(150)
   r.ok("three approved: Verified", (await status()) === "Verified", await status())
   r.ok("Verified: no controls left", await p.eval("!document.querySelector('[data-part]')"))
-  // Verified from a card: the focus on that card's title, its badge says what happened (2026-11-30).
+  // Verified from a card: the focus on that card's title, its badge says what happened.
   r.ok("Verified: focus on the card that verified", await p.eval("document.activeElement.matches('[data-part-card=address] h2')"), await p.eval("document.activeElement.outerHTML.slice(0, 80)"))
   r.ok("Verified: in the history, with its operator", /Verified\n22\/11\/2026, 12:0\d UTC · Kai Example \(OP-001\)/.test(await body()), await body())
 
@@ -207,7 +207,7 @@ try {
   r.ok("under 18: a red mark in the row", await p.eval("[...document.querySelectorAll('dt')].some(d => d.textContent.includes('Date of birth') && d.querySelector('[data-mark=error]')?.textContent === 'Under 18')"))
   await shot("d8-under-age")
 
-  // A finding about a row is marked in that row, amber for one to look into, and not said again above the list (2026-11-23).
+  // A finding about a row is marked in that row, amber for one to look into, and not said again above the list.
   const marks = () => p.eval("[...document.querySelectorAll('dt')].filter(d => d.querySelector('[data-mark]')).map(d => d.firstChild.textContent + ':' + [...d.querySelectorAll('[data-mark]')].map(m => m.dataset.mark + ' ' + m.textContent).join())")
   const above = () => p.eval("[...document.querySelectorAll('[data-parts] section ul li')].map(li => li.textContent)")
   await open(6)
@@ -423,7 +423,7 @@ try {
       const FRAME = `${VIEWER}.querySelector('[data-zoom]')`
       const look = () => p.eval(`(() => { const f = ${FRAME}, pic = f.querySelector('svg[data-slot=specimen]').getBoundingClientRect(), box = f.getBoundingClientRect(); return { zoom: f.dataset.zoom, turns: f.dataset.turns, scrolls: f.scrollWidth > f.clientWidth + 1 || f.scrollHeight > f.clientHeight + 1, bar: f.offsetWidth - f.clientWidth + f.offsetHeight - f.clientHeight, inside: pic.left >= box.left - 1 && pic.right <= box.right + 1 && pic.top >= box.top - 1 && pic.bottom <= box.bottom + 1, said: [...${VIEWER}.querySelectorAll('[aria-live]')].map(e => e.textContent).join() } })()`)
       const tool = (name) => `${VIEWER}.querySelector('[aria-label="${name}"]')`
-      // No scrollbar at all, looked at several times: one that came and went made the picture jump (2026-11-30).
+      // No scrollbar at all, looked at several times: one that came and went made the picture jump.
       const still = []
       for (let k = 0; k < 6; k++) { still.push((await look()).bar); await sleep(40) }
       r.ok(`viewer ${w} case ${n}: at 100%, no scrolling and no scrollbar`, (await look()).zoom === "1" && !(await look()).scrolls && (await look()).inside && still.every((b) => b === 0), JSON.stringify({ ...(await look()), still }))
@@ -446,7 +446,7 @@ try {
       r.ok(`viewer ${w} case ${n}: nothing moved behind it`, await p.eval("document.documentElement.scrollWidth <= innerWidth"))
     }
   }
-  // Slice 3: several reasons, a closing one alone; the server's Error and No response.
+  // Several reasons, a closing one alone; the server's Error and No response.
   await p.size(1440, 900)
   const ticked = (part) => p.eval(`${BOX(part)}.querySelector('[data-slot=select-value]')?.textContent ?? ''`)
   const tick = async (part, label) => {
@@ -608,5 +608,5 @@ try {
   r.ok("stopped", false, e.message)
 }
 chrome.close(); site.close()
-r.done("layout D, three checks")
+r.done("the application screen, three checks")
 process.exit(process.exitCode ?? 0)

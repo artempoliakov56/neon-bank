@@ -6,7 +6,7 @@
  * document lies sideways and its small print needs a closer look. Both start afresh on every picture.
  * A picture fills the frame and keeps its proportions (an svg's viewBox letterboxes itself). The frame is measured,
  * so the zoomed picture can be scrolled: a spacer as large as the zoomed frame, the picture centred on it, turned.
- * At 100 % the frame does not scroll at all (2026-11-30): the picture fits it, and a scrollbar appears only zoomed.
+ * At 100 % the frame does not scroll at all: the picture fits it, and a scrollbar appears only zoomed.
  */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"

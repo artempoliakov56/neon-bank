@@ -40,7 +40,7 @@ function phoneHas(label: string) {
   return Boolean(doc && [...doc.querySelectorAll("button")].some((b) => b.textContent?.trim() === label))
 }
 
-// A hint on the phone points at its next move on the screen the client is on (2026-11-25): still on the
+// A hint on the phone points at its next move on the screen the client is on: still on the
 // screen after sending, at Go to Home with words of its own; on Home, at the move itself.
 const HINTS: Hint<State>[] = [
   {
@@ -52,7 +52,7 @@ const HINTS: Hint<State>[] = [
     instance: (s) => s.phone?.id ?? "",
   },
   {
-    // Phone → back-office: the client asked to look again at a rejection (2026-11-25).
+    // Phone → back-office: the client asked to look again at a rejection.
     id: "application-appeal", title: "The client asks for a review",
     why: "They wrote why the rejection is wrong. Open the case: reopen it or keep the rejection.",
     target: (s) => (s.phone ? visible(`[data-case="${s.phone.id}"]`)?.querySelector("a") ?? tab("Applications") : null),

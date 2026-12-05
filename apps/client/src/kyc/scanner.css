@@ -85,7 +85,7 @@
 }
 /*
  * The hand's sway moves `translate` and `rotate`, never `transform`: an animation on `transform` that ended with
- * the search cancelled the transition into the frame, and the card jumped to its end in one frame (2026-12-04).
+ * the search cancelled the transition into the frame, and the card jumped to its end in one frame.
  * One whole sway lasts as long as the search, so it is back at rest when the card starts to move.
  */
 @keyframes scan-hand {

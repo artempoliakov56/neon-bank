@@ -1,5 +1,5 @@
 /*
- * ResultMark — ours, not a shadcn file (2026-11-25): the big mark of a result screen, as the mockups' «check_icon /
+ * ResultMark — ours, not a shadcn file: the big mark of a result screen, as the mockups' «check_icon /
  * big» (100 px: a filled centre of 60 and two waves of 80 and 100), drawn as a vector so it takes the outcome's
  * colour. The waves are the centre's own colour, each fainter (`result.*-wave-near` 24 %, `-far` 10 %).
  *   success   — lime, the check (the mockups' own path);

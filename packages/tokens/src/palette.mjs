@@ -77,14 +77,14 @@ export const PRIMITIVES = {
     'black-40': oklch(NEUTRAL_L[950], 0, 0, 0.4),
     'white-40': oklch(1, 0, 0, 0.4),
     // The client's frosted blocks at 80 %: light, the card's white; dark, the card's grey 5 % darker
-    // (2026-11-30: the blocks read as plain opaque cards). Light keeps white: a darker block would sink
+    // (the blocks read as plain opaque cards). Light keeps white: a darker block would sink
     // below its near-white page.
     'white-80': oklch(1, 0, 0, 0.8),
     'glass-dark-80': oklch(NEUTRAL_L[900] * 0.95, 0, 0, 0.8),
   },
 };
 
-// The result mark's two waves (2026-11-25): the centre's own colour at 24 % and 10 %, as the mockups' grey rings
+// The result mark's two waves: the centre's own colour at 24 % and 10 %, as the mockups' grey rings
 // (#4D4D4D, #262626 on #111111) read as white at about those strengths; tinted so a wave follows the outcome.
 for (const [name, color] of [['lime-100', PRIMITIVES.lime[100]], ['lavender-200', PRIMITIVES.lavender[200]], ['lavender-400', PRIMITIVES.lavender[400]], ['red-400', PRIMITIVES.red[400]], ['red-700', PRIMITIVES.red[700]]])
   for (const a of [24, 10]) PRIMITIVES.alpha[`${name}-${a}`] = { ...color, alpha: a / 100 };
@@ -105,7 +105,7 @@ export const ROLES = [
   ['surface.glass', 'alpha.white-80', 'alpha.glass-dark-80', 'Frosted block of the client app: a fill at 80 %, dark a step under the card'],
   ['decor.line', 'alpha.black-40', 'alpha.white-40', 'The background lines of the client app (decorative)'],
 
-  // Borders. In dark a field at rest has a quiet 1 px edge, #4D4D4D, as in the mockups (owner, 2026-11-22).
+  // Borders. In dark a field at rest has a quiet 1 px edge, #4D4D4D, as in the mockups (owner).
   ['border.subtle', 'neutral.100', 'neutral.850', 'Dividers and card hairlines; decorative, not checked'],
   ['border.input', 'neutral.550', 'neutral.700', 'Field edge at rest (light 3:1; dark #4D4D4D, quiet by design)'],
   ['border.control', 'neutral.550', 'neutral.600', 'Edge of an unchecked checkbox, radio or switch (3:1 in both themes)'],
@@ -125,7 +125,7 @@ export const ROLES = [
   ['action.secondary-border', 'neutral.550', 'neutral.0', 'Secondary button edge (dark: white, so the button does not sink into the page)'],
   ['action.inverse', 'neutral.950', 'neutral.0', 'Pressed secondary button: the inverse fill (dark: white)'],
   ['action.on-inverse', 'neutral.0', 'neutral.950', 'Text on the inverse fill'],
-  // A small button in a block's head or a row (2026-11-30): it shared the tag's grey fill and ink and read as a
+  // A small button in a block's head or a row: it shared the tag's grey fill and ink and read as a
   // label. Its fill is a step off the tag's, and its text is the action's lavender: a tag is grey on grey, a button speaks
   // in the colour of acting. Light: the pale lavender fades on grey, so the ramp's dark step.
   ['action.tonal', 'neutral.75', 'neutral.800', 'Small tonal button fill: a step lighter than a tag'],
@@ -142,14 +142,14 @@ export const ROLES = [
   ['control.thumb', 'neutral.0', 'neutral.0', 'Thumb of a switch: white in both themes, as in the mockups'],
 
   // A field whose value is accepted. Dark: lime, as in the mockups. Light: green, because a lime dark enough for 3:1
-  // on white turns olive and reads like the near-black focus edge (review, 2026-11-22).
+  // on white turns olive and reads like the near-black focus edge (review).
   ['valid.edge', 'green.700', 'lime.100', 'Edge of a field whose value is accepted'],
 
   // Focus: white in dark (an active field, keyboard focus), near-black in light.
   ['focus.ring', 'neutral.950', 'neutral.0', 'Active field edge and keyboard focus ring'],
 
   // States: washes laid over whatever fill is there. (The mockups have no hover; the back-office needs it.)
-  // The result mark (2026-11-25): a filled centre and two waves in its colour, each fainter (decorative, not checked).
+  // The result mark: a filled centre and two waves in its colour, each fainter (decorative, not checked).
   ['result.success-wave-near', 'alpha.lime-100-24', 'alpha.lime-100-24', 'Success mark, first wave (decorative)'],
   ['result.success-wave-far', 'alpha.lime-100-10', 'alpha.lime-100-10', 'Success mark, second wave (decorative)'],
   ['result.attention-wave-near', 'alpha.lavender-400-24', 'alpha.lavender-200-24', 'Asked-again mark, first wave (decorative)'],
@@ -165,7 +165,7 @@ export const ROLES = [
   ['destructive.fill', 'red.700', 'red.400', 'Destructive button fill'],
   ['destructive.on-fill', 'neutral.0', 'neutral.950', 'Text on the destructive fill'],
 
-  // Information (blue). Tags are neutral: a second green next to the success status would only blur it (owner, 2026-11-22).
+  // Information (blue). Tags are neutral: a second green next to the success status would only blur it (owner).
   ['info.text', 'blue.700', 'blue.300', 'Info text and icons (#0A66C2 in light)'],
   ['info.fill', 'blue.100', 'blue.900', 'Info badge and alert fill'],
   ['info.on-fill', 'blue.800', 'blue.200', 'Text on the info fill'],
@@ -300,9 +300,9 @@ export const PAIRS = [
     ['tile.ink', `tile.${t}-from`, 4.5, `${t} action icon, gradient start`],
     ['tile.ink', `tile.${t}-to`, 4.5, `${t} action icon, gradient end`],
   ]),
-  // The card's eye (2026-11-30): its ink on the chip grey, a control that must be seen (3:1 for a graphic).
+  // The card's eye: its ink on the chip grey, a control that must be seen (3:1 for a graphic).
   ['card-face.fg', 'card-face.chip', 3, "the card's eye on its chip"],
-  // The Card tab (2026-11-30): the full number and the CVV stand on the chip grey as text.
+  // The Card tab: the full number and the CVV stand on the chip grey as text.
   ['card-face.fg', 'card-face.chip', 4.5, "the card's number and CVV on their frame"],
   ...['card-face.bg', 'card-face.shape-a', 'card-face.shape-b', 'card-face.frozen'].flatMap((g) => [
     ['card-face.fg', g, 4.5, `card text on ${g.split('.')[1]}`],

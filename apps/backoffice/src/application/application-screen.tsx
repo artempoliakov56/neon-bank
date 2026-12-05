@@ -1,5 +1,5 @@
 /*
- * Variant D, All Documents: nothing behind a switch or a step, three
+ * The application screen: every document in sight, nothing behind a switch or a step, three
  * checks (Personal Information, Face Match, Proof of Address), each confirmed on its own.
  * One document a card: its pictures, then its data with the decision under it in one column. From 768 the pictures
  * stand at the left of the data; from 1200 the cards stand in two columns, Personal Information beside Face Match
@@ -19,14 +19,14 @@ import { Card, CardContent, CardTitle } from "@neon/ui/components/card"
 import { ComparisonList, type Comparison } from "@neon/ui/components/comparison-list"
 import { Thumbnail } from "@neon/ui/components/thumbnail"
 import { Viewer, type ViewerItem } from "@neon/ui/components/viewer"
-import { addressRows, personalRows, receivedAt, type Finding } from "../checks.ts"
-import { DocumentPhoto, facePictures, MOVE_SHORT, ProofPhoto } from "../evidence.tsx"
-import { CaseHeader, CaseNotice, DecisionActions, FindingList, History, Panel, useCase } from "../parts.tsx"
-import { PartDecision } from "../part-decision.tsx"
-import { AccountPanel } from "../account-panel.tsx"
-import { askedParts, confirmOutcome, problemParts, requestedParts, sendable, startingAnswers, willRead, type Answer, type Answers } from "../review.ts"
-import { formatMoment, verdict } from "../view.ts"
-import { NO_CONNECTION, useRespond, type Response } from "../../prototype.tsx"
+import { addressRows, personalRows, receivedAt, type Finding } from "./checks.ts"
+import { DocumentPhoto, facePictures, MOVE_SHORT, ProofPhoto } from "./evidence.tsx"
+import { CaseHeader, CaseNotice, DecisionActions, FindingList, History, Panel, useCase } from "./parts.tsx"
+import { PartDecision } from "./part-decision.tsx"
+import { AccountPanel } from "./account-panel.tsx"
+import { askedParts, confirmOutcome, problemParts, requestedParts, sendable, startingAnswers, willRead, type Answer, type Answers } from "./review.ts"
+import { formatMoment, verdict } from "./view.ts"
+import { NO_CONNECTION, useRespond, type Response } from "../prototype.tsx"
 
 /* The card's areas. One column: title, pictures, data, decision. From 768 the pictures take a fixed column at the left.
    Every width here is the screen's own (`@container/case`), not the window's: in the demo the back-office is a
@@ -102,7 +102,7 @@ function marked(part: Part, found: Finding[], items: Comparison[]): Comparison[]
 const sendLabel = (action: Extract<Action, { type: "request-info" | "reject" }>, parts: { label: string }[]) =>
   action.type === "reject" ? "Reject Application" : parts.length === 1 ? `Request ${parts[0]!.label} Again` : `Request ${parts.length} Checks Again`
 
-export function AllDocuments() {
+export function ApplicationScreen() {
   const { application: a, now, clock, operator, decide, found } = useCase()
   const [answers, setAnswers] = useState(() => startingAnswers(a))
   // In the demo the client may send again while the case is open: the check then starts again, with
@@ -117,8 +117,8 @@ export function AllDocuments() {
   // Set when a decision went: where the focus goes once the screen that shows it is drawn, not a frame after the press
   // (a frame was sometimes too early and the focus fell to the bar being replaced).
   const focusResult = useRef<Part | "bar" | null>(null)
-  // The card that stays in place while a decision closes the case and every card loses its decision (2026-11-30:
-  // on a phone the page jumped by hundreds of pixels and the focus fell to the page).
+  // The card that stays in place while a decision closes the case and every card loses its decision:
+  // without it, on a phone the page jumps by hundreds of pixels and the focus falls to the page.
   const anchor = useRef<{ card: HTMLElement; top: number } | null>(null)
   function keepInPlace(from: Part | "bar") {
     const cards = [...document.querySelectorAll<HTMLElement>("[data-part-card]")]

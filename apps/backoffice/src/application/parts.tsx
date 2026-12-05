@@ -1,6 +1,6 @@
 /*
  * The parts of the application screen: the case in memory, the header, the notice, what was
- * found, the history. Layouts A–C that also used them were deleted on 2026-11-23; git keeps them.
+ * found, the history.
  */
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react"
 import { appealWaiting, clientReads, countryName, docTitle, openRequest, optionLabel, PARTS, REJECT_PRESETS, REQUEST_PRESETS, transition, type Action, type Application, type Block, type HistoryEntry, type Moment, type Operator } from "@neon/case"
@@ -221,7 +221,7 @@ function details(entry: HistoryEntry): Detail[] {
   return rows
 }
 
-/** The case's history as a timeline: before, loose lines of grey text («looks bad»). */
+/** The case's history as a timeline: each step a mark, what happened, who and when. */
 export function History() {
   const { application } = useCase()
   return (
@@ -246,7 +246,7 @@ export function History() {
 }
 
 /**
- * The client asked to look again at a rejection (2026-11-25): their words, an internal note, and two answers.
+ * The client asked to look again at a rejection: their words, an internal note, and two answers.
  * Reopen puts the case back in review (the three checks again); Keep Rejected needs the note and is final.
  */
 function AppealDecision() {

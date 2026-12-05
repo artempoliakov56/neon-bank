@@ -189,7 +189,7 @@
     transform: scale(0.3) rotate(-24deg);
   }
 }
-/* The result mark's waves (2026-11-25): each swells and settles, the outer a beat later, like a wave leaving the
+/* The result mark's waves: each swells and settles, the outer a beat later, like a wave leaving the
    centre. Success breathes; asked again pulses slower; rejected stands still. */
 [data-slot="result-mark"] [data-wave] {
   transform-box: fill-box;
@@ -271,7 +271,7 @@
   transform: scaleY(1.7);
 }
 
-/* ---------- less motion: the system setting (the prototype's Motion switch was removed 2026-12-04) ---------- */
+/* ---------- less motion: the system setting ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,

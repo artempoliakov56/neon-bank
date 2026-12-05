@@ -2,9 +2,9 @@
  * The prototype's switches, kept for the tab (sessionStorage), so a reload keeps them:
  *   - «States» (first «Prototype · Screen»; two words in a row read oddly): the state of the open screen, at once (rules, section 5: states are switches): Ready; Loading, the
  *     skeleton for as long as it is chosen; Error, the screen did not load, with Try Again. One error: for the one who
- *     looks, «an error» and «no answer» of a page are the same screen (2026-11-23).
+ *     looks, «an error» and «no answer» of a page are the same screen.
  *   - Sending a decision answers Success. Its Error and No response (the alert in the bar, Try Again) have no
- *     switch: a second one was noise for someone who looks for the first time (2026-11-23). The browser
+ *     switch: a second one was noise for someone who looks for the first time. The browser
  *     checks reach them through `nb-backoffice-response` in sessionStorage.
  *   - «Data»: what the server holds: the 12 examples, 120 with a generated crowd, or none (the empty queue).
  * In the demo the store holds the applications instead: «Data» is gone, the store is what there is.

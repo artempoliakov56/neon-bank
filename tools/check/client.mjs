@@ -375,12 +375,12 @@ await test("bank: Spending, by kind, by month", async (p) => {
   await p.click("Spending"); await p.screen("Spending")
   const sums = await p.eval("(() => { const money = (t) => Math.round(Number(t.replace(/[^\\d.]/g, '')) * 100); const total = money(document.querySelector('main .text-3xl').textContent); const lines = [...document.querySelectorAll('section[aria-labelledby=by-kind] li')].map(li => money(li.querySelector('.tabular-nums').textContent)); return { total, sum: lines.reduce((a, b) => a + b, 0), n: lines.length } })()")
   r.ok("spending: the total is the kinds' sum", sums.n > 0 && sums.total === sums.sum, JSON.stringify(sums))
-  // 2026-11-30: the month without this year; a kind with money never reads «0%» and its bar is never empty.
+  // The month without this year; a kind with money never reads «0%» and its bar is never empty.
   r.ok("spending: this month's title without the year", await p.eval("!new RegExp('Spent in \\\\w+ ' + new Date().getUTCFullYear()).test(document.querySelector('main').innerText)"))
   r.ok("spending: no kind with money reads 0% or shows an empty bar", await p.eval("[...document.querySelectorAll('section[aria-labelledby=by-kind] li')].every(li => !li.innerText.includes('\\n0% ·') && Number(li.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow') ?? 1) > 0)"))
   const before = await p.eval("document.querySelector('main .text-3xl').textContent")
   // The examples count back 30 days from today, so whether they cross a month depends on the day of the run (on
-  // 30 November all of them fall in November): the switch shows only when there are two months (2026-11-30).
+  // 30 November all of them fall in November): the switch shows only when there are two months.
   const months = await p.eval("[...document.querySelectorAll('main [aria-label=Month] button')].map(b => b.textContent.trim())")
   if (months.length > 1) {
     await p.click(months[1]); await sleep(150)
@@ -392,7 +392,7 @@ await test("bank: Spending, by kind, by month", async (p) => {
 
 await test("bank: Profile, the card on Home, the eye, log out", async (p) => {
   await jump(p, "Bank", "Hello, Alex")
-  // 2026-11-30: the eye is a 44 px target with a label that says what it hides; dates of this year without the year;
+  // The eye is a 44 px target with a label that says what it hides; dates of this year without the year;
   // a request's note on up to two lines, the amount over its button; the lines clipped to the content.
   r.ok("eye: a 44 px target, named for every amount", await p.eval("(b => b && b.getBoundingClientRect().width >= 44 && b.getBoundingClientRect().height >= 44)([...document.querySelectorAll('[data-slot=bank-card] button')].find(b => b.getAttribute('aria-label') === 'Hide amounts'))"))
   r.ok("history: no year on this year's dates", await p.eval(`!new RegExp('\\\\b' + new Date().getFullYear() + '\\\\b').test(document.querySelector('section[aria-labelledby=history-title]').innerText)`))
@@ -404,14 +404,14 @@ await test("bank: Profile, the card on Home, the eye, log out", async (p) => {
   await p.click("Profile"); await p.screen("Profile")
   const text = await p.eval("document.querySelector('main').innerText")
   r.ok("profile: verified, the details, the limits", text.includes("Verified") && /Account number\n90\d\d/.test(text) && text.includes("Per transfer\n$5,000.00") && text.includes("Left to send today"), text)
-  // 2026-11-30: the camera badge is clear of the initials.
+  // The camera badge is clear of the initials.
   r.ok("profile: the camera badge does not cover the initials", await p.eval("(b => { const a = b.querySelector('[data-slot=avatar]'); const t = document.createRange(); t.selectNodeContents(a); const x = t.getBoundingClientRect(), c = b.querySelector('span[aria-hidden]:not([data-slot])').getBoundingClientRect(); return x.width > 0 && (c.left >= x.right || c.top >= x.bottom) })(document.querySelector('[data-slot=avatar-button]'))"))
   await p.click("Link Phone"); await p.screen("Link Your Phone")
   await fill(p); await p.click("Continue"); await p.screen("Enter the Code")
   await fill(p); await p.click("Verify"); await p.screen("Phone Number Linked")
   await p.click("Done"); await p.screen("Profile")
   r.ok("profile: the phone linked from here", await p.eval("document.querySelector('section[aria-labelledby=phone-title]').innerText.includes('+1 202 555 0177')"))
-  // 2026-11-30: once linked, the block changes the number through the same screens; never to the same number.
+  // Once linked, the block changes the number through the same screens; never to the same number.
   r.ok("profile: Change Phone instead of Link Phone", await p.eval("(b => b.includes('Change Phone') && !b.includes('Link Phone'))([...document.querySelectorAll('main button')].map(x => x.textContent.trim()))"))
   await p.click("Change Phone"); await p.screen("Change Your Phone")
   await p.fill("phone", "2025550177"); await p.click("Continue")
@@ -432,7 +432,7 @@ await test("bank: Send, phone linking, every answer, once", async (p) => {
   await fill(p); await p.click("Verify"); await p.screen("Phone Number Linked")
   await p.click("See My Contacts"); await p.screen("Choose Recipient")
   r.ok("send: Find friends is offered once", await p.eval("!document.querySelector('[data-slot=sheet]')"))
-  // 2026-11-30: Recents say what was last sent and when, never money in; a card-only customer has a card glyph; a
+  // Recents say what was last sent and when, never money in; a card-only customer has a card glyph; a
   // long name may take two lines.
   const recents = await p.eval("document.querySelector('section[aria-label=Recents]').innerText")
   r.ok("send: Recents never show money in", !recents.includes("+$") && /Last sent \$[\d,.]+ · /.test(recents), recents)
@@ -460,7 +460,7 @@ await test("bank: Send, phone linking, every answer, once", async (p) => {
 await test("bank: the card, details, freeze, limit", async (p) => {
   await jump(p, "Bank", "Hello, Alex")
   await p.click("Card"); await p.screen("Card")
-  // 2026-11-30: the details are on the card itself, no block of them: the number in full with Copy, the expiry, CVV.
+  // The details are on the card itself, no block of them: the number in full with Copy, the expiry, CVV.
   // innerText also reads the screen reader's «Expires» after «EX», and breaks the line before the CVV's own element.
   r.ok("card: the full number on the card, never a real card's (9…); the expiry; no details block", await p.eval("/9\\d{3}( \\d{4}){3}/.test(document.querySelector('[data-slot=bank-card]').innerText) && /EX\\s*(Expires\\s*)?\\d\\d\\/\\d\\d/.test(document.querySelector('[data-slot=bank-card]').innerText) && !document.getElementById('details-title') && !document.querySelector('main dl')"))
   r.ok("card: Copy and CVV with 44 px targets", await p.eval("['Copy card number', 'Show CVV'].every(n => (b => b && b.getBoundingClientRect().width >= 44 && b.getBoundingClientRect().height >= 44)(document.querySelector(`[data-slot=bank-card] button[aria-label=\"${n}\"]`)))"))

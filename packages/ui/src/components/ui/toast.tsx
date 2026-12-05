@@ -56,7 +56,7 @@ const SHOWN_FOR = 5000
 
 /**
  * Adds a toast; an error has no timeout, so it stays until closed. The others close after five seconds by a timer of
- * our own (2026-11-25): Base UI pauses its timers while the window has no focus, and the demo's phone is a frame that
+ * our own: Base UI pauses its timers while the window has no focus, and the demo's phone is a frame that
  * rarely has it, so «… paid your request» stayed until closed and covered the list. Ours waits only while the pointer
  * is over the toasts or the focus is in them.
  */

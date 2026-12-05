@@ -57,7 +57,7 @@ export const SPACE = [0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80];
 // Icon sizes (Lucide)
 export const ICON = [12, 16, 20, 24];
 
-// Edge widths. Buttons carry a 2 px edge: at 1 px the outline of a pill read as too thin (owner, 2026-11-22).
+// Edge widths. Buttons carry a 2 px edge: at 1 px the outline of a pill read as too thin (owner).
 export const BORDER = { field: 1, button: 2 };
 
 // Floating label inside a field (densities M and L): a 12/16 caption above the value, the value in a 20 px line box,
@@ -65,8 +65,8 @@ export const BORDER = { field: 1, button: 2 };
 export const FIELD_FLOAT = { label: 16, gap: 4, value: 20 };
 
 // Backdrop blur: behind the client's glass blocks, so a 1 px background line spreads to a faint
-// shimmer. On the 4 px grid like every size. 64 since 2026-11-30 (was 16: no blur was seen at all, the lines
-// only dimmed).
+// shimmer. On the 4 px grid like every size. At 16 no blur is seen at all,
+// the lines only dim.
 export const BLUR = { glass: 64 };
 
 // Keyboard focus: a 3 px ring 2 px off the control, so it reads on any fill and never merges with a border.

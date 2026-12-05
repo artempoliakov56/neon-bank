@@ -4,7 +4,7 @@
  * A tab: its title in the top bar. Shown before verification too, so a client who waits can still log out.
  * The picture (not set from the start): initials until the client chooses one of a few generated
  * faces in a sheet; Change Photo and Remove Photo after. The way in is the picture itself with a camera badge
- * (2026-11-25: the «Add Photo» button covered the name and e-mail), as most apps do.
+ * (the «Add Photo» button covered the name and e-mail), as most apps do.
  */
 import { useState } from "react"
 import { formatMoney, sentOn, type Account, type Application } from "@neon/case"
@@ -31,7 +31,7 @@ export function Profile({ name, email, phone, account, application, photo, onPho
   application: Application | null
   onContinue: () => void
   onSendAgain: () => void
-  /** A rejected application: ask the bank to look again (2026-11-25). */
+  /** A rejected application: ask the bank to look again. */
   onAppeal?: () => void
   onLinkPhone: () => void
   onLogOut: () => void
@@ -84,9 +84,9 @@ export function Profile({ name, email, phone, account, application, photo, onPho
           {phone && <span className="text-base tabular-nums">{phone}</span>}
           <span className="text-sm text-fg-secondary">{phone ? "Your contacts on NEON BANK show when you send or request money." : "Not linked. Link it to see which of your contacts use NEON BANK."}</span>
         </CardContent>
-        {/* The card's one action is a button under its text (2026-11-25: the small tonal one read as a tag).
+        {/* The card's one action is a button under its text (the small tonal one read as a tag).
             Primary while nothing is linked, secondary once it is (as an asked block, redone); both the same three
-            screens as inside Send (2026-11-30). */}
+            screens as inside Send. */}
         {open && (
           <CardContent>
             {phone ? <Button block variant="secondary" onClick={onLinkPhone}>Change Phone</Button> : <Button block onClick={onLinkPhone}>Link Phone</Button>}

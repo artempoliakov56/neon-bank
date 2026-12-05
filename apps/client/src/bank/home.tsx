@@ -99,7 +99,7 @@ export function BankHome({ name, seed, account, application, hidden, onToggleHid
   onToggleHidden: () => void
   onContinue: () => void
   onSendAgain: () => void
-  /** A rejected application: ask the bank to look again (2026-11-25). */
+  /** A rejected application: ask the bank to look again. */
   onAppealApplication: () => void
   onAddMoney: () => void
   onSend: () => void

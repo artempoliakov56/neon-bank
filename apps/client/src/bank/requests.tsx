@@ -125,7 +125,7 @@ export function Requests({ account, hidden, onAccount }: { account: Account; hid
               title={name}
               detail={`${incoming ? "Asks you" : "Requested"}${r.note ? ` · ${r.note}` : ""}`}
               detailLines={2}
-              // The amount over its button, not beside it (2026-11-30): the note gets the width, on two lines.
+              // The amount over its button, not beside it: the note gets the width, on two lines.
               action={
                 <span data-density="s" className="flex flex-col items-end gap-1">
                   <span className={`text-base font-semibold tabular-nums ${incoming ? "text-fg-primary" : "text-fg-secondary"}`}>{hidden ? "•••" : formatMoney(r.amount)}</span>

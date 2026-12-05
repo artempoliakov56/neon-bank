@@ -3,7 +3,7 @@
  * self-test; the screen only draws what this returns. The query lives in the URL, so a case opened from the queue
  * and Back returns to the same filter, search, order and page.
  *   - Status: In review by default, the operator's work, with a rejection the client asked to look at again
- *     (2026-11-25); Need more info waits for the client; Closed is verified or rejected; All.
+ *; Need more info waits for the client; Closed is verified or rejected; All.
  *   - What was found: the screen's own findings (checks.ts), judged as the application screen judges them.
  *   - Search: name, number or e-mail; capitals, spaces and accents do not matter («sintetica» finds «Sintética»).
  *   - Order: newest first by default (new things come in at the top, as in Alerts), the shortest

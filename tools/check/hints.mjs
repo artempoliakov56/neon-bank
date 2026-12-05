@@ -81,7 +81,7 @@ try {
   await p.goto(demo.url)
   await p.until(`${FRAME}?.querySelector('main h1')`, 15000, "the phone")
   r.ok("the start: no hint, nothing has happened yet", await none(1500))
-  r.ok("the start: tips on, no «Hide Tips» (2026-11-25)", !(await p.eval("Boolean(document.querySelector('header button[data-tips]'))")))
+  r.ok("the start: tips on, no «Hide Tips»", !(await p.eval("Boolean(document.querySelector('header button[data-tips]'))")))
 
   // 1. Sent on the phone: the hint is at the back-office's new row.
   await press("top", button("Check Your Details"))
@@ -108,7 +108,7 @@ try {
   await confirm("face")
   for (const part of ["personal", "address"]) { await choose(part, "Approve"); await confirm(part) }
   await press("top", "document.querySelector('footer[data-decision] button[data-slot=button]')"); await settle(); await sleep(300)
-  // Still on the screen after sending: it follows the decision, and the hint is at its Go to Home (2026-11-25).
+  // Still on the screen after sending: it follows the decision, and the hint is at its Go to Home.
   await phoneScreen("One More Step", 6000)
   r.ok("asked: the screen after sending changed, the face asked by name", (await p.eval(`${FRAME}.querySelector('ol[aria-label="What happens next"]').innerText`)).includes("the face check"))
   await shows("asked-home")

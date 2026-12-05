@@ -72,7 +72,7 @@ export function SectionTabs({ section, aside, className }: { section: Section; a
 }
 
 /**
- * The way back to a list from one of its items, first in the item's header (2026-11-25: «only the tab
+ * The way back to a list from one of its items, first in the item's header («only the tab
  * takes me back, which is not natural»). The queue keeps its filters and page (`queueLink`).
  */
 export function BackLink({ to }: { to: Section }) {

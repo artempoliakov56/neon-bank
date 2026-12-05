@@ -46,7 +46,7 @@ function Block({ title, rows, onEdit, ask, edits }: { title: string; rows: Detai
       <CardContent>
         <DetailList items={rows} />
       </CardContent>
-      {/* What the bank asked to redo is the screen's main task, so it is a button, not a link (2026-11-25): primary
+      {/* What the bank asked to redo is the screen's main task, so it is a button, not a link: primary
           while it waits, secondary once redone (it can still be redone). */}
       {resend && buttons.length > 0 && (
         <CardContent className="flex flex-col gap-2">
@@ -168,7 +168,7 @@ export function Summary({ kyc, onBack, onEditDocument, onEditFace, onEditPersona
 }
 
 type Mark = "done" | "failed" | "working" | "pending"
-/** Where the application stands, as the client reads it on this screen (2026-11-25: «the steps must
+/** Where the application stands, as the client reads it on this screen («the steps must
  *  change when the back-office decides»). The status comes from the store; it changes while the screen is open. */
 export type Verdict = { status: "in-review" | "verified" | "need-info" | "rejected"; asked: Part[] }
 

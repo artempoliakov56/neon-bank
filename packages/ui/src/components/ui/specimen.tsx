@@ -26,7 +26,7 @@ function Head({ look, coat }: { look: Look; coat: string }) {
   return (
     <>
       {/* Long hair falls behind the shoulders and the neck: drawn over them, it hid the neck of one look only, and
-          over the coat only it lay in front of the coat (2026-12-04). */}
+          over the coat only it lay in front of the coat. */}
       {long && <path d="M44 120c-6-62 22-96 58-96s64 34 58 96c-2 30-8 56-20 70H64c-12-14-18-40-20-70z" fill={hair} />}
       <path d="M18 262c4-58 36-84 84-84s80 26 84 84z" fill={coat} />
       <path d="M80 150h44v32l-22 12-22-12z" fill={neck} />

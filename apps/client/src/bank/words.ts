@@ -49,7 +49,7 @@ const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", y
 const DAY_THIS_YEAR = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" })
 const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" })
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
-/** «14 Nov» in the current year, «14 Nov 2025» in another, as banking apps write it (2026-11-30). */
+/** «14 Nov» in the current year, «14 Nov 2025» in another, as banking apps write it. */
 const day = (d: Date, now = new Date()) => (d.getFullYear() === now.getFullYear() ? DAY_THIS_YEAR : DAY).format(d)
 
 /** «Today», «Yesterday» or «14 Nov» (with the year when it is not this one), in the phone's own time zone. */

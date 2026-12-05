@@ -2,7 +2,7 @@
  * The prototype's controls (not the product): fill this screen with synthetic data, fill every screen by itself, the
  * server's answer and «Jump to». Under the phone frame on a wide screen; on a narrow one behind a
  * «Prototype» button, which also names the server's answer when it is not Success: hidden but in force, «No response»
- * read as a broken app (2026-11-22).
+ * read as a broken app.
  * «Bank»: a large transfer in, and the back-office's decisions on a review, for the client alone.
  * «Operator answers»: with an application in review, what the back-office could decide, so the
  * client's answers can be seen without the demo.
@@ -14,7 +14,7 @@ import { SlidersIcon } from "@neon/ui/components/icons"
 import { EdgeTab } from "@neon/ui/components/round-button"
 import { Segmented } from "@neon/ui/components/segmented"
 import { Switch } from "@neon/ui/components/switch"
-import type { JumpTarget } from "@/app"
+import type { JumpTarget } from "@/navigation"
 import { RESPONSES, type Response } from "@/prototype"
 
 const JUMPS: [JumpTarget, string][] = [
@@ -54,7 +54,7 @@ const ANSWERS: [OperatorAnswer, string][] = [
   ["verify", "Verify"],
   ["ask", "Ask Again"],
   ["reject", "Reject"],
-  // On the client's request to look again at a rejection (2026-11-25).
+  // On the client's request to look again at a rejection.
   ["reopen", "Reopen"],
   ["keep-rejected", "Keep Rejected"],
 ]
@@ -129,7 +129,7 @@ function SwitchRow({ name, hint, checked, onChange }: { name: string; hint: stri
 }
 
 /*
- * The same controls in the phone's dialog, read top to bottom (2026-12-04: in one centred wrap a switch landed on
+ * The same controls in the phone's dialog, read top to bottom (in one centred wrap a switch landed on
  * the next line, away from its name): this screen and its switches, the server's answer as one choice, the
  * decisions that fit now, then the places to jump to.
  */
@@ -185,8 +185,8 @@ export function PrototypePanel(props: PanelProps) {
       </aside>
       {/*
         * A tab on the right edge, 20 px: inside the side margin of every screen, so it covers no text or control
-        * (measured on each screen at 390 wide; the narrowest margin with content in it is Profile's Log Out, 21 px). (2026-12-04:
-        * a «Prototype» pill at the top covered the greeting on Home and sat on every title). A dot says the server's
+        * (measured on each screen at 390 wide; the narrowest margin with content in it is Profile's Log Out, 21 px).
+        * A pill at the top would cover the greeting on Home and sit on every title. A dot says the server's
         * answer is not Success; the name says which. Not over the camera: the answer is chosen before the shot anyway.
         */}
       <div className="fixed top-1/2 right-0 z-40 -translate-y-1/2 in-[:root:has([data-camera])]:hidden sm:hidden">

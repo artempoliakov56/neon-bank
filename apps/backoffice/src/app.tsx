@@ -3,7 +3,7 @@
  * at `?alerts` and one at `?alert=RV-…`. No network,
  * nothing stored but the prototype's switches and the queue's view for the tab.
  * The examples are a scene frozen at EXAMPLES_NOW; their clock runs on from it, so a decision is dated a few seconds
- * after it, not at it. An application from the client (the demo, slice 5) will run on the real clock.
+ * after it, not at it. An application from the client (in the demo) runs on the real clock.
  * The prototype's strip on top says how the server answers and what it holds.
  * `store`: the demo's one store; the page then moves between the queue and a case without loading.
  */
@@ -11,7 +11,7 @@ import type { Store } from "@neon/case"
 import { OPERATORS } from "@neon/case/examples"
 import { CaseProvider } from "./application/parts.tsx"
 import { Opening } from "./application/opening.tsx"
-import { AllDocuments } from "./application/variants/all-documents.tsx"
+import { ApplicationScreen } from "./application/application-screen.tsx"
 import { useSearch } from "./navigation.ts"
 import { PrototypeStrip, ResponseProvider, useHeld, useTime } from "./prototype.tsx"
 import { QueueScreen } from "./queue/queue-screen.tsx"
@@ -42,7 +42,7 @@ function Page() {
   return (
     <Opening key={id} id={application.id}>
       <CaseProvider application={application} now={now} clock={clock} operator={OPERATORS[0]!}>
-        <AllDocuments />
+        <ApplicationScreen />
       </CaseProvider>
     </Opening>
   )

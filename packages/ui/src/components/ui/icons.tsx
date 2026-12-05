@@ -115,7 +115,7 @@ function RotateIcon(props: IconProps) {
   )
 }
 
-/** A camera (set a picture). Drawn here, not in the mockups: Lucide's camera at the plus's weight (2026-11-25). */
+/** A camera (set a picture). Drawn here, not in the mockups: Lucide's camera at the plus's weight. */
 function CameraIcon(props: IconProps) {
   return (
     <Svg viewBox="0 0 24 24" {...props}>
@@ -127,7 +127,7 @@ function CameraIcon(props: IconProps) {
   )
 }
 
-/** Two sheets (copy a value). Drawn here, not in the mockups: Lucide's copy at the plus's weight (2026-11-25). */
+/** Two sheets (copy a value). Drawn here, not in the mockups: Lucide's copy at the plus's weight. */
 function CopyIcon(props: IconProps) {
   return (
     <Svg viewBox="0 0 24 24" {...props}>
@@ -218,7 +218,7 @@ function InfoIcon(props: IconProps) {
 }
 
 /*
- * The bank's icons. Exported from the mockups in my Figma editor on 2026-11-23 (coordinates rounded to
+ * The bank's icons. Exported from the mockups in my Figma editor (coordinates rounded to
  * 0.01): Send, Wallet, the filled home of the bottom bar, the star, the comment. Drawn here in the set's filled style,
  * because the mockups have none: Card, Receipt, Chevron right, Snowflake.
  */

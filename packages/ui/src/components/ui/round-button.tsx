@@ -36,7 +36,7 @@ function RoundButton({ label, variant = "ring", children, className, ...props }:
 
 /**
  * EdgeTab — an icon button stuck to the right edge of the screen, 20 × 44, inside the page's side margin so it covers
- * no content (2026-12-04: the prototype's controls on a phone). `dot` marks a state other than the usual one; the
+ * no content (the prototype's controls on a phone). `dot` marks a state other than the usual one; the
  * label says which.
  */
 function EdgeTab({ label, dot = false, children, className, ...props }: Omit<ButtonPrimitive.Props, "children" | "className"> & {

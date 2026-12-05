@@ -15,7 +15,7 @@ import { Screen } from "@/screen"
 
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
 const MONTH_THIS_YEAR = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" })
-/** «November» in the current year, «December 2025» in another: the dates' rule (2026-11-30). */
+/** «November» in the current year, «December 2025» in another: the dates' rule. */
 const monthName = (m: string) => (m.slice(0, 4) === String(new Date().getUTCFullYear()) ? MONTH_THIS_YEAR : MONTH).format(new Date(`${m}-01T00:00:00Z`))
 /** A share of the month: «<1%» for a kind that has money but rounds to nothing, so it never reads as none. */
 const shareText = (amount: number, share: number) => (amount > 0 && share < 1 ? "<1%" : `${share}%`)

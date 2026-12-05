@@ -99,7 +99,7 @@ export function FaceCheck({ onBack, onDone }: { onBack: () => void; onDone: () =
       instruction="Place your face inside the frame and follow the instructions below"
       footer={(state === "failed" || state === "offline") && <Button block onClick={retry}><FaceScanIcon aria-hidden className="size-6" />Try Again</Button>}
     >
-      {/* The frame takes the free height and stands in its middle; the status sits low, over the footer (2026-12-04). */}
+      {/* The frame takes the free height and stands in its middle; the status sits low, over the footer. */}
       <div className="flex w-full flex-1 flex-col items-center justify-center">
         <CameraFrame shape="face" found={state === "centring" || state === "moves" || state === "analyzing"}>
           <div className="face-seek" data-out={state === "out" || state === "failed" || undefined} data-move={state === "moves" ? MOVE_KEYS[move] : undefined}>
