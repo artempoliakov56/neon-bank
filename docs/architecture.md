@@ -1,6 +1,6 @@
 # NEON BANK: architecture and mechanisms
 
-How the project is built and what keeps it consistent. Rules live in [rules.md](rules.md); this file is the machinery behind them. Decisions behind the choices: [decisions/](../decisions/).
+How the project is built and what keeps it consistent. Rules live in [rules.md](rules.md); this file is the machinery behind them. Decisions behind the choices: [decisions/](../decisions/). Parts not built yet say so.
 
 ---
 
@@ -12,9 +12,9 @@ Everything is edited in one place and generated everywhere else. Generated files
 |---|---|---|
 | The application: type, reference data, transitions, examples | `packages/case/src` | — (both apps import the source) |
 | Values: colour, shape, type | `packages/tokens/src/*.mjs` (palette, shape, type) | DTCG `tokens.json`, CSS variables for both themes, Tailwind theme, the Styles page, the contrast report |
-| Components | `packages/ui/src/ui` (library, our edits commented) and `packages/ui/src/kit` (ours) | the package, Storybook |
+| Components | `packages/ui/src/components/ui` (library files with our edits commented, and our own parts) | the package, the kit playground |
 | Screens | `apps/client`, `apps/backoffice` | the live apps, the demo, screenshots |
-| Rules for people building screens | `packages/ui/README.md` | Storybook «Overview» page |
+| Rules for people building screens | `docs/rules.md` | — |
 | Decisions | `decisions/NNN-*.md` | — |
 
 ## 2. Repository layout
@@ -24,20 +24,18 @@ neon-bank/
 ├─ packages/
 │  ├─ case/          the application both apps share: type, transitions, synthetic examples; checks inside
 │  ├─ tokens/        value scripts → tokens.json (DTCG) + CSS; checks inside
-│  └─ ui/            shadcn/ui on Base UI + our components; Storybook stories
+│  └─ ui/            shadcn/ui on Base UI + our components; a playground of every component
 ├─ apps/
-│  ├─ client/        KYC mobile web app (in a phone frame on desktop)
-│  ├─ backoffice/    operator console: queue, application card, decisions, audit log
+│  ├─ client/        KYC and the bank, a mobile web app (in a phone frame on desktop)
+│  ├─ backoffice/    operator console: queue, application screen, decisions, alerts, history
 │  └─ demo/          both apps side by side, one shared state; the client in an iframe (decision 014)
 ├─ tools/
-│  ├─ audit/         lint for raw values, grid, type scale, raw tags
-│  ├─ check/         headless browser: the back-office screen, the client flow, contact sheets
-│  ├─ shots/         the README's pictures, on the checks' driver
-│  └─ kb/            knowledge-base health and link checks
+│  ├─ check/         headless browser: the application screen, the queue, the client, the demo and its hints, contact sheets
+│  └─ shots/         the README's pictures, on the checks' driver
 └─ decisions/        decision records
 ```
 
-pnpm workspaces + Turborepo, Vite, React, TypeScript, Tailwind v4. Not yet built: `tools/audit`, `tools/kb`, Storybook, the hooks and `ENV.md`. Hosting: three Vercel projects from this repository, the demo, the back-office and the client, each configured by its `vercel.json` (decisions [010](../decisions/010-deploy.md), [025](../decisions/025-repository-shop-window.md)); not connected yet.
+pnpm workspaces + Turborepo, Vite, React, TypeScript, Tailwind v4. Not built yet: the code audit (`tools/audit`, section 4) and Storybook (section 6). Hosting: three Vercel projects from this repository, the demo, the back-office and the client, each configured by its `vercel.json` (decisions [010](../decisions/010-deploy.md), [025](../decisions/025-repository-shop-window.md)); live at the addresses in the README.
 
 ## 3. Value scripts with built-in checks
 
@@ -66,7 +64,7 @@ Each value script writes its tokens and **exits with an error on the first broke
 
 **Built:** TypeScript in every package and app (`tsc` in each `check`), and **ESLint** in the kit and the three apps: the same config in each (`eslint.config.js`: JS and TypeScript recommended, the rules of hooks, Vite's fast refresh), `eslint . --max-warnings 0`, a `lint` task in Turborepo that `pnpm check` runs (`turbo run check lint`; alone: `pnpm lint`). A rule switched off for one file says why in the config and in [025](../decisions/025-repository-shop-window.md); whoever next changes that file makes the rule hold and deletes the line.
 
-**Planned (`tools/audit`, stage 3),** run in the build and in CI, each failing with file and line:
+**Planned, not built (`tools/audit`):** run in the build and in CI, each failing with file and line:
 
 - colour literals, px radii, raw shadows in components and screens;
 - `opacity-*` other than 0 and 100;
@@ -75,19 +73,18 @@ Each value script writes its tokens and **exits with an error on the first broke
 - CSS reading a variable no token defines;
 - TypeScript errors in `src`, stories and apps.
 
-Not caught: a look-alike component made of `div`s, text case, layout quality. That is the self-review.
+Until it is built, these hold by review. Not caught even then: a look-alike component made of `div`s, text case, layout quality. That is the self-review.
 
 ## 5. Prototype states without copies
 
-- **Screens are folders:** markup, a list of scenarios, and a model (plain logic: what the screen shows for a given state).
-- **Global switches only, the same on every screen**, their number does not grow with screens:
-  - **page** — Default · Loading · Error · No access (what happened on opening);
-  - **response** — Success · Error · No response (how the server answers the next action);
-  - **data** — Typical · Edge.
+- **A screen's states are switches, not copies.** The prototype controls in each app hold a few global switches, the same on every screen, so their number does not grow with screens:
+  - **States**: Ready · Loading · Error (what happened on opening);
+  - **the server's answer**: Success · Error · No response (how the next action ends);
+  - **Data**: Typical · Many · None (in the back-office: twelve examples, 120 generated, an empty queue).
   A switch that changes nothing visible is not added.
-- The flow inside a screen is clicked, as in the product.
-- **Each scenario declares what must be on screen** (`expect`). The check opens every scenario in a headless browser, verifies the `expect`, runs axe and saves a screenshot of each to look through before publishing.
-- Iteration loop: build → screenshot of the frame you changed. The full scenario run (minutes) only before a release, so it does not slow every change.
+- The flow inside a screen is clicked, as in the product; Fill This Screen, Auto-fill and Jump to skip what is not being looked at.
+- The browser checks (5a) open these states and save pictures of them to look through before publishing.
+- Iteration loop: build → a picture of the part you changed. The full run (minutes) only before a release, so it does not slow every change.
 
 ## 5a. Browser checks (`tools/check`)
 
@@ -95,6 +92,9 @@ Not caught: a look-alike component made of `div`s, text case, layout quality. Th
 
 - `backoffice.mjs`: the production build of the back-office. Every example at 1920, 1680, 1440, 1280, 768 and 375: nothing past an edge, the cards in order; the place of every card, field and button before and after each state (nothing may move); every outcome of the three checks; a resend, under 18, a double press; the viewer (paging, zoom, a quarter turn, focus back); keyboard; nothing stored or sent.
 - `client.mjs`: the client's flow from source through a harness page that exists only in the dev server, the application read through `onApplication`; every server answer; Back and cancel; then the production build alone. `node tools/check/client.mjs <words>` runs only the tests whose names have them.
+- `queue.mjs`: the queue at 1440, 768 and 375 with each data set: the order, search, filters, pages, a case and back to the same view, the server's error, the keyboard.
+- `demo.mjs`: the whole story in one page with real mouse and key events: the client sends, the operator asks for a part again, the client redoes only that part, one approval verifies, the bank opens; then the monitoring loop.
+- `hints.mjs`: the demo's hints: each appears at its moment and nowhere else, takes no focus, closes, and stays off once hidden.
 - `sheets.mjs`: contact sheets of every example at each width from the pictures above, to look at by eye before showing a change.
 
 Ports are fixed (43xx, 93xx): run one at a time. A check is proved by breaking what it guards once: a green check that never failed proves nothing.
@@ -103,7 +103,11 @@ Ports are fixed (43xx, 93xx): run one at a time. A check is proved by breaking w
 
 `pnpm shots` takes the README's pictures with the same driver, at device scale 2, from the live sites by default or from the production builds with `--local` (decision [037](../decisions/037-shots.md)). `frames.mjs` is the one list: four walks and the eight pictures they reach, with their alt texts. Pictures go to `tools/shots/out` (ignored); `--readme` copies them into `docs/images`. Its ports (4390–4392, 9390) are its own, but it is a browser run all the same: not beside another one.
 
-## 6. Storybook
+## 6. The kit playground, and Storybook later
+
+**Built:** `pnpm --filter @neon/ui dev` opens a playground of every component in all six pairs of theme and density, built only from the kit; one pair opens alone and wide with `?board=dark-l`.
+
+**Planned, not built: Storybook.**
 
 - One card per component; rows are exported stories in order.
 - **Every interactive component has an «Interaction» row:** default · hover · focus · disabled · error (buttons also pressed · loading), each in density M and S.
@@ -115,14 +119,14 @@ Ports are fixed (43xx, 93xx): run one at a time. A check is proved by breaking w
 
 **Decision record template:** date · status · question / context · what was studied · decision · **what is mine** (invented, not from a source) · **not taken and why** · cost · open.
 
-**Design-a-screen skill:** sources looked at with eyes (screenshots, not just text) → a table «from the brief / from the mockup / mine» → the user's 3–5 questions in the order they ask them (= the order of blocks on the page; a block that answers none is extra) → data inventory with edge values → 2–3 variants with the same states side by side → the chosen one becomes the screen → the eight-question self-review.
+**How a screen is designed:** sources looked at with eyes (screenshots, not just text) → a table «from the brief / from the mockup / mine» → the 3–5 questions its user asks, in the order they ask them (= the order of blocks on the page; a block that answers none is extra) → data inventory with edge values → 2–3 variants with the same states side by side → the chosen one becomes the screen → the eight-question self-review.
 
 ## 8. CI (GitHub Actions)
 
 `.github/workflows/check.yml`, on every push and pull request, on Ubuntu 24.04 (decision [025](../decisions/025-repository-shop-window.md)):
 
 1. **check:** Node from `.nvmrc`, pnpm from `packageManager` through Corepack, the pnpm store cached by the lockfile, `pnpm install --frozen-lockfile`, then `pnpm check --concurrency=1`: the token scripts and their self-test, TypeScript, the self-tests of the case model, the queue and the application screen, lint, and the builds the checks depend on. One task at a time, as on Vercel (decision 010, point 2). A failure fails the run.
-2. **browser:** after check, `pnpm check:browser` in the runner's Chrome (`CHROME_PATH=/usr/bin/google-chrome`); `tools/check/out`'s pictures and logs are kept as the artifact «browser-check-pictures» for 14 days. **Not a gate until its first green run on Linux** (`continue-on-error`); then that line is removed.
+2. **browser:** after check, `pnpm check:browser` in the runner's Chrome (`CHROME_PATH=/usr/bin/google-chrome`); `tools/check/out`'s pictures and logs are kept as the artifact «browser-check-pictures» for 14 days. A failure fails the run, as in the first job.
 
 The README's badge shows the workflow's last result on `main`. Planned, not built: `tools/audit`, Storybook's build, axe, deploy previews from CI (Vercel builds on its own, each `vercel.json` running `turbo run check lint build` for its app).
 
@@ -130,7 +134,7 @@ The README's badge shows the workflow's last result on `main`. Planned, not buil
 
 A screen is done when:
 - it is in the demo and clickable through its flow;
-- every scenario (page · response · data) opens and its `expect` passes;
+- every state of the switches (section 5) opens, and its browser checks pass;
 - it is built only from kit components;
 - it passes the eight-question self-review;
-- the build, audit, axe and contrast checks are green.
+- `pnpm check` is green (the audit and axe join it once they are built).

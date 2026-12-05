@@ -1,6 +1,6 @@
 # NEON BANK: project rules
 
-Rules for whoever builds this project. The part about building screens becomes the design-system README in `packages/ui`. The machinery behind the rules (value scripts, checks, prototype states, CI, definition of done) is in [architecture.md](architecture.md).
+Rules for whoever builds this project. The machinery behind the rules (value scripts, checks, prototype states, CI, definition of done) is in [architecture.md](architecture.md).
 
 ---
 
@@ -32,36 +32,43 @@ Rules for whoever builds this project. The part about building screens becomes t
 - **Type scale only, nothing below 12 px.** Digits of one width (`tabular-nums`) wherever amounts and IDs line up.
 - **Icons: the mockups' set** (`components/ui/icons.tsx`, decision 008), Lucide for what it lacks; sizes 12 · 16 · 20 · 24, larger only where the mockups draw the icon larger (an option card, a camera bar, Face ID); an icon takes the colour of the text beside it (`currentColor`). A bigger touch target grows the button, not the icon.
 - **Status always comes with a word or an icon**, never colour alone.
-- **Every interactive component shows its states** in Storybook: default · hover · focus · disabled · error (buttons also pressed · loading). A state cell must actually look different from Default: check it by eye.
+- **Every interactive component has its states:** default · hover · focus · disabled · error (buttons also pressed · loading), seen in the kit playground in every theme and density. A state must actually look different from Default: check it by eye.
 
 ## 4. What the build checks
 
 The build fails on the first broken rule. A rule we only describe in words is forgotten; a rule the build checks stays.
 
+**Checked now** (`pnpm check`, and in CI on every push):
+
 | Check | Fails on |
 |---|---|
 | Contrast | any text pair below WCAG AA 4.5:1, borders, focus rings and icons below 3:1, in both themes; neighbouring layers and states that cannot be told apart |
+| Token values | a size or radius off the 4 px grid, densities out of order, a type step below 12 px, a role missing in a theme |
+| Types | TypeScript errors in the kit and the apps |
+| Lint | ESLint warnings or errors in the kit and the apps |
+| Application rules | a status change, request or reason that decisions 013 and 014 do not allow; a broken synthetic example |
+
+**Planned, not built** (`tools/audit`, [architecture](architecture.md), section 4); until then these hold by review:
+
+| Check | Fails on |
+|---|---|
 | Variables, not values | colour literals, px radii, raw shadows in components and screens |
 | No faded disabled | `opacity-*` other than 0 and 100 |
-| Type scale | a text size outside the scale |
-| Grid | gap / padding / margin off the 4 px grid |
+| Type scale and grid in use | a text size outside the scale; gap / padding / margin off the grid |
 | Components, not raw tags | raw controls where the kit has a replacement |
 | Tokens exist | CSS reading a variable no token defines |
-| Types | TypeScript errors in components, stories and apps |
-| Application rules | a status change, request or reason that decisions 013 and 014 do not allow; a broken synthetic example |
-| Accessibility | axe violations in Storybook stories |
+| Accessibility | axe violations |
 
-**Not caught by the build:** a look-alike component made of `div`s, text case, layout quality. That is the review (section 7).
+**Not caught by any build:** a look-alike component made of `div`s, text case, layout quality. That is the review (section 7).
 
 ## 5. Screens
 
 - **Every screen ships its states:** loading (skeleton), empty, error with retry, long content, not allowed. Not only the happy path.
-- **States are switches, not copies.** A prototype screen has a State switch (Loading · Empty · Error · Typical) and a Data switch (Typical · Edge) instead of duplicated frames.
+- **States are switches, not copies.** The prototype controls switch a screen's state (Ready · Loading · Error), the server's next answer (Success · Error · No response) and, where a list can be long or empty, its data (Typical · Many · None), instead of duplicated frames.
 - **Data is synthetic and pushes the edges:** very long names, empty fields shown as «—», large amounts (`1,234,567.89`), many rows. Never real e-mails, phones, card numbers or ID numbers; a masked card shows invented digits (`•••• 4821`).
-- **Responsive:** checked at 1440 · 768 · 375 (back-office) and 375 · 430 (client app), both themes. No horizontal page scroll at any width.
+- **Responsive:** checked at 1920 · 1680 · 1440 · 1280 · 768 · 375 (back-office) and 375 · 430 (client app), both themes. No horizontal page scroll at any width.
 - **Density is set by the block, not the screen.** Three densities, each designed whole ([decision 003](../decisions/003-tokens.md)): **M** is the back-office default; a dense block (filter bar, table toolbar, a narrow side panel full of fields, controls inside table rows) switches itself to **S** with `data-density="s"`; the client app is **L** (touch). Never mix sizes inside one block. Fields are taller than buttons in M and L, because a floating label needs two lines (field 48 / 56, button 40 / 48, [decision 006](../decisions/006-field-height.md)); a field in one row with a button has no floating label and shares the button's size (`inRow` on Input and Select).
-- **Variants before the screen:** for anything disputable, 2–3 variants side by side with the same states (normal · problem · in progress · phone). The chosen one becomes the screen; the rest go to an archive page.
-- **Reading a live page for reference:** take labels, field names and value types only, from a whitelist of elements; values never reach the notes (numbers → `0`, text → `x`).
+- **Variants before the screen:** for anything disputable, 2–3 variants side by side with the same states (normal · problem · in progress · phone). The chosen one becomes the screen; the rest are recorded in its decision under «Not taken and why».
 - **English only** in the interface. **Title Case** for titles, tabs, buttons and menu items («Verify Identity»); **sentence case** for labels, hints and messages («Date of birth»). Type the case in the text itself, no CSS transforms.
 
 ## 6. Forms and feedback
@@ -109,15 +116,11 @@ Report findings in three groups: **errors** (fixed straight away), **UX improvem
 - **Decisions log:** `decisions/NNN-short-name.md`: date, status, context, options, decision, cost, open questions. A decision that changes a rule updates every document the rule lives in, in the same change. Written in the first person, in English; a remark that led to a change is kept as its reason, not as a quote of who made it. Code comments the same.
 - `decisions/` is not an archive but the rules in force: read the decision behind a rule before proposing an exception to it.
 - **Complexity budget:** a new document, pattern or script appears after the second repetition, not before. Tooling that outlived its use is removed.
-- Lessons are written down the same day they happen.
 
-## 9. Working habits
+## 9. Habits for checks and code
 
-- **Check before saying «impossible», «doesn't exist» or «already there».** Run the search or open the file. Phrases like «as far as I remember» are a signal to check.
-- **A negative claim needs a search of the whole tree,** not one folder. A positive claim can be narrow: found it means it exists.
 - **A check must fail when it should.** Break it on purpose once; select test targets by meaning (`text === '2'`), not by position; keep «not found» and «failed» apart.
 - **Compare two finished states**, don't measure in the middle of a transition.
 - **No silent fallbacks:** `var(--x, fallback)` stops working unnoticed when `--x` is declared higher up. Set values explicitly. A skipped item in a generator is an error, not a skip.
 - **Verify a change by the change itself:** the line before and after, what was added, not just «the build passed».
 - **A name for the machine and a text for the human are separate fields,** from one source but never one string.
-- **Before showing a result, run it against the rules just written** and turn those rules into checks.

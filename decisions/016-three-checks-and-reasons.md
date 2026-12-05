@@ -14,7 +14,7 @@ How does an operator answer on layout D ([015](015-application-screen-layouts.md
 - **Approve and Reject are radios with Confirm under them.** Confirm is disabled until a choice; Reject opens the reason, and Confirm waits for it.
 - After the first look: **cards of one height,** the **optional comment shows as soon as Reject is chosen,** and the list of reasons was **too long, with Other twice.**
 - After the second look: choosing Reject broke the equal cards. **Nothing may move.** The comment is **always shown,** not after a choice; on Approve it is optional.
-- After the third look, at 768 a card stretched to its neighbour's height was «awful»: **no equal heights.** One document a card, **pictures at the left, data and buttons in one column at the right,** and where there is room **several documents in a row.**
+- After the third look, at 768 a card stretched to its neighbour's height left a hole under its content: **no equal heights.** One document a card, **pictures at the left, data and buttons in one column at the right,** and where there is room **several documents in a row.**
 
 ## Decision
 
