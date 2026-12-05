@@ -79,9 +79,9 @@ pnpm check:browser    # headless Chrome: every case at six widths, every state, 
 - `pnpm check` runs the token scripts (530 rules), TypeScript, the self-tests of the case model, the queue and the application screen, and ESLint in every app and the kit. It runs in [GitHub Actions](.github/workflows/check.yml) on every push and pull request.
 - `pnpm check:browser` drives the production builds in headless Chrome over the DevTools protocol, without a test framework: nearly 2,000 checks of the application screen (nothing past an edge, nothing moves when a state changes, every outcome of the three checks), the queue, the demo's whole loop, and some 390 of the client's flow and bank. Chrome comes from `CHROME_PATH` or its usual place; pictures land in `tools/check/out`. `pnpm check:browser backoffice` runs one app's checks.
 
-## The design record
+## Decision records
 
-Every choice is written down in [decisions/](decisions/): what was asked, what was studied, what was decided, which part is invented rather than taken from a source, what was not taken and why, what it cost. They start at [001](decisions/001-project-setup.md) (the setup) and run through the tokens ([003](decisions/003-tokens.md), [004](decisions/004-colour-roles-from-the-mockups.md)), the client's flow ([007](decisions/007-client-app-and-registration.md), [009](decisions/009-identity-verification.md)), the back-office plan ([013](decisions/013-back-office-plan.md)) and its layouts ([015](decisions/015-application-screen-layouts.md)) to the demo ([021](decisions/021-the-loop-and-the-demo.md)), the bank after verification ([023](decisions/023-banking-after-verification.md)), monitoring ([035](decisions/035-back-office-and-the-account.md)) and the last polish ([036](decisions/036-polish-and-guided-tour-plan.md)).
+Every significant decision is written down in [decisions/](decisions/): 37 short records of what the question was, what I chose, what I rejected and why. A good one to start with is [016](decisions/016-three-checks-and-reasons.md), how three checks decide an application.
 
 ## Requirements
 
