@@ -4,7 +4,7 @@
  *: a rejection as soon as a final reason is confirmed, the other parts still open to
  *   check; a request once all three are confirmed, so the client is asked once.
  * Every decision names its operator. A request keeps the parts approved, so after the client sends again only the
- * parts asked for wait for a check («why all three, not only the needed one?»).
+ * parts asked for wait for a check, not all three again.
  * A Reject has one reason or more: reasons the client can fix go together; a reason that closes the
  * application stands alone, so ticking one clears the others.
  */
